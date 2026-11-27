@@ -155,6 +155,7 @@ const pages = {
         articles: () => ArticlesController.index(),
         agent: () => AgentController.index(),
         chat: () => ChatController.index(),
+        phd: () => PhdController.index(),
     };
 
     for (const page in pages) {
@@ -1283,6 +1284,16 @@ if (target) {
         this.getModel();
         this.loadChatHistory();
     }
+});
+const PhdController = Object.assign(Object.create(HomeController), {
+    defaultTool: 'qwen',
+    lastMessageId: null,
+    index() {
+        this.records();
+    },
+    records() {
+        RenderController.index('phd', 'phd/index');
+    },
 });
 document.addEventListener('DOMContentLoaded', () => {
 
