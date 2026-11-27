@@ -10,6 +10,7 @@ const pages = {
         articles: () => ArticlesController.index(),
         agent: () => AgentController.index(),
         chat: () => ChatController.index(),
+        phd: () => PhdController.index(),
     };
 
     for (const page in pages) {

@@ -1,0 +1,218 @@
+/* --- Scoped PhD Funding Module --- */
+#phd {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    padding: 2rem 1.5rem;
+    padding-bottom: 120px;
+}
+
+#phd .home-cards {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 780px;
+}
+
+#phd .home-card,
+#phd .phd-records {
+    background-color: var(--surface-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 1.75rem 2rem;
+    width: 100%;
+    max-width: 780px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+#phd h2 {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    color: var(--accent-cyan);
+    margin: 0;
+    letter-spacing: 0.03em;
+}
+
+#phd .model-badge {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.25rem 0.6rem;
+}
+
+#phd .text-muted {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-family: var(--font-mono);
+}
+
+/* --- Records List & Metric Rows --- */
+#phd .metric-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.65rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+#phd .metric-item:last-child {
+    margin-bottom: 0;
+}
+
+#phd .metric-item:hover {
+    border-color: var(--accent-cyan);
+    background-color: rgba(0, 240, 255, 0.03);
+}
+
+#phd .metric-label {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    padding-top: 0.1rem;
+}
+
+#phd .metric-label:hover {
+    color: var(--accent-cyan);
+}
+
+#phd .metric-value {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent-cyan);
+    flex: 1;
+    word-break: break-word;
+    line-height: 1.45;
+}
+
+#phd a.metric-value {
+    text-decoration: none;
+}
+
+#phd a.metric-value:hover {
+    text-decoration: underline;
+}
+
+/* --- Render Menu Bar --- */
+#phd .render-menu-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+#phd .render-menu-btn {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+}
+
+#phd .render-menu-btn:hover {
+    border-color: var(--accent-cyan);
+    color: var(--text-main);
+    background: rgba(0, 240, 255, 0.05);
+}
+
+/* --- Render Form Styles --- */
+#phd .render-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+#phd .render-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+#phd .render-form-label {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+#phd .render-form-input {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    background-color: var(--surface-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.6rem 0.75rem;
+    color: var(--text-main);
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#phd .render-form-input:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.15);
+}
+
+#phd .render-textarea {
+    resize: vertical;
+    min-height: 72px;
+}
+
+#phd .render-submit-btn {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.6rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    transition: all 0.2s ease;
+    align-self: flex-start;
+}
+
+#phd .render-submit-btn:hover {
+    background: var(--accent-cyan);
+    color: var(--bg-dark);
+}
+
+@media (max-width: 640px) {
+    #phd {
+        padding: 1rem;
+        padding-bottom: 120px;
+    }
+
+    #phd .home-card,
+    #phd .phd-records {
+        padding: 1.25rem;
+    }
+
+    #phd .metric-item {
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+}
