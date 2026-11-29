@@ -1726,4 +1726,51 @@ body {
     outline: none;
     border-color: var(--accent-cyan);
     box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.15);
+    
+}
+
+/* --- PhD Category Submenu --- */
+#phd .phd-submenu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 780px;
+    background-color: var(--surface-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+#phd .phd-submenu-link {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.35rem 0.75rem;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+#phd .phd-submenu-link:hover {
+    border-color: var(--accent-cyan);
+    color: var(--text-main);
+    background-color: rgba(0, 240, 255, 0.05);
+}
+
+#phd .phd-submenu-link.is-active,
+#phd .phd-submenu-link[aria-current="page"] {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background-color: rgba(0, 240, 255, 0.1);
+}
+
+#phd .phd-submenu-link:focus-visible {
+    outline: none;
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.15);
 }
