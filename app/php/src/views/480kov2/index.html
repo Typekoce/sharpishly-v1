@@ -1,0 +1,1986 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark" data-motion="standard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>480KO — Competitive Fighting Game Tournaments</title>
+<meta name="description" content="480KO is a tournament hub for offline and online fighting-game events across Dragon Ball, Mortal Kombat, Marvel Tōkon and Marvel vs. Capcom.">
+<style>
+@layer reset, tokens, base, layout, components, utilities, motion;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { color-scheme: dark; scroll-behavior: smooth; }
+  body { min-height: 100dvh; }
+  img, svg, canvas { display: block; max-width: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  ul, ol { list-style: none; padding: 0; }
+}
+
+@layer tokens {
+  :root {
+    --obsidian: oklch(0.14 0.03 275);
+    --carbon: oklch(0.18 0.03 275);
+    --panel: oklch(0.21 0.03 275);
+    --panel-2: oklch(0.26 0.03 275);
+    --text: oklch(0.97 0.01 250);
+    --muted: oklch(0.76 0.02 250);
+    --cyan: oklch(0.84 0.18 195);
+    --ko: oklch(0.60 0.25 22);
+    --gold: oklch(0.85 0.18 88);
+    --success: oklch(0.78 0.18 148);
+    --border: color-mix(in oklab, var(--panel-2) 76%, white 24%);
+    --border-strong: color-mix(in oklab, var(--cyan) 42%, var(--panel-2));
+    --focus: color-mix(in oklab, var(--cyan) 75%, white);
+    --shadow: 0 18px 45px -22px oklch(0 0 0 / .8);
+    --radius: 4px;
+    --radius-lg: 10px;
+    --space-1: .35rem;
+    --space-2: .65rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2.25rem;
+    --space-6: 3.5rem;
+    --font-display: "Arial Black", "Impact", "Helvetica Neue", system-ui, sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, monospace;
+  }
+
+  [data-theme="light"] {
+    html& { color-scheme: light; }
+    --obsidian: oklch(0.95 0.015 250);
+    --carbon: oklch(0.91 0.02 250);
+    --panel: oklch(0.98 0.008 250);
+    --panel-2: oklch(0.88 0.025 250);
+    --text: oklch(0.17 0.03 275);
+    --muted: oklch(0.38 0.03 275);
+    --cyan: oklch(0.52 0.18 210);
+    --ko: oklch(0.50 0.23 22);
+    --gold: oklch(0.56 0.16 82);
+    --success: oklch(0.48 0.17 148);
+    --border: color-mix(in oklab, var(--panel-2) 70%, black 30%);
+    --border-strong: color-mix(in oklab, var(--cyan) 45%, var(--panel-2));
+    --shadow: 0 18px 40px -25px oklch(0 0 0 / .22);
+  }
+}
+
+@layer base {
+  body {
+    background:
+      radial-gradient(circle at 12% -10%, color-mix(in oklab, var(--cyan) 14%, transparent), transparent 42%),
+      radial-gradient(circle at 88% 4%, color-mix(in oklab, var(--ko) 16%, transparent), transparent 38%),
+      linear-gradient(180deg, var(--obsidian), color-mix(in oklab, var(--obsidian) 86%, black));
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: clamp(0.95rem, 0.88rem + 0.25vw, 1.05rem);
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    background: repeating-linear-gradient(0deg, oklch(0 0 0 / .06) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  ::selection { background: color-mix(in oklab, var(--cyan) 55%, transparent); }
+
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -5rem;
+    z-index: 1000;
+    padding: .75rem 1rem;
+    background: var(--cyan);
+    color: #000;
+    font-weight: 800;
+    border-radius: var(--radius);
+  }
+  .skip:focus { top: 1rem; }
+}
+
+@layer layout {
+  .shell {
+    width: min(1400px, 100%);
+    margin-inline: auto;
+    padding: clamp(.75rem, 2vw, 1.75rem);
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(14px);
+    background: color-mix(in oklab, var(--obsidian) 85%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-grid {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  @media (max-width: 820px) {
+    .header-grid {
+      grid-template-columns: 1fr auto;
+    }
+    .primary-nav {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 4vw, 2rem);
+    font-style: italic;
+    letter-spacing: -.04em;
+    text-transform: uppercase;
+  }
+
+  .brand-ko { color: var(--ko); text-shadow: 0 0 18px color-mix(in oklab, var(--ko) 45%, transparent); }
+
+  .primary-nav ul {
+    display: flex;
+    gap: .35rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 42px;
+    padding: .5rem .9rem;
+    clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-display);
+    font-size: .9rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    transition: translate .16s ease, color .16s ease, background .16s ease, box-shadow .16s ease;
+  }
+
+  .nav-link:hover { color: var(--text); translate: 0 -2px; border-color: var(--border-strong); }
+  .nav-link[aria-current="page"] {
+    color: #000;
+    background: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 24px color-mix(in oklab, var(--cyan) 50%, transparent);
+  }
+
+  .nav-pill {
+    padding: .1rem .4rem;
+    border-radius: 999px;
+    background: var(--ko);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    font-weight: 800;
+  }
+
+  .header-actions { display: flex; gap: .45rem; align-items: center; }
+
+  /* Arcade Super Meter HUD strip */
+  .hud-strip {
+    border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+    background: color-mix(in oklab, var(--carbon) 80%, transparent);
+    padding-block: .35rem;
+  }
+
+  .hud-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: .74rem;
+  }
+
+  .meter-track {
+    flex: 1;
+    min-width: 140px;
+    max-width: 280px;
+    height: 10px;
+    background: color-mix(in oklab, var(--panel-2) 75%, black);
+    border: 1px solid var(--border-strong);
+    clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: var(--meter, 25%);
+    background: linear-gradient(90deg, var(--cyan), var(--gold), var(--ko));
+    transition: width .4s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .main-grid {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-2);
+  }
+
+  .section-title {
+    font-size: clamp(1.7rem, 5vw, 2.85rem);
+    text-transform: uppercase;
+    font-style: italic;
+  }
+
+  .section-title em { color: var(--cyan); font-style: italic; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-3);
+  }
+
+  .rules-layout, .bracket-layout {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 900px) {
+    .rules-layout { grid-template-columns: minmax(0, 350px) minmax(0, 1fr); align-items: start; }
+    .bracket-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 330px); align-items: start; }
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding: var(--space-4) 0 var(--space-6);
+    color: var(--muted);
+    font-size: .85rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+}
+
+@layer components {
+  .panel {
+    container-type: inline-size;
+    position: relative;
+    background: linear-gradient(135deg, var(--panel), color-mix(in oklab, var(--panel) 72%, black));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(1rem, 3cqi, 1.5rem);
+    box-shadow: var(--shadow);
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(115deg, transparent 45%, color-mix(in oklab, var(--cyan) 10%, transparent) 50%, transparent 55%);
+    pointer-events: none;
+  }
+
+  .panel--slant { clip-path: polygon(0 0, 100% 0, 98.5% 100%, 0 100%); }
+  .panel--accent { border-color: var(--border-strong); }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    width: fit-content;
+    padding: .28rem .65rem;
+    background: color-mix(in oklab, var(--cyan) 16%, transparent);
+    border: 1px solid color-mix(in oklab, var(--cyan) 45%, transparent);
+    color: var(--cyan);
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .22rem .55rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    white-space: nowrap;
+  }
+
+  .badge--cyan { color: var(--cyan); border-color: color-mix(in oklab, var(--cyan) 50%, transparent); background: color-mix(in oklab, var(--cyan) 14%, transparent); }
+  .badge--red { color: var(--ko); border-color: color-mix(in oklab, var(--ko) 50%, transparent); background: color-mix(in oklab, var(--ko) 14%, transparent); }
+  .badge--gold { color: var(--gold); border-color: color-mix(in oklab, var(--gold) 50%, transparent); background: color-mix(in oklab, var(--gold) 14%, transparent); }
+  .badge--green { color: var(--success); border-color: color-mix(in oklab, var(--success) 50%, transparent); background: color-mix(in oklab, var(--success) 14%, transparent); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 44px;
+    padding: .65rem 1.15rem;
+    clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+    background: var(--panel-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    transition: translate .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+
+  .btn:hover:not([disabled]) { translate: 0 -2px; box-shadow: 0 0 22px color-mix(in oklab, var(--cyan) 35%, transparent); }
+  .btn:active:not([disabled]) { translate: 0 1px; }
+  .btn--primary { background: var(--cyan); color: #000; border-color: var(--cyan); }
+  .btn--danger { background: color-mix(in oklab, var(--ko) 82%, black); color: #fff; border-color: var(--ko); }
+  .btn--ghost { background: transparent; }
+  .btn--small { min-height: 38px; padding: .42rem .75rem; font-size: .8rem; }
+  .btn[disabled] { opacity: .48; cursor: not-allowed; }
+
+  .healthbar {
+    --value: 50;
+    height: 13px;
+    background: color-mix(in oklab, var(--panel-2) 70%, black);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+
+  .healthbar > i {
+    display: block;
+    height: 100%;
+    width: calc(var(--value) * 1%);
+    background: linear-gradient(90deg, var(--ko), var(--gold));
+    transition: width .45s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .healthbar--cyan > i { background: linear-gradient(90deg, var(--cyan), var(--success)); }
+
+  .healthbar-label {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    color: var(--muted);
+  }
+
+  .tournament-card {
+    display: grid;
+    gap: .85rem;
+    align-content: space-between;
+    position: relative;
+    overflow: hidden;
+    transition: translate .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .tournament-card:hover, .tournament-card:focus-within {
+    translate: 0 -4px;
+    border-color: var(--border-strong);
+    box-shadow: 0 0 35px color-mix(in oklab, var(--cyan) 18%, transparent), var(--shadow);
+  }
+
+  .tournament-card h3 { font-size: clamp(1.15rem, 4cqi, 1.5rem); text-transform: uppercase; }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
+    font-family: var(--font-mono);
+    font-size: .77rem;
+  }
+
+  .meta-grid dt { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .meta-grid dd { margin: 0; font-weight: 700; }
+
+  .filterbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    align-items: center;
+  }
+
+  .chip {
+    min-height: 40px;
+    padding: .42rem .85rem;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+    transition: all .15s ease;
+  }
+
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .chip[aria-pressed="true"] {
+    color: #000;
+    background: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px color-mix(in oklab, var(--cyan) 45%, transparent);
+  }
+
+  .game-select {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+
+  .game-card {
+    display: grid;
+    gap: .75rem;
+    text-align: left;
+    border: 1px solid var(--border);
+    background: linear-gradient(160deg, var(--panel), color-mix(in oklab, var(--panel) 65%, black));
+    padding: var(--space-3);
+    transition: all .18s ease;
+  }
+
+  .game-card:hover, .game-card[aria-selected="true"] {
+    border-color: var(--border-strong);
+    translate: 0 -4px;
+    box-shadow: 0 0 30px color-mix(in oklab, var(--cyan) 22%, transparent);
+  }
+
+  .game-card[aria-selected="true"] { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .game-card h3 { font-size: 1.2rem; text-transform: uppercase; }
+  .game-icon { width: 52px; height: 52px; }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.5rem, 5vw, 3.25rem);
+    background:
+      radial-gradient(circle at 78% 10%, color-mix(in oklab, var(--ko) 25%, transparent), transparent 38%),
+      linear-gradient(120deg, var(--panel), color-mix(in oklab, var(--obsidian) 70%, black));
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 94% 100%, 0 100%);
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: var(--space-4);
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 900px) {
+    .hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 8vw, 5.5rem);
+    text-transform: uppercase;
+    font-style: italic;
+    letter-spacing: -.04em;
+  }
+
+  .hero h1 span { color: var(--ko); text-shadow: 0 0 28px color-mix(in oklab, var(--ko) 55%, transparent); }
+
+  .vs-splash {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: .5rem;
+    padding: 1.25rem;
+    aspect-ratio: 16 / 10;
+    min-height: 220px;
+    border: 1px solid var(--border-strong);
+    background: linear-gradient(105deg, color-mix(in oklab, var(--cyan) 22%, transparent), transparent 46%, color-mix(in oklab, var(--ko) 24%, transparent));
+    clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+  }
+
+  .vs-corner {
+    display: grid;
+    gap: .25rem;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+  }
+
+  .vs-corner--p2 { text-align: right; }
+  .vs-corner b { font-family: var(--font-display); font-size: 1.1rem; text-transform: uppercase; font-style: italic; }
+
+  .vs-splash strong {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 9vw, 5.8rem);
+    font-style: italic;
+    color: var(--gold);
+    text-shadow: 0 0 30px color-mix(in oklab, var(--gold) 65%, transparent);
+  }
+
+  .stat-strip {
+    display: grid;
+    gap: .6rem;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    margin-top: var(--space-2);
+  }
+
+  .stat {
+    padding: .75rem;
+    border: 1px solid var(--border);
+    background: color-mix(in oklab, var(--panel) 72%, transparent);
+    font-family: var(--font-mono);
+  }
+
+  .stat b { display: block; font-size: 1.4rem; color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+  .bracket {
+    display: grid;
+    gap: var(--space-3);
+    overflow-x: auto;
+    padding-bottom: .5rem;
+  }
+
+  .bracket-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(230px, 1fr));
+    gap: var(--space-3);
+    min-width: 760px;
+  }
+
+  .bracket-round { display: grid; gap: .7rem; align-content: start; }
+  .bracket-round h3 { font-size: .9rem; color: var(--cyan); text-transform: uppercase; letter-spacing: .1em; }
+
+  .match {
+    display: grid;
+    gap: .3rem;
+    padding: .55rem;
+    border: 1px solid var(--border);
+    background: color-mix(in oklab, var(--panel) 78%, transparent);
+  }
+
+  .match[data-status="complete"] { border-color: color-mix(in oklab, var(--success) 55%, transparent); }
+  .match[data-status="live"] { border-color: var(--ko); box-shadow: 0 0 18px color-mix(in oklab, var(--ko) 35%, transparent); }
+
+  .match-player {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .35rem .5rem;
+    font-family: var(--font-mono);
+    font-size: .82rem;
+    background: color-mix(in oklab, var(--panel-2) 70%, transparent);
+  }
+
+  .match-player[data-winner="true"] { color: var(--gold); font-weight: 800; }
+  .match-player[data-loser="true"] { color: var(--muted); text-decoration: line-through; }
+
+  .rules-detail dl { display: grid; grid-template-columns: auto 1fr; gap: .45rem .9rem; font-family: var(--font-mono); font-size: .83rem; }
+  .rules-detail dt { color: var(--muted); text-transform: uppercase; }
+  .rules-detail dd { margin: 0; }
+
+  dialog {
+    width: min(540px, calc(100vw - 2rem));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  dialog::backdrop { background: oklch(0 0 0 / .75); backdrop-filter: blur(4px); }
+
+  .dialog-body { padding: var(--space-4); display: grid; gap: var(--space-3); }
+  .dialog-head { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+  .field { display: grid; gap: .3rem; }
+  .field label { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+  .field input, .field select {
+    min-height: 44px;
+    padding: .55rem .75rem;
+    border-radius: var(--radius);
+    background: color-mix(in oklab, var(--panel-2) 70%, black);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .error { color: var(--ko); font-family: var(--font-mono); font-size: .78rem; min-height: 1.1em; }
+
+  .popover {
+    position: fixed;
+    inset: auto;
+    width: min(420px, calc(100vw - 2rem));
+    max-height: min(70dvh, 620px);
+    overflow: auto;
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  @supports (anchor-name: --x) {
+    #capabilities-popover {
+      position-anchor: --capabilities-button;
+      position-area: block-end span-inline-end;
+      margin-block-start: 8px;
+    }
+    @position-try {
+      #capabilities-popover { position-area: block-start span-inline-end; }
+    }
+  }
+
+  .capability { display: grid; gap: .15rem; padding-block: .5rem; border-bottom: 1px solid var(--border); }
+  .capability:last-child { border: 0; }
+  .capability strong { font-size: .88rem; }
+  .capability span { font-size: .78rem; color: var(--muted); }
+
+  .toast {
+    position: fixed;
+    z-index: 100;
+    inset: auto 1rem 1rem auto;
+    max-width: min(400px, calc(100vw - 2rem));
+    padding: .85rem 1.05rem;
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--cyan);
+    background: var(--panel);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: .84rem;
+    box-shadow: var(--shadow);
+  }
+
+  .toast[data-tone="error"] { border-left-color: var(--ko); }
+  .toast[data-tone="success"] { border-left-color: var(--success); }
+
+  .empty {
+    padding: var(--space-4);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .scroll-progress {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 80;
+    height: 3px;
+    width: 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--cyan), var(--gold), var(--ko));
+  }
+
+  @supports (animation-timeline: scroll()) {
+    [data-motion="standard"] .scroll-progress {
+      animation: grow linear both;
+      animation-timeline: scroll();
+    }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+}
+
+@layer utilities {
+  .mono { font-family: var(--font-mono); }
+  .muted { color: var(--muted); }
+  .small { font-size: .82rem; }
+  .stack { display: grid; gap: var(--space-2); }
+  .stack-lg { display: grid; gap: var(--space-4); }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .center { text-align: center; }
+}
+
+@layer motion {
+  [data-motion="standard"] .view-enter {
+    animation: view-in .32s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  @keyframes view-in {
+    from { opacity: 0; transform: translate3d(0, 14px, 0) skewY(.5deg); }
+    to { opacity: 1; transform: none; }
+  }
+  [data-motion="standard"] .ko-flash {
+    animation: ko-flash .45s ease both;
+  }
+  @keyframes ko-flash {
+    0% { box-shadow: 0 0 0 transparent; }
+    45% { box-shadow: 0 0 42px color-mix(in oklab, var(--ko) 70%, transparent); }
+    100% { box-shadow: 0 0 0 transparent; }
+  }
+
+  [data-motion="reduced"] *,
+  [data-motion="reduced"] *::before,
+  [data-motion="reduced"] *::after,
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@scope (.rules-layout) {
+  .rules-detail { border-left: 4px solid var(--cyan); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="shell header-grid">
+    <a class="brand" href="#home" aria-label="480KO home">
+      <svg width="36" height="36" viewBox="0 0 40 40" role="presentation" aria-hidden="true">
+        <path d="M4 8h24l8 8-8 16H4z" fill="none" stroke="currentColor" stroke-width="3" style="color:var(--cyan)"/>
+        <path d="M13 14h7v12h-7z" fill="currentColor" style="color:var(--ko)"/>
+      </svg>
+      <span>480</span><span class="brand-ko">KO</span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a class="nav-link" href="#home">Arena</a></li>
+        <li><a class="nav-link" href="#tournaments">Tournaments</a></li>
+        <li><a class="nav-link" href="#rules">Rulesets</a></li>
+        <li><a class="nav-link" href="#bracket">Top 8</a></li>
+        <li><a class="nav-link" href="#system">Fight Card <span id="nav-reg-count" class="nav-pill" hidden>0</span></a></li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <button id="capabilities-button" class="btn btn--small btn--ghost" popovertarget="capabilities-popover" style="anchor-name:--capabilities-button">Platform</button>
+      <button id="sound-toggle" class="btn btn--small" aria-pressed="false">SFX: Off</button>
+    </div>
+  </div>
+  <div class="hud-strip" aria-hidden="true">
+    <div class="shell hud-inner" style="padding-block:0">
+      <span>P1 // <strong id="hud-tag" style="color:var(--cyan)">GUEST_CHALLENGER</strong></span>
+      <div class="row" style="gap:.6rem">
+        <span>SUPER METER</span>
+        <div class="meter-track"><div id="hud-meter" class="meter-fill"></div></div>
+        <span id="hud-level" style="color:var(--gold)">LVL 1</span>
+      </div>
+      <span id="hud-status" class="muted">READY FOR NEXT BATTLE</span>
+    </div>
+  </div>
+</header>
+
+<div id="capabilities-popover" class="popover" popover>
+  <h2>Platform capabilities</h2>
+  <p class="small muted">Progressive enhancement status for modern browser APIs used in 480KO.</p>
+  <div id="capability-list"></div>
+</div>
+
+<main id="main" class="shell main-grid" tabindex="-1">
+  <div id="view-root" aria-live="polite"></div>
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-grid">
+    <section>
+      <h2>480KO</h2>
+      <p>Competitive fighting-game events for local scenes and online brackets across Greater Manchester and Europe.</p>
+    </section>
+    <section>
+      <h2>Active Roster</h2>
+      <p>Dragon Ball FighterZ, Mortal Kombat 1, Marvel Tōkon: Fighting Souls, and Marvel vs. Capcom Fighting Collection.</p>
+    </section>
+    <section>
+      <h2>Zero-Bloat Client</h2>
+      <p>Registration data and preferences stay inside your browser’s local storage. No trackers or external services.</p>
+    </section>
+  </div>
+</footer>
+
+<dialog id="registration-dialog" aria-labelledby="registration-title">
+  <form id="registration-form" novalidate>
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Challenger registration</p>
+          <h2 id="registration-title">Join bracket</h2>
+        </div>
+        <button type="button" class="btn btn--small btn--ghost" data-close-dialog>Close</button>
+      </div>
+      <p id="registration-event" class="small muted"></p>
+      <div class="field">
+        <label for="gamer-tag">Gamer tag</label>
+        <input id="gamer-tag" name="tag" required maxlength="24" autocomplete="nickname" placeholder="e.g. RyuNoir">
+        <p class="error" id="tag-error"></p>
+      </div>
+      <div class="field">
+        <label for="contact-handle">Contact handle (Discord / PSN / Email)</label>
+        <input id="contact-handle" name="contact" required maxlength="48" autocomplete="username" placeholder="e.g. @ryunoir">
+        <p class="error" id="contact-error"></p>
+      </div>
+      <div class="field">
+        <label for="console-choice">Controller / Setup</label>
+        <select id="console-choice" name="console">
+          <option value="PS5">PlayStation 5</option>
+          <option value="PC">PC / Steam</option>
+          <option value="Xbox">Xbox Series X|S</option>
+          <option value="Arcade Stick / Hitbox">Leverless / Arcade Stick</option>
+        </select>
+      </div>
+      <label class="row small"><input type="checkbox" id="rules-accepted" required> I accept the event ruleset and conduct policy.</label>
+      <p class="error" id="rules-error"></p>
+      <button class="btn btn--primary" type="submit">Confirm entry</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast-region" aria-live="polite"></div>
+
+<script type="module">
+const STORAGE_KEY = "480ko.state.v2";
+
+const GAMES = Object.freeze({
+  ALL: { id: "ALL", name: "All Games", short: "ALL", colour: "var(--cyan)" },
+  DBFZ: { id: "DBFZ", name: "Dragon Ball FighterZ", short: "DBFZ", colour: "var(--gold)" },
+  MK: { id: "MK", name: "Mortal Kombat 1", short: "MK1", colour: "var(--ko)" },
+  TOKON: { id: "TOKON", name: "Marvel Tōkon: Fighting Souls", short: "TŌKON", colour: "var(--cyan)" },
+  MVC: { id: "MVC", name: "Marvel vs. Capcom Fighting Collection", short: "MvC", colour: "var(--success)" }
+});
+
+const TOURNAMENTS = Object.freeze([
+  { id:"ko-arena-01", name:"480KO Arena: Manchester Monthly", game:"DBFZ", format:"OFFLINE", date:"2026-12-05T12:00:00Z", venue:"Arcade Lab, Manchester", region:"North West England", fee:8, prize:250, baseEntrants:31, capacity:48, status:"OPEN", description:"Monthly FighterZ bracket at Arcade Lab. Casuals from noon, pools from 14:00, Top 8 on stream." },
+  { id:"ko-arena-02", name:"Kombat Night: Salford", game:"MK", format:"OFFLINE", date:"2026-12-09T18:30:00Z", venue:"The Kombat Room, Salford", region:"Greater Manchester", fee:6, prize:120, baseEntrants:18, capacity:32, status:"OPEN", description:"Mortal Kombat 1 weekly with FT2 pools, FT3 finals and a beginner-friendly coaching hour." },
+  { id:"ko-arena-03", name:"Tōkon Tuesday Online", game:"TOKON", format:"ONLINE", date:"2026-12-08T19:00:00Z", venue:"480KO Discord / PS5", region:"Europe", fee:0, prize:75, baseEntrants:44, capacity:64, status:"OPEN", description:"Weekly Marvel Tōkon online ladder. Random stage for game one; loser may choose the next stage." },
+  { id:"ko-arena-04", name:"Crossroads Clash Online", game:"MVC", format:"ONLINE", date:"2026-12-11T19:30:00Z", venue:"FightCade / Discord", region:"Global", fee:3, prize:150, baseEntrants:22, capacity:32, status:"OPEN", description:"Marvel vs. Capcom Fighting Collection double-elimination event with a 3v3 team format." },
+  { id:"ko-arena-05", name:"Northern Powerhouse Major", game:"ALL", format:"OFFLINE", date:"2027-01-17T10:00:00Z", venue:"Manchester Central", region:"North West England", fee:20, prize:1200, baseEntrants:87, capacity:128, status:"OPEN", description:"480KO’s flagship multi-game major: four title brackets, side events, vendor alley and a streamed Top 8 stage." },
+  { id:"ko-arena-06", name:"Dragon Ball Dojo: Online", game:"DBFZ", format:"ONLINE", date:"2026-12-14T18:00:00Z", venue:"PSN / Discord", region:"Europe", fee:2, prize:100, baseEntrants:37, capacity:48, status:"OPEN", description:"3v3 team bracket. Teams may switch members between games; assists remain legal." },
+  { id:"ko-arena-07", name:"Krypt Kings Cup", game:"MK", format:"ONLINE", date:"2026-12-18T19:00:00Z", venue:"PSN / Discord", region:"Europe", fee:4, prize:200, baseEntrants:26, capacity:48, status:"OPEN", description:"Kombat League ruleset with character lock for the set winner and a 99-second round timer." },
+  { id:"ko-arena-08", name:"Arcade Rebirth: Liverpool", game:"MVC", format:"OFFLINE", date:"2026-12-20T13:00:00Z", venue:"Pixel Port, Liverpool", region:"North West England", fee:7, prize:180, baseEntrants:16, capacity:32, status:"OPEN", description:"Classic Marvel vs. Capcom action on cabinet and console. Bring a stick or pad; loaner setups available." },
+  { id:"ko-arena-09", name:"Tōkon Trials: Birmingham", game:"TOKON", format:"OFFLINE", date:"2027-01-10T12:00:00Z", venue:"Midland Fight Club, Birmingham", region:"West Midlands", fee:9, prize:300, baseEntrants:29, capacity:48, status:"OPEN", description:"Marvel Tōkon: Fighting Souls regional with PS5 stations, FT2 bracket play and FT3 finals." },
+  { id:"ko-arena-10", name:"Rising Dragon Online", game:"DBFZ", format:"ONLINE", date:"2026-12-27T17:00:00Z", venue:"PSN / Discord", region:"Global", fee:0, prize:50, baseEntrants:62, capacity:64, status:"CLOSING", description:"End-of-year FighterZ online open. Registration closes when capacity is reached." },
+  { id:"ko-arena-11", name:"Shao Kahn’s Gauntlet", game:"MK", format:"OFFLINE", date:"2027-01-24T12:00:00Z", venue:"The Foundry, Leeds", region:"Yorkshire", fee:10, prize:400, baseEntrants:41, capacity:64, status:"OPEN", description:"Mortal Kombat 1 major with pools, a last-chance qualifier and an invitational Top 8." },
+  { id:"ko-arena-12", name:"Infinity Gauntlet Online", game:"MVC", format:"ONLINE", date:"2027-01-03T19:00:00Z", venue:"FightCade / Discord", region:"Global", fee:5, prize:250, baseEntrants:19, capacity:32, status:"OPEN", description:"Team-based MvC event. Three-player teams, FT2 sets, and FT3 winners, losers and grand finals." },
+  { id:"ko-arena-13", name:"Rookie Rush: Manchester", game:"ALL", format:"OFFLINE", date:"2026-12-13T11:00:00Z", venue:"Arcade Lab, Manchester", region:"North West England", fee:0, prize:50, baseEntrants:12, capacity:40, status:"OPEN", description:"A low-pressure beginner event across all four games, with on-site coaching and rules briefings." },
+  { id:"ko-arena-14", name:"Tōkon Ascension: Online", game:"TOKON", format:"ONLINE", date:"2027-01-08T19:00:00Z", venue:"PS5 / Discord", region:"Global", fee:3, prize:180, baseEntrants:35, capacity:64, status:"OPEN", description:"Global Marvel Tōkon open bracket with double elimination and a 99-second timer." }
+]);
+
+const RULESETS = Object.freeze([
+  { id:"DBFZ", game:"DBFZ", title:"Dragon Ball FighterZ", subtitle:"3v3 hyper-tag battles", format:"Double elimination", setLength:"FT2; FT3 for Top 3", timer:"300 seconds", stages:"Random stage select", bans:"None; teams may switch members between games", platform:"PS5 / PC", notes:"Assist calls, Sparking! and Dragon Rush are legal. Delayed network settings must be reported before the first game." },
+  { id:"MK", game:"MK", title:"Mortal Kombat 1", subtitle:"1v1 kombat + Kameo assists", format:"Double elimination", setLength:"FT2; FT3 for Top 3", timer:"99 seconds", stages:"Random stage; loser chooses thereafter", bans:"No Kameo exploits; tournament variants only", platform:"PS5 / Xbox", notes:"Set winner is character-locked. The loser may change fighter and Kameo between games." },
+  { id:"TOKON", game:"TOKON", title:"Marvel Tōkon: Fighting Souls", subtitle:"4v4 tactical tag battles", format:"Double elimination", setLength:"FT2; FT3 for Top 3", timer:"99 seconds", stages:"Random stage for game one", bans:"No duplicate fighters on one team", platform:"PS5", notes:"The previous-game winner is locked to their team; the loser may adjust their team composition." },
+  { id:"MVC", game:"MVC", title:"Marvel vs. Capcom Fighting Collection", subtitle:"3v3 classic arcade tag", format:"Double elimination", setLength:"FT2; FT3 for finals", timer:"99 seconds", stages:"Random or mutual agreement", bans:"No infinite loops or known game-breaking glitches", platform:"PS4 / PS5 / PC", notes:"Teams lock after the first game unless both players agree to a reset. Winner chooses order for the next game." }
+]);
+
+const BRACKET_PLAYERS = Object.freeze([
+  "RyuNoir", "KazMash", "NeonVegeta", "KryptQueen",
+  "ArcLight", "ZeroShift", "MikaStorm", "IronJade"
+]);
+
+const MATCH_TEMPLATE = Object.freeze([
+  { id:"QF1", round:"Winners Quarterfinal", a:0, b:1, status:"live" },
+  { id:"QF2", round:"Winners Quarterfinal", a:2, b:3, status:"pending" },
+  { id:"QF3", round:"Winners Quarterfinal", a:4, b:5, status:"pending" },
+  { id:"QF4", round:"Winners Quarterfinal", a:6, b:7, status:"pending" },
+  { id:"SF1", round:"Winners Semifinal", a:null, b:null, status:"pending" },
+  { id:"SF2", round:"Winners Semifinal", a:null, b:null, status:"pending" },
+  { id:"WF", round:"Winners Final", a:null, b:null, status:"pending" },
+  { id:"LF1", round:"Losers Round 1", a:null, b:null, status:"pending" },
+  { id:"LF2", round:"Losers Round 2", a:null, b:null, status:"pending" },
+  { id:"LF3", round:"Losers Round 2", a:null, b:null, status:"pending" },
+  { id:"LF", round:"Losers Final", a:null, b:null, status:"pending" },
+  { id:"GF", round:"Grand Final", a:null, b:null, status:"pending" }
+]);
+
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+const formatMoney = new Intl.NumberFormat("en-GB", { style:"currency", currency:"GBP", maximumFractionDigits:0 });
+const formatDate = new Intl.DateTimeFormat("en-GB", { weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
+const formatNumber = new Intl.NumberFormat("en-GB");
+
+class SafeStorage {
+  constructor(key) { this.key = key; }
+  read() {
+    try {
+      const raw = localStorage.getItem(this.key);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch { return {}; }
+  }
+  write(value) {
+    try { localStorage.setItem(this.key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  }
+}
+
+class TournamentModel {
+  #listeners = new Set();
+  #storage = new SafeStorage(STORAGE_KEY);
+  #state;
+
+  constructor() {
+    const saved = this.#storage.read();
+    const systemReducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.#state = {
+      route: this.#normaliseRoute(location.hash),
+      gameFilter: GAMES[saved.gameFilter] ? saved.gameFilter : "ALL",
+      formatFilter: ["ALL","OFFLINE","ONLINE"].includes(saved.formatFilter) ? saved.formatFilter : "ALL",
+      selectedGame: RULESETS.some(r => r.id === saved.selectedGame) ? saved.selectedGame : "DBFZ",
+      soundEnabled: Boolean(saved.soundEnabled),
+      theme: ["dark","light"].includes(saved.theme) ? saved.theme : "dark",
+      motion: ["standard","reduced"].includes(saved.motion) ? saved.motion : (systemReducedMotion ? "reduced" : "standard"),
+      registrations: Array.isArray(saved.registrations) ? saved.registrations : [],
+      favourites: new Set(Array.isArray(saved.favourites) ? saved.favourites : []),
+      bracket: this.#createBracket(saved.bracket),
+      lastAction: "boot"
+    };
+  }
+
+  #createBracket(saved) {
+    const matches = structuredClone(MATCH_TEMPLATE);
+    if (saved && Array.isArray(saved.results)) {
+      for (const result of saved.results) {
+        const match = matches.find(m => m.id === result.id);
+        if (match) Object.assign(match, result);
+      }
+    }
+    return matches;
+  }
+
+  subscribe(listener) {
+    this.#listeners.add(listener);
+    return () => this.#listeners.delete(listener);
+  }
+
+  getTournaments() {
+    return TOURNAMENTS.map(t => {
+      const userRegs = this.#state.registrations.filter(r => r.tournamentId === t.id).length;
+      return { ...t, entrants: t.baseEntrants + userRegs };
+    });
+  }
+
+  getState() {
+    return structuredClone({
+      ...this.#state,
+      favourites: [...this.#state.favourites],
+      tournaments: this.getTournaments()
+    });
+  }
+
+  #emit(action) {
+    this.#state.lastAction = action;
+    const snapshot = this.getState();
+    this.#persist();
+    for (const listener of this.#listeners) listener(snapshot, action);
+  }
+
+  #persist() {
+    this.#storage.write({
+      gameFilter: this.#state.gameFilter,
+      formatFilter: this.#state.formatFilter,
+      selectedGame: this.#state.selectedGame,
+      soundEnabled: this.#state.soundEnabled,
+      theme: this.#state.theme,
+      motion: this.#state.motion,
+      registrations: this.#state.registrations,
+      favourites: [...this.#state.favourites],
+      bracket: { results: this.#state.bracket.filter(m => m.status === "complete" || m.status === "live") }
+    });
+  }
+
+  #normaliseRoute(hash = location.hash) {
+    const route = hash.replace(/^#/, "").split("?")[0] || "home";
+    return ["home","tournaments","rules","bracket","system"].includes(route) ? route : "not-found";
+  }
+
+  navigate(hash) {
+    const route = this.#normaliseRoute(hash);
+    if (location.hash !== `#${route}`) location.hash = route;
+    if (this.#state.route !== route) {
+      this.#state.route = route;
+      this.#emit(`navigate:${route}`);
+    }
+  }
+
+  setFilters({ gameFilter, formatFilter } = {}) {
+    let changed = false;
+    if (gameFilter && GAMES[gameFilter] && gameFilter !== this.#state.gameFilter) {
+      this.#state.gameFilter = gameFilter; changed = true;
+    }
+    if (formatFilter && ["ALL","OFFLINE","ONLINE"].includes(formatFilter) && formatFilter !== this.#state.formatFilter) {
+      this.#state.formatFilter = formatFilter; changed = true;
+    }
+    if (changed) this.#emit("filters:change");
+  }
+
+  selectGame(gameId) {
+    if (!RULESETS.some(r => r.id === gameId)) return;
+    this.#state.selectedGame = gameId;
+    this.#emit("game:select");
+  }
+
+  toggleFavourite(id) {
+    if (!TOURNAMENTS.some(t => t.id === id)) return;
+    this.#state.favourites.has(id) ? this.#state.favourites.delete(id) : this.#state.favourites.add(id);
+    this.#emit("favourite:toggle");
+  }
+
+  register(registration) {
+    const tournament = this.getTournaments().find(t => t.id === registration.tournamentId);
+    if (!tournament) return { ok:false, error:"Tournament not found." };
+    if (tournament.entrants >= tournament.capacity) return { ok:false, error:"This bracket is full." };
+    if (this.#state.registrations.some(r => r.tournamentId === tournament.id && r.tag.toLowerCase() === registration.tag.toLowerCase())) {
+      return { ok:false, error:"That gamer tag is already registered for this event." };
+    }
+    this.#state.registrations.push({
+      id: `reg-${Date.now()}`,
+      ...registration,
+      registeredAt: new Date().toISOString()
+    });
+    this.#emit("registration:create");
+    return { ok:true, tournament };
+  }
+
+  cancelRegistration(regId) {
+    const before = this.#state.registrations.length;
+    this.#state.registrations = this.#state.registrations.filter(r => r.id !== regId);
+    if (this.#state.registrations.length !== before) this.#emit("registration:cancel");
+  }
+
+  resetRegistrations() {
+    this.#state.registrations = [];
+    this.#emit("registrations:reset");
+  }
+
+  playNextMatch() {
+    const matches = this.#state.bracket;
+    const pending = matches.find(m => m.status !== "complete" && m.a !== null && m.b !== null);
+    if (!pending) return null;
+    const winnerIsA = Math.random() < .5;
+    const winnerIndex = winnerIsA ? pending.a : pending.b;
+    const loserIndex = winnerIsA ? pending.b : pending.a;
+    pending.status = "complete";
+    pending.winner = winnerIndex;
+    pending.loser = loserIndex;
+
+    const advance = (matchId, slot, playerIndex) => {
+      const target = matches.find(m => m.id === matchId);
+      if (target) target[slot] = playerIndex;
+    };
+
+    if (pending.id === "QF1") { advance("SF1","a",winnerIndex); advance("LF1","a",loserIndex); }
+    if (pending.id === "QF2") { advance("SF1","b",winnerIndex); advance("LF1","b",loserIndex); }
+    if (pending.id === "QF3") { advance("SF2","a",winnerIndex); advance("LF2","a",loserIndex); }
+    if (pending.id === "QF4") { advance("SF2","b",winnerIndex); advance("LF3","a",loserIndex); }
+    if (pending.id === "SF1") { advance("WF","a",winnerIndex); advance("LF2","b",loserIndex); }
+    if (pending.id === "SF2") { advance("WF","b",winnerIndex); advance("LF3","b",loserIndex); }
+    if (pending.id === "WF")  { advance("GF","a",winnerIndex); advance("LF","b",loserIndex); }
+    if (pending.id === "LF1") { advance("LF2","a",winnerIndex); }
+    if (pending.id === "LF2") { advance("LF","a",winnerIndex); }
+    if (pending.id === "LF3") { advance("LF","a",winnerIndex); }
+    if (pending.id === "LF")  { advance("GF","b",winnerIndex); }
+
+    const next = matches.find(m => m.status !== "complete" && m.a !== null && m.b !== null);
+    if (next) next.status = "live";
+    this.#emit("bracket:advance");
+    return { completed:pending, next, champion: pending.id === "GF" ? BRACKET_PLAYERS[winnerIndex] : null };
+  }
+
+  resetBracket() {
+    this.#state.bracket = this.#createBracket();
+    this.#emit("bracket:reset");
+  }
+
+  toggleSound(enabled) {
+    this.#state.soundEnabled = Boolean(enabled);
+    this.#emit("sound:toggle");
+  }
+
+  setTheme(theme) {
+    if (!["dark","light"].includes(theme) || theme === this.#state.theme) return;
+    this.#state.theme = theme;
+    this.#emit("theme:change");
+  }
+
+  toggleMotion() {
+    this.#state.motion = this.#state.motion === "reduced" ? "standard" : "reduced";
+    this.#emit("motion:toggle");
+  }
+}
+
+/* DRY BaseView containing all reusable UI primitives */
+class BaseView {
+  constructor(model) { this.model = model; }
+
+  element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  renderBadge(text, tone = "") {
+    return this.element("span", `badge${tone ? ` badge--${tone}` : ""}`, text);
+  }
+
+  renderHealthBar(value, max, label, tone = "") {
+    const wrap = this.element("div", `healthbar${tone ? ` ${tone}` : ""}`);
+    const bar = this.element("i");
+    bar.style.setProperty("--value", clamp(Math.round((value / max) * 100), 0, 100));
+    wrap.append(bar);
+    const labels = this.element("div", "healthbar-label");
+    labels.append(this.element("span", "", label), this.element("span", "", `${value}/${max} entrants`));
+    const outer = this.element("div", "stack");
+    outer.append(labels, wrap);
+    return outer;
+  }
+
+  renderGameIcon(gameId) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 64 64");
+    svg.setAttribute("class", "game-icon");
+    svg.setAttribute("aria-hidden", "true");
+    const paths = {
+      DBFZ: '<circle cx="32" cy="32" r="20" fill="none" stroke="#ffcc00" stroke-width="5"/><circle cx="32" cy="32" r="5" fill="#ff003c"/>',
+      MK: '<path d="M12 18h40v28H12z" fill="none" stroke="#ff003c" stroke-width="5"/><path d="M22 18v28M42 18v28M12 32h40" stroke="#ff003c" stroke-width="3.5"/>',
+      TOKON: '<path d="M10 46 32 14l22 32z" fill="none" stroke="#00f0ff" stroke-width="5"/><path d="M20 46h24" stroke="#00f0ff" stroke-width="4"/>',
+      MVC: '<path d="M8 22h20v20H8zM36 22h20v20H36z" fill="none" stroke="#22c55e" stroke-width="5"/><path d="M28 32h8" stroke="#22c55e" stroke-width="5"/>'
+    };
+    svg.innerHTML = paths[gameId] || paths.TOKON;
+    return svg;
+  }
+
+  renderCard({ title, eyebrow, badges = [], body, actions = [] }) {
+    const card = this.element("article", "panel tournament-card");
+    const top = this.element("div", "stack");
+    const head = this.element("div", "stack");
+    if (eyebrow) head.append(this.element("p", "eyebrow", eyebrow));
+    head.append(this.element("h3", "", title));
+    top.append(head);
+    if (badges.length) {
+      const row = this.element("div", "row");
+      badges.forEach(badge => row.append(badge));
+      top.append(row);
+    }
+    if (body) top.append(body);
+    card.append(top);
+    if (actions.length) {
+      const actionRow = this.element("div", "row");
+      actions.forEach(action => actionRow.append(action));
+      card.append(actionRow);
+    }
+    return card;
+  }
+
+  renderTournamentCard(tournament, state) {
+    const game = GAMES[tournament.game] ?? GAMES.ALL;
+    const isFull = tournament.entrants >= tournament.capacity;
+    const isRegistered = state.registrations.some(r => r.tournamentId === tournament.id);
+    const body = this.element("div", "stack");
+    body.append(this.element("p", "small muted", tournament.description));
+
+    const meta = this.element("dl", "meta-grid");
+    [
+      ["Date", formatDate.format(new Date(tournament.date))],
+      ["Venue", tournament.venue],
+      ["Entry", tournament.fee ? formatMoney.format(tournament.fee) : "Free"],
+      ["Prize Pool", formatMoney.format(tournament.prize)]
+    ].forEach(([label, value]) => {
+      meta.append(this.element("dt", "", label), this.element("dd", "", value));
+    });
+
+    body.append(meta, this.renderHealthBar(tournament.entrants, tournament.capacity, "Bracket capacity", isFull ? "" : "healthbar--cyan"));
+
+    const badges = [
+      this.renderBadge(game.short, "cyan"),
+      this.renderBadge(tournament.format === "OFFLINE" ? "Face-to-face" : "Online", tournament.format === "OFFLINE" ? "gold" : "green"),
+      this.renderBadge(isFull ? "Full" : tournament.status, isFull ? "red" : "green")
+    ];
+    if (isRegistered) badges.push(this.renderBadge("Entered", "cyan"));
+
+    const join = this.element("button", "btn btn--primary btn--small", isFull ? "Bracket full" : isRegistered ? "Add player" : "Join bracket");
+    join.type = "button";
+    join.dataset.join = tournament.id;
+    join.disabled = isFull;
+
+    const isFav = state.favourites.includes(tournament.id);
+    const favourite = this.element("button", "btn btn--small btn--ghost", isFav ? "★ Saved" : "☆ Save");
+    favourite.type = "button";
+    favourite.dataset.favourite = tournament.id;
+    favourite.setAttribute("aria-pressed", String(isFav));
+
+    return this.renderCard({
+      title: tournament.name,
+      eyebrow: `${game.name} · ${tournament.region}`,
+      badges,
+      body,
+      actions: [join, favourite]
+    });
+  }
+}
+
+class HomeView extends BaseView {
+  render(state) {
+    const root = this.element("section", "view-enter stack-lg");
+    root.append(this.#renderHero(state), this.#renderGameSelect(state), this.#renderFeatured(state));
+    return root;
+  }
+
+  #renderHero(state) {
+    const hero = this.element("section", "panel panel--slant hero");
+    const grid = this.element("div", "hero-grid");
+    const copy = this.element("div", "stack");
+    copy.append(this.element("p", "eyebrow", "Insert coin · challenger approaching"));
+
+    const h1 = this.element("h1", "");
+    h1.innerHTML = 'Enter the 480<span>KO</span> arena';
+    copy.append(h1);
+
+    copy.append(this.element("p", "", "Competitive face-to-face locals and online brackets across Dragon Ball, Mortal Kombat, Marvel Tōkon and Marvel vs. Capcom. Pick your title, claim a seed, and fight through Top 8."));
+
+    const buttons = this.element("div", "row");
+    const browse = this.element("a", "btn btn--primary", "Browse tournaments");
+    browse.href = "#tournaments";
+    const bracket = this.element("a", "btn", "Live Top 8");
+    bracket.href = "#bracket";
+    buttons.append(browse, bracket);
+    copy.append(buttons);
+
+    const stats = this.element("div", "stat-strip");
+    const openEvents = state.tournaments.filter(t => t.entrants < t.capacity).length;
+    const totalEntrants = state.tournaments.reduce((sum, t) => sum + t.entrants, 0);
+    const prizePool = state.tournaments.reduce((sum, t) => sum + t.prize, 0);
+    [
+      ["Open brackets", `${formatNumber.format(openEvents)} events`],
+      ["Active fighters", formatNumber.format(totalEntrants)],
+      ["Total prize pool", formatMoney.format(prizePool)]
+    ].forEach(([label, value]) => {
+      const stat = this.element("div", "stat");
+      stat.append(this.element("span", "small muted", label), this.element("b", "", value));
+      stats.append(stat);
+    });
+    copy.append(stats);
+
+    const splash = this.element("div", "vs-splash");
+    splash.setAttribute("role", "img");
+    splash.setAttribute("aria-label", "Versus screen: Offline Locals versus Online Brackets");
+
+    const p1 = this.element("div", "vs-corner");
+    p1.append(this.element("span", "muted", "1P // OFFLINE"), this.element("b", "", "MANCHESTER & UK"));
+
+    const p2 = this.element("div", "vs-corner vs-corner--p2");
+    p2.append(this.element("span", "muted", "2P // ONLINE"), this.element("b", "", "EU & GLOBAL"));
+
+    splash.append(p1, this.element("strong", "", "VS"), p2);
+    grid.append(copy, splash);
+    hero.append(grid);
+    return hero;
+  }
+
+  #renderGameSelect(state) {
+    const section = this.element("section", "stack");
+    const head = this.element("div", "section-head");
+    const title = this.element("h2", "section-title");
+    title.innerHTML = 'Select your <em>game</em>';
+    head.append(title, this.element("span", "small muted", "Click a title to filter brackets"));
+    section.append(head);
+
+    const grid = this.element("div", "game-select");
+    Object.values(GAMES).filter(g => g.id !== "ALL").forEach(game => {
+      const rules = RULESETS.find(r => r.game === game.id);
+      const count = state.tournaments.filter(t => t.game === game.id || t.game === "ALL").length;
+      const card = this.element("button", "panel game-card");
+      card.type = "button";
+      card.dataset.gameJump = game.id;
+      card.setAttribute("aria-selected", String(state.selectedGame === game.id));
+      card.append(this.renderGameIcon(game.id), this.element("h3", "", game.name));
+      card.append(this.element("p", "small muted", rules.subtitle));
+      const row = this.element("div", "row");
+      row.append(this.renderBadge(`${count} events`, "cyan"), this.renderBadge(rules.setLength, "gold"));
+      card.append(row);
+      grid.append(card);
+    });
+    section.append(grid);
+    return section;
+  }
+
+  #renderFeatured(state) {
+    const section = this.element("section", "stack");
+    const head = this.element("div", "section-head");
+    const title = this.element("h2", "section-title");
+    title.innerHTML = 'Featured <em>majors</em>';
+    head.append(title);
+    const link = this.element("a", "btn btn--small", "All events");
+    link.href = "#tournaments";
+    head.append(link);
+    section.append(head);
+
+    const grid = this.element("div", "card-grid");
+    const featured = state.tournaments
+      .filter(t => t.prize >= 250)
+      .sort((a,b) => new Date(a.date) - new Date(b.date))
+      .slice(0, 3);
+    featured.forEach(t => grid.append(this.renderTournamentCard(t, state)));
+    section.append(grid);
+    return section;
+  }
+}
+
+class TournamentsView extends BaseView {
+  render(state) {
+    const root = this.element("section", "view-enter stack-lg");
+    const title = this.element("h2", "section-title");
+    title.innerHTML = 'Tournament <em>grid</em>';
+    root.append(title, this.#filters(state), this.#results(state));
+    return root;
+  }
+
+  #filters(state) {
+    const panel = this.element("section", "panel panel--slant stack");
+    panel.append(this.element("p", "eyebrow", "Select battle parameters"));
+
+    const gameRow = this.element("div", "filterbar");
+    Object.values(GAMES).forEach(game => {
+      const chip = this.element("button", "chip", game.short);
+      chip.type = "button";
+      chip.dataset.gameFilter = game.id;
+      chip.setAttribute("aria-pressed", String(state.gameFilter === game.id));
+      gameRow.append(chip);
+    });
+
+    const formatRow = this.element("div", "filterbar");
+    [["ALL","All formats"],["OFFLINE","Face-to-face"],["ONLINE","Online"]].forEach(([id, label]) => {
+      const chip = this.element("button", "chip", label);
+      chip.type = "button";
+      chip.dataset.formatFilter = id;
+      chip.setAttribute("aria-pressed", String(state.formatFilter === id));
+      formatRow.append(chip);
+    });
+
+    panel.append(this.element("h3", "small mono muted", "Title"), gameRow, this.element("h3", "small mono muted", "Format"), formatRow);
+    return panel;
+  }
+
+  #results(state) {
+    const filtered = state.tournaments
+      .filter(t => state.gameFilter === "ALL" || t.game === state.gameFilter || t.game === "ALL")
+      .filter(t => state.formatFilter === "ALL" || t.format === state.formatFilter)
+      .sort((a,b) => new Date(a.date) - new Date(b.date));
+
+    const section = this.element("section", "stack");
+    const status = this.element("p", "small mono muted", `${filtered.length} event${filtered.length === 1 ? "" : "s"} match your filters.`);
+    status.setAttribute("role", "status");
+    section.append(status);
+
+    if (!filtered.length) {
+      section.append(this.element("div", "empty", "No brackets match this combination. Try All Games or All Formats."));
+      return section;
+    }
+
+    const grid = this.element("div", "card-grid");
+    filtered.forEach(t => grid.append(this.renderTournamentCard(t, state)));
+    section.append(grid);
+    return section;
+  }
+}
+
+class RulesView extends BaseView {
+  render(state) {
+    const root = this.element("section", "view-enter stack-lg");
+    const title = this.element("h2", "section-title");
+    title.innerHTML = 'Ruleset <em>select</em>';
+    root.append(title);
+    const layout = this.element("div", "rules-layout");
+    layout.append(this.#roster(state), this.#detail(state));
+    root.append(layout);
+    return root;
+  }
+
+  #roster(state) {
+    const panel = this.element("section", "panel panel--slant stack");
+    panel.append(this.element("p", "eyebrow", "Character select"), this.element("h3", "", "Choose a title"));
+    const grid = this.element("div", "stack");
+    RULESETS.forEach(rules => {
+      const card = this.element("button", "panel game-card");
+      card.type = "button";
+      card.dataset.rulesGame = rules.game;
+      card.setAttribute("aria-selected", String(state.selectedGame === rules.game));
+      const rowHead = this.element("div", "row");
+      rowHead.append(this.renderGameIcon(rules.game), this.element("h3", "", GAMES[rules.game].short));
+      card.append(rowHead, this.element("p", "small muted", GAMES[rules.game].name));
+      grid.append(card);
+    });
+    panel.append(grid);
+    return panel;
+  }
+
+  #detail(state) {
+    const rules = RULESETS.find(r => r.game === state.selectedGame) ?? RULESETS[0];
+    const panel = this.element("article", "panel panel--accent rules-detail stack");
+    panel.append(this.element("p", "eyebrow", "Official tournament ruleset"));
+    panel.append(this.element("h3", "", rules.title));
+    panel.append(this.element("p", "small muted", rules.subtitle));
+
+    const dl = this.element("dl", "");
+    [
+      ["Bracket", rules.format],
+      ["Set length", rules.setLength],
+      ["Round timer", rules.timer],
+      ["Stage selection", rules.stages],
+      ["Restrictions", rules.bans],
+      ["Platform", rules.platform]
+    ].forEach(([label, value]) => {
+      dl.append(this.element("dt", "", label), this.element("dd", "", value));
+    });
+
+    const cta = this.element("button", "btn btn--primary btn--small", `Find ${GAMES[rules.game].short} events`);
+    cta.type = "button";
+    cta.dataset.gameJump = rules.game;
+
+    panel.append(dl, this.element("p", "", rules.notes), cta);
+    return panel;
+  }
+}
+
+class BracketView extends BaseView {
+  render(state) {
+    const root = this.element("section", "view-enter stack-lg");
+    const title = this.element("h2", "section-title");
+    title.innerHTML = 'Top 8 <em>bracket</em>';
+    root.append(title);
+    const layout = this.element("div", "bracket-layout");
+    layout.append(this.#bracket(state), this.#controls(state));
+    root.append(layout);
+    return root;
+  }
+
+  #bracket(state) {
+    const panel = this.element("section", "panel panel--slant stack");
+    panel.append(this.element("p", "eyebrow", "Double elimination · live simulation"));
+    const columns = this.element("div", "bracket-columns");
+    const groups = [
+      ["Winners bracket", ["QF1","QF2","QF3","QF4","SF1","SF2","WF"]],
+      ["Losers bracket", ["LF1","LF2","LF3","LF"]],
+      ["Grand final", ["GF"]]
+    ];
+    groups.forEach(([title, ids]) => {
+      const column = this.element("div", "bracket-round");
+      column.append(this.element("h3", "", title));
+      ids.forEach(id => column.append(this.#match(state.bracket.find(m => m.id === id))));
+      columns.append(column);
+    });
+    panel.append(columns);
+    return panel;
+  }
+
+  #match(match) {
+    const node = this.element("article", "match");
+    node.dataset.status = match.status || "pending";
+    node.append(this.element("p", "small muted", `${match.id} · ${match.round}`));
+    [match.a, match.b].forEach((playerIndex, index) => {
+      const row = this.element("div", "match-player");
+      const name = playerIndex === null ? "Awaiting fighter" : BRACKET_PLAYERS[playerIndex];
+      row.append(this.element("span", "", name));
+      const isWinner = match.status === "complete" && match.winner === playerIndex;
+      const isLoser = match.status === "complete" && match.loser === playerIndex;
+      if (isWinner) row.dataset.winner = "true";
+      if (isLoser) row.dataset.loser = "true";
+      row.append(this.element("span", "", isWinner ? "WIN" : isLoser ? "OUT" : match.status === "live" ? "LIVE" : index === 0 ? "P1" : "P2"));
+      node.append(row);
+    });
+    return node;
+  }
+
+  #controls(state) {
+    const panel = this.element("aside", "panel stack");
+    panel.append(this.element("p", "eyebrow", "Bracket control"));
+    panel.append(this.element("h3", "", "Run the Top 8"));
+    panel.append(this.element("p", "small muted", "Simulate one set at a time. Winners advance; losers drop to the lower bracket."));
+
+    const remaining = state.bracket.filter(m => m.status !== "complete").length;
+    const play = this.element("button", "btn btn--primary", remaining ? "Play next set" : "Tournament complete");
+    play.type = "button";
+    play.dataset.action = "play-match";
+    play.disabled = remaining === 0;
+
+    const reset = this.element("button", "btn btn--danger btn--small", "Reset bracket");
+    reset.type = "button";
+    reset.dataset.action = "reset-bracket";
+
+    panel.append(this.element("p", "mono small", `${remaining} set${remaining === 1 ? "" : "s"} remaining`), play, reset);
+
+    const gf = state.bracket.find(m => m.id === "GF");
+    if (gf?.status === "complete") {
+      const result = this.element("div", "panel panel--accent ko-flash stack");
+      result.append(
+        this.element("p", "eyebrow", "K.O.!"),
+        this.element("h3", "", `${BRACKET_PLAYERS[gf.winner]} wins the crown`)
+      );
+      panel.append(result);
+    }
+    return panel;
+  }
+}
+
+class SystemView extends BaseView {
+  render(state) {
+    const root = this.element("section", "view-enter stack-lg");
+    const title = this.element("h2", "section-title");
+    title.innerHTML = 'Fight card <em>& system</em>';
+    root.append(title, this.#fightCard(state));
+
+    const grid = this.element("div", "card-grid");
+
+    const theme = this.element("section", "panel stack");
+    theme.append(this.element("p", "eyebrow", "Appearance"), this.element("h3", "", "Theme & motion"));
+    const themeRow = this.element("div", "filterbar");
+    [["dark","Dark Arcade"],["light","Light Arena"]].forEach(([value, label]) => {
+      const chip = this.element("button", "chip", label);
+      chip.type = "button";
+      chip.dataset.theme = value;
+      chip.setAttribute("aria-pressed", String(state.theme === value));
+      themeRow.append(chip);
+    });
+    const motion = this.element("button", "chip", state.motion === "reduced" ? "Motion: Reduced" : "Motion: Standard");
+    motion.type = "button";
+    motion.dataset.action = "toggle-motion";
+    motion.setAttribute("aria-pressed", String(state.motion === "reduced"));
+    theme.append(this.element("p", "small muted", "Preferences persist automatically in local storage."), themeRow, motion);
+    grid.append(theme);
+
+    const data = this.element("section", "panel stack");
+    data.append(this.element("p", "eyebrow", "Local storage"), this.element("h3", "", "Archive controls"));
+    data.append(this.element("p", "small muted", `${state.registrations.length} active bracket entr${state.registrations.length === 1 ? "y" : "ies"} stored.`));
+    const actions = this.element("div", "row");
+    const exportBtn = this.element("button", "btn btn--small", "Export JSON");
+    exportBtn.type = "button";
+    exportBtn.dataset.action = "export-data";
+    const clearBtn = this.element("button", "btn btn--small btn--danger", "Clear all entries");
+    clearBtn.type = "button";
+    clearBtn.dataset.action = "clear-data";
+    clearBtn.disabled = state.registrations.length === 0;
+    actions.append(exportBtn, clearBtn);
+    data.append(actions);
+    grid.append(data);
+
+    root.append(grid);
+    return root;
+  }
+
+  #fightCard(state) {
+    const panel = this.element("section", "panel panel--accent stack");
+    panel.append(this.element("p", "eyebrow", "Player profile"), this.element("h3", "", "Registered brackets"));
+
+    if (!state.registrations.length) {
+      const empty = this.element("div", "empty stack");
+      empty.append(this.element("p", "", "No active tournament entries yet."));
+      const cta = this.element("a", "btn btn--primary btn--small", "Enter a bracket");
+      cta.href = "#tournaments";
+      empty.append(cta);
+      panel.append(empty);
+      return panel;
+    }
+
+    const list = this.element("div", "card-grid");
+    state.registrations.forEach(reg => {
+      const event = state.tournaments.find(t => t.id === reg.tournamentId);
+      const card = this.element("article", "panel stack");
+      card.append(
+        this.renderBadge(reg.tag, "cyan"),
+        this.element("h4", "", event ? event.name : reg.tournamentId),
+        this.element("p", "small mono muted", `${reg.console} · ${reg.contact}`)
+      );
+      const cancel = this.element("button", "btn btn--small btn--danger", "Withdraw");
+      cancel.type = "button";
+      cancel.dataset.cancelReg = reg.id;
+      card.append(cancel);
+      list.append(card);
+    });
+    panel.append(list);
+    return panel;
+  }
+}
+
+class NotFoundView extends BaseView {
+  render() {
+    const root = this.element("section", "view-enter stack center");
+    root.append(this.element("p", "eyebrow", "Round not found"));
+    const title = this.element("h2", "section-title");
+    title.innerHTML = '404 — <em>ring out</em>';
+    root.append(title, this.element("p", "", "That route is not on the 480KO fight card."));
+    const home = this.element("a", "btn btn--primary", "Return to arena");
+    home.href = "#home";
+    root.append(home);
+    return root;
+  }
+}
+
+class AppController {
+  constructor() {
+    this.model = new TournamentModel();
+    this.views = new Map([
+      ["home", new HomeView(this.model)],
+      ["tournaments", new TournamentsView(this.model)],
+      ["rules", new RulesView(this.model)],
+      ["bracket", new BracketView(this.model)],
+      ["system", new SystemView(this.model)],
+      ["not-found", new NotFoundView(this.model)]
+    ]);
+    this.viewRoot = document.getElementById("view-root");
+    this.dialog = document.getElementById("registration-dialog");
+    this.pendingTournamentId = null;
+    this.audio = null;
+  }
+
+  start() {
+    this.model.subscribe((state, action) => this.render(state, action));
+    window.addEventListener("hashchange", () => this.model.navigate(location.hash));
+    document.addEventListener("click", event => this.#handleClick(event));
+    document.getElementById("registration-form").addEventListener("submit", event => this.#submitRegistration(event));
+    document.querySelectorAll("[data-close-dialog]").forEach(btn => btn.addEventListener("click", () => this.dialog.close()));
+    this.#initSound();
+    this.#renderCapabilities();
+    this.model.navigate(location.hash || "#home");
+    this.render(this.model.getState(), "boot");
+  }
+
+  #handleClick(event) {
+    const target = event.target.closest("[data-game-jump],[data-game-filter],[data-format-filter],[data-rules-game],[data-join],[data-favourite],[data-cancel-reg],[data-action],[data-theme]");
+    if (!target) return;
+
+    if (target.dataset.gameJump) {
+      const game = target.dataset.gameJump;
+      this.model.selectGame(game);
+      this.model.setFilters({ gameFilter: game });
+      this.model.navigate("#tournaments");
+      this.#playSound("select");
+      return;
+    }
+    if (target.dataset.gameFilter) {
+      this.model.setFilters({ gameFilter: target.dataset.gameFilter });
+      this.#playSound("blip");
+      return;
+    }
+    if (target.dataset.formatFilter) {
+      this.model.setFilters({ formatFilter: target.dataset.formatFilter });
+      this.#playSound("blip");
+      return;
+    }
+    if (target.dataset.rulesGame) {
+      this.model.selectGame(target.dataset.rulesGame);
+      this.#playSound("blip");
+      return;
+    }
+    if (target.dataset.join) {
+      this.#openRegistration(target.dataset.join);
+      return;
+    }
+    if (target.dataset.favourite) {
+      this.model.toggleFavourite(target.dataset.favourite);
+      this.#playSound("blip");
+      return;
+    }
+    if (target.dataset.cancelReg) {
+      this.model.cancelRegistration(target.dataset.cancelReg);
+      this.#toast("Withdrawn from bracket.", "success");
+      return;
+    }
+    if (target.dataset.action === "play-match") {
+      const result = this.model.playNextMatch();
+      if (!result) return;
+      if (result.champion) {
+        this.#toast(`K.O.! ${result.champion} wins the Grand Final!`, "success");
+        this.#playSound("ko");
+      } else {
+        this.#toast(`${BRACKET_PLAYERS[result.completed.winner]} advances (${result.completed.id}).`, "success");
+        this.#playSound("select");
+      }
+      return;
+    }
+    if (target.dataset.action === "reset-bracket") {
+      this.model.resetBracket();
+      this.#toast("Bracket reset. Quarterfinals are live.", "success");
+      return;
+    }
+    if (target.dataset.action === "export-data") {
+      this.#exportData();
+      return;
+    }
+    if (target.dataset.action === "clear-data") {
+      this.model.resetRegistrations();
+      this.#toast("All local registrations cleared.", "success");
+      return;
+    }
+    if (target.dataset.action === "toggle-motion") {
+      this.model.toggleMotion();
+      return;
+    }
+    if (target.dataset.theme) {
+      this.model.setTheme(target.dataset.theme);
+      return;
+    }
+  }
+
+  #openRegistration(id) {
+    const tournament = this.model.getTournaments().find(t => t.id === id);
+    if (!tournament || tournament.entrants >= tournament.capacity) return;
+    this.pendingTournamentId = id;
+    document.getElementById("registration-event").textContent = `${tournament.name} — ${formatDate.format(new Date(tournament.date))}`;
+    document.getElementById("tag-error").textContent = "";
+    document.getElementById("contact-error").textContent = "";
+    document.getElementById("rules-error").textContent = "";
+
+    const lastTag = this.model.getState().registrations.at(-1)?.tag;
+    if (lastTag && !document.getElementById("gamer-tag").value) {
+      document.getElementById("gamer-tag").value = lastTag;
+    }
+
+    this.dialog.showModal();
+    document.getElementById("gamer-tag").focus();
+  }
+
+  #submitRegistration(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const tag = form.tag.value.trim();
+    const contact = form.contact.value.trim();
+    const accepted = form["rules-accepted"].checked;
+    let valid = true;
+
+    const setFieldError = (inputId, errorId, message) => {
+      const input = document.getElementById(inputId);
+      const error = document.getElementById(errorId);
+      error.textContent = message;
+      input.setAttribute("aria-invalid", message ? "true" : "false");
+    };
+
+    if (tag.length < 2) { setFieldError("gamer-tag","tag-error","Enter a gamer tag with at least 2 characters."); valid = false; }
+    else setFieldError("gamer-tag","tag-error","");
+
+    if (contact.length < 3) { setFieldError("contact-handle","contact-error","Enter a Discord, email or PSN handle."); valid = false; }
+    else setFieldError("contact-handle","contact-error","");
+
+    if (!accepted) { document.getElementById("rules-error").textContent = "Accept the ruleset to register."; valid = false; }
+    else document.getElementById("rules-error").textContent = "";
+
+    if (!valid) return;
+
+    const result = this.model.register({
+      tournamentId: this.pendingTournamentId,
+      tag,
+      contact,
+      console: form.console.value
+    });
+
+    if (!result.ok) {
+      this.#toast(result.error, "error");
+      return;
+    }
+
+    this.dialog.close();
+    form.reset();
+    this.#toast(`CHALLENGER APPROACHING: ${tag} entered ${result.tournament.name}!`, "success");
+    this.#playSound("ko");
+  }
+
+  #exportData() {
+    const state = this.model.getState();
+    const payload = {
+      app: "480KO",
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      registrations: state.registrations,
+      favourites: state.favourites,
+      bracket: state.bracket
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "480ko-fight-card.json";
+    link.click();
+    URL.revokeObjectURL(url);
+    this.#toast("Fight card exported as JSON.", "success");
+  }
+
+  #initSound() {
+    const button = document.getElementById("sound-toggle");
+    button.addEventListener("click", () => {
+      const enabled = button.getAttribute("aria-pressed") !== "true";
+      this.model.toggleSound(enabled);
+      if (enabled) this.#playSound("select");
+    });
+  }
+
+  #playSound(type = "blip") {
+    if (!this.model.getState().soundEnabled) return;
+    try {
+      this.audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = this.audio;
+      if (ctx.state === "suspended") ctx.resume();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      if (type === "ko") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.16);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === "select") {
+        osc.type = "square";
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.setValueAtTime(640, now + 0.06);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+    } catch {}
+  }
+
+  #toast(message, tone = "success") {
+    const region = document.getElementById("toast-region");
+    const toast = document.createElement("output");
+    toast.className = "toast";
+    toast.dataset.tone = tone;
+    toast.textContent = message;
+    region.replaceChildren(toast);
+    setTimeout(() => toast.remove(), 4200);
+  }
+
+  #renderCapabilities() {
+    const checks = [
+      ["View Transitions API", Boolean(document.startViewTransition), "Animated route transitions."],
+      ["Scroll-driven animations", CSS.supports("animation-timeline","scroll()"), "Scroll-linked top combo bar."],
+      ["Container queries", CSS.supports("container-type","inline-size"), "Card-level responsive layouts."],
+      ["@scope", CSS.supports("selector(@scope)","@scope"), "Scoped ruleset styling."],
+      ["Anchor positioning", CSS.supports("anchor-name","--x"), "Anchored platform popover."],
+      ["Popover API", Boolean(HTMLElement.prototype.hasOwnProperty?.("popover")), "Native light-dismiss panel."],
+      ["Dialog element", Boolean(window.HTMLDialogElement), "Accessible modal bracket registration."],
+      ["Web Audio API", Boolean(window.AudioContext || window.webkitAudioContext), "Synthesized arcade SFX."],
+      ["localStorage", this.#storageAvailable(), "Client-side fight card persistence."]
+    ];
+    const list = document.getElementById("capability-list");
+    checks.forEach(([label, supported, explanation]) => {
+      const row = document.createElement("div");
+      row.className = "capability";
+      const title = document.createElement("strong");
+      title.textContent = label;
+      const status = document.createElement("span");
+      status.textContent = `${supported ? "Active" : "Fallback"} — ${explanation}`;
+      row.append(title, status);
+      list.append(row);
+    });
+  }
+
+  #storageAvailable() {
+    try { localStorage.setItem("__480ko_test","1"); localStorage.removeItem("__480ko_test"); return true; }
+    catch { return false; }
+  }
+
+  #syncChrome(state) {
+    document.documentElement.dataset.theme = state.theme;
+    document.documentElement.dataset.motion = state.motion;
+
+    const soundBtn = document.getElementById("sound-toggle");
+    soundBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+    soundBtn.textContent = `SFX: ${state.soundEnabled ? "On" : "Off"}`;
+
+    const regCount = state.registrations.length;
+    const pill = document.getElementById("nav-reg-count");
+    pill.hidden = regCount === 0;
+    pill.textContent = String(regCount);
+
+    // Update Arcade Super Meter HUD
+    const completedSets = state.bracket.filter(m => m.status === "complete").length;
+    const meterPoints = clamp(15 + (regCount * 22) + (state.favourites.length * 8) + (completedSets * 6), 15, 100);
+    const level = meterPoints >= 100 ? "MAX" : `LVL ${Math.min(3, Math.floor(meterPoints / 34) + 1)}`;
+    document.getElementById("hud-tag").textContent = (state.registrations.at(-1)?.tag || "GUEST_CHALLENGER").toUpperCase();
+    document.getElementById("hud-meter").style.setProperty("--meter", `${meterPoints}%`);
+    document.getElementById("hud-level").textContent = level;
+    document.getElementById("hud-status").textContent = regCount
+      ? `${regCount} BRACKET${regCount === 1 ? "" : "S"} ENTERED`
+      : "READY FOR NEXT BATTLE";
+  }
+
+  render(state, action) {
+    this.#syncChrome(state);
+    const view = this.views.get(state.route) ?? this.views.get("not-found");
+    const update = () => {
+      this.viewRoot.replaceChildren(view.render(state));
+      document.title = `${{home:"Arena",tournaments:"Tournaments",rules:"Rulesets",bracket:"Top 8",system:"Fight Card","not-found":"Not found"}[state.route] ?? "480KO"} — 480KO`;
+      document.querySelectorAll(".nav-link").forEach(link => {
+        const route = link.getAttribute("href").slice(1);
+        if (route === state.route) link.setAttribute("aria-current","page");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    if (document.startViewTransition && action?.startsWith("navigate:") && state.motion === "standard") {
+      document.startViewTransition(update);
+    } else {
+      update();
+    }
+  }
+}
+
+const app = new AppController();
+app.start();
+</script>
+</body>
+</html>

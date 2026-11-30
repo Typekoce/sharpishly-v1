@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="480KO — Competitive fighting game tournament organization for Dragon Ball, Mortal Kombat, Marvel Tōkon and Marvel vs Capcom. Face-to-face and online brackets." />
+  <title>480KO — Tournament Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,600&family=Teko:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @layer reset, tokens, base, layout, components, utilities, motion;
+
+    @layer reset {
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+      body { min-height: 100dvh; line-height: 1.5; }
+      img, svg { display: block; max-width: 100%; }
+      button, input, select { font: inherit; color: inherit; }
+      button { cursor: pointer; background: none; border: none; }
+      a { color: inherit; text-decoration: none; }
+      ul, ol { list-style: none; }
+      dialog { border: none; padding: 0; background: transparent; max-width: 100%; max-height: 100%; }
+      dialog::backdrop { background: oklch(0.12 0.02 280 / 0.85); backdrop-filter: blur(6px); }
+      :focus { outline: none; }
+      :focus-visible { outline: 3px solid var(--accent-cyan); outline-offset: 3px; }
+    }
+
+    @layer tokens {
+      :root {
+        --bg-deep: oklch(0.14 0.02 280);
+        --bg-panel: oklch(0.18 0.025 280);
+        --bg-elevated: oklch(0.22 0.03 280);
+        --bg-card: oklch(0.2 0.028 275);
+        --border: oklch(0.35 0.04 280);
+        --border-neon: oklch(0.75 0.18 195);
+        --text: oklch(0.95 0.01 100);
+        --text-muted: oklch(0.72 0.03 280);
+        --accent-cyan: oklch(0.82 0.18 195);
+        --accent-red: oklch(0.62 0.25 25);
+        --accent-gold: oklch(0.85 0.16 95);
+        --accent-purple: oklch(0.65 0.2 310);
+        --success: oklch(0.75 0.18 145);
+        --warning: oklch(0.8 0.16 80);
+        --danger: oklch(0.6 0.24 25);
+        --radius-sm: 4px;
+        --radius-md: 8px;
+        --shadow-glow-cyan: 0 0 12px oklch(0.75 0.2 195 / 0.45);
+        --shadow-glow-red: 0 0 14px oklch(0.55 0.25 25 / 0.5);
+        --font-display: "Orbitron", "Teko", system-ui, sans-serif;
+        --font-body: "Chakra Petch", system-ui, sans-serif;
+        --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, monospace;
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.5rem;
+        --space-6: 2rem;
+        --space-8: 3rem;
+        --header-h: 4rem;
+        --safe-b: env(safe-area-inset-bottom, 0px);
+        --motion: 0.25s;
+        color-scheme: dark;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        :root { --motion: 0.01ms; }
+      }
+
+      .theme-high-contrast {
+        --bg-deep: oklch(0.08 0.01 280);
+        --text: oklch(0.98 0 0);
+        --accent-cyan: oklch(0.9 0.2 195);
+      }
+    }
+
+    @layer base {
+      body {
+        font-family: var(--font-body);
+        background: var(--bg-deep);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 2px,
+            oklch(0.2 0.02 280 / 0.15) 2px,
+            oklch(0.2 0.02 280 / 0.15) 4px
+          );
+        z-index: 9999;
+        opacity: 0.35;
+      }
+
+      h1, h2, h3, .display {
+        font-family: var(--font-display);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        text-wrap: balance;
+      }
+
+      .skip-link {
+        position: absolute;
+        top: -100px;
+        left: var(--space-4);
+        z-index: 10000;
+        padding: var(--space-2) var(--space-4);
+        background: var(--accent-cyan);
+        color: var(--bg-deep);
+        font-weight: 700;
+        border-radius: var(--radius-sm);
+        transition: top var(--motion);
+      }
+      .skip-link:focus { top: var(--space-4); }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: path(inset(50%));
+        white-space: nowrap;
+        border: 0;
+      }
+    }
+
+    @layer layout {
+      .app-shell {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: 100dvh;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        height: var(--header-h);
+        padding: 0 var(--space-4);
+        background: color-mix(in oklch, var(--bg-deep) 88%, transparent);
+        border-bottom: 2px solid var(--border);
+        backdrop-filter: blur(12px);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        font-family: var(--font-display);
+        font-weight: 900;
+        font-size: clamp(1.25rem, 4vw, 1.75rem);
+        color: var(--accent-cyan);
+        text-shadow: var(--shadow-glow-cyan);
+      }
+      .logo span { color: var(--accent-red); }
+
+      .nav-main {
+        display: flex;
+        gap: var(--space-1);
+        flex-wrap: wrap;
+      }
+
+      .nav-link {
+        position: relative;
+        padding: var(--space-2) var(--space-3);
+        font-family: var(--font-display);
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+        transition: color var(--motion), background var(--motion);
+      }
+      .nav-link:hover,
+      .nav-link[aria-current="page"] {
+        color: var(--bg-deep);
+        background: var(--accent-cyan);
+        box-shadow: var(--shadow-glow-cyan);
+      }
+
+      .main-content {
+        padding: var(--space-4);
+        padding-bottom: calc(var(--space-8) + var(--safe-b));
+        max-width: 1400px;
+        margin-inline: auto;
+        width: 100%;
+      }
+
+      .site-footer {
+        padding: var(--space-4);
+        border-top: 1px solid var(--border);
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      @media (max-width: 720px) {
+        .site-header { flex-wrap: wrap; height: auto; padding-block: var(--space-3); }
+        .nav-main { width: 100%; justify-content: center; }
+        .nav-link { font-size: 0.75rem; padding: var(--space-2); }
+      }
+    }
+
+    @layer components {
+      /* Slanted panels */
+      .panel {
+        background: var(--bg-panel);
+        border: 2px solid var(--border);
+        clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+        padding: var(--space-5);
+        position: relative;
+      }
+      .panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid color-mix(in oklch, var(--accent-cyan) 30%, transparent);
+        clip-path: inherit;
+        pointer-events: none;
+      }
+
+      .hero {
+        display: grid;
+        gap: var(--space-6);
+        margin-bottom: var(--space-8);
+        text-align: center;
+      }
+      .hero-vs {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-4);
+        flex-wrap: wrap;
+      }
+      .hero-title {
+        font-size: clamp(2.5rem, 10vw, 5rem);
+        line-height: 0.9;
+        color: var(--accent-cyan);
+        text-shadow: 0 0 30px oklch(0.7 0.2 195 / 0.6);
+      }
+      .hero-title .ko { color: var(--accent-red); text-shadow: var(--shadow-glow-red); }
+      .hero-sub {
+        font-size: clamp(1rem, 3vw, 1.35rem);
+        color: var(--text-muted);
+        max-width: 40ch;
+        margin-inline: auto;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        min-height: 44px;
+        padding: 0.6rem 1.25rem;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border: 2px solid transparent;
+        clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+        transition: transform var(--motion), box-shadow var(--motion), background var(--motion);
+      }
+      .btn:active { transform: scale(0.97); }
+      .btn-primary {
+        background: var(--accent-cyan);
+        color: var(--bg-deep);
+        box-shadow: var(--shadow-glow-cyan);
+      }
+      .btn-primary:hover { filter: brightness(1.1); }
+      .btn-danger {
+        background: var(--accent-red);
+        color: white;
+        box-shadow: var(--shadow-glow-red);
+      }
+      .btn-ghost {
+        background: transparent;
+        border-color: var(--border-neon);
+        color: var(--accent-cyan);
+      }
+      .btn-ghost:hover { background: color-mix(in oklch, var(--accent-cyan) 15%, transparent); }
+      .btn-gold {
+        background: var(--accent-gold);
+        color: var(--bg-deep);
+      }
+
+      .game-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        justify-content: center;
+        margin-block: var(--space-5);
+      }
+      .chip {
+        min-height: 40px;
+        padding: 0.4rem 1rem;
+        font-family: var(--font-display);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        border: 2px solid var(--border);
+        background: var(--bg-elevated);
+        color: var(--text-muted);
+        clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+        transition: all var(--motion);
+      }
+      .chip[aria-pressed="true"],
+      .chip:hover {
+        border-color: var(--accent-cyan);
+        color: var(--accent-cyan);
+        box-shadow: var(--shadow-glow-cyan);
+      }
+      .chip[data-game="DBFZ"][aria-pressed="true"] { border-color: oklch(0.75 0.2 55); color: oklch(0.8 0.18 55); }
+      .chip[data-game="MK"][aria-pressed="true"] { border-color: var(--accent-red); color: var(--accent-red); }
+      .chip[data-game="TOKON"][aria-pressed="true"] { border-color: var(--accent-purple); color: var(--accent-purple); }
+      .chip[data-game="MVC"][aria-pressed="true"] { border-color: var(--accent-gold); color: var(--accent-gold); }
+
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        align-items: center;
+        margin-bottom: var(--space-5);
+        padding: var(--space-3);
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+      }
+      .filter-bar label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+      .filter-bar select {
+        min-height: 40px;
+        padding: 0.35rem 0.75rem;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: var(--radius-sm);
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: var(--space-4);
+      }
+
+      .tourney-card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        background: var(--bg-card);
+        border: 2px solid var(--border);
+        padding: var(--space-4);
+        clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+        transition: border-color var(--motion), box-shadow var(--motion), transform var(--motion);
+        container-type: inline-size;
+      }
+      .tourney-card:hover {
+        border-color: var(--accent-cyan);
+        box-shadow: var(--shadow-glow-cyan);
+        transform: translateY(-2px);
+      }
+      .tourney-card.is-full { opacity: 0.75; }
+      .tourney-card.is-joined { border-color: var(--success); }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: var(--space-2);
+      }
+      .card-title {
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.15rem 0.5rem;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border-radius: 2px;
+      }
+      .badge-offline { background: var(--accent-gold); color: var(--bg-deep); }
+      .badge-online { background: var(--accent-cyan); color: var(--bg-deep); }
+      .badge-game { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted); }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .meta-row strong { color: var(--text); }
+
+      .health-bar {
+        position: relative;
+        height: 14px;
+        background: oklch(0.25 0.03 280);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      .health-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold));
+        transition: width 0.4s ease;
+        box-shadow: inset 0 0 8px oklch(1 0 0 / 0.3);
+      }
+      .health-bar.is-critical .health-bar-fill {
+        background: linear-gradient(90deg, var(--accent-red), oklch(0.7 0.2 50));
+      }
+      .health-bar-label {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        font-weight: 700;
+        font-family: var(--font-mono);
+        text-shadow: 0 1px 2px black;
+      }
+
+      .card-actions {
+        display: flex;
+        gap: var(--space-2);
+        margin-top: auto;
+        flex-wrap: wrap;
+      }
+
+      /* Rules / character select */
+      .rules-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: var(--space-4);
+      }
+      .rules-card {
+        background: var(--bg-card);
+        border: 2px solid var(--border);
+        padding: var(--space-4);
+        clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+        transition: border-color var(--motion);
+      }
+      .rules-card[aria-selected="true"] {
+        border-color: var(--accent-cyan);
+        box-shadow: var(--shadow-glow-cyan);
+      }
+      .rules-card h3 {
+        font-size: 1.15rem;
+        margin-bottom: var(--space-2);
+        color: var(--accent-cyan);
+      }
+      .rules-list {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+      .rules-list li {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.25rem 0;
+        border-bottom: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
+      }
+      .rules-list strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+      /* Bracket */
+      .bracket-wrap {
+        overflow-x: auto;
+        padding-bottom: var(--space-4);
+      }
+      .bracket {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(160px, 1fr));
+        gap: var(--space-4);
+        min-width: 700px;
+      }
+      .bracket-round h4 {
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
+        color: var(--accent-gold);
+        margin-bottom: var(--space-3);
+        text-align: center;
+      }
+      .match {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        margin-bottom: var(--space-3);
+        font-size: 0.8rem;
+      }
+      .match-player {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.4rem 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .match-player:last-child { border-bottom: none; }
+      .match-player.winner {
+        background: color-mix(in oklch, var(--success) 20%, transparent);
+        color: var(--success);
+        font-weight: 700;
+      }
+      .match-player.loser { opacity: 0.55; }
+
+      /* Dialogs */
+      .modal {
+        width: min(440px, calc(100% - 2rem));
+        background: var(--bg-panel);
+        border: 2px solid var(--accent-cyan);
+        clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+        padding: var(--space-5);
+        color: var(--text);
+        box-shadow: var(--shadow-glow-cyan);
+      }
+      .modal h2 {
+        font-size: 1.35rem;
+        margin-bottom: var(--space-3);
+        color: var(--accent-cyan);
+      }
+      .modal-actions {
+        display: flex;
+        gap: var(--space-3);
+        margin-top: var(--space-5);
+        flex-wrap: wrap;
+      }
+      .form-field {
+        margin-bottom: var(--space-3);
+      }
+      .form-field label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        margin-bottom: var(--space-1);
+        text-transform: uppercase;
+      }
+      .form-field input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: var(--radius-sm);
+      }
+      .form-field input:user-invalid {
+        border-color: var(--danger);
+      }
+
+      /* Capability inspector */
+      .cap-panel {
+        position: fixed;
+        bottom: calc(1rem + var(--safe-b));
+        right: 1rem;
+        z-index: 200;
+        max-width: min(320px, calc(100vw - 2rem));
+      }
+      .cap-toggle {
+        min-height: 44px;
+        padding: 0.5rem 1rem;
+        font-family: var(--font-display);
+        font-size: 0.7rem;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+      }
+      .cap-toggle:hover { color: var(--accent-cyan); border-color: var(--accent-cyan); }
+      .cap-list {
+        display: none;
+        margin-top: var(--space-2);
+        max-height: 50dvh;
+        overflow-y: auto;
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        padding: var(--space-3);
+        font-size: 0.7rem;
+      }
+      .cap-panel[data-open="true"] .cap-list { display: block; }
+      .cap-item {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding: 0.25rem 0;
+        border-bottom: 1px solid color-mix(in oklch, var(--border) 40%, transparent);
+      }
+      .cap-ok { color: var(--success); }
+      .cap-no { color: var(--text-muted); }
+
+      /* Live region */
+      .live-region {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0,0,0,0);
+      }
+
+      /* Empty / status */
+      .empty-state {
+        text-align: center;
+        padding: var(--space-8);
+        color: var(--text-muted);
+      }
+      .empty-state h3 {
+        color: var(--accent-gold);
+        margin-bottom: var(--space-2);
+      }
+
+      .section-title {
+        font-size: clamp(1.25rem, 3vw, 1.75rem);
+        margin-bottom: var(--space-4);
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+      }
+      .section-title::after {
+        content: "";
+        flex: 1;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent-cyan), transparent);
+      }
+
+      .featured-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: var(--space-4);
+        margin-bottom: var(--space-6);
+      }
+
+      .stat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 0.35rem 0.75rem;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        font-size: 0.8rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat-pill strong { color: var(--accent-cyan); }
+
+      /* SVG icons inline helpers */
+      .icon { width: 1.1em; height: 1.1em; flex-shrink: 0; }
+    }
+
+    @layer utilities {
+      .text-cyan { color: var(--accent-cyan); }
+      .text-red { color: var(--accent-red); }
+      .text-gold { color: var(--accent-gold); }
+      .mt-4 { margin-top: var(--space-4); }
+      .mb-4 { margin-bottom: var(--space-4); }
+      .flex-center { display: flex; align-items: center; justify-content: center; gap: var(--space-3); flex-wrap: wrap; }
+    }
+
+    @layer motion {
+      @media (prefers-reduced-motion: no-preference) {
+        .tourney-card { transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+        .btn { transition: transform 0.15s, box-shadow 0.2s, filter 0.2s; }
+        @supports (view-transition-name: none) {
+          ::view-transition-old(root),
+          ::view-transition-new(root) {
+            animation-duration: 0.3s;
+          }
+        }
+      }
+    }
+
+    /* Scroll-driven progress (enhanced only) */
+    @supports (animation-timeline: scroll()) {
+      .read-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: var(--accent-cyan);
+        width: 0;
+        z-index: 1000;
+        transform-origin: left;
+        animation: progress linear;
+        animation-timeline: scroll();
+      }
+      @keyframes progress {
+        from { width: 0; }
+        to { width: 100%; }
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="site-header">
+      <a href="#home" class="logo" id="logo-link">
+        <svg class="icon" viewBox="0 0 32 32" aria-hidden="true" width="28" height="28">
+          <path fill="currentColor" d="M4 4h8v4H8v4h4v4H8v8H4V4zm20 0h4v24h-4v-8h-4v-4h4V8h-4V4h4z"/>
+          <path fill="#ff003c" d="M14 12h4v8h-4z"/>
+        </svg>
+        480<span>KO</span>
+      </a>
+      <nav class="nav-main" aria-label="Primary">
+        <a href="#home" class="nav-link" data-route="home">Arena</a>
+        <a href="#tournaments" class="nav-link" data-route="tournaments">Tournaments</a>
+        <a href="#rules" class="nav-link" data-route="rules">Rulesets</a>
+        <a href="#bracket" class="nav-link" data-route="bracket">Live Bracket</a>
+      </nav>
+    </header>
+
+    <main id="main" class="main-content" tabindex="-1">
+      <!-- Views injected here -->
+    </main>
+
+    <footer class="site-footer">
+      <p>480KO · Offline &amp; Online Fighting Game Tournament Hub · Built for the local and digital arena</p>
+      <p class="mt-4" style="font-size:0.7rem">Sample data for demonstration. Not affiliated with any publisher.</p>
+    </footer>
+  </div>
+
+  <div class="cap-panel" id="cap-panel" data-open="false">
+    <button type="button" class="cap-toggle" id="cap-toggle" aria-expanded="false" aria-controls="cap-list">
+      Platform Capabilities
+    </button>
+    <div class="cap-list" id="cap-list" role="region" aria-label="Browser capability status"></div>
+  </div>
+
+  <div class="live-region" id="live-region" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="join-dialog" class="modal" aria-labelledby="join-title">
+    <form method="dialog" id="join-form">
+      <h2 id="join-title">Join Bracket</h2>
+      <p id="join-tourney-name" class="mb-4 text-gold"></p>
+      <div class="form-field">
+        <label for="player-tag">Player Tag</label>
+        <input id="player-tag" name="tag" required minlength="2" maxlength="24" autocomplete="nickname" placeholder="e.g. ShadowFox" />
+      </div>
+      <div class="form-field">
+        <label for="player-discord">Discord (optional)</label>
+        <input id="player-discord" name="discord" maxlength="40" placeholder="user#0000 or handle" />
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary" value="confirm">Confirm Entry</button>
+        <button type="button" class="btn btn-ghost" id="join-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Confirm</h2>
+    <p id="confirm-message" class="mb-4"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger" id="confirm-yes">Yes</button>
+      <button type="button" class="btn btn-ghost" id="confirm-no">No</button>
+    </div>
+  </dialog>
+
+  <script type="module">
+    // ═══════════════════════════════════════════════════════════════
+    // 480KO — Single-file SPA
+    // Tournament organization hub for competitive 2D fighters
+    // ═══════════════════════════════════════════════════════════════
+
+    const STORAGE_KEY = "480ko-v1";
+    const GAMES = {
+      ALL: { id: "ALL", label: "All Games", short: "ALL" },
+      DBFZ: { id: "DBFZ", label: "Dragon Ball", short: "DBFZ / Sparking!" },
+      MK: { id: "MK", label: "Mortal Kombat", short: "MK1 / MK11" },
+      TOKON: { id: "TOKON", label: "Marvel Tōkon", short: "Fighting Souls" },
+      MVC: { id: "MVC", label: "Marvel vs. Capcom", short: "MvC" }
+    };
+
+    // ─── Sample tournament data ───────────────────────────────────
+    const SEED_TOURNAMENTS = [
+      {
+        id: "t-mcr-dbfz-01",
+        name: "Manchester Rising — DBFZ Weekly",
+        game: "DBFZ",
+        format: "OFFLINE",
+        date: "2026-12-06T18:00:00Z",
+        location: "Homepage, Manchester, UK",
+        region: "UK / Northwest",
+        entryFee: 8,
+        prizePool: 120,
+        entrants: 28,
+        maxEntrants: 32,
+        ruleset: "FT2 · 99s · 3 bans",
+        status: "open",
+        featured: true
+      },
+      {
+        id: "t-online-mk-01",
+        name: "Midnight Kombat Online #47",
+        game: "MK",
+        format: "ONLINE",
+        date: "2026-12-04T20:00:00Z",
+        location: "Online · EU servers",
+        region: "EU",
+        entryFee: 0,
+        prizePool: 200,
+        entrants: 61,
+        maxEntrants: 64,
+        ruleset: "FT3 · 90s · Tournament Mode",
+        status: "open",
+        featured: true
+      },
+      {
+        id: "t-london-mvc-01",
+        name: "London Capcom Arena — MvC",
+        game: "MVC",
+        format: "OFFLINE",
+        date: "2026-12-13T12:00:00Z",
+        location: "Pixel Arcade, London",
+        region: "UK / London",
+        entryFee: 15,
+        prizePool: 450,
+        entrants: 42,
+        maxEntrants: 48,
+        ruleset: "FT2 · 99s · Stage bans",
+        status: "open",
+        featured: true
+      },
+      {
+        id: "t-online-tokon-01",
+        name: "Tōkon Circuit — Season Opener",
+        game: "TOKON",
+        format: "ONLINE",
+        date: "2026-12-07T19:00:00Z",
+        location: "Online · Global",
+        region: "Global",
+        entryFee: 5,
+        prizePool: 300,
+        entrants: 89,
+        maxEntrants: 128,
+        ruleset: "FT3 · Default timer",
+        status: "open",
+        featured: false
+      },
+      {
+        id: "t-mcr-mk-01",
+        name: "Manc Kombat Local #12",
+        game: "MK",
+        format: "OFFLINE",
+        date: "2026-12-05T17:30:00Z",
+        location: "Fight Club, Manchester",
+        region: "UK / Northwest",
+        entryFee: 10,
+        prizePool: 180,
+        entrants: 24,
+        maxEntrants: 32,
+        ruleset: "FT3 · 90s",
+        status: "open",
+        featured: false
+      },
+      {
+        id: "t-online-dbfz-01",
+        name: "Sparking Online Cup EU",
+        game: "DBFZ",
+        format: "ONLINE",
+        date: "2026-12-10T18:00:00Z",
+        location: "Online · EU",
+        region: "EU",
+        entryFee: 0,
+        prizePool: 150,
+        entrants: 47,
+        maxEntrants: 64,
+        ruleset: "FT2 · 99s · 2 bans",
+        status: "open",
+        featured: false
+      },
+      {
+        id: "t-birmingham-mvc-01",
+        name: "Birmingham VS Night — MvC",
+        game: "MVC",
+        format: "OFFLINE",
+        date: "2026-12-20T14:00:00Z",
+        location: "Retro Revival, Birmingham",
+        region: "UK / Midlands",
+        entryFee: 12,
+        prizePool: 280,
+        entrants: 18,
+        maxEntrants: 32,
+        ruleset: "FT2 · 99s",
+        status: "open",
+        featured: false
+      },
+      {
+        id: "t-online-mk-02",
+        name: "Kombat League Open Bracket",
+        game: "MK",
+        format: "ONLINE",
+        date: "2026-12-12T21:00:00Z",
+        location: "Online · NA/EU",
+        region: "NA/EU",
+        entryFee: 0,
+        prizePool: 100,
+        entrants: 96,
+        maxEntrants: 128,
+        ruleset: "FT2 · Ranked settings",
+        status: "open",
+        featured: false
+      },
+      {
+        id: "t-mcr-tokon-01",
+        name: "Manchester Tōkon First Blood",
+        game: "TOKON",
+        format: "OFFLINE",
+        date: "2026-12-14T16:00:00Z",
+        location: "Homepage, Manchester",
+        region: "UK / Northwest",
+        entryFee: 10,
+        prizePool: 200,
+        entrants: 12,
+        maxEntrants: 24,
+        ruleset: "FT3 · Standard",
+        status: "open",
+        featured: true
+      },
+      {
+        id: "t-online-mvc-01",
+        name: "Marvel Infinity Online",
+        game: "MVC",
+        format: "ONLINE",
+        date: "2026-12-08T19:30:00Z",
+        location: "Online · Global",
+        region: "Global",
+        entryFee: 3,
+        prizePool: 175,
+        entrants: 55,
+        maxEntrants: 64,
+        ruleset: "FT2 · 99s · Stage select",
+        status: "open",
+        featured: false
+      },
+      {
+        id: "t-leeds-dbfz-01",
+        name: "Leeds FighterZ Monthly",
+        game: "DBFZ",
+        format: "OFFLINE",
+        date: "2026-12-19T13:00:00Z",
+        location: "Arcade Lab, Leeds",
+        region: "UK / Yorkshire",
+        entryFee: 10,
+        prizePool: 220,
+        entrants: 31,
+        maxEntrants: 32,
+        ruleset: "FT2 · 99s · 3 bans",
+        status: "open",
+        featured: false
+      },
+      {
+        id: "t-online-tokon-02",
+        name: "Fighting Souls Ranked Cup",
+        game: "TOKON",
+        format: "ONLINE",
+        date: "2026-12-15T20:00:00Z",
+        location: "Online · EU",
+        region: "EU",
+        entryFee: 0,
+        prizePool: 80,
+        entrants: 40,
+        maxEntrants: 64,
+        ruleset: "FT2 · Default",
+        status: "open",
+        featured: false
+      },
+      {
+        id: "t-sheffield-mk-01",
+        name: "Sheffield Kombat Classic",
+        game: "MK",
+        format: "OFFLINE",
+        date: "2026-12-27T12:00:00Z",
+        location: "Steel City Hall, Sheffield",
+        region: "UK / Yorkshire",
+        entryFee: 20,
+        prizePool: 600,
+        entrants: 8,
+        maxEntrants: 48,
+        ruleset: "FT3 · 90s · Full stage ban",
+        status: "open",
+        featured: true
+      },
+      {
+        id: "t-online-dbfz-02",
+        name: "Dragon Ball Weekend Warriors",
+        game: "DBFZ",
+        format: "ONLINE",
+        date: "2026-12-11T17:00:00Z",
+        location: "Online · Global",
+        region: "Global",
+        entryFee: 5,
+        prizePool: 250,
+        entrants: 72,
+        maxEntrants: 96,
+        ruleset: "FT3 · 99s",
+        status: "open",
+        featured: false
+      },
+      {
+        id: "t-bristol-mvc-01",
+        name: "Bristol VS Invitational",
+        game: "MVC",
+        format: "OFFLINE",
+        date: "2027-01-03T11:00:00Z",
+        location: "Pixel Dojo, Bristol",
+        region: "UK / Southwest",
+        entryFee: 15,
+        prizePool: 350,
+        entrants: 16,
+        maxEntrants: 32,
+        ruleset: "FT2 · 99s",
+        status: "open",
+        featured: false
+      },
+      {
+        id: "t-online-mk-03",
+        name: "Fatality Friday Online",
+        game: "MK",
+        format: "ONLINE",
+        date: "2026-12-18T21:00:00Z",
+        location: "Online · EU",
+        region: "EU",
+        entryFee: 0,
+        prizePool: 50,
+        entrants: 28,
+        maxEntrants: 32,
+        ruleset: "FT2 · 90s",
+        status: "open",
+        featured: false
+      }
+    ];
+
+    const RULESETS = {
+      DBFZ: {
+        title: "Dragon Ball FighterZ / Sparking!",
+        firstTo: "FT2 (Majors: FT3)",
+        timer: "99 seconds",
+        bans: "3 stage bans",
+        assists: "Standard team rules",
+        notes: "No intentional stalling. Double KO = both lose round.",
+        color: "oklch(0.8 0.18 55)"
+      },
+      MK: {
+        title: "Mortal Kombat",
+        firstTo: "FT3",
+        timer: "90 seconds",
+        bans: "Tournament mode stages",
+        assists: "N/A (1v1)",
+        notes: "Fatalities optional after set. No pause abuse.",
+        color: "oklch(0.62 0.25 25)"
+      },
+      TOKON: {
+        title: "Marvel Tōkon: Fighting Souls",
+        firstTo: "FT3",
+        timer: "Default",
+        bans: "Standard stage select",
+        assists: "Per official guidelines",
+        notes: "Illustrative ruleset — update when official tournament rules publish.",
+        color: "oklch(0.65 0.2 310)"
+      },
+      MVC: {
+        title: "Marvel vs. Capcom",
+        firstTo: "FT2",
+        timer: "99 seconds",
+        bans: "Stage bans allowed",
+        assists: "Team composition free",
+        notes: "No infinite loops that lock the opponent permanently.",
+        color: "oklch(0.85 0.16 95)"
+      }
+    };
+
+    // Simulated Top-8 double-elim skeleton for Live Bracket view
+    const BRACKET_SEED = {
+      title: "Manchester Rising — Top 8 (Simulated)",
+      game: "DBFZ",
+      rounds: {
+        quarters: [
+          { id: "q1", p1: "ShadowFox", p2: "KameWave", winner: "ShadowFox", score: "2-1" },
+          { id: "q2", p1: "UltraInstinct", p2: "CellJr", winner: "UltraInstinct", score: "2-0" },
+          { id: "q3", p1: "SaiyanPride", p2: "FriezaForce", winner: "SaiyanPride", score: "2-1" },
+          { id: "q4", p1: "Namekian", p2: "BuuBlast", winner: "Namekian", score: "2-0" }
+        ],
+        semis: [
+          { id: "s1", p1: "ShadowFox", p2: "UltraInstinct", winner: "ShadowFox", score: "2-1" },
+          { id: "s2", p1: "SaiyanPride", p2: "Namekian", winner: null, score: null }
+        ],
+        finals: [
+          { id: "gf", p1: "ShadowFox", p2: "TBD", winner: null, score: null }
+        ],
+        losers: [
+          { id: "l1", p1: "KameWave", p2: "CellJr", winner: "KameWave", score: "2-0" },
+          { id: "l2", p1: "FriezaForce", p2: "BuuBlast", winner: "FriezaForce", score: "2-1" }
+        ]
+      }
+    };
+
+    // ─── Utilities ────────────────────────────────────────────────
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+    function formatDate(iso) {
+      try {
+        return new Intl.DateTimeFormat(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(new Date(iso));
+      } catch {
+        return iso;
+      }
+    }
+
+    function formatMoney(n) {
+      return new Intl.NumberFormat(undefined, { style: "currency", currency: "GBP", maximumFractionDigits: 0 }).format(n);
+    }
+
+    function announce(msg) {
+      const el = $("#live-region");
+      if (el) el.textContent = msg;
+    }
+
+    function safeStorageGet() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function safeStorageSet(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    // ─── Model (Pub/Sub) ──────────────────────────────────────────
+    class TournamentModel {
+      constructor() {
+        this.listeners = new Set();
+        this.state = {
+          route: "home",
+          gameFilter: "ALL",
+          formatFilter: "ALL",
+          tournaments: structuredClone(SEED_TOURNAMENTS),
+          joined: {},          // id -> { tag, discord, at }
+          favorites: [],
+          playerTag: "",
+          selectedRuleset: "DBFZ",
+          bracket: structuredClone(BRACKET_SEED),
+          reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        };
+        this._hydrate();
+      }
+
+      _hydrate() {
+        const saved = safeStorageGet();
+        if (!saved) return;
+        if (saved.joined && typeof saved.joined === "object") this.state.joined = saved.joined;
+        if (Array.isArray(saved.favorites)) this.state.favorites = saved.favorites;
+        if (typeof saved.playerTag === "string") this.state.playerTag = saved.playerTag;
+      }
+
+      _persist() {
+        safeStorageSet({
+          joined: this.state.joined,
+          favorites: this.state.favorites,
+          playerTag: this.state.playerTag,
+          v: 1
+        });
+      }
+
+      subscribe(fn) {
+        this.listeners.add(fn);
+        return () => this.listeners.delete(fn);
+      }
+
+      notify() {
+        for (const fn of this.listeners) {
+          try { fn(this.state); } catch (e) { console.error(e); }
+        }
+      }
+
+      getState() {
+        return this.state;
+      }
+
+      setRoute(route) {
+        if (this.state.route === route) return;
+        this.state.route = route;
+        this.notify();
+      }
+
+      setGameFilter(game) {
+        this.state.gameFilter = game;
+        this.notify();
+      }
+
+      setFormatFilter(fmt) {
+        this.state.formatFilter = fmt;
+        this.notify();
+      }
+
+      setRuleset(id) {
+        this.state.selectedRuleset = id;
+        this.notify();
+      }
+
+      getFilteredTournaments() {
+        const { tournaments, gameFilter, formatFilter } = this.state;
+        return tournaments.filter(t => {
+          if (gameFilter !== "ALL" && t.game !== gameFilter) return false;
+          if (formatFilter !== "ALL" && t.format !== formatFilter) return false;
+          return true;
+        }).sort((a, b) => new Date(a.date) - new Date(b.date));
+      }
+
+      getFeatured() {
+        return this.state.tournaments.filter(t => t.featured).slice(0, 4);
+      }
+
+      isJoined(id) {
+        return Boolean(this.state.joined[id]);
+      }
+
+      joinTournament(id, tag, discord = "") {
+        const t = this.state.tournaments.find(x => x.id === id);
+        if (!t) return { ok: false, error: "Tournament not found." };
+        if (this.isJoined(id)) return { ok: false, error: "Already registered." };
+        if (t.entrants >= t.maxEntrants) return { ok: false, error: "Bracket is full." };
+        t.entrants += 1;
+        this.state.joined[id] = { tag, discord, at: new Date().toISOString() };
+        this.state.playerTag = tag;
+        this._persist();
+        this.notify();
+        return { ok: true };
+      }
+
+      leaveTournament(id) {
+        const t = this.state.tournaments.find(x => x.id === id);
+        if (!t || !this.isJoined(id)) return;
+        t.entrants = Math.max(0, t.entrants - 1);
+        delete this.state.joined[id];
+        this._persist();
+        this.notify();
+      }
+
+      toggleFavorite(id) {
+        const i = this.state.favorites.indexOf(id);
+        if (i >= 0) this.state.favorites.splice(i, 1);
+        else this.state.favorites.push(id);
+        this._persist();
+        this.notify();
+      }
+
+      advanceBracketMatch(matchId) {
+        // Simple simulation: pick a winner if none
+        const br = this.state.bracket.rounds;
+        for (const key of Object.keys(br)) {
+          const match = br[key].find(m => m.id === matchId);
+          if (match && !match.winner) {
+            match.winner = Math.random() > 0.5 ? match.p1 : match.p2;
+            match.score = "2-1";
+            // propagate to next if possible (simplified)
+            if (key === "semis" && matchId === "s2") {
+              br.finals[0].p2 = match.winner;
+            }
+            this.notify();
+            announce(`${match.winner} advances!`);
+            return;
+          }
+        }
+      }
+
+      resetBracket() {
+        this.state.bracket = structuredClone(BRACKET_SEED);
+        this.notify();
+      }
+
+      exportData() {
+        return JSON.stringify({
+          joined: this.state.joined,
+          favorites: this.state.favorites,
+          playerTag: this.state.playerTag,
+          exportedAt: new Date().toISOString()
+        }, null, 2);
+      }
+
+      clearLocalData() {
+        this.state.joined = {};
+        this.state.favorites = [];
+        this.state.playerTag = "";
+        // restore entrant counts roughly
+        this.state.tournaments = structuredClone(SEED_TOURNAMENTS);
+        this._persist();
+        this.notify();
+      }
+    }
+
+    // ─── View helpers (DRY) ───────────────────────────────────────
+    class UI {
+      static healthBar(current, max) {
+        const pct = Math.min(100, Math.round((current / max) * 100));
+        const critical = pct >= 90;
+        const el = document.createElement("div");
+        el.className = `health-bar${critical ? " is-critical" : ""}`;
+        el.setAttribute("role", "progressbar");
+        el.setAttribute("aria-valuenow", String(current));
+        el.setAttribute("aria-valuemin", "0");
+        el.setAttribute("aria-valuemax", String(max));
+        el.setAttribute("aria-label", `${current} of ${max} entrants`);
+        el.innerHTML = `
+          <div class="health-bar-fill" style="width:${pct}%"></div>
+          <span class="health-bar-label">${current}/${max}</span>
+        `;
+        return el;
+      }
+
+      static badge(text, variant = "game") {
+        const span = document.createElement("span");
+        span.className = `badge badge-${variant}`;
+        span.textContent = text;
+        return span;
+      }
+
+      static gameLabel(id) {
+        return GAMES[id]?.label || id;
+      }
+
+      static card(t, model) {
+        const article = document.createElement("article");
+        article.className = `tourney-card${t.entrants >= t.maxEntrants ? " is-full" : ""}${model.isJoined(t.id) ? " is-joined" : ""}`;
+        article.dataset.id = t.id;
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+        const title = document.createElement("h3");
+        title.className = "card-title";
+        title.textContent = t.name;
+        header.append(title);
+        const badges = document.createElement("div");
+        badges.style.display = "flex";
+        badges.style.gap = "0.35rem";
+        badges.style.flexWrap = "wrap";
+        badges.append(
+          UI.badge(t.format === "OFFLINE" ? "F2F" : "Online", t.format === "OFFLINE" ? "offline" : "online"),
+          UI.badge(UI.gameLabel(t.game), "game")
+        );
+        header.append(badges);
+
+        const meta = document.createElement("div");
+        meta.className = "meta-row";
+        meta.innerHTML = `
+          <span><strong>When</strong> ${formatDate(t.date)}</span>
+          <span><strong>Where</strong> ${t.location}</span>
+          <span><strong>Entry</strong> ${t.entryFee === 0 ? "Free" : formatMoney(t.entryFee)}</span>
+          <span><strong>Prize</strong> ${formatMoney(t.prizePool)}</span>
+        `;
+
+        const bar = UI.healthBar(t.entrants, t.maxEntrants);
+
+        const rules = document.createElement("p");
+        rules.style.fontSize = "0.8rem";
+        rules.style.color = "var(--text-muted)";
+        rules.textContent = t.ruleset;
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const joinBtn = document.createElement("button");
+        joinBtn.type = "button";
+        joinBtn.className = "btn " + (model.isJoined(t.id) ? "btn-ghost" : "btn-primary");
+        joinBtn.dataset.action = model.isJoined(t.id) ? "leave" : "join";
+        joinBtn.dataset.id = t.id;
+        joinBtn.textContent = model.isJoined(t.id) ? "Leave Bracket" : (t.entrants >= t.maxEntrants ? "Full" : "Join Bracket");
+        joinBtn.disabled = !model.isJoined(t.id) && t.entrants >= t.maxEntrants;
+
+        const favBtn = document.createElement("button");
+        favBtn.type = "button";
+        favBtn.className = "btn btn-ghost";
+        favBtn.dataset.action = "fav";
+        favBtn.dataset.id = t.id;
+        favBtn.setAttribute("aria-pressed", model.state.favorites.includes(t.id) ? "true" : "false");
+        favBtn.textContent = model.state.favorites.includes(t.id) ? "★ Saved" : "☆ Save";
+
+        actions.append(joinBtn, favBtn);
+        article.append(header, meta, bar, rules, actions);
+        return article;
+      }
+    }
+
+    // ─── Views ────────────────────────────────────────────────────
+    class BaseView {
+      constructor(model, root) {
+        this.model = model;
+        this.root = root;
+      }
+      render() { /* override */ }
+      destroy() {}
+    }
+
+    class HomeView extends BaseView {
+      render() {
+        const state = this.model.getState();
+        const featured = this.model.getFeatured();
+        this.root.replaceChildren();
+
+        const hero = document.createElement("section");
+        hero.className = "hero";
+        hero.setAttribute("aria-labelledby", "hero-title");
+        hero.innerHTML = `
+          <div class="hero-vs">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+              <polygon points="8,8 56,8 48,32 56,56 8,56 16,32" fill="none" stroke="#00f0ff" stroke-width="3"/>
+              <text x="32" y="38" text-anchor="middle" fill="#ff003c" font-family="Orbitron" font-size="18" font-weight="900">VS</text>
+            </svg>
+          </div>
+          <h1 id="hero-title" class="hero-title">480<span class="ko">KO</span></h1>
+          <p class="hero-sub">Face-to-face locals &amp; online brackets for Dragon Ball, Mortal Kombat, Marvel Tōkon and Marvel vs. Capcom. Register, track capacity, and step into the arena.</p>
+          <div class="flex-center">
+            <a href="#tournaments" class="btn btn-primary">Find Tournaments</a>
+            <a href="#bracket" class="btn btn-ghost">Watch Live Bracket</a>
+          </div>
+        `;
+
+        const stats = document.createElement("div");
+        stats.className = "flex-center mb-4";
+        const openCount = state.tournaments.filter(t => t.status === "open").length;
+        const offline = state.tournaments.filter(t => t.format === "OFFLINE").length;
+        stats.innerHTML = `
+          <span class="stat-pill"><strong>${openCount}</strong> open brackets</span>
+          <span class="stat-pill"><strong>${offline}</strong> face-to-face</span>
+          <span class="stat-pill"><strong>${Object.keys(state.joined).length}</strong> your entries</span>
+        `;
+
+        const featTitle = document.createElement("h2");
+        featTitle.className = "section-title";
+        featTitle.textContent = "Featured Majors & Locals";
+
+        const grid = document.createElement("div");
+        grid.className = "featured-row";
+        featured.forEach(t => grid.append(UI.card(t, this.model)));
+
+        const quick = document.createElement("section");
+        quick.className = "mt-4";
+        quick.innerHTML = `<h2 class="section-title">Quick Game Filter</h2>`;
+        const chips = document.createElement("div");
+        chips.className = "game-chips";
+        chips.setAttribute("role", "group");
+        chips.setAttribute("aria-label", "Filter by game");
+        Object.values(GAMES).forEach(g => {
+          if (g.id === "ALL") return;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip";
+          b.dataset.game = g.id;
+          b.dataset.action = "quick-game";
+          b.setAttribute("aria-pressed", "false");
+          b.textContent = g.label;
+          chips.append(b);
+        });
+        quick.append(chips);
+
+        this.root.append(hero, stats, featTitle, grid, quick);
+      }
+    }
+
+    class TournamentsView extends BaseView {
+      render() {
+        const state = this.model.getState();
+        const list = this.model.getFilteredTournaments();
+        this.root.replaceChildren();
+
+        const title = document.createElement("h1");
+        title.className = "section-title";
+        title.textContent = "Tournaments";
+
+        const bar = document.createElement("div");
+        bar.className = "filter-bar";
+        bar.innerHTML = `
+          <div>
+            <label for="filter-game">Game</label><br/>
+            <select id="filter-game" data-action="filter-game">
+              ${Object.values(GAMES).map(g => `<option value="${g.id}" ${state.gameFilter === g.id ? "selected" : ""}>${g.label}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label for="filter-format">Format</label><br/>
+            <select id="filter-format" data-action="filter-format">
+              <option value="ALL" ${state.formatFilter === "ALL" ? "selected" : ""}>All Formats</option>
+              <option value="OFFLINE" ${state.formatFilter === "OFFLINE" ? "selected" : ""}>Face-to-Face</option>
+              <option value="ONLINE" ${state.formatFilter === "ONLINE" ? "selected" : ""}>Online</option>
+            </select>
+          </div>
+          <div style="margin-left:auto;align-self:flex-end;font-size:0.85rem;color:var(--text-muted)">
+            ${list.length} bracket${list.length === 1 ? "" : "s"}
+          </div>
+        `;
+
+        const grid = document.createElement("div");
+        grid.className = "card-grid";
+        grid.setAttribute("role", "list");
+
+        if (list.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.innerHTML = `<h3>No brackets match</h3><p>Try clearing filters or check back later for new events.</p>`;
+          this.root.append(title, bar, empty);
+          return;
+        }
+
+        list.forEach(t => {
+          const card = UI.card(t, this.model);
+          card.setAttribute("role", "listitem");
+          grid.append(card);
+        });
+
+        this.root.append(title, bar, grid);
+      }
+    }
+
+    class RulesView extends BaseView {
+      render() {
+        const state = this.model.getState();
+        this.root.replaceChildren();
+
+        const title = document.createElement("h1");
+        title.className = "section-title";
+        title.textContent = "Character Select · Rulesets";
+
+        const intro = document.createElement("p");
+        intro.style.color = "var(--text-muted)";
+        intro.style.marginBottom = "1.5rem";
+        intro.textContent = "Select a title to view the recommended tournament ruleset used at 480KO events. Rules are illustrative and may be updated per TO discretion.";
+
+        const grid = document.createElement("div");
+        grid.className = "rules-grid";
+        grid.setAttribute("role", "listbox");
+        grid.setAttribute("aria-label", "Game rulesets");
+
+        Object.entries(RULESETS).forEach(([id, r]) => {
+          const card = document.createElement("div");
+          card.className = "rules-card";
+          card.setAttribute("role", "option");
+          card.setAttribute("aria-selected", state.selectedRuleset === id ? "true" : "false");
+          card.tabIndex = 0;
+          card.dataset.action = "select-rules";
+          card.dataset.id = id;
+          card.innerHTML = `
+            <h3 style="color:${r.color}">${r.title}</h3>
+            <ul class="rules-list">
+              <li><span>First to</span><strong>${r.firstTo}</strong></li>
+              <li><span>Timer</span><strong>${r.timer}</strong></li>
+              <li><span>Stage / bans</span><strong>${r.bans}</strong></li>
+              <li><span>Assists / team</span><strong>${r.assists}</strong></li>
+            </ul>
+            <p style="margin-top:0.75rem;font-size:0.8rem;color:var(--text-muted)">${r.notes}</p>
+          `;
+          grid.append(card);
+        });
+
+        this.root.append(title, intro, grid);
+      }
+    }
+
+    class BracketView extends BaseView {
+      render() {
+        const br = this.model.getState().bracket;
+        this.root.replaceChildren();
+
+        const title = document.createElement("h1");
+        title.className = "section-title";
+        title.textContent = "Live Bracket";
+
+        const sub = document.createElement("p");
+        sub.className = "mb-4";
+        sub.style.color = "var(--text-muted)";
+        sub.innerHTML = `<strong class="text-gold">${br.title}</strong> · Simulated double-elimination Top 8. Click a pending match to advance a winner.`;
+
+        const actions = document.createElement("div");
+        actions.className = "flex-center mb-4";
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn btn-ghost";
+        resetBtn.dataset.action = "reset-bracket";
+        resetBtn.textContent = "Reset Simulation";
+        actions.append(resetBtn);
+
+        const wrap = document.createElement("div");
+        wrap.className = "bracket-wrap";
+        const grid = document.createElement("div");
+        grid.className = "bracket";
+
+        const makeRound = (label, matches) => {
+          const col = document.createElement("div");
+          col.className = "bracket-round";
+          const h = document.createElement("h4");
+          h.textContent = label;
+          col.append(h);
+          matches.forEach(m => {
+            const match = document.createElement("div");
+            match.className = "match";
+            match.dataset.id = m.id;
+            if (!m.winner) {
+              match.style.cursor = "pointer";
+              match.dataset.action = "advance-match";
+              match.title = "Click to simulate winner";
+            }
+            const p1 = document.createElement("div");
+            p1.className = "match-player" + (m.winner === m.p1 ? " winner" : m.winner ? " loser" : "");
+            p1.innerHTML = `<span>${m.p1}</span>${m.winner === m.p1 ? `<span>${m.score || ""}</span>` : ""}`;
+            const p2 = document.createElement("div");
+            p2.className = "match-player" + (m.winner === m.p2 ? " winner" : m.winner ? " loser" : "");
+            p2.innerHTML = `<span>${m.p2}</span>${m.winner === m.p2 ? `<span>${m.score || ""}</span>` : ""}`;
+            match.append(p1, p2);
+            col.append(match);
+          });
+          return col;
+        };
+
+        grid.append(
+          makeRound("Winners Quarters", br.rounds.quarters),
+          makeRound("Winners Semis", br.rounds.semis),
+          makeRound("Grand Finals", br.rounds.finals),
+          makeRound("Losers Side", br.rounds.losers)
+        );
+        wrap.append(grid);
+        this.root.append(title, sub, actions, wrap);
+      }
+    }
+
+    // ─── Controller ───────────────────────────────────────────────
+    class AppController {
+      constructor(model) {
+        this.model = model;
+        this.root = $("#main");
+        this.views = {
+          home: new HomeView(model, this.root),
+          tournaments: new TournamentsView(model, this.root),
+          rules: new RulesView(model, this.root),
+          bracket: new BracketView(model, this.root)
+        };
+        this.pendingJoinId = null;
+        this._bind();
+        this.model.subscribe(() => this.render());
+        this._routeFromHash();
+        window.addEventListener("hashchange", () => this._routeFromHash());
+      }
+
+      _bind() {
+        // Event delegation on main
+        this.root.addEventListener("click", (e) => this._onClick(e));
+        this.root.addEventListener("change", (e) => this._onChange(e));
+        this.root.addEventListener("keydown", (e) => {
+          const t = e.target.closest("[data-action='select-rules']");
+          if (t && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            this.model.setRuleset(t.dataset.id);
+          }
+        });
+
+        // Nav
+        $$(".nav-link").forEach(a => {
+          a.addEventListener("click", (e) => {
+            // allow default hash navigation
+          });
+        });
+
+        // Dialogs
+        const joinDialog = $("#join-dialog");
+        const joinForm = $("#join-form");
+        $("#join-cancel").addEventListener("click", () => joinDialog.close());
+        joinForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const tag = $("#player-tag").value.trim();
+          const discord = $("#player-discord").value.trim();
+          if (!tag || !this.pendingJoinId) return;
+          const result = this.model.joinTournament(this.pendingJoinId, tag, discord);
+          if (result.ok) {
+            announce(`Registered as ${tag}. Good luck!`);
+            joinDialog.close();
+          } else {
+            announce(result.error || "Could not register.");
+          }
+        });
+
+        $("#confirm-yes").addEventListener("click", () => {
+          if (this._confirmAction) this._confirmAction();
+          $("#confirm-dialog").close();
+        });
+        $("#confirm-no").addEventListener("click", () => $("#confirm-dialog").close());
+
+        // Capability panel
+        $("#cap-toggle").addEventListener("click", () => {
+          const panel = $("#cap-panel");
+          const open = panel.dataset.open === "true";
+          panel.dataset.open = open ? "false" : "true";
+          $("#cap-toggle").setAttribute("aria-expanded", open ? "false" : "true");
+        });
+
+        // Escape closes dialogs (native + extra)
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            $$("dialog[open]").forEach(d => d.close());
+          }
+        });
+      }
+
+      _routeFromHash() {
+        const hash = (location.hash || "#home").slice(1).split("?")[0] || "home";
+        const valid = ["home", "tournaments", "rules", "bracket"];
+        const route = valid.includes(hash) ? hash : "home";
+        if (route !== hash) location.hash = route;
+        this.model.setRoute(route);
+        document.title = `480KO — ${route.charAt(0).toUpperCase() + route.slice(1)}`;
+        $$(".nav-link").forEach(a => {
+          a.setAttribute("aria-current", a.dataset.route === route ? "page" : null);
+        });
+      }
+
+      render() {
+        const route = this.model.getState().route;
+        const view = this.views[route] || this.views.home;
+        const doRender = () => {
+          view.render();
+          this.root.focus({ preventScroll: true });
+        };
+        if (document.startViewTransition && !this.model.getState().reducedMotion) {
+          document.startViewTransition(doRender);
+        } else {
+          doRender();
+        }
+      }
+
+      _onClick(e) {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === "join") {
+          this.pendingJoinId = id;
+          const t = this.model.getState().tournaments.find(x => x.id === id);
+          $("#join-tourney-name").textContent = t ? t.name : "";
+          $("#player-tag").value = this.model.getState().playerTag || "";
+          $("#join-dialog").showModal();
+          $("#player-tag").focus();
+        } else if (action === "leave") {
+          this._confirm(`Leave this bracket? Your spot will be released.`, () => {
+            this.model.leaveTournament(id);
+            announce("You left the bracket.");
+          });
+        } else if (action === "fav") {
+          this.model.toggleFavorite(id);
+          announce(this.model.getState().favorites.includes(id) ? "Saved to favorites." : "Removed from favorites.");
+        } else if (action === "quick-game") {
+          this.model.setGameFilter(btn.dataset.game);
+          location.hash = "tournaments";
+        } else if (action === "select-rules") {
+          this.model.setRuleset(id);
+        } else if (action === "advance-match") {
+          this.model.advanceBracketMatch(id);
+        } else if (action === "reset-bracket") {
+          this._confirm("Reset the simulated bracket to the seed state?", () => {
+            this.model.resetBracket();
+            announce("Bracket reset.");
+          });
+        }
+      }
+
+      _onChange(e) {
+        const t = e.target;
+        if (t.dataset.action === "filter-game") {
+          this.model.setGameFilter(t.value);
+          announce(`Filtered by ${GAMES[t.value]?.label || t.value}`);
+        } else if (t.dataset.action === "filter-format") {
+          this.model.setFormatFilter(t.value);
+        }
+      }
+
+      _confirm(message, onYes) {
+        $("#confirm-message").textContent = message;
+        this._confirmAction = onYes;
+        $("#confirm-dialog").showModal();
+      }
+    }
+
+    // ─── Capability Inspector ─────────────────────────────────────
+    function buildCapabilityInspector() {
+      const checks = [
+        { label: "View Transitions API", ok: typeof document.startViewTransition === "function", note: "Smooth route & card morphs" },
+        { label: "Scroll-driven animations", ok: CSS.supports("animation-timeline: scroll()"), note: "Reading progress bar" },
+        { label: "Container queries", ok: CSS.supports("container-type: inline-size"), note: "Responsive cards" },
+        { label: "CSS nesting", ok: CSS.supports("selector(&)"), note: "Organized stylesheets" },
+        { label: "@scope", ok: CSS.supports("@scope"), note: "Scoped component styles" },
+        { label: "Anchor positioning", ok: CSS.supports("anchor-name: --a"), note: "Popover placement" },
+        { label: "Popover API", ok: HTMLElement.prototype.hasOwnProperty("popover"), note: "Non-modal menus" },
+        { label: "<dialog>", ok: typeof HTMLDialogElement === "function", note: "Join & confirm modals" },
+        { label: ":has()", ok: CSS.supports("selector(:has(*))"), note: "Parent-state styling" },
+        { label: "field-sizing", ok: CSS.supports("field-sizing: content"), note: "Auto-sized inputs" },
+        { label: "Trusted Types", ok: typeof window.trustedTypes !== "undefined", note: "XSS hardening" },
+        { label: "Navigation API", ok: typeof window.navigation !== "undefined", note: "Advanced routing" },
+        { label: "Web Animations API", ok: typeof Element.prototype.animate === "function", note: "JS-driven motion" },
+        { label: "Canvas 2D", ok: !!document.createElement("canvas").getContext, note: "Procedural visuals" },
+        { label: "Web Audio", ok: typeof AudioContext !== "undefined" || typeof webkitAudioContext !== "undefined", note: "Optional SFX" },
+        { label: "Clipboard API", ok: !!navigator.clipboard, note: "Copy export data" },
+        { label: "Web Share API", ok: !!navigator.share, note: "Share event links" },
+        { label: "localStorage", ok: (() => { try { localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; } catch { return false; } })(), note: "Persist entries & favorites" }
+      ];
+
+      const list = $("#cap-list");
+      list.replaceChildren();
+      checks.forEach(c => {
+        const row = document.createElement("div");
+        row.className = "cap-item";
+        row.innerHTML = `<span>${c.label}</span><span class="${c.ok ? "cap-ok" : "cap-no"}">${c.ok ? "Active" : "N/A"}</span>`;
+        row.title = c.note;
+        list.append(row);
+      });
+    }
+
+    // ─── Boot ─────────────────────────────────────────────────────
+    const model = new TournamentModel();
+    const app = new AppController(model);
+    buildCapabilityInspector();
+
+    // Announce load
+    announce("480KO arena ready. Use navigation or filters to explore brackets.");
+  </script>
+</body>
+</html>
