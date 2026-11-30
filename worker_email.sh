@@ -13,12 +13,21 @@ PROCESSED_DIR="storage/email/processed"
 FAILED_DIR="storage/email/failed"
 LOG_DIR="storage/email/logs"
 
-mkdir -p "$STORAGE_DIR" "$PROCESSED_DIR" "$FAILED_DIR" "$LOG_DIR"
+ALERT_DIR="storage/email/alerts"
+ALERT_INCOMING_DIR="$ALERT_DIR/incoming"
+ALERT_PROCESSED_DIR="$ALERT_DIR/processed"
+ALERT_FAILED_DIR="$ALERT_DIR/failed"
+ALERT_LOG="$LOG_DIR/indeed_alerts.log"
+
+mkdir -p \
+    "$STORAGE_DIR" "$PROCESSED_DIR" "$FAILED_DIR" "$LOG_DIR" \
+    "$ALERT_INCOMING_DIR" "$ALERT_PROCESSED_DIR" "$ALERT_FAILED_DIR"
 
 move_without_collision() {
     local source_file="$1"
     local destination_dir="$2"
-    local filename="$(basename "$source_file")"
+    local filename
+    filename="$(basename "$source_file")"
     local stem="${filename%.*}"
     local extension="${filename##*.}"
     local destination="$destination_dir/$filename"
@@ -49,5 +58,26 @@ for file in "${files[@]}"; do
         status=$?
         echo "Error sending email for job: $filename (exit code $status). Moving to failed directory."
         move_without_collision "$file" "$FAILED_DIR"
+    fi
+done
+
+# Process inbound Indeed alert files without blocking outbound email jobs
+shopt -s nullglob
+alert_files=("$ALERT_INCOMING_DIR"/*.txt "$ALERT_INCOMING_DIR"/*.eml)
+shopt -u nullglob
+
+for alert_file in "${alert_files[@]}"; do
+    alert_name=$(basename "$alert_file")
+    echo "Parsing Indeed alert: $alert_name"
+
+    if python3 indeed_alert_parser.py "$alert_file" \
+        --endpoint "http://sharpishly2.test/php/job-apply-prepare" \
+        >>"$ALERT_LOG" 2>&1; then
+        echo "Parsed Indeed alert: $alert_name"
+        move_without_collision "$alert_file" "$ALERT_PROCESSED_DIR"
+    else
+        status=$?
+        echo "Warning: failed parsing Indeed alert $alert_name (exit code $status); moving to failed directory."
+        move_without_collision "$alert_file" "$ALERT_FAILED_DIR"
     fi
 done
