@@ -31,3 +31,5 @@ echo $line"start himalaya"
 echo $line"start worker email"
 
 ./background_worker.sh
+
+# todo call indeed_alert_parser.py

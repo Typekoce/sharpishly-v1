@@ -39,6 +39,7 @@ JS_FILES=(
     build/javascript/controllers/multiple_prompts_controller.js
     build/javascript/controllers/chat_controller.js
     build/javascript/controllers/phd_controller.js
+    build/javascript/controllers/job_apply_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
