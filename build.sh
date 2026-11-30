@@ -17,6 +17,7 @@ CSS_FILES=(
     build/css/agent.css
     build/css/chat.css
     build/css/phd.css
+    build/css/jobs.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
