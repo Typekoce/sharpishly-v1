@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Tuck Shop — closing the client-supplier loop between manufacturers, independent retailers and consumers.">
+<title>Tuck Shop · Closed-Loop Retail</title>
+<style>
+@layer reset, tokens, base, layout, components, utilities, motion;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { min-height: 100dvh; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  img, svg { display: block; max-width: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  a { color: inherit; text-decoration: none; }
+  ul, ol { list-style: none; }
+  table { border-collapse: collapse; width: 100%; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+@layer tokens {
+  :root {
+    --canvas: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface-2: #F4F3EF;
+    --ink: #18181B;
+    --ink-muted: #52525B;
+    --ink-faint: #A1A1AA;
+    --border: #E4E4E7;
+    --border-strong: #D4D4D8;
+    --accent: #FF5A1F;
+    --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+    --mint: #10B981;
+    --mint-soft: color-mix(in srgb, var(--mint) 14%, transparent);
+    --berry: #6366F1;
+    --berry-soft: color-mix(in srgb, var(--berry) 12%, transparent);
+    --warn: #F59E0B;
+    --danger: #EF4444;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(24,24,27,.06);
+    --shadow: 0 4px 12px rgba(24,24,27,.08);
+    --shadow-lg: 0 12px 32px rgba(24,24,27,.12);
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+    --header-h: 56px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --ease: cubic-bezier(.4,0,.2,1);
+    --dur: 180ms;
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 15px;
+  }
+  h1,h2,h3,h4 { font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
+  .num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  .skip-link {
+    position: absolute; top: -100px; left: var(--space-4); z-index: 1000;
+    background: var(--ink); color: #fff; padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm); font-weight: 600;
+  }
+  .skip-link:focus { top: var(--space-3); }
+}
+
+@layer layout {
+  #app { min-height: 100dvh; display: flex; flex-direction: column; }
+  .app-header {
+    position: sticky; top: 0; z-index: 50;
+    height: var(--header-h);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: 0 var(--space-4);
+  }
+  .brand {
+    display: flex; align-items: center; gap: var(--space-2);
+    font-weight: 700; font-size: 1.05rem; letter-spacing: -.03em;
+    white-space: nowrap;
+  }
+  .brand svg { width: 28px; height: 28px; flex-shrink: 0; }
+  .role-switcher {
+    display: flex; gap: 2px; background: var(--surface-2);
+    padding: 3px; border-radius: 999px; margin-left: auto;
+    overflow-x: auto; max-width: 100%;
+  }
+  .role-btn {
+    padding: 6px 12px; border-radius: 999px; font-size: .78rem;
+    font-weight: 600; color: var(--ink-muted); white-space: nowrap;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .role-btn[aria-current="page"] {
+    background: var(--surface); color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .header-actions { display: flex; gap: var(--space-2); align-items: center; }
+  .main {
+    flex: 1; padding: var(--space-4);
+    max-width: 1280px; margin: 0 auto; width: 100%;
+  }
+  .page-head {
+    display: flex; flex-wrap: wrap; align-items: flex-end;
+    justify-content: space-between; gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  .page-title { font-size: clamp(1.35rem, 3vw, 1.75rem); }
+  .page-sub { color: var(--ink-muted); font-size: .9rem; margin-top: 2px; }
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-4);
+  }
+  .grid-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+  .two-col {
+    display: grid; gap: var(--space-6);
+  }
+  @media (min-width: 900px) {
+    .two-col { grid-template-columns: 1fr 340px; }
+  }
+  .stack { display: flex; flex-direction: column; gap: var(--space-3); }
+  .row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+  .spacer { flex: 1; }
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .card-body { padding: var(--space-4); }
+  .card-head {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: var(--space-2);
+    font-weight: 600; font-size: .9rem;
+  }
+  .product-card {
+    display: flex; flex-direction: column;
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .product-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .product-img {
+    aspect-ratio: 1.15;
+    background: var(--surface-2);
+    display: grid; place-items: center;
+    font-size: 2.6rem; line-height: 1;
+    border-bottom: 1px solid var(--border);
+  }
+  .product-meta { padding: var(--space-3); display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .product-name { font-weight: 650; font-size: .95rem; }
+  .product-sku { font-size: .72rem; color: var(--ink-faint); font-family: var(--mono); }
+  .product-price { font-weight: 700; font-size: 1.05rem; }
+  .product-actions { margin-top: auto; padding-top: var(--space-2); display: flex; gap: var(--space-2); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: .7rem; font-weight: 650; letter-spacing: .01em;
+  }
+  .badge-ok { background: var(--mint-soft); color: #047857; }
+  .badge-low { background: color-mix(in srgb, var(--warn) 18%, transparent); color: #B45309; }
+  .badge-out { background: color-mix(in srgb, var(--danger) 14%, transparent); color: #B91C1C; }
+  .badge-pending { background: color-mix(in srgb, var(--warn) 16%, transparent); color: #B45309; }
+  .badge-picked { background: var(--berry-soft); color: #4338CA; }
+  .badge-transit { background: color-mix(in srgb, #0EA5E9 16%, transparent); color: #0369A1; }
+  .badge-done { background: var(--mint-soft); color: #047857; }
+  .badge-neutral { background: var(--surface-2); color: var(--ink-muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    font-weight: 600; font-size: .85rem;
+    border: 1px solid transparent;
+    transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), transform 80ms;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
+  .btn-primary:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: var(--surface); border-color: var(--border-strong); color: var(--ink);
+  }
+  .btn-secondary:hover { background: var(--surface-2); }
+  .btn-ghost { color: var(--ink-muted); }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--ink); }
+  .btn-mint { background: var(--mint); color: #fff; }
+  .btn-mint:hover { background: color-mix(in srgb, var(--mint) 88%, #000); }
+  .btn-sm { padding: 5px 10px; font-size: .78rem; }
+  .btn-icon {
+    width: 36px; height: 36px; padding: 0; border-radius: var(--radius-sm);
+    display: grid; place-items: center;
+  }
+  .btn-icon svg { width: 18px; height: 18px; }
+
+  .stat-tile {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: var(--space-4);
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-label { font-size: .75rem; color: var(--ink-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .stat-value { font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .stat-delta { font-size: .78rem; margin-top: 4px; }
+
+  .stock-bar {
+    height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
+  }
+  .stock-bar > span {
+    display: block; height: 100%; border-radius: 999px;
+    transition: width .4s var(--ease);
+  }
+  .stock-ok > span { background: var(--mint); }
+  .stock-low > span { background: var(--warn); }
+  .stock-out > span { background: var(--danger); }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.data { font-size: .875rem; }
+  table.data th {
+    text-align: left; padding: 10px 12px; font-size: .72rem;
+    text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted);
+    border-bottom: 1px solid var(--border); font-weight: 650;
+    white-space: nowrap;
+  }
+  table.data td {
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  table.data tr:last-child td { border-bottom: none; }
+  table.data tbody tr:hover { background: var(--surface-2); }
+
+  .cart-drawer {
+    position: fixed; inset: 0 0 0 auto; width: min(380px, 100vw);
+    background: var(--surface); border-left: 1px solid var(--border);
+    box-shadow: var(--shadow-lg); z-index: 80;
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform .28s var(--ease);
+  }
+  .cart-drawer[data-open="true"] { transform: translateX(0); }
+  .cart-backdrop {
+    position: fixed; inset: 0; background: rgba(24,24,27,.35);
+    z-index: 70; opacity: 0; pointer-events: none;
+    transition: opacity .28s var(--ease);
+  }
+  .cart-backdrop[data-open="true"] { opacity: 1; pointer-events: auto; }
+  .cart-head {
+    padding: var(--space-4); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: var(--space-3);
+  }
+  .cart-body { flex: 1; overflow-y: auto; padding: var(--space-4); }
+  .cart-foot {
+    padding: var(--space-4); border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: var(--space-3);
+  }
+  .cart-line {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px;
+    padding: var(--space-3) 0; border-bottom: 1px solid var(--border);
+  }
+  .cart-line:last-child { border-bottom: none; }
+
+  dialog {
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 0; max-width: min(480px, calc(100vw - 32px));
+    box-shadow: var(--shadow-lg); background: var(--surface);
+  }
+  dialog::backdrop { background: rgba(24,24,27,.4); }
+  .dialog-head {
+    padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: var(--space-3);
+  }
+  .dialog-body { padding: var(--space-5); }
+  .dialog-foot {
+    padding: var(--space-3) var(--space-5) var(--space-5);
+    display: flex; gap: var(--space-2); justify-content: flex-end;
+  }
+
+  .toast-host {
+    position: fixed; bottom: calc(16px + var(--safe-b)); right: 16px;
+    z-index: 200; display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    background: var(--ink); color: #fff; padding: 12px 16px;
+    border-radius: var(--radius); font-size: .875rem; font-weight: 500;
+    box-shadow: var(--shadow-lg); max-width: 320px;
+    animation: toast-in .28s var(--ease);
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .pos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: var(--space-2);
+  }
+  .pos-tile {
+    aspect-ratio: 1; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
+    padding: var(--space-2); text-align: center;
+    transition: border-color var(--dur), background var(--dur);
+  }
+  .pos-tile:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .pos-tile:disabled { opacity: .4; pointer-events: none; }
+  .pos-emoji { font-size: 1.8rem; }
+  .pos-name { font-size: .72rem; font-weight: 600; line-height: 1.2; }
+  .pos-price { font-size: .78rem; font-weight: 700; color: var(--accent); }
+
+  .flow-diagram {
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: var(--space-2); padding: var(--space-6) 0;
+  }
+  .flow-node {
+    background: var(--surface); border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius); padding: var(--space-3) var(--space-4);
+    text-align: center; min-width: 110px;
+  }
+  .flow-node strong { display: block; font-size: .9rem; }
+  .flow-node span { font-size: .72rem; color: var(--ink-muted); }
+  .flow-arrow { color: var(--ink-faint); font-size: 1.2rem; }
+
+  .demand-item {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--surface);
+  }
+  .demand-votes { font-weight: 700; color: var(--berry); min-width: 2.5ch; text-align: center; }
+
+  .sparkline { display: block; width: 100%; height: 48px; }
+
+  .loyalty-track {
+    display: flex; gap: 6px; margin-top: var(--space-2);
+  }
+  .loyalty-stamp {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px dashed var(--border-strong);
+    display: grid; place-items: center; font-size: .7rem;
+  }
+  .loyalty-stamp.filled {
+    background: var(--accent); border-style: solid; border-color: var(--accent);
+    color: #fff;
+  }
+
+  .empty {
+    text-align: center; padding: var(--space-10) var(--space-4);
+    color: var(--ink-muted);
+  }
+  .empty svg { margin: 0 auto var(--space-3); opacity: .4; }
+
+  .cap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-2);
+  }
+  .cap-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    background: var(--surface-2); font-size: .78rem;
+  }
+  .cap-dot {
+    width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0;
+  }
+  .cap-on { background: var(--mint); }
+  .cap-off { background: var(--ink-faint); }
+
+  input[type="search"], input[type="number"], input[type="text"], select {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); background: var(--surface);
+  }
+  input:focus-visible, select:focus-visible {
+    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+  .filter-bar input[type="search"] { max-width: 240px; }
+}
+
+@layer utilities {
+  .text-muted { color: var(--ink-muted); }
+  .text-faint { color: var(--ink-faint); }
+  .text-accent { color: var(--accent); }
+  .text-mint { color: var(--mint); }
+  .text-danger { color: var(--danger); }
+  .fw-600 { font-weight: 600; }
+  .fw-700 { font-weight: 700; }
+  .fs-sm { font-size: .85rem; }
+  .fs-xs { font-size: .75rem; }
+  .mt-2 { margin-top: var(--space-2); }
+  .mt-3 { margin-top: var(--space-3); }
+  .mt-4 { margin-top: var(--space-4); }
+  .mb-2 { margin-bottom: var(--space-2); }
+  .mb-4 { margin-bottom: var(--space-4); }
+  .gap-2 { gap: var(--space-2); }
+  .w-full { width: 100%; }
+  .hidden { display: none !important; }
+}
+
+@layer motion {
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      transition-duration: .01ms !important;
+    }
+  }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: .28s;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app" role="application" aria-label="Tuck Shop application"></div>
+<div class="toast-host" id="toasts" aria-live="polite" aria-relevant="additions"></div>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+
+<script type="module">
+/* ═══════════════════════════════════════════════════════════════
+   TUCK SHOP — Zero-Dependency Closed-Loop SPA
+   Principal Frontend Architecture · MVC · ES2024+
+   ═══════════════════════════════════════════════════════════════ */
+
+const App = {
+  data: {},
+  config: {
+    STORAGE_KEY: 'tuckshop_v1',
+    CHANNEL: 'tuckshop_sync',
+    CURRENCY: 'GBP',
+    LOYALTY_TARGET: 5
+  },
+  Model: {},
+  View: {},
+  Controller: {},
+  Utils: {}
+};
+
+/* ─────────────────────────── UTILS ─────────────────────────── */
+App.Utils = {
+  uid() {
+    return crypto.randomUUID?.() ?? `id_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  },
+  money(n) {
+    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: App.config.CURRENCY }).format(n);
+  },
+  date(ts) {
+    return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ts));
+  },
+  relative(ts) {
+    const diff = (Date.now() - ts) / 1000;
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return App.Utils.date(ts);
+  },
+  clamp(v, min, max) { return Math.min(max, Math.max(min, v)); },
+  stockStatus(qty, par) {
+    if (qty <= 0) return 'out';
+    if (qty <= par) return 'low';
+    return 'ok';
+  },
+  stockLabel(s) {
+    return { ok: 'In Stock', low: 'Low Stock', out: 'Sold Out' }[s] || s;
+  },
+  badgeClass(s) {
+    return { ok: 'badge-ok', low: 'badge-low', out: 'badge-out',
+      pending: 'badge-pending', picked: 'badge-picked', transit: 'badge-transit', delivered: 'badge-done' }[s] || 'badge-neutral';
+  },
+
+  /* Procedural Web Audio feedback */
+  _ctx: null,
+  ensureAudio() {
+    if (!this._ctx) {
+      try { this._ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { /* silent */ }
+    }
+    if (this._ctx?.state === 'suspended') this._ctx.resume();
+    return this._ctx;
+  },
+  chime(type = 'ok') {
+    const ctx = this.ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    const tones = {
+      ok:     [880, 1100],
+      cart:   [660, 880],
+      alert:  [440, 330],
+      success:[523, 659, 784],
+      tick:   [1200]
+    };
+    const freqs = tones[type] || tones.ok;
+    osc.type = 'sine';
+    freqs.forEach((f, i) => {
+      osc.frequency.setValueAtTime(f, now + i * 0.08);
+    });
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08 * freqs.length + 0.15);
+    osc.start(now);
+    osc.stop(now + 0.08 * freqs.length + 0.2);
+  },
+
+  toast(msg, ms = 2800) {
+    const host = document.getElementById('toasts');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, ms);
+  },
+
+  downloadJSON(obj, filename) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  },
+
+  caps() {
+    const s = (q) => CSS.supports?.(q) ?? false;
+    return {
+      viewTransitions: !!document.startViewTransition,
+      scrollTimeline: s('animation-timeline: scroll()'),
+      containerQueries: s('container-type: inline-size'),
+      containerStyle: s('container-type: style'),
+      nesting: s('selector(&)'),
+      scope: s('@scope'),
+      anchor: s('anchor-name: --a'),
+      popover: HTMLElement.prototype.hasOwnProperty('popover'),
+      dialog: typeof HTMLDialogElement === 'function',
+      has: s('selector(:has(*))'),
+      fieldSizing: s('field-sizing: content'),
+      trustedTypes: !!window.trustedTypes,
+      navigation: !!window.navigation,
+      webAnim: !!Element.prototype.animate,
+      canvas: !!document.createElement('canvas').getContext,
+      webAudio: !!(window.AudioContext || window.webkitAudioContext),
+      clipboard: !!navigator.clipboard?.writeText,
+      webShare: !!navigator.share,
+      localStorage: (() => { try { localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return true; } catch { return false; } })()
+    };
+  }
+};
+
+/* ─────────────────────────── MODEL ─────────────────────────── */
+App.Model = {
+  channel: null,
+
+  seed() {
+    const now = Date.now();
+    return {
+      version: 1,
+      role: 'consumer',
+      cart: [],
+      loyaltyStamps: 2,
+      products: [
+        { id: 'p1', name: 'Fizz Cola Classic', sku: 'FZ-001', emoji: '🥤', category: 'Sodas', price: 1.20, wholesale: 0.55, stock: 48, par: 12, moq: 12, unit: 'can' },
+        { id: 'p2', name: 'Berry Blast Gummies', sku: 'BB-014', emoji: '🍬', category: 'Confectionery', price: 1.50, wholesale: 0.65, stock: 8, par: 10, moq: 24, unit: 'pack' },
+        { id: 'p3', name: 'Crispy Sea Salt Chips', sku: 'CS-022', emoji: '🥔', category: 'Snacks', price: 1.80, wholesale: 0.80, stock: 32, par: 8, moq: 12, unit: 'bag' },
+        { id: 'p4', name: 'Mint Choc Bar', sku: 'MC-007', emoji: '🍫', category: 'Confectionery', price: 1.10, wholesale: 0.45, stock: 0, par: 15, moq: 20, unit: 'bar' },
+        { id: 'p5', name: 'Craft Root Beer', sku: 'RB-031', emoji: '🍺', category: 'Sodas', price: 2.40, wholesale: 1.10, stock: 18, par: 6, moq: 6, unit: 'bottle' },
+        { id: 'p6', name: 'Honey Oat Flapjack', sku: 'HF-019', emoji: '🍪', category: 'Baked', price: 1.60, wholesale: 0.70, stock: 22, par: 8, moq: 12, unit: 'piece' },
+        { id: 'p7', name: 'Sour Apple Laces', sku: 'SA-003', emoji: '🍏', category: 'Confectionery', price: 0.90, wholesale: 0.35, stock: 5, par: 12, moq: 30, unit: 'pack' },
+        { id: 'p8', name: 'Sparkling Elderflower', sku: 'SE-044', emoji: '🌸', category: 'Sodas', price: 2.20, wholesale: 0.95, stock: 14, par: 6, moq: 6, unit: 'bottle' },
+        { id: 'p9', name: 'Protein Crunch Bar', sku: 'PC-055', emoji: '💪', category: 'Healthy', price: 2.80, wholesale: 1.40, stock: 27, par: 8, moq: 12, unit: 'bar' },
+        { id: 'p10', name: 'Cheddar Cheese Puffs', sku: 'CP-011', emoji: '🧀', category: 'Snacks', price: 1.40, wholesale: 0.60, stock: 3, par: 10, moq: 18, unit: 'bag' },
+        { id: 'p11', name: 'Dark Cocoa Bites', sku: 'DC-028', emoji: '🌑', category: 'Confectionery', price: 2.00, wholesale: 0.90, stock: 16, par: 6, moq: 12, unit: 'box' },
+        { id: 'p12', name: 'Ginger Beer Spiced', sku: 'GB-036', emoji: '🫚', category: 'Sodas', price: 2.10, wholesale: 0.95, stock: 9, par: 6, moq: 6, unit: 'bottle' },
+        { id: 'p13', name: 'Vegan Brownie Square', sku: 'VB-041', emoji: '🟫', category: 'Baked', price: 2.50, wholesale: 1.15, stock: 11, par: 5, moq: 8, unit: 'piece' },
+        { id: 'p14', name: 'Trail Mix Power', sku: 'TM-052', emoji: '🥜', category: 'Healthy', price: 2.30, wholesale: 1.05, stock: 20, par: 6, moq: 10, unit: 'pouch' },
+        { id: 'p15', name: 'Lemon Sherbet Dib Dab', sku: 'LS-009', emoji: '🍋', category: 'Confectionery', price: 0.75, wholesale: 0.28, stock: 40, par: 15, moq: 36, unit: 'pack' }
+      ],
+      demand: [
+        { id: 'd1', productId: null, name: 'Watermelon Sour Belts', votes: 14, ts: now - 86400000 * 2 },
+        { id: 'd2', productId: 'p4', name: 'Mint Choc Bar', votes: 9, ts: now - 86400000 },
+        { id: 'd3', productId: null, name: 'Kombucha Ginger', votes: 7, ts: now - 3600000 * 8 },
+        { id: 'd4', productId: 'p7', name: 'Sour Apple Laces', votes: 5, ts: now - 3600000 * 3 }
+      ],
+      purchaseOrders: [
+        { id: 'po1', items: [{ productId: 'p2', qty: 24 }, { productId: 'p7', qty: 30 }], status: 'pending', created: now - 3600000 * 5, total: 26.10 },
+        { id: 'po2', items: [{ productId: 'p4', qty: 20 }], status: 'picked', created: now - 86400000, total: 9.00 },
+        { id: 'po3', items: [{ productId: 'p10', qty: 18 }], status: 'transit', created: now - 86400000 * 2, total: 10.80 }
+      ],
+      transactions: [
+        { id: 'tx1', type: 'sale', role: 'consumer', items: [{ productId: 'p1', qty: 2, price: 1.20 }], total: 2.40, ts: now - 3600000 },
+        { id: 'tx2', type: 'sale', role: 'pos', items: [{ productId: 'p3', qty: 1, price: 1.80 }], total: 1.80, ts: now - 7200000 },
+        { id: 'tx3', type: 'po_delivered', role: 'supplier', items: [{ productId: 'p6', qty: 12 }], total: 8.40, ts: now - 86400000 }
+      ],
+      filter: { q: '', category: 'all' },
+      cartOpen: false
+    };
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem(App.config.STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.version === 1) {
+          App.data = parsed;
+          return;
+        }
+      }
+    } catch { /* fall through */ }
+    App.data = this.seed();
+    this.persist(false);
+  },
+
+  persist(broadcast = true) {
+    try {
+      localStorage.setItem(App.config.STORAGE_KEY, JSON.stringify(App.data));
+    } catch (e) {
+      console.warn('Persist failed', e);
+    }
+    if (broadcast && this.channel) {
+      try { this.channel.postMessage({ type: 'sync', data: App.data }); } catch { /* ignore */ }
+    }
+  },
+
+  initChannel() {
+    try {
+      this.channel = new BroadcastChannel(App.config.CHANNEL);
+      this.channel.onmessage = (ev) => {
+        if (ev.data?.type === 'sync' && ev.data.data) {
+          App.data = ev.data.data;
+          App.Controller.render({ skipBroadcast: true });
+          App.Utils.toast('Synced from another tab');
+        }
+      };
+    } catch { /* BroadcastChannel unavailable */ }
+  },
+
+  /* ── Domain logic ── */
+  getProduct(id) {
+    return App.data.products.find(p => p.id === id);
+  },
+
+  placeConsumerOrder() {
+    const cart = App.data.cart;
+    if (!cart.length) return { ok: false, msg: 'Cart is empty' };
+    for (const line of cart) {
+      const p = this.getProduct(line.productId);
+      if (!p || p.stock < line.qty) return { ok: false, msg: `${p?.name || 'Item'} insufficient stock` };
+    }
+    const items = cart.map(l => {
+      const p = this.getProduct(l.productId);
+      p.stock -= l.qty;
+      return { productId: l.productId, qty: l.qty, price: p.price };
+    });
+    const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+    App.data.transactions.unshift({
+      id: App.Utils.uid(), type: 'sale', role: 'consumer', items, total, ts: Date.now()
+    });
+    App.data.cart = [];
+    App.data.cartOpen = false;
+    App.data.loyaltyStamps = Math.min(App.config.LOYALTY_TARGET, App.data.loyaltyStamps + 1);
+    this.persist();
+    return { ok: true, total };
+  },
+
+  addToCart(productId, qty = 1) {
+    const p = this.getProduct(productId);
+    if (!p || p.stock <= 0) return { ok: false, msg: 'Out of stock' };
+    const existing = App.data.cart.find(l => l.productId === productId);
+    const newQty = (existing?.qty || 0) + qty;
+    if (newQty > p.stock) return { ok: false, msg: 'Not enough stock' };
+    if (existing) existing.qty = newQty;
+    else App.data.cart.push({ productId, qty });
+    this.persist();
+    return { ok: true };
+  },
+
+  updateCartQty(productId, qty) {
+    const line = App.data.cart.find(l => l.productId === productId);
+    if (!line) return;
+    if (qty <= 0) App.data.cart = App.data.cart.filter(l => l.productId !== productId);
+    else line.qty = qty;
+    this.persist();
+  },
+
+  posSale(productId) {
+    const p = this.getProduct(productId);
+    if (!p || p.stock <= 0) return { ok: false };
+    p.stock -= 1;
+    App.data.transactions.unshift({
+      id: App.Utils.uid(), type: 'sale', role: 'pos',
+      items: [{ productId, qty: 1, price: p.price }], total: p.price, ts: Date.now()
+    });
+    this.persist();
+    return { ok: true, product: p };
+  },
+
+  triggerRestockPO(productIds) {
+    const items = [];
+    let total = 0;
+    for (const id of productIds) {
+      const p = this.getProduct(id);
+      if (!p) continue;
+      const qty = Math.max(p.moq, p.par * 2 - p.stock);
+      items.push({ productId: id, qty });
+      total += p.wholesale * qty;
+    }
+    if (!items.length) return { ok: false };
+    const po = {
+      id: App.Utils.uid(), items, status: 'pending',
+      created: Date.now(), total: Math.round(total * 100) / 100
+    };
+    App.data.purchaseOrders.unshift(po);
+    this.persist();
+    return { ok: true, po };
+  },
+
+  advancePO(poId) {
+    const po = App.data.purchaseOrders.find(o => o.id === poId);
+    if (!po) return { ok: false };
+    const pipeline = ['pending', 'picked', 'transit', 'delivered'];
+    const idx = pipeline.indexOf(po.status);
+    if (idx < 0 || idx >= pipeline.length - 1) return { ok: false };
+    po.status = pipeline[idx + 1];
+    if (po.status === 'delivered') {
+      for (const line of po.items) {
+        const p = this.getProduct(line.productId);
+        if (p) p.stock += line.qty;
+      }
+      App.data.transactions.unshift({
+        id: App.Utils.uid(), type: 'po_delivered', role: 'supplier',
+        items: po.items, total: po.total, ts: Date.now()
+      });
+    }
+    this.persist();
+    return { ok: true, status: po.status };
+  },
+
+  upvoteDemand(demandId) {
+    const d = App.data.demand.find(x => x.id === demandId);
+    if (!d) return;
+    d.votes += 1;
+    d.ts = Date.now();
+    this.persist();
+  },
+
+  requestTreat(name) {
+    if (!name?.trim()) return { ok: false };
+    App.data.demand.unshift({
+      id: App.Utils.uid(), productId: null, name: name.trim(), votes: 1, ts: Date.now()
+    });
+    this.persist();
+    return { ok: true };
+  },
+
+  convertDemandToPO(demandId) {
+    const d = App.data.demand.find(x => x.id === demandId);
+    if (!d) return { ok: false };
+    if (d.productId) {
+      return this.triggerRestockPO([d.productId]);
+    }
+    return { ok: false, msg: 'No linked SKU — create product first' };
+  },
+
+  updateWholesale(productId, wholesale, moq) {
+    const p = this.getProduct(productId);
+    if (!p) return;
+    if (wholesale != null) p.wholesale = Math.max(0.01, +wholesale);
+    if (moq != null) p.moq = Math.max(1, +moq | 0);
+    this.persist();
+  },
+
+  reset() {
+    App.data = this.seed();
+    this.persist();
+  },
+
+  exportState() {
+    return structuredClone?.(App.data) ?? JSON.parse(JSON.stringify(App.data));
+  },
+
+  importState(obj) {
+    if (!obj || obj.version !== 1 || !Array.isArray(obj.products)) return { ok: false, msg: 'Invalid data' };
+    App.data = obj;
+    this.persist();
+    return { ok: true };
+  }
+};
+
+/* ─────────────────────────── VIEW ─────────────────────────── */
+App.View = {
+  ui: {
+    icon(name, size = 18) {
+      const icons = {
+        cart: `<path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6L5 3H2"/>`,
+        store: `<path d="M3 9l1-5h16l1 5"/><path d="M3 9v11h18V9"/><path d="M9 20v-6h6v6"/>`,
+        truck: `<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 4v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>`,
+        chart: `<path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/>`,
+        check: `<path d="M5 13l4 4L19 7"/>`,
+        plus: `<path d="M12 5v14M5 12h14"/>`,
+        x: `<path d="M6 6l12 12M18 6L6 18"/>`,
+        refresh: `<path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0114.1-3.4L23 10M1 14l5.4 4.4A9 9 0 0020.5 15"/>`,
+        download: `<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>`,
+        upload: `<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>`,
+        bell: `<path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>`,
+        spark: `<path d="M12 2l1.5 6.5L20 10l-6.5 1.5L12 18l-1.5-6.5L4 10l6.5-1.5z"/>`
+      };
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
+    },
+
+    badge(status, label) {
+      return `<span class="badge ${App.Utils.badgeClass(status)}">${label || App.Utils.stockLabel(status)}</span>`;
+    },
+
+    stockBar(qty, par) {
+      const st = App.Utils.stockStatus(qty, par);
+      const pct = par > 0 ? App.Utils.clamp((qty / (par * 3)) * 100, 0, 100) : 0;
+      return `<div class="stock-bar stock-${st}" title="${qty} / par ${par}"><span style="width:${pct}%"></span></div>`;
+    },
+
+    btn(label, action, opts = {}) {
+      const cls = `btn ${opts.variant ? 'btn-' + opts.variant : 'btn-secondary'} ${opts.sm ? 'btn-sm' : ''} ${opts.cls || ''}`;
+      const dis = opts.disabled ? 'disabled' : '';
+      const extra = opts.attrs || '';
+      return `<button type="button" class="${cls}" data-action="${action}" ${dis} ${extra}>${opts.icon || ''}${label}</button>`;
+    },
+
+    statTile(label, value, delta = '') {
+      return `<div class="stat-tile"><div class="stat-label">${label}</div><div class="stat-value num">${value}</div>${delta ? `<div class="stat-delta">${delta}</div>` : ''}</div>`;
+    },
+
+    empty(msg, icon = 'spark') {
+      return `<div class="empty">${this.icon(icon, 40)}<p>${msg}</p></div>`;
+    }
+  },
+
+  /* ── Shell ── */
+  renderShell(body) {
+    const role = App.data.role;
+    const cartCount = App.data.cart.reduce((s, l) => s + l.qty, 0);
+    const roles = [
+      { id: 'consumer', label: 'Consumer' },
+      { id: 'retailer', label: 'Retailer POS' },
+      { id: 'supplier', label: 'Supplier' },
+      { id: 'chain', label: 'Chain Ledger' }
+    ];
+    return `
+<header class="app-header">
+  <div class="brand" title="Tuck Shop">
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="2" y="10" width="28" height="18" rx="3" fill="#FF5A1F"/>
+      <rect x="6" y="4" width="20" height="8" rx="2" fill="#18181B"/>
+      <circle cx="11" cy="19" r="2.5" fill="#FAF9F6"/>
+      <circle cx="21" cy="19" r="2.5" fill="#FAF9F6"/>
+      <path d="M14 24h4" stroke="#FAF9F6" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    Tuck Shop
+  </div>
+  <nav class="role-switcher" aria-label="Stakeholder role">
+    ${roles.map(r => `
+      <button type="button" class="role-btn" data-action="set-role" data-role="${r.id}"
+        aria-current="${role === r.id ? 'page' : 'false'}">${r.label}</button>
+    `).join('')}
+  </nav>
+  <div class="header-actions">
+    ${role === 'consumer' ? `
+      <button type="button" class="btn btn-icon btn-secondary" data-action="toggle-cart" aria-label="Open cart (${cartCount})">
+        ${this.ui.icon('cart')}
+        ${cartCount ? `<span class="num" style="position:absolute;top:2px;right:2px;background:var(--accent);color:#fff;font-size:.65rem;width:16px;height:16px;border-radius:50%;display:grid;place-items:center">${cartCount}</span>` : ''}
+      </button>
+    ` : ''}
+    <button type="button" class="btn btn-icon btn-ghost" data-action="open-caps" aria-label="Platform capabilities" title="Capabilities">
+      ${this.ui.icon('spark')}
+    </button>
+  </div>
+</header>
+<main id="main" class="main">${body}</main>
+${this.renderCartDrawer()}
+`;
+  },
+
+  renderCartDrawer() {
+    const open = App.data.cartOpen;
+    const lines = App.data.cart;
+    let total = 0;
+    const rows = lines.map(l => {
+      const p = App.Model.getProduct(l.productId);
+      if (!p) return '';
+      const lineTotal = p.price * l.qty;
+      total += lineTotal;
+      return `
+        <div class="cart-line">
+          <div>
+            <div class="fw-600">${p.emoji} ${p.name}</div>
+            <div class="fs-xs text-muted num">${App.Utils.money(p.price)} × ${l.qty}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="fw-700 num">${App.Utils.money(lineTotal)}</div>
+            <div class="row gap-2 mt-2" style="justify-content:flex-end">
+              <button type="button" class="btn btn-sm btn-secondary" data-action="cart-qty" data-id="${p.id}" data-delta="-1" aria-label="Decrease">−</button>
+              <span class="num fs-sm">${l.qty}</span>
+              <button type="button" class="btn btn-sm btn-secondary" data-action="cart-qty" data-id="${p.id}" data-delta="1" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    return `
+<div class="cart-backdrop" data-open="${open}" data-action="close-cart"></div>
+<aside class="cart-drawer" data-open="${open}" aria-label="Shopping cart" ${open ? '' : 'inert'}>
+  <div class="cart-head">
+    <strong>Your Cart</strong>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-icon btn-ghost" data-action="close-cart" aria-label="Close cart">${this.ui.icon('x')}</button>
+  </div>
+  <div class="cart-body">
+    ${lines.length ? rows : this.ui.empty('Cart is empty — grab a treat!', 'cart')}
+  </div>
+  <div class="cart-foot">
+    <div class="row">
+      <span class="text-muted">Total</span>
+      <span class="spacer"></span>
+      <strong class="num" style="font-size:1.2rem">${App.Utils.money(total)}</strong>
+    </div>
+    <div class="loyalty-track" aria-label="Loyalty stamps ${App.data.loyaltyStamps} of ${App.config.LOYALTY_TARGET}">
+      ${Array.from({ length: App.config.LOYALTY_TARGET }, (_, i) =>
+        `<div class="loyalty-stamp ${i < App.data.loyaltyStamps ? 'filled' : ''}" aria-hidden="true">${i < App.data.loyaltyStamps ? '★' : ''}</div>`
+      ).join('')}
+    </div>
+    <p class="fs-xs text-muted">Collect ${App.config.LOYALTY_TARGET} stamps for a free treat</p>
+    ${this.ui.btn('Checkout', 'checkout', { variant: 'primary', disabled: !lines.length, cls: 'w-full' })}
+  </div>
+</aside>`;
+  },
+
+  /* ── Consumer ── */
+  renderConsumer() {
+    const { products, filter, demand } = App.data;
+    const cats = ['all', ...new Set(products.map(p => p.category))];
+    let list = products;
+    if (filter.category !== 'all') list = list.filter(p => p.category === filter.category);
+    if (filter.q) {
+      const q = filter.q.toLowerCase();
+      list = list.filter(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+    }
+
+    const cards = list.map(p => {
+      const st = App.Utils.stockStatus(p.stock, p.par);
+      return `
+<article class="card product-card">
+  <div class="product-img" aria-hidden="true">${p.emoji}</div>
+  <div class="product-meta">
+    <div class="row">
+      ${this.ui.badge(st)}
+      <span class="product-sku">${p.sku}</span>
+    </div>
+    <div class="product-name">${p.name}</div>
+    <div class="product-price num">${App.Utils.money(p.price)}</div>
+    <div class="product-actions">
+      ${st === 'out'
+        ? this.ui.btn('Request', `request-product:${p.id}`, { sm: true, variant: 'secondary' })
+        : this.ui.btn('Add to cart', `add-cart:${p.id}`, { sm: true, variant: 'primary', disabled: st === 'out' })
+      }
+    </div>
+  </div>
+</article>`;
+    }).join('');
+
+    const topDemand = [...demand].sort((a, b) => b.votes - a.votes).slice(0, 4);
+
+    return `
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Corner Storefront</h1>
+    <p class="page-sub">Classic & modern tuck-shop treats · live stock</p>
+  </div>
+</div>
+<div class="filter-bar">
+  <input type="search" placeholder="Search treats…" value="${filter.q || ''}" data-action="filter-q" aria-label="Search products">
+  <select data-action="filter-cat" aria-label="Category">
+    ${cats.map(c => `<option value="${c}" ${filter.category === c ? 'selected' : ''}>${c === 'all' ? 'All categories' : c}</option>`).join('')}
+  </select>
+</div>
+<div class="grid-cards">${cards || this.ui.empty('No matching treats')}</div>
+
+<section class="mt-4" style="margin-top:var(--space-8)">
+  <div class="card">
+    <div class="card-head">${this.ui.icon('bell', 16)} Consumer Demand Feed</div>
+    <div class="card-body stack">
+      <p class="fs-sm text-muted">Upvote requests or suggest a new treat — signals flow straight to the retailer.</p>
+      <form class="row" data-action="submit-request" onsubmit="return false">
+        <input type="text" name="treat" placeholder="Request a treat…" aria-label="Request a treat" style="flex:1;min-width:140px" required>
+        ${this.ui.btn('Request', 'submit-request-btn', { variant: 'primary', sm: true })}
+      </form>
+      <div class="stack">
+        ${topDemand.map(d => `
+          <div class="demand-item">
+            <span class="demand-votes num">${d.votes}</span>
+            <div class="spacer">
+              <div class="fw-600">${d.name}</div>
+              <div class="fs-xs text-faint">${App.Utils.relative(d.ts)}</div>
+            </div>
+            ${this.ui.btn('▲ Upvote', `upvote:${d.id}`, { sm: true })}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </div>
+</section>`;
+  },
+
+  /* ── Retailer ── */
+  renderRetailer() {
+    const { products, purchaseOrders, demand, transactions } = App.data;
+    const lowStock = products.filter(p => App.Utils.stockStatus(p.stock, p.par) !== 'ok');
+    const todaySales = transactions.filter(t => t.type === 'sale' && Date.now() - t.ts < 86400000);
+    const todayRev = todaySales.reduce((s, t) => s + t.total, 0);
+
+    const posTiles = products.map(p => {
+      const st = App.Utils.stockStatus(p.stock, p.par);
+      return `
+        <button type="button" class="pos-tile" data-action="pos-sale" data-id="${p.id}"
+          ${st === 'out' ? 'disabled' : ''} aria-label="Sell ${p.name}">
+          <span class="pos-emoji">${p.emoji}</span>
+          <span class="pos-name">${p.name}</span>
+          <span class="pos-price num">${App.Utils.money(p.price)}</span>
+          <span class="fs-xs text-muted">${p.stock} left</span>
+        </button>`;
+    }).join('');
+
+    const stockRows = products.map(p => {
+      const st = App.Utils.stockStatus(p.stock, p.par);
+      return `<tr>
+        <td>${p.emoji} ${p.name}</td>
+        <td class="num">${p.sku}</td>
+        <td class="num">${p.stock}</td>
+        <td class="num">${p.par}</td>
+        <td style="min-width:80px">${this.ui.stockBar(p.stock, p.par)}</td>
+        <td>${this.ui.badge(st)}</td>
+        <td>${st !== 'ok' ? this.ui.btn('Reorder', `reorder:${p.id}`, { sm: true, variant: 'primary' }) : ''}</td>
+      </tr>`;
+    }).join('');
+
+    const demandList = [...demand].sort((a, b) => b.votes - a.votes).slice(0, 6).map(d => `
+      <div class="demand-item">
+        <span class="demand-votes num">${d.votes}</span>
+        <div class="spacer">
+          <div class="fw-600">${d.name}</div>
+          <div class="fs-xs text-faint">${d.productId ? 'Linked SKU' : 'New request'}</div>
+        </div>
+        ${d.productId ? this.ui.btn('Order from supplier', `convert-demand:${d.id}`, { sm: true, variant: 'mint' }) : '<span class="fs-xs text-muted">No SKU</span>'}
+      </div>
+    `).join('');
+
+    return `
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Retailer Hub & POS</h1>
+    <p class="page-sub">Quick-tap counter · automated reorder thresholds</p>
+  </div>
+</div>
+<div class="grid-stats">
+  ${this.ui.statTile('Today revenue', App.Utils.money(todayRev))}
+  ${this.ui.statTile('Sales today', todaySales.length)}
+  ${this.ui.statTile('Low / out SKUs', lowStock.length, lowStock.length ? '<span class="text-danger">Action needed</span>' : '<span class="text-mint">Healthy</span>')}
+  ${this.ui.statTile('Open POs', purchaseOrders.filter(o => o.status !== 'delivered').length)}
+</div>
+
+<div class="two-col">
+  <div>
+    <div class="card mb-4">
+      <div class="card-head">${this.ui.icon('store', 16)} Quick-Tap POS</div>
+      <div class="card-body">
+        <div class="pos-grid">${posTiles}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        Stock Health
+        <span class="spacer"></span>
+        ${lowStock.length ? this.ui.btn(`Auto-dispatch ${lowStock.length} SKUs`, 'reorder-all-low', { sm: true, variant: 'primary' }) : ''}
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Product</th><th>SKU</th><th>Stock</th><th>Par</th><th>Health</th><th>Status</th><th></th></tr></thead>
+          <tbody>${stockRows}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-head">${this.ui.icon('bell', 16)} Consumer Demand</div>
+      <div class="card-body stack">${demandList || this.ui.empty('No open requests')}</div>
+    </div>
+    <div class="card">
+      <div class="card-head">Open Purchase Orders</div>
+      <div class="card-body stack">
+        ${purchaseOrders.filter(o => o.status !== 'delivered').slice(0, 5).map(po => `
+          <div class="demand-item">
+            <div class="spacer">
+              <div class="fw-600">PO ${po.id.slice(0, 8)}</div>
+              <div class="fs-xs text-muted">${po.items.length} lines · ${App.Utils.money(po.total)}</div>
+            </div>
+            ${this.ui.badge(po.status, po.status)}
+          </div>
+        `).join('') || this.ui.empty('No open POs')}
+      </div>
+    </div>
+  </div>
+</div>`;
+  },
+
+  /* ── Supplier ── */
+  renderSupplier() {
+    const { purchaseOrders, products } = App.data;
+    const pipeline = { pending: [], picked: [], transit: [], delivered: [] };
+    purchaseOrders.forEach(po => { (pipeline[po.status] || pipeline.delivered).push(po); });
+
+    const poCard = (po) => {
+      const next = { pending: 'Mark Picked', picked: 'Mark In Transit', transit: 'Mark Delivered' }[po.status];
+      const lines = po.items.map(i => {
+        const p = App.Model.getProduct(i.productId);
+        return `<div class="fs-sm">${p?.emoji || ''} ${p?.name || i.productId} × <span class="num">${i.qty}</span></div>`;
+      }).join('');
+      return `
+        <div class="card" style="margin-bottom:var(--space-3)">
+          <div class="card-body">
+            <div class="row mb-2">
+              <strong>PO ${po.id.slice(0, 8)}</strong>
+              ${this.ui.badge(po.status, po.status)}
+              <span class="spacer"></span>
+              <span class="num fw-700">${App.Utils.money(po.total)}</span>
+            </div>
+            ${lines}
+            <div class="fs-xs text-faint mt-2">${App.Utils.relative(po.created)}</div>
+            ${next ? `<div class="mt-3">${this.ui.btn(next, `advance-po:${po.id}`, { sm: true, variant: po.status === 'transit' ? 'mint' : 'primary' })}</div>` : ''}
+          </div>
+        </div>`;
+    };
+
+    const priceRows = products.map(p => `
+      <tr>
+        <td>${p.emoji} ${p.name}</td>
+        <td class="num">${App.Utils.money(p.wholesale)}</td>
+        <td class="num">${p.moq}</td>
+        <td class="num">${App.Utils.money(p.price)}</td>
+        <td>
+          <button type="button" class="btn btn-sm btn-secondary" data-action="edit-wholesale" data-id="${p.id}">Edit</button>
+        </td>
+      </tr>
+    `).join('');
+
+    return `
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Supplier & Wholesaler</h1>
+    <p class="page-sub">Incoming retailer POs · dynamic case pricing</p>
+  </div>
+</div>
+<div class="grid-stats">
+  ${this.ui.statTile('Pending', pipeline.pending.length)}
+  ${this.ui.statTile('Picked', pipeline.picked.length)}
+  ${this.ui.statTile('In Transit', pipeline.transit.length)}
+  ${this.ui.statTile('Delivered (session)', pipeline.delivered.length)}
+</div>
+<div class="two-col">
+  <div>
+    <h2 class="fs-sm text-muted mb-2" style="text-transform:uppercase;letter-spacing:.04em">PO Pipeline</h2>
+    ${['pending', 'picked', 'transit'].map(st => `
+      <div class="mb-4">
+        <div class="row mb-2"><strong style="text-transform:capitalize">${st === 'transit' ? 'In Transit' : st}</strong>
+          <span class="badge badge-neutral">${pipeline[st].length}</span>
+        </div>
+        ${pipeline[st].map(poCard).join('') || `<p class="fs-sm text-faint">None</p>`}
+      </div>
+    `).join('')}
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-head">Wholesale Pricing & MOQs</div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Product</th><th>Case £</th><th>MOQ</th><th>RRP</th><th></th></tr></thead>
+          <tbody>${priceRows}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>`;
+  },
+
+  /* ── Chain Overview ── */
+  renderChain() {
+    const { products, transactions, purchaseOrders, demand } = App.data;
+    const totalStock = products.reduce((s, p) => s + p.stock, 0);
+    const openPO = purchaseOrders.filter(o => o.status !== 'delivered').length;
+    const sales = transactions.filter(t => t.type === 'sale');
+    const fulfilled = purchaseOrders.filter(o => o.status === 'delivered').length;
+    const zeroWaste = fulfilled + sales.length > 0
+      ? Math.round((fulfilled / (fulfilled + openPO || 1)) * 100)
+      : 100;
+
+    /* Simple canvas sparkline data from recent transactions */
+    const recent = [...transactions].slice(0, 12).reverse().map(t => t.total);
+
+    const txRows = transactions.slice(0, 15).map(t => `
+      <tr>
+        <td class="fs-xs text-muted">${App.Utils.relative(t.ts)}</td>
+        <td><span class="badge badge-neutral">${t.type}</span></td>
+        <td class="fs-sm">${t.role}</td>
+        <td class="num fw-600">${App.Utils.money(t.total)}</td>
+      </tr>
+    `).join('');
+
+    return `
+<div class="page-head">
+  <div>
+    <h1 class="page-title">End-to-End Chain Ledger</h1>
+    <p class="page-sub">Closed-loop velocity · zero-waste fulfilment</p>
+  </div>
+  <div class="row gap-2">
+    ${this.ui.btn('Export JSON', 'export-data', { sm: true, icon: this.ui.icon('download', 14) })}
+    ${this.ui.btn('Import', 'import-data', { sm: true, icon: this.ui.icon('upload', 14) })}
+    ${this.ui.btn('Reset demo', 'reset-demo', { sm: true, variant: 'secondary' })}
+  </div>
+</div>
+<div class="grid-stats">
+  ${this.ui.statTile('Units in network', totalStock)}
+  ${this.ui.statTile('Open POs', openPO)}
+  ${this.ui.statTile('Sales (log)', sales.length)}
+  ${this.ui.statTile('Fulfilment rate', zeroWaste + '%')}
+</div>
+
+<div class="card mb-4">
+  <div class="card-head">Supply Chain Flow</div>
+  <div class="card-body">
+    <div class="flow-diagram">
+      <div class="flow-node"><strong>Supplier</strong><span>${purchaseOrders.length} POs</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node"><strong>Retailer</strong><span>${totalStock} units</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node"><strong>Consumer</strong><span>${sales.length} sales</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node"><strong>Demand</strong><span>${demand.reduce((s, d) => s + d.votes, 0)} votes</span></div>
+    </div>
+    <canvas class="sparkline" id="velocity-spark" width="600" height="48" aria-label="Transaction velocity sparkline"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">Live Transaction Log</div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>When</th><th>Type</th><th>Role</th><th>Value</th></tr></thead>
+      <tbody>${txRows || '<tr><td colspan="4" class="text-muted">No transactions yet</td></tr>'}</tbody>
+    </table>
+  </div>
+</div>
+<input type="file" id="import-file" accept="application/json" class="hidden" data-action="import-file">
+`;
+  },
+
+  /* Capabilities modal content */
+  renderCaps() {
+    const c = App.Utils.caps();
+    const items = [
+      ['View Transitions', c.viewTransitions, 'Smooth role & route morphs'],
+      ['Popover API', c.popover, 'Native top-layer menus'],
+      ['Dialog element', c.dialog, 'Accessible modals'],
+      ['BroadcastChannel', typeof BroadcastChannel !== 'undefined', 'Cross-tab stock sync'],
+      ['Web Audio', c.webAudio, 'Procedural UI chimes'],
+      ['Container Queries', c.containerQueries, 'Component-level responsive'],
+      [':has() selector', c.has, 'Parent-state styling'],
+      ['Anchor Positioning', c.anchor, 'Contextual popovers'],
+      ['Scroll-driven anim', c.scrollTimeline, 'Progress & reveal effects'],
+      ['localStorage', c.localStorage, 'Persistent supply-chain state'],
+      ['Clipboard API', c.clipboard, 'Copy export payloads'],
+      ['Web Share', c.webShare, 'Share session summaries'],
+      ['Canvas 2D', c.canvas, 'Velocity sparklines'],
+      ['Navigation API', c.navigation, 'Modern history control']
+    ];
+    return `
+<div class="dialog-head">
+  <h2 id="modal-title" style="font-size:1.1rem">Platform Capabilities</h2>
+  <span class="spacer"></span>
+  <button type="button" class="btn btn-icon btn-ghost" data-action="close-modal" aria-label="Close">${this.ui.icon('x')}</button>
+</div>
+<div class="dialog-body">
+  <p class="fs-sm text-muted mb-4">Detected browser features used by Tuck Shop. Unavailable APIs degrade gracefully.</p>
+  <div class="cap-grid">
+    ${items.map(([label, on, desc]) => `
+      <div class="cap-item">
+        <span class="cap-dot ${on ? 'cap-on' : 'cap-off'}"></span>
+        <div>
+          <div class="fw-600">${label}</div>
+          <div class="text-faint">${desc}</div>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+</div>`;
+  },
+
+  renderWholesaleEditor(productId) {
+    const p = App.Model.getProduct(productId);
+    if (!p) return '';
+    return `
+<div class="dialog-head">
+  <h2 id="modal-title" style="font-size:1.1rem">Edit wholesale · ${p.name}</h2>
+  <span class="spacer"></span>
+  <button type="button" class="btn btn-icon btn-ghost" data-action="close-modal" aria-label="Close">${this.ui.icon('x')}</button>
+</div>
+<div class="dialog-body stack">
+  <label class="fs-sm fw-600">Case price (£)
+    <input type="number" id="wh-price" step="0.01" min="0.01" value="${p.wholesale}">
+  </label>
+  <label class="fs-sm fw-600">Minimum order qty
+    <input type="number" id="wh-moq" step="1" min="1" value="${p.moq}">
+  </label>
+</div>
+<div class="dialog-foot">
+  ${this.ui.btn('Cancel', 'close-modal', { sm: true })}
+  ${this.ui.btn('Save', `save-wholesale:${p.id}`, { sm: true, variant: 'primary' })}
+</div>`;
+  }
+};
+
+/* ─────────────────────────── CONTROLLER ─────────────────────────── */
+App.Controller = {
+  init() {
+    App.Model.load();
+    App.Model.initChannel();
+    this.bind();
+    this.render();
+    // Deep-link role from hash
+    const hash = location.hash.slice(1);
+    if (['consumer', 'retailer', 'supplier', 'chain'].includes(hash)) {
+      App.data.role = hash;
+      App.Model.persist(false);
+      this.render();
+    }
+  },
+
+  bind() {
+    const root = document.getElementById('app');
+    root.addEventListener('click', (e) => this.handleAction(e));
+    root.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.dataset.action === 'filter-q') {
+        App.data.filter.q = t.value;
+        this.renderPartialConsumer();
+      }
+    });
+    root.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.dataset.action === 'filter-cat') {
+        App.data.filter.category = t.value;
+        this.render();
+      }
+      if (t.dataset.action === 'import-file' && t.files?.[0]) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const obj = JSON.parse(reader.result);
+            const res = App.Model.importState(obj);
+            if (res.ok) { App.Utils.toast('State imported'); this.render(); }
+            else App.Utils.toast(res.msg || 'Import failed');
+          } catch { App.Utils.toast('Invalid JSON'); }
+        };
+        reader.readAsText(t.files[0]);
+        t.value = '';
+      }
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        App.data.cartOpen = false;
+        document.getElementById('modal')?.close();
+        this.render();
+      }
+    });
+    window.addEventListener('hashchange', () => {
+      const h = location.hash.slice(1);
+      if (['consumer', 'retailer', 'supplier', 'chain'].includes(h) && h !== App.data.role) {
+        App.data.role = h;
+        App.Model.persist();
+        this.render();
+      }
+    });
+  },
+
+  handleAction(e) {
+    const t = e.target.closest('[data-action]');
+    if (!t) return;
+    const action = t.dataset.action;
+    e.preventDefault();
+
+    const run = (fn) => {
+      if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(fn);
+      } else fn();
+    };
+
+    if (action === 'set-role') {
+      const role = t.dataset.role;
+      run(() => {
+        App.data.role = role;
+        location.hash = role;
+        App.Model.persist();
+        this.render();
+      });
+      return;
+    }
+
+    if (action === 'toggle-cart' || action === 'close-cart') {
+      App.data.cartOpen = action === 'toggle-cart' ? !App.data.cartOpen : false;
+      this.render();
+      return;
+    }
+
+    if (action.startsWith('add-cart:')) {
+      const id = action.split(':')[1];
+      const res = App.Model.addToCart(id);
+      if (res.ok) { App.Utils.chime('cart'); App.Utils.toast('Added to cart'); }
+      else App.Utils.toast(res.msg || 'Cannot add');
+      this.render();
+      return;
+    }
+
+    if (action === 'cart-qty') {
+      const id = t.dataset.id;
+      const delta = +t.dataset.delta;
+      const line = App.data.cart.find(l => l.productId === id);
+      if (line) App.Model.updateCartQty(id, line.qty + delta);
+      this.render();
+      return;
+    }
+
+    if (action === 'checkout') {
+      const res = App.Model.placeConsumerOrder();
+      if (res.ok) {
+        App.Utils.chime('success');
+        App.Utils.toast(`Checkout complete · ${App.Utils.money(res.total)}`);
+        if (App.data.loyaltyStamps >= App.config.LOYALTY_TARGET) {
+          App.data.loyaltyStamps = 0;
+          App.Model.persist();
+          App.Utils.toast('🎉 Loyalty reward unlocked!');
+        }
+      } else App.Utils.toast(res.msg);
+      this.render();
+      return;
+    }
+
+    if (action === 'pos-sale') {
+      const id = t.dataset.id;
+      const res = App.Model.posSale(id);
+      if (res.ok) {
+        App.Utils.chime('ok');
+        App.Utils.toast(`Sold ${res.product.name}`);
+        if (App.Utils.stockStatus(res.product.stock, res.product.par) === 'low') {
+          App.Utils.chime('alert');
+        }
+      }
+      this.render();
+      return;
+    }
+
+    if (action.startsWith('reorder:')) {
+      const id = action.split(':')[1];
+      const res = App.Model.triggerRestockPO([id]);
+      if (res.ok) { App.Utils.chime('ok'); App.Utils.toast('PO dispatched to supplier'); }
+      this.render();
+      return;
+    }
+
+    if (action === 'reorder-all-low') {
+      const ids = App.data.products
+        .filter(p => App.Utils.stockStatus(p.stock, p.par) !== 'ok')
+        .map(p => p.id);
+      const res = App.Model.triggerRestockPO(ids);
+      if (res.ok) { App.Utils.chime('success'); App.Utils.toast(`PO for ${ids.length} SKUs sent`); }
+      this.render();
+      return;
+    }
+
+    if (action.startsWith('advance-po:')) {
+      const id = action.split(':')[1];
+      const res = App.Model.advancePO(id);
+      if (res.ok) {
+        App.Utils.chime(res.status === 'delivered' ? 'success' : 'ok');
+        App.Utils.toast(`PO → ${res.status}`);
+      }
+      this.render();
+      return;
+    }
+
+    if (action.startsWith('upvote:')) {
+      App.Model.upvoteDemand(action.split(':')[1]);
+      App.Utils.chime('tick');
+      this.render();
+      return;
+    }
+
+    if (action === 'submit-request' || action === 'submit-request-btn') {
+      const form = t.closest('form') || document.querySelector('[data-action="submit-request"]');
+      const input = form?.querySelector('input[name="treat"]');
+      const name = input?.value?.trim();
+      if (name) {
+        App.Model.requestTreat(name);
+        input.value = '';
+        App.Utils.chime('ok');
+        App.Utils.toast('Request sent up the chain');
+        this.render();
+      }
+      return;
+    }
+
+    if (action.startsWith('request-product:')) {
+      const id = action.split(':')[1];
+      const p = App.Model.getProduct(id);
+      if (p) {
+        App.Model.requestTreat(p.name);
+        App.Utils.toast(`Requested ${p.name}`);
+        this.render();
+      }
+      return;
+    }
+
+    if (action.startsWith('convert-demand:')) {
+      const res = App.Model.convertDemandToPO(action.split(':')[1]);
+      if (res.ok) { App.Utils.chime('success'); App.Utils.toast('Converted to supplier PO'); }
+      else App.Utils.toast(res.msg || 'Could not convert');
+      this.render();
+      return;
+    }
+
+    if (action === 'edit-wholesale') {
+      const modal = document.getElementById('modal');
+      modal.innerHTML = App.View.renderWholesaleEditor(t.dataset.id);
+      modal.showModal();
+      return;
+    }
+
+    if (action.startsWith('save-wholesale:')) {
+      const id = action.split(':')[1];
+      const price = document.getElementById('wh-price')?.value;
+      const moq = document.getElementById('wh-moq')?.value;
+      App.Model.updateWholesale(id, price, moq);
+      document.getElementById('modal').close();
+      App.Utils.toast('Pricing updated');
+      this.render();
+      return;
+    }
+
+    if (action === 'open-caps') {
+      const modal = document.getElementById('modal');
+      modal.innerHTML = App.View.renderCaps();
+      modal.showModal();
+      return;
+    }
+
+    if (action === 'close-modal') {
+      document.getElementById('modal').close();
+      return;
+    }
+
+    if (action === 'export-data') {
+      App.Utils.downloadJSON(App.Model.exportState(), `tuckshop-${new Date().toISOString().slice(0, 10)}.json`);
+      App.Utils.toast('Exported');
+      return;
+    }
+
+    if (action === 'import-data') {
+      document.getElementById('import-file')?.click();
+      return;
+    }
+
+    if (action === 'reset-demo') {
+      if (confirm('Reset all data to demo seed? This cannot be undone.')) {
+        App.Model.reset();
+        App.Utils.chime('ok');
+        App.Utils.toast('Demo data restored');
+        this.render();
+      }
+      return;
+    }
+  },
+
+  render() {
+    const role = App.data.role;
+    let body = '';
+    if (role === 'consumer') body = App.View.renderConsumer();
+    else if (role === 'retailer') body = App.View.renderRetailer();
+    else if (role === 'supplier') body = App.View.renderSupplier();
+    else body = App.View.renderChain();
+
+    const app = document.getElementById('app');
+    app.innerHTML = App.View.renderShell(body);
+    document.title = `Tuck Shop · ${{ consumer: 'Storefront', retailer: 'Retailer POS', supplier: 'Supplier', chain: 'Chain Ledger' }[role]}`;
+
+    if (role === 'chain') this.drawSparkline();
+  },
+
+  renderPartialConsumer() {
+    // Lightweight re-render of product grid only would be ideal; full render is fine for this scale
+    this.render();
+  },
+
+  drawSparkline() {
+    const canvas = document.getElementById('velocity-spark');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth || 600;
+    const h = 48;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.scale(dpr, dpr);
+    const data = App.data.transactions.slice(0, 16).reverse().map(t => t.total);
+    if (data.length < 2) {
+      ctx.fillStyle = '#A1A1AA';
+      ctx.font = '12px system-ui';
+      ctx.fillText('Not enough transactions for velocity chart', 8, 28);
+      return;
+    }
+    const max = Math.max(...data, 0.01);
+    const step = w / (data.length - 1);
+    ctx.beginPath();
+    data.forEach((v, i) => {
+      const x = i * step;
+      const y = h - 4 - (v / max) * (h - 12);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#FF5A1F';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    // fill
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,90,31,.12)';
+    ctx.fill();
+  }
+};
+
+/* ── Boot ── */
+App.Controller.init();
+</script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-density="comfortable" data-motion="full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tuck Shop — Closed-Loop Supply Chain</title>
+<style>
+@layer reset, tokens, base, layout, components, utilities, motion;
+
+@layer reset {
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  button,input,select,textarea{font:inherit;color:inherit}
+  img,svg,canvas{display:block;max-width:100%}
+}
+
+@layer tokens {
+  :root{
+    --canvas:#FAF9F6; --ink:#18181B; --muted:#6b6b70;
+    --tangerine:#FF5A1F; --mint:#10B981; --berry:#6366F1;
+    --surface:#fff; --border:#e5e2dc; --shadow:0 1px 3px rgba(24,24,27,.08);
+    --radius:10px; --gap:clamp(8px,1.5vw,16px); --pad:clamp(10px,2vw,20px);
+    --font:system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,monospace;
+  }
+  [data-theme="dark"]{
+    --canvas:#18181B; --ink:#FAF9F6; --muted:#a1a1aa;
+    --surface:#27272A; --border:#3f3f46; --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  [data-density="compact"]{--pad:6px;--gap:6px}
+  [data-motion="reduced"] *{animation:none!important;transition:none!important}
+}
+
+@layer base {
+  body{background:var(--canvas);color:var(--ink);font-family:var(--font);line-height:1.5;min-height:100dvh}
+  h1,h2,h3{text-wrap:balance}
+  p{text-wrap:pretty}
+  a{color:inherit}
+  button{cursor:pointer;background:none;border:none}
+  :focus-visible{outline:2px solid var(--berry);outline-offset:2px}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+}
+
+@layer layout {
+  #app{max-width:1400px;margin:0 auto;padding:var(--pad)}
+  header.topbar{display:flex;flex-wrap:wrap;gap:var(--gap);align-items:center;justify-content:space-between;padding:var(--pad) 0;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--canvas);z-index:10}
+  .role-switch{display:flex;gap:4px;flex-wrap:wrap}
+  .role-switch button{padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);font-size:.85rem}
+  .role-switch button[aria-current="true"]{background:var(--ink);color:var(--canvas);border-color:var(--ink)}
+  main{padding:var(--pad) 0}
+  .grid{display:grid;gap:var(--gap)}
+  .grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);box-shadow:var(--shadow)}
+  .panel h2{font-size:1.05rem;margin-bottom:var(--gap)}
+  .stack{display:flex;flex-direction:column;gap:var(--gap)}
+  .row{display:flex;gap:var(--gap);align-items:center;flex-wrap:wrap}
+  .spacer{flex:1}
+  footer{padding:var(--pad) 0;border-top:1px solid var(--border);color:var(--muted);font-size:.8rem}
+}
+
+@layer components {
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+  .card h3{font-size:.95rem}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:600;border:1px solid var(--border)}
+  .badge.ok{background:color-mix(in oklab,var(--mint) 20%,transparent);color:var(--mint);border-color:var(--mint)}
+  .badge.warn{background:color-mix(in oklab,var(--tangerine) 20%,transparent);color:var(--tangerine);border-color:var(--tangerine)}
+  .badge.danger{background:color-mix(in oklab,#ef4444 20%,transparent);color:#ef4444;border-color:#ef4444}
+  .badge.info{background:color-mix(in oklab,var(--berry) 20%,transparent);color:var(--berry);border-color:var(--berry)}
+  .btn{padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);font-size:.85rem;min-height:44px}
+  .btn.primary{background:var(--tangerine);color:#fff;border-color:var(--tangerine)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.small{padding:4px 10px;min-height:32px;font-size:.75rem}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border)}
+  th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .table-wrap{overflow-x:auto}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad)}
+  .stat .label{font-size:.7rem;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+  .stat .value{font-size:1.6rem;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+  .bar>span{display:block;height:100%;background:var(--mint);transition:width .3s}
+  .bar.low>span{background:var(--tangerine)}
+  .bar.out>span{background:#ef4444}
+  dialog{border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);max-width:min(90vw,480px);background:var(--surface);color:var(--ink)}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  .drawer{position:fixed;inset:0 0 0 auto;width:min(360px,90vw);background:var(--surface);border-left:1px solid var(--border);padding:var(--pad);z-index:50;transform:translateX(100%);transition:transform .25s}
+  .drawer.open{transform:translateX(0)}
+  .drawer[popover]{position:fixed;inset:0 0 0 auto;width:min(360px,90vw);margin:0;border:none;border-left:1px solid var(--border);padding:var(--pad);background:var(--surface);color:var(--ink)}
+  input,select,textarea{padding:8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--canvas);width:100%}
+  label{font-size:.8rem;font-weight:600;display:block;margin-bottom:4px}
+  .chip{padding:4px 10px;border:1px solid var(--border);border-radius:999px;font-size:.75rem;background:var(--surface)}
+  .chip.active{background:var(--ink);color:var(--canvas)}
+  .empty{padding:var(--pad);text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius)}
+  .toast{position:fixed;bottom:var(--pad);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--canvas);padding:10px 18px;border-radius:var(--radius);font-size:.85rem;z-index:100}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem}
+  .flow .node{padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+  .flow .arrow{color:var(--muted)}
+  .spark{width:100%;height:48px}
+  .progress-ring{width:80px;height:80px}
+}
+
+@layer utilities {
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .mt{margin-top:var(--gap)} .mb{margin-bottom:var(--gap)}
+  .text-muted{color:var(--muted)} .text-sm{font-size:.8rem}
+  .right{text-align:right}
+}
+
+@layer motion {
+  @media (prefers-reduced-motion:no-preference){
+    [data-motion="full"] .card,.panel{transition:transform .15s,box-shadow .15s}
+    [data-motion="full"] .card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(24,24,27,.12)}
+    @supports (view-transition-name:none){
+      ::view-transition-old(root){animation:fadeOut .2s}
+      ::view-transition-new(root){animation:fadeIn .2s}
+      @keyframes fadeOut{to{opacity:0}}
+      @keyframes fadeIn{from{opacity:0}}
+    }
+  }
+  @supports (animation-timeline:scroll()){
+    #scroll-progress{position:fixed;top:0;left:0;height:3px;background:var(--tangerine);width:100%;transform-origin:0 50%;animation:grow linear;animation-timeline:scroll();z-index:20}
+    @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+  @supports not (animation-timeline:scroll()){#scroll-progress{display:none}}
+}
+
+@container (max-width:400px){
+  .card{padding:12px}
+  .stat .value{font-size:1.2rem}
+}
+</style>
+</head>
+<body>
+<div id="scroll-progress" aria-hidden="true"></div>
+<a href="#main" class="sr-only">Skip to content</a>
+<div id="app"></div>
+<div id="toast-region" aria-live="polite"></div>
+
+<script>
+"use strict";
+const App = { data:{}, config:{}, Model:{}, View:{}, Controller:{}, Utils:{} };
+
+/* ============ CONFIG ============ */
+App.config = {
+  storageKey:'tuckshop.v1',
+  channelName:'tuckshop-sync',
+  lowStockThreshold:10,
+  roles:['consumer','retailer','supplier','chain'],
+  roleLabels:{consumer:'Consumer Store',retailer:'Retailer Hub & POS',supplier:'Supplier Portal',chain:'Chain Ledger'},
+};
+
+/* ============ UTILS ============ */
+App.Utils = {
+  uid:(p='id')=>p+'-'+Math.random().toString(36).slice(2,9)+Date.now().toString(36),
+  esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  money:n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n),
+  date:d=>new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short'}).format(new Date(d)),
+  clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),
+  sum:arr=>arr.reduce((a,b)=>a+b,0),
+  audio:null,
+  chime(type='success'){
+    if(App.data.settings?.sound==='off')return;
+    try{
+      App.Utils.audio ??= new (window.AudioContext||window.webkitAudioContext)();
+      const ctx=App.Utils.audio, o=ctx.createOscillator(), g=ctx.createGain();
+      const freq={success:880,alert:440,restock:660}[type]||880;
+      o.frequency.value=freq; o.type='sine';
+      g.gain.setValueAtTime(.08,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);
+      o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.3);
+    }catch(e){}
+  },
+  toast(msg){
+    const r=document.getElementById('toast-region');
+    const t=document.createElement('div');t.className='toast';t.textContent=msg;
+    r.replaceChildren(t);setTimeout(()=>t.remove(),2500);
+  },
+  download(filename,text){
+    const blob=new Blob([text],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  },
+};
+
+/* ============ SEED DATA ============ */
+App.config.seed = () => ({
+  version:1,
+  settings:{theme:'light',density:'comfortable',motion:'full',sound:'on'},
+  role:'consumer',
+  cart:[],
+  loyalty:{stamps:0},
+  products:[
+    {id:'p1',name:'Sherbet Fountain',sku:'TS-001',category:'Confectionery',price:0.65,cost:0.32,stock:48,par:20,emoji:'🍬',supplier:'s1'},
+    {id:'p2',name:'Flying Saucer',sku:'TS-002',category:'Confectionery',price:0.35,cost:0.15,stock:8,par:15,emoji:'🛸',supplier:'s1'},
+    {id:'p3',name:'Craft Cola 330ml',sku:'TS-003',category:'Craft Soda',price:2.40,cost:1.10,stock:24,par:12,emoji:'🥤',supplier:'s2'},
+    {id:'p4',name:'Elderflower Fizz 330ml',sku:'TS-004',category:'Craft Soda',price:2.60,cost:1.20,stock:0,par:10,emoji:'🌸',supplier:'s2'},
+    {id:'p5',name:'Sourdough Crisps 40g',sku:'TS-005',category:'Baked Snacks',price:1.85,cost:0.85,stock:32,par:15,emoji:'🥨',supplier:'s3'},
+    {id:'p6',name:'Chilli Corn Rings 30g',sku:'TS-006',category:'Baked Snacks',price:1.20,cost:0.50,stock:5,par:12,emoji:'🌽',supplier:'s3'},
+    {id:'p7',name:'Oat & Berry Bar',sku:'TS-007',category:'Healthy Alternatives',price:1.95,cost:0.90,stock:18,par:10,emoji:'🫐',supplier:'s4'},
+    {id:'p8',name:'Roasted Chickpeas 35g',sku:'TS-008',category:'Healthy Alternatives',price:1.65,cost:0.75,stock:22,par:10,emoji:'🫘',supplier:'s4'},
+    {id:'p9',name:'Dark Chocolate Sea Salt Bar',sku:'TS-009',category:'Confectionery',price:2.95,cost:1.40,stock:14,par:8,emoji:'🍫',supplier:'s1'},
+    {id:'p10',name:'Ginger Beer 330ml',sku:'TS-010',category:'Craft Soda',price:2.75,cost:1.25,stock:9,par:10,emoji:'🍺',supplier:'s2'},
+    {id:'p11',name:'Cinnamon Bun',sku:'TS-011',category:'Baked Snacks',price:2.20,cost:1.00,stock:6,par:8,emoji:'🥮',supplier:'s3'},
+    {id:'p12',name:'Veggie Crisps 30g',sku:'TS-012',category:'Healthy Alternatives',price:1.50,cost:0.65,stock:40,par:15,emoji:'🥕',supplier:'s4'},
+  ],
+  suppliers:[
+    {id:'s1',name:'Sweet & Co Wholesale',email:'orders@sweetco.example'},
+    {id:'s2',name:'Fizz Foundry',email:'hello@fizzfoundry.example'},
+    {id:'s3',name:'Golden Crumb Bakery',email:'trade@goldencrumb.example'},
+    {id:'s4',name:'Green Pantry Foods',email:'wholesale@greenpantry.example'},
+  ],
+  pos:[], // purchase orders
+  demand:[],
+  transactions:[],
+  salesHistory:[3,5,4,7,6,9,8,11],
+});
+
+/* ============ MODEL ============ */
+App.Model = {
+  channel:null,
+  init(){
+    let loaded=null;
+    try{loaded=JSON.parse(localStorage.getItem(App.config.storageKey))}catch(e){}
+    App.data = loaded && loaded.version===1 ? loaded : App.config.seed();
+    if('BroadcastChannel' in window){
+      App.Model.channel=new BroadcastChannel(App.config.channelName);
+      App.Model.channel.onmessage=e=>{
+        if(e.data?.type==='state'){App.data=e.data.payload;App.Controller.render();}
+      };
+    }
+    App.Model.persist();
+  },
+  persist(){
+    try{localStorage.setItem(App.config.storageKey,JSON.stringify(App.data))}catch(e){}
+    App.Model.channel?.postMessage({type:'state',payload:App.data});
+  },
+  mutate(fn){fn(App.data);App.Model.persist();App.Controller.render();},
+
+  product(id){return App.data.products.find(p=>p.id===id)},
+  stockBadge(p){
+    if(p.stock<=0)return{cls:'danger',label:'Sold Out'};
+    if(p.stock<=App.config.lowStockThreshold)return{cls:'warn',label:'Low Stock'};
+    return{cls:'ok',label:'In Stock'};
+  },
+
+  addToCart(pid,qty=1){
+    App.Model.mutate(d=>{
+      const p=d.products.find(x=>x.id===pid);
+      if(!p||p.stock<qty)return;
+      const line=d.cart.find(l=>l.pid===pid);
+      line?line.qty+=qty:d.cart.push({pid,qty});
+    });
+    App.Utils.chime('success');
+  },
+  removeFromCart(pid){
+    App.Model.mutate(d=>{d.cart=d.cart.filter(l=>l.pid!==pid)});
+  },
+  checkout(){
+    App.Model.mutate(d=>{
+      let total=0;
+      d.cart.forEach(l=>{
+        const p=d.products.find(x=>x.id===l.pid);
+        if(!p)return;
+        const q=Math.min(l.qty,p.stock);
+        p.stock-=q; total+=p.price*q;
+        d.transactions.push({id:App.Utils.uid('tx'),type:'sale',productId:p.id,qty:q,amount:p.price*q,at:new Date().toISOString()});
+      });
+      d.loyalty.stamps+=d.cart.length;
+      d.salesHistory.push(d.cart.length);
+      if(d.salesHistory.length>12)d.salesHistory.shift();
+      d.cart=[];
+    });
+    App.Utils.chime('success');
+    App.Utils.toast('Checkout complete — loyalty stamp added');
+  },
+  posSale(pid){
+    App.Model.mutate(d=>{
+      const p=d.products.find(x=>x.id===pid);
+      if(!p||p.stock<1)return;
+      p.stock--;
+      d.transactions.push({id:App.Utils.uid('tx'),type:'pos-sale',productId:p.id,qty:1,amount:p.price,at:new Date().toISOString()});
+    });
+    App.Utils.chime('success');
+  },
+  triggerRestockPO(pid){
+    App.Model.mutate(d=>{
+      const p=d.products.find(x=>x.id===pid);
+      if(!p)return;
+      const qty=Math.max(p.par*2-p.stock,p.par);
+      d.pos.push({id:App.Utils.uid('po'),productId:pid,supplierId:p.supplier,qty,status:'Pending',createdAt:new Date().toISOString()});
+      d.transactions.push({id:App.Utils.uid('tx'),type:'po-created',productId:pid,qty,at:new Date().toISOString()});
+    });
+    App.Utils.chime('alert');
+    App.Utils.toast('Auto-dispatch PO sent to supplier');
+  },
+  advancePO(poid){
+    App.Model.mutate(d=>{
+      const po=d.pos.find(x=>x.id===poid);
+      if(!po)return;
+      const flow=['Pending','Picked','In Transit','Delivered'];
+      const i=flow.indexOf(po.status);
+      if(i<0||i>=flow.length-1)return;
+      po.status=flow[i+1];
+      if(po.status==='Delivered'){
+        const p=d.products.find(x=>x.id===po.productId);
+        if(p)p.stock+=po.qty;
+        d.transactions.push({id:App.Utils.uid('tx'),type:'po-delivered',productId:po.productId,qty:po.qty,at:new Date().toISOString()});
+      }
+    });
+    App.Utils.chime('restock');
+  },
+  upvoteDemand(pid){
+    App.Model.mutate(d=>{
+      let req=d.demand.find(x=>x.productId===pid);
+      if(req)req.votes++;
+      else d.demand.push({id:App.Utils.uid('dem'),productId:pid,votes:1,at:new Date().toISOString()});
+    });
+    App.Utils.chime('success');
+  },
+  convertDemandToPO(pid){
+    App.Model.triggerRestockPO(pid);
+  },
+  setSetting(key,val){
+    App.Model.mutate(d=>{d.settings[key]=val});
+    document.documentElement.dataset[key]=val;
+  },
+  reset(){
+    App.data=App.config.seed();
+    App.Model.persist();App.Controller.render();
+    App.Utils.toast('Demo data reset');
+  },
+  export(){App.Utils.download('tuckshop-state.json',JSON.stringify(App.data,null,2))},
+  import(file){
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const parsed=JSON.parse(r.result);
+        if(parsed.version!==1)throw new Error('Unsupported version');
+        App.data=parsed;App.Model.persist();App.Controller.render();
+        App.Utils.toast('State imported');
+      }catch(e){App.Utils.toast('Import failed: '+e.message)}
+    };
+    r.readAsText(file);
+  },
+};
+
+/* ============ VIEW ============ */
+App.View = {
+  ui:{
+    badge(cls,label){return `<span class="badge ${cls}">${App.Utils.esc(label)}</span>`},
+    stat(label,value){return `<div class="stat"><div class="label">${App.Utils.esc(label)}</div><div class="value num">${App.Utils.esc(value)}</div></div>`},
+    card(inner){return `<article class="card">${inner}</article>`},
+    bar(pct,cls=''){return `<div class="bar ${cls}"><span style="width:${App.Utils.clamp(pct,0,100)}%"></span></div>`},
+    table(headers,rows){
+      return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${App.Utils.esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')||'<tr><td colspan="'+headers.length+'" class="empty">No records yet</td></tr>'}</tbody></table></div>`;
+    },
+    icon(name){
+      const icons={
+        cart:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h3l3 13h11l3-9H6"/></svg>',
+        box:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/></svg>',
+        truck:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+        chart:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg>',
+        gear:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8L7 17M17 7l2.8-2.8"/></svg>',
+      };
+      return icons[name]||'';
+    },
+  },
+
+  shell(content){
+    const d=App.data, role=d.role;
+    return `
+    <header class="topbar">
+      <strong>🏪 Tuck Shop</strong>
+      <nav class="role-switch" aria-label="Stakeholder role">
+        ${App.config.roles.map(r=>`<button data-action="set-role" data-role="${r}" aria-current="${role===r}">${App.config.roleLabels[r]}</button>`).join('')}
+      </nav>
+      <div class="row">
+        <button class="btn small" data-action="open-cart" aria-haspopup="dialog">${App.View.ui.icon('cart')} Cart (${d.cart.length})</button>
+        <button class="btn small" data-action="open-settings" aria-haspopup="dialog">${App.View.ui.icon('gear')} Settings</button>
+      </div>
+    </header>
+    <main id="main">${content}</main>
+    <footer>Tuck Shop — closed-loop supply chain demo. All data is illustrative and stored locally.</footer>
+    <dialog id="modal"></dialog>
+    <div id="cart-drawer" class="drawer" popover></div>`;
+  },
+
+  renderConsumer(){
+    const d=App.data;
+    const cards=d.products.map(p=>{
+      const b=App.Model.stockBadge(p);
+      const dem=d.demand.find(x=>x.productId===p.id);
+      return App.View.ui.card(`
+        <div class="row"><span style="font-size:2rem">${p.emoji}</span><div><h3>${App.Utils.esc(p.name)}</h3><span class="text-sm text-muted">${App.Utils.esc(p.category)} · ${App.Utils.esc(p.sku)}</span></div></div>
+        <div class="row"><span class="num">${App.Utils.money(p.price)}</span>${App.View.ui.badge(b.cls,b.label)}</div>
+        <div class="row"><span class="text-sm text-muted">Stock: <span class="num">${p.stock}</span></span><span class="spacer"></span>
+          ${p.stock>0?`<button class="btn small primary" data-action="add-to-cart" data-id="${p.id}">Add</button>`:''}
+          <button class="btn small" data-action="upvote-demand" data-id="${p.id}">Request a Treat${dem?` (${dem.votes})`:''}</button>
+        </div>`);
+    }).join('');
+    return `<section class="stack">
+      <h1>Consumer Storefront</h1>
+      <p class="text-muted">Browse the tuck shop, add treats to your basket, and request items you'd love to see stocked.</p>
+      <div class="grid cols-3">${cards}</div>
+    </section>`;
+  },
+
+  renderRetailer(){
+    const d=App.data;
+    const rows=d.products.map(p=>{
+      const pct=p.par?(p.stock/p.par)*100:100;
+      const cls=p.stock<=0?'out':p.stock<=App.config.lowStockThreshold?'low':'';
+      return `<tr><td>${p.emoji} ${App.Utils.esc(p.name)}</td><td class="num">${p.stock}</td><td class="num">${p.par}</td><td style="min-width:120px">${App.View.ui.bar(pct,cls)}</td><td><button class="btn small primary" data-action="pos-sale" data-id="${p.id}" ${p.stock<1?'disabled':''}>Quick Sell</button></td><td><button class="btn small" data-action="trigger-restock" data-id="${p.id}">Auto-Dispatch PO</button></td></tr>`;
+    });
+    const demandRows=d.demand.sort((a,b)=>b.votes-a.votes).map(x=>{
+      const p=App.Model.product(x.productId);
+      return `<tr><td>${App.Utils.esc(p?.name||'Unknown')}</td><td class="num">${x.votes}</td><td><button class="btn small primary" data-action="convert-demand" data-id="${x.productId}">Convert to PO</button></td></tr>`;
+    });
+    const lowStock=d.products.filter(p=>p.stock<=App.config.lowStockThreshold).length;
+    return `<section class="stack">
+      <h1>Retailer Hub & POS</h1>
+      <div class="grid cols-3">
+        ${App.View.ui.stat('Low Stock Items',lowStock)}
+        ${App.View.ui.stat('Open POs',d.pos.filter(p=>p.status!=='Delivered').length)}
+        ${App.View.ui.stat('Demand Signals',d.demand.length)}
+      </div>
+      <div class="panel"><h2>Quick-Tap POS</h2>${App.View.ui.table(['Product','Stock','Par','Health','Sell','Restock'],rows)}</div>
+      <div class="panel"><h2>Consumer Demand Feed</h2>${App.View.ui.table(['Product','Votes','Action'],demandRows)}</div>
+    </section>`;
+  },
+
+  renderSupplier(){
+    const d=App.data;
+    const flow=['Pending','Picked','In Transit','Delivered'];
+    const rows=d.pos.map(po=>{
+      const p=App.Model.product(po.productId);
+      const s=d.suppliers.find(x=>x.id===po.supplierId);
+      const next=flow[flow.indexOf(po.status)+1];
+      return `<tr><td class="num">${App.Utils.esc(po.id)}</td><td>${App.Utils.esc(p?.name||'—')}</td><td>${App.Utils.esc(s?.name||'—')}</td><td class="num">${po.qty}</td><td>${App.View.ui.badge(po.status==='Delivered'?'ok':'info',po.status)}</td><td>${next?`<button class="btn small primary" data-action="advance-po" data-id="${po.id}">Mark ${next}</button>`:'✓'}</td></tr>`;
+    });
+    const bundleRows=d.products.map(p=>`<tr><td>${App.Utils.esc(p.name)}</td><td class="num">${App.Utils.money(p.cost)}</td><td class="num">${App.Utils.money(p.cost*24)}</td><td class="num">24</td><td><button class="btn small" data-action="flash-discount" data-id="${p.id}">Flash −10%</button></td></tr>`);
+    return `<section class="stack">
+      <h1>Supplier & Wholesaler Portal</h1>
+      <div class="panel"><h2>Incoming Retailer Purchase Orders</h2>${App.View.ui.table(['PO','Product','Supplier','Qty','Status','Action'],rows)}</div>
+      <div class="panel"><h2>Wholesale Pricing & Bundles</h2><p class="text-sm text-muted">Case pricing is illustrative: unit cost × 24 per case.</p>${App.View.ui.table(['Product','Unit Cost','Case Price','MOQ','Promo'],bundleRows)}</div>
+    </section>`;
+  },
+
+  renderChain(){
+    const d=App.data;
+    const delivered=d.pos.filter(p=>p.status==='Delivered').length;
+    const total=d.pos.length||1;
+    const fulfil=Math.round(delivered/total*100);
+    const velocity=d.salesHistory.slice(-8);
+    const sparkData=velocity.map((v,i)=>`${i===0?'M':'L'}${(i/(velocity.length-1||1))*280},${48-v*3.5}`).join(' ');
+    return `<section class="stack">
+      <h1>End-to-End Chain Ledger</h1>
+      <div class="flow" role="img" aria-label="Supply chain flow: supplier to retailer to consumer to demand signal">
+        <span class="node">🏭 Supplier</span><span class="arrow">→</span>
+        <span class="node">🏪 Retailer</span><span class="arrow">→</span>
+        <span class="node">🛒 Consumer</span><span class="arrow">→</span>
+        <span class="node">📣 Demand Signal</span>
+      </div>
+      <div class="grid cols-3">
+        ${App.View.ui.stat('Fulfilment Rate',fulfil+'%')}
+        ${App.View.ui.stat('Transactions',d.transactions.length)}
+        ${App.View.ui.stat('Demand Signals',d.demand.length)}
+      </div>
+      <div class="panel"><h2>Supply Chain Velocity</h2><canvas class="spark" id="spark" width="560" height="96" role="img" aria-label="Recent sales velocity sparkline"></canvas></div>
+      <div class="panel"><h2>Real-Time Transaction Log</h2>${App.View.ui.table(['Time','Type','Product','Qty','Amount'],d.transactions.slice(-20).reverse().map(t=>{
+        const p=App.Model.product(t.productId);
+        return `<tr><td class="num">${App.Utils.date(t.at)}</td><td>${App.Utils.esc(t.type)}</td><td>${App.Utils.esc(p?.name||'—')}</td><td class="num">${t.qty}</td><td class="num">${App.Utils.money(t.amount||0)}</td></tr>`;
+      }))}</div>
+      <div class="row">
+        <button class="btn" data-action="reset-demo">One-Click Demo Reset</button>
+        <button class="btn" data-action="export-json">Export JSON</button>
+        <label class="btn" style="display:inline-flex;align-items:center">Import JSON<input type="file" accept=".json" class="sr-only" data-action="import-json"></label>
+      </div>
+    </section>`;
+  },
+
+  renderCart(){
+    const d=App.data;
+    const items=d.cart.map(l=>{
+      const p=App.Model.product(l.pid);
+      return `<div class="row"><span>${p.emoji} ${App.Utils.esc(p.name)}</span><span class="spacer"></span><span class="num">×${l.qty}</span><button class="btn small" data-action="remove-from-cart" data-id="${p.id}">Remove</button></div>`;
+    }).join('');
+    const total=App.Utils.sum(d.cart.map(l=>(App.Model.product(l.pid)?.price||0)*l.qty));
+    return `<h2>Your Basket</h2>${items||'<p class="empty">Basket is empty</p>'}<p class="num">Total: ${App.Utils.money(total)}</p><p class="text-sm">Loyalty stamps: <span class="num">${d.loyalty.stamps}</span>/10</p><button class="btn primary" data-action="checkout" ${!d.cart.length?'disabled':''}>Checkout</button>`;
+  },
+
+  renderSettings(){
+    const d=App.data;
+    return `<h2>Settings</h2>
+    <label>Theme
+      <select data-action="set-setting" data-key="theme">
+        ${['light','dark'].map(t=>`<option value="${t}" ${d.settings.theme===t?'selected':''}>${t}</option>`).join('')}
+      </select></label>
+    <label>Density
+      <select data-action="set-setting" data-key="density">
+        ${['comfortable','compact'].map(t=>`<option value="${t}" ${d.settings.density===t?'selected':''}>${t}</option>`).join('')}
+      </select></label>
+    <label>Motion
+      <select data-action="set-setting" data-key="motion">
+        ${['full','reduced'].map(t=>`<option value="${t}" ${d.settings.motion===t?'selected':''}>${t}</option>`).join('')}
+      </select></label>
+    <label>Sound
+      <select data-action="set-setting" data-key="sound">
+        ${['on','off'].map(t=>`<option value="${t}" ${d.settings.sound===t?'selected':''}>${t}</option>`).join('')}
+      </select></label>
+    <h3 class="mt">Platform Capabilities</h3>
+    <ul class="text-sm">${App.Controller.capabilities().map(c=>`<li>${App.Utils.esc(c.label)}: ${c.ok?'✓ supported':'— unavailable'} — ${App.Utils.esc(c.note)}</li>`).join('')}</ul>`;
+  },
+
+  render(){
+    const role=App.data.role;
+    const content={consumer:App.View.renderConsumer,retailer:App.View.renderRetailer,supplier:App.View.renderSupplier,chain:App.View.renderChain}[role]?.()||'<p class="empty">Unknown view</p>';
+    return App.View.shell(content);
+  },
+};
+
+/* ============ CONTROLLER ============ */
+App.Controller = {
+  init(){
+    App.Model.init();
+    document.documentElement.dataset.theme=App.data.settings.theme;
+    document.documentElement.dataset.density=App.data.settings.density;
+    document.documentElement.dataset.motion=App.data.settings.motion;
+    window.addEventListener('hashchange',()=>App.Controller.handleHash());
+    document.getElementById('app').addEventListener('click',e=>App.Controller.handleAction(e));
+    document.getElementById('app').addEventListener('change',e=>App.Controller.handleAction(e));
+    App.Controller.handleHash();
+    App.Controller.render();
+  },
+  handleHash(){
+    const hash=location.hash.replace('#/','');
+    if(App.config.roles.includes(hash)&&hash!==App.data.role){
+      App.Model.mutate(d=>{d.role=hash});
+    }
+  },
+  render(){
+    const update=()=>{
+      document.getElementById('app').innerHTML=App.View.render();
+      document.title=`Tuck Shop — ${App.config.roleLabels[App.data.role]}`;
+      if(App.data.role==='chain')App.Controller.drawSpark();
+    };
+    document.startViewTransition?document.startViewTransition(update):update();
+  },
+  drawSpark(){
+    const c=document.getElementById('spark');if(!c)return;
+    const ctx=c.getContext('2d');
+    const dpr=window.devicePixelRatio||1;
+    const w=c.clientWidth,h=c.clientHeight;
+    c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);
+    const data=App.data.salesHistory.slice(-8);
+    const max=Math.max(...data,1);
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='#FF5A1F';ctx.lineWidth=2;ctx.beginPath();
+    data.forEach((v,i)=>{
+      const x=(i/(data.length-1||1))*w, y=h-(v/max)*(h-10)-5;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    });
+    ctx.stroke();
+  },
+  capabilities(){
+    const checks=[
+      ['View Transitions','startViewTransition' in document,'Smooth route transitions'],
+      ['Scroll-driven animations',CSS.supports('animation-timeline','scroll()'),'Progress bar on scroll'],
+      ['Container queries',CSS.supports('container-type','inline-size'),'Component-level responsiveness'],
+      ['CSS nesting',CSS.supports('selector','&'),'Cleaner style organisation'],
+      ['Popover API','popover' in HTMLElement.prototype,'Light-dismiss cart drawer'],
+      ['<dialog>','showModal' in HTMLDialogElement.prototype,'Native modals'],
+      [':has()',CSS.supports('selector','a:has(b)'),'Parent-state styling'],
+      ['Navigation API','navigation' in window,'Advanced routing'],
+      ['Web Audio','AudioContext' in window||'webkitAudioContext' in window,'Procedural chimes'],
+      ['Canvas 2D','getContext' in document.createElement('canvas'),'Velocity sparkline'],
+      ['Clipboard','clipboard' in navigator,'Copy actions'],
+      ['Web Share','share' in navigator,'Native sharing'],
+      ['localStorage',(()=>{try{localStorage.setItem('t','1');localStorage.removeItem('t');return true}catch(e){return false}})(),'State persistence'],
+    ];
+    return checks.map(([label,ok,note])=>({label,ok,note}));
+  },
+  handleAction(e){
+    const el=e.target.closest('[data-action]');
+    if(!el)return;
+    const action=el.dataset.action, id=el.dataset.id;
+    switch(action){
+      case 'set-role':location.hash='#/'+el.dataset.role;App.Model.mutate(d=>{d.role=el.dataset.role});break;
+      case 'add-to-cart':App.Model.addToCart(id);break;
+      case 'remove-from-cart':App.Model.removeFromCart(id);break;
+      case 'open-cart':{
+        const dlg=document.getElementById('cart-drawer');
+        dlg.innerHTML=App.View.renderCart();
+        dlg.showPopover?.()||dlg.classList.add('open');
+        break;}
+      case 'checkout':App.Model.checkout();document.getElementById('cart-drawer').hidePopover?.();break;
+      case 'pos-sale':App.Model.posSale(id);break;
+      case 'trigger-restock':App.Model.triggerRestockPO(id);break;
+      case 'advance-po':App.Model.advancePO(id);break;
+      case 'upvote-demand':App.Model.upvoteDemand(id);break;
+      case 'convert-demand':App.Model.convertDemandToPO(id);break;
+      case 'open-settings':{
+        const dlg=document.getElementById('modal');
+        dlg.innerHTML=App.View.renderSettings();dlg.showModal();
+        break;}
+      case 'set-setting':App.Model.setSetting(el.dataset.key,el.value);break;
+      case 'reset-demo':App.Model.reset();break;
+      case 'export-json':App.Model.export();break;
+      case 'import-json':if(e.target.files?.[0])App.Model.import(e.target.files[0]);break;
+      case 'flash-discount':{
+        const p=App.Model.product(id);
+        if(p){p.price=+(p.price*0.9).toFixed(2);App.Model.persist();App.Controller.render();App.Utils.toast('Flash discount applied to '+p.name)}
+        break;}
+    }
+  },
+};
+
+App.Controller.init();
+</script>
+</body>
+</html>

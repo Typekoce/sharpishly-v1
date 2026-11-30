@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stage Ready — natural bodybuilding, hypertrophy, looksmaxxing, clean supplements & stage prep portal.">
+<title>Stage Ready · Natural Physique Portal</title>
+<style>
+@layer reset, tokens, base, layout, components, utilities, motion;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { min-height: 100dvh; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  img, svg { display: block; max-width: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  a { color: inherit; text-decoration: none; }
+  ul, ol { list-style: none; }
+  table { border-collapse: collapse; width: 100%; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+}
+
+@layer tokens {
+  :root {
+    --bg: #0B0D10;
+    --surface: #14181F;
+    --surface-2: #1C222C;
+    --surface-3: #252C38;
+    --border: #2A3340;
+    --border-strong: #3A4555;
+    --text: #F4F4F6;
+    --text-muted: #9BA3AF;
+    --text-faint: #6B7280;
+    --gold: #EAB308;
+    --gold-soft: color-mix(in srgb, var(--gold) 16%, transparent);
+    --emerald: #10B981;
+    --emerald-soft: color-mix(in srgb, var(--emerald) 14%, transparent);
+    --rose: #F43F5E;
+    --rose-soft: color-mix(in srgb, var(--rose) 14%, transparent);
+    --blue: #3B82F6;
+    --blue-soft: color-mix(in srgb, var(--blue) 14%, transparent);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 14px;
+    --shadow: 0 4px 20px rgba(0,0,0,.35);
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    --header-h: 56px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --ease: cubic-bezier(.4,0,.2,1);
+    --dur: 180ms;
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14.5px;
+  }
+  h1,h2,h3 { font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
+  .num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  .skip-link {
+    position: absolute; top: -100px; left: 12px; z-index: 1000;
+    background: var(--gold); color: #000; padding: 8px 14px;
+    border-radius: var(--radius-sm); font-weight: 700;
+  }
+  .skip-link:focus { top: 12px; }
+}
+
+@layer layout {
+  #app { min-height: 100dvh; display: flex; flex-direction: column; }
+  .app-header {
+    position: sticky; top: 0; z-index: 50;
+    height: var(--header-h);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 14px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 700; font-size: 1rem; letter-spacing: -.03em;
+    white-space: nowrap; color: var(--text);
+  }
+  .brand svg { width: 26px; height: 26px; flex-shrink: 0; }
+  .phase-pill {
+    display: none; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--gold-soft); color: var(--gold);
+    font-size: .72rem; font-weight: 700; letter-spacing: .02em;
+  }
+  @media (min-width: 640px) { .phase-pill { display: inline-flex; } }
+  .nav-switcher {
+    display: flex; gap: 2px; background: var(--surface);
+    padding: 3px; border-radius: 999px; margin-left: auto;
+    overflow-x: auto; max-width: min(100%, 520px);
+    scrollbar-width: none;
+  }
+  .nav-switcher::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    padding: 6px 11px; border-radius: 999px; font-size: .75rem;
+    font-weight: 600; color: var(--text-muted); white-space: nowrap;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .nav-btn[aria-current="page"] {
+    background: var(--surface-3); color: var(--text);
+  }
+  .header-actions { display: flex; gap: 6px; align-items: center; }
+  .main {
+    flex: 1; padding: 16px;
+    max-width: 1200px; margin: 0 auto; width: 100%;
+  }
+  .page-head {
+    display: flex; flex-wrap: wrap; align-items: flex-end;
+    justify-content: space-between; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .page-title { font-size: clamp(1.25rem, 2.8vw, 1.65rem); }
+  .page-sub { color: var(--text-muted); font-size: .88rem; margin-top: 2px; }
+  .grid-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px; margin-bottom: 20px;
+  }
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 12px;
+  }
+  .two-col { display: grid; gap: 16px; }
+  @media (min-width: 900px) {
+    .two-col { grid-template-columns: 1.4fr 1fr; }
+    .two-col-rev { grid-template-columns: 1fr 1.3fr; }
+  }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .card-body { padding: 14px; }
+  .card-head {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 600; font-size: .88rem;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: .68rem; font-weight: 700; letter-spacing: .02em;
+  }
+  .badge-gold { background: var(--gold-soft); color: var(--gold); }
+  .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+  .badge-rose { background: var(--rose-soft); color: var(--rose); }
+  .badge-blue { background: var(--blue-soft); color: #60A5FA; }
+  .badge-muted { background: var(--surface-3); color: var(--text-muted); }
+  .badge-tier-a { background: var(--emerald-soft); color: var(--emerald); }
+  .badge-tier-b { background: var(--gold-soft); color: var(--gold); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 13px; border-radius: var(--radius-sm);
+    font-weight: 600; font-size: .82rem;
+    border: 1px solid transparent;
+    transition: background var(--dur), border-color var(--dur), transform 80ms;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--gold); color: #0B0D10; }
+  .btn-primary:hover { background: color-mix(in srgb, var(--gold) 88%, #fff); }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: var(--surface-2); border-color: var(--border-strong); color: var(--text);
+  }
+  .btn-secondary:hover { background: var(--surface-3); }
+  .btn-ghost { color: var(--text-muted); }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+  .btn-emerald { background: var(--emerald); color: #04120C; }
+  .btn-sm { padding: 5px 10px; font-size: .75rem; }
+  .btn-icon {
+    width: 34px; height: 34px; padding: 0; border-radius: var(--radius-sm);
+    display: grid; place-items: center;
+  }
+  .btn-icon svg { width: 17px; height: 17px; }
+
+  .stat-tile {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 14px;
+  }
+  .stat-label {
+    font-size: .68rem; color: var(--text-muted); font-weight: 650;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .stat-value {
+    font-size: 1.45rem; font-weight: 700;
+    font-variant-numeric: tabular-nums; margin-top: 2px;
+  }
+  .stat-delta { font-size: .75rem; margin-top: 3px; color: var(--text-muted); }
+
+  /* Circular readiness gauge */
+  .gauge-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 8px 0;
+  }
+  .gauge {
+    width: 140px; height: 140px; position: relative;
+  }
+  .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .gauge-bg { fill: none; stroke: var(--surface-3); stroke-width: 10; }
+  .gauge-fg {
+    fill: none; stroke: var(--gold); stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset .6s var(--ease);
+  }
+  .gauge-center {
+    position: absolute; inset: 0;
+    display: grid; place-items: center; text-align: center;
+  }
+  .gauge-score {
+    font-size: 2rem; font-weight: 800;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .gauge-label { font-size: .7rem; color: var(--text-muted); font-weight: 600; }
+
+  .progress-bar {
+    height: 6px; background: var(--surface-3); border-radius: 999px; overflow: hidden;
+  }
+  .progress-bar > span {
+    display: block; height: 100%; border-radius: 999px;
+    background: var(--gold); transition: width .4s var(--ease);
+  }
+  .progress-emerald > span { background: var(--emerald); }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.data { font-size: .84rem; }
+  table.data th {
+    text-align: left; padding: 9px 11px; font-size: .68rem;
+    text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted);
+    border-bottom: 1px solid var(--border); font-weight: 650; white-space: nowrap;
+  }
+  table.data td {
+    padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: middle;
+  }
+  table.data tr:last-child td { border-bottom: none; }
+  table.data tbody tr:hover { background: var(--surface-2); }
+
+  dialog {
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 0; max-width: min(480px, calc(100vw - 28px));
+    box-shadow: var(--shadow); background: var(--surface); color: var(--text);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  .dialog-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .dialog-body { padding: 18px; }
+  .dialog-foot {
+    padding: 10px 18px 16px;
+    display: flex; gap: 8px; justify-content: flex-end;
+  }
+
+  .toast-host {
+    position: fixed; bottom: calc(14px + var(--safe-b)); right: 14px;
+    z-index: 200; display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    background: var(--surface-3); color: var(--text);
+    border: 1px solid var(--border-strong);
+    padding: 11px 15px; border-radius: var(--radius);
+    font-size: .84rem; font-weight: 500; box-shadow: var(--shadow);
+    max-width: 300px; animation: toast-in .25s var(--ease);
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .timer-display {
+    font-size: 2.8rem; font-weight: 800;
+    font-variant-numeric: tabular-nums; letter-spacing: -.04em;
+    text-align: center; line-height: 1.1;
+  }
+  .timer-display.running { color: var(--gold); }
+
+  .set-row {
+    display: grid; grid-template-columns: 36px 1fr 1fr 1fr auto;
+    gap: 6px; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .set-row:last-child { border-bottom: none; }
+  .set-check {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--border-strong);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .set-check.done {
+    background: var(--emerald); border-color: var(--emerald); color: #04120C;
+  }
+
+  .habit-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--surface-2);
+  }
+  .habit-item.done { border-color: color-mix(in srgb, var(--emerald) 40%, var(--border)); }
+  .habit-check {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border-strong); flex-shrink: 0;
+    display: grid; place-items: center;
+  }
+  .habit-item.done .habit-check {
+    background: var(--emerald); border-color: var(--emerald);
+  }
+
+  .supp-card {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 14px; border: 1px solid var(--border);
+    border-radius: var(--radius); background: var(--surface);
+  }
+  .supp-card.in-stack {
+    border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+    background: color-mix(in srgb, var(--gold) 6%, var(--surface));
+  }
+
+  .equip-card {
+    display: flex; flex-direction: column;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); overflow: hidden;
+  }
+  .equip-icon {
+    aspect-ratio: 1.6; background: var(--surface-2);
+    display: grid; place-items: center; font-size: 2.2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .radar-wrap { width: 100%; max-width: 280px; margin: 0 auto; }
+  .sparkline { display: block; width: 100%; height: 44px; }
+
+  .empty {
+    text-align: center; padding: 36px 16px; color: var(--text-muted);
+  }
+  .empty svg { margin: 0 auto 10px; opacity: .35; }
+
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+  }
+  .filter-bar input[type="search"],
+  .filter-bar select {
+    max-width: 200px;
+  }
+
+  input[type="search"], input[type="number"], input[type="text"],
+  input[type="date"], select, textarea {
+    width: 100%; padding: 8px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); background: var(--surface-2);
+    color: var(--text);
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-soft);
+  }
+  label.field {
+    display: flex; flex-direction: column; gap: 4px;
+    font-size: .78rem; font-weight: 600; color: var(--text-muted);
+  }
+
+  .cap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+  }
+  .cap-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    background: var(--surface-2); font-size: .76rem;
+  }
+  .cap-dot {
+    width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0;
+  }
+  .cap-on { background: var(--emerald); }
+  .cap-off { background: var(--text-faint); }
+
+  .streak-dots { display: flex; gap: 4px; }
+  .streak-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--surface-3);
+  }
+  .streak-dot.on { background: var(--emerald); }
+}
+
+@layer utilities {
+  .text-muted { color: var(--text-muted); }
+  .text-faint { color: var(--text-faint); }
+  .text-gold { color: var(--gold); }
+  .text-emerald { color: var(--emerald); }
+  .text-rose { color: var(--rose); }
+  .fw-600 { font-weight: 600; }
+  .fw-700 { font-weight: 700; }
+  .fs-sm { font-size: .84rem; }
+  .fs-xs { font-size: .74rem; }
+  .mt-2 { margin-top: 8px; }
+  .mt-3 { margin-top: 12px; }
+  .mt-4 { margin-top: 16px; }
+  .mb-2 { margin-bottom: 8px; }
+  .mb-3 { margin-bottom: 12px; }
+  .mb-4 { margin-bottom: 16px; }
+  .w-full { width: 100%; }
+  .hidden { display: none !important; }
+  .ta-center { text-align: center; }
+}
+
+@layer motion {
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      transition-duration: .01ms !important;
+    }
+  }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: .26s;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app" role="application" aria-label="Stage Ready application"></div>
+<div class="toast-host" id="toasts" aria-live="polite"></div>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+
+<script type="module">
+/* ═══════════════════════════════════════════════════════════════
+   STAGE READY — Zero-Dependency Natural Physique SPA
+   Principal Frontend Architecture · Strict MVC · ES2024+
+   ═══════════════════════════════════════════════════════════════ */
+
+const App = {
+  data: {},
+  config: {
+    STORAGE_KEY: 'stageready_v1',
+    CHANNEL: 'stageready_sync',
+    PHASES: ['Off-Season Lean Bulk', 'Mini-Cut', 'Contest Prep', 'Peak Week']
+  },
+  Model: {},
+  View: {},
+  Controller: {},
+  Utils: {}
+};
+
+/* ─────────────────────────── UTILS ─────────────────────────── */
+App.Utils = {
+  uid() {
+    return crypto.randomUUID?.() ?? `id_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  },
+  money(n) {
+    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(n);
+  },
+  date(ts) {
+    return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(ts));
+  },
+  relative(ts) {
+    const d = (Date.now() - ts) / 1000;
+    if (d < 60) return 'just now';
+    if (d < 3600) return `${Math.floor(d / 60)}m ago`;
+    if (d < 86400) return `${Math.floor(d / 3600)}h ago`;
+    return App.Utils.date(ts);
+  },
+  clamp(v, min, max) { return Math.min(max, Math.max(min, v)); },
+
+  /* e1RM — Epley */
+  e1rm(weight, reps) {
+    if (reps <= 1) return weight;
+    return Math.round(weight * (1 + reps / 30) * 10) / 10;
+  },
+
+  /* Casey Butt FFMI-style natural muscular potential (simplified) */
+  muscularPotential(heightCm, wristCm, ankleCm) {
+    const h = heightCm / 2.54;
+    const w = wristCm / 2.54;
+    const a = ankleCm / 2.54;
+    const chest = (1.6817 + 0.02607 * h + 0.3314 * w) * 2.54;
+    const arms = (1.2005 + 0.01263 * h + 0.2973 * w) * 2.54;
+    const thighs = (1.4870 + 0.01852 * h + 0.2295 * a) * 2.54;
+    return { chest: +chest.toFixed(1), arms: +arms.toFixed(1), thighs: +thighs.toFixed(1) };
+  },
+
+  /* Adonis / Golden Ratio indices (ideal proportions relative to height) */
+  goldenRatios(biometrics) {
+    const h = biometrics.height || 178;
+    return {
+      shoulders: +(h * 0.30).toFixed(1),
+      chest: +(h * 0.28).toFixed(1),
+      waist: +(h * 0.24).toFixed(1),
+      arms: +(h * 0.16).toFixed(1),
+      thighs: +(h * 0.29).toFixed(1)
+    };
+  },
+
+  readinessScore(data) {
+    const c = data.checkin;
+    const sleep = App.Utils.clamp((c.sleep || 0) / 8 * 100, 0, 100);
+    const macro = c.macroAdherence || 70;
+    const training = c.trainingDone ? 90 : 40;
+    const hydro = App.Utils.clamp((c.waterL || 0) / 3.5 * 100, 0, 100);
+    const score = Math.round(sleep * 0.3 + macro * 0.3 + training * 0.25 + hydro * 0.15);
+    return App.Utils.clamp(score, 0, 100);
+  },
+
+  /* Web Audio */
+  _ctx: null,
+  ensureAudio() {
+    if (!this._ctx) {
+      try { this._ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { /* */ }
+    }
+    if (this._ctx?.state === 'suspended') this._ctx.resume();
+    return this._ctx;
+  },
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.1) {
+    const ctx = this.ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o.start(now); o.stop(now + dur + 0.05);
+  },
+  chime(kind = 'ok') {
+    if (kind === 'pr') { this.tone(523, 0.1); setTimeout(() => this.tone(659, 0.1), 100); setTimeout(() => this.tone(784, 0.15), 200); }
+    else if (kind === 'beep') this.tone(880, 0.08, 'square', 0.08);
+    else if (kind === 'done') { this.tone(660, 0.12); setTimeout(() => this.tone(880, 0.18), 120); }
+    else this.tone(720, 0.1);
+  },
+
+  toast(msg, ms = 2600) {
+    const host = document.getElementById('toasts');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; setTimeout(() => el.remove(), 220); }, ms);
+  },
+
+  downloadJSON(obj, name) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.click();
+    URL.revokeObjectURL(url);
+  },
+
+  caps() {
+    const s = (q) => CSS.supports?.(q) ?? false;
+    return {
+      viewTransitions: !!document.startViewTransition,
+      popover: HTMLElement.prototype.hasOwnProperty('popover'),
+      dialog: typeof HTMLDialogElement === 'function',
+      broadcast: typeof BroadcastChannel !== 'undefined',
+      webAudio: !!(window.AudioContext || window.webkitAudioContext),
+      containerQueries: s('container-type: inline-size'),
+      has: s('selector(:has(*))'),
+      canvas: !!document.createElement('canvas').getContext,
+      localStorage: (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return true; } catch { return false; } })(),
+      clipboard: !!navigator.clipboard?.writeText
+    };
+  }
+};
+
+/* ─────────────────────────── MODEL ─────────────────────────── */
+App.Model = {
+  channel: null,
+
+  seed() {
+    const now = Date.now();
+    return {
+      version: 1,
+      portal: 'dashboard',
+      phase: 'Contest Prep',
+      biometrics: {
+        height: 178, weight: 82.4, wrist: 17.2, ankle: 22.5,
+        waist: 78, chest: 108, shoulders: 122, arms: 40.5, thighs: 62
+      },
+      checkin: {
+        sleep: 7.2, waterL: 3.1, macroAdherence: 88,
+        trainingDone: true, steps: 9200,
+        vascularity: 7, fullness: 6, mood: 8,
+        notes: ''
+      },
+      weightLog: [
+        { ts: now - 86400000 * 6, kg: 83.1 },
+        { ts: now - 86400000 * 5, kg: 82.9 },
+        { ts: now - 86400000 * 4, kg: 82.7 },
+        { ts: now - 86400000 * 3, kg: 82.6 },
+        { ts: now - 86400000 * 2, kg: 82.5 },
+        { ts: now - 86400000, kg: 82.4 },
+        { ts: now, kg: 82.4 }
+      ],
+      timer: { remaining: 90, running: false, total: 90 },
+      workouts: [
+        {
+          id: 'w1', name: 'Upper Strength A', split: 'Upper/Lower', day: 'Mon',
+          exercises: [
+            { id: 'e1', name: 'Barbell Bench Press', sets: [
+              { weight: 100, reps: 5, rir: 2, done: true },
+              { weight: 100, reps: 5, rir: 2, done: true },
+              { weight: 100, reps: 4, rir: 1, done: false }
+            ]},
+            { id: 'e2', name: 'Weighted Pull-Up', sets: [
+              { weight: 20, reps: 6, rir: 2, done: true },
+              { weight: 20, reps: 6, rir: 1, done: false },
+              { weight: 15, reps: 8, rir: 2, done: false }
+            ]},
+            { id: 'e3', name: 'Overhead Press', sets: [
+              { weight: 60, reps: 6, rir: 2, done: false },
+              { weight: 60, reps: 6, rir: 2, done: false },
+              { weight: 55, reps: 8, rir: 1, done: false }
+            ]}
+          ]
+        },
+        {
+          id: 'w2', name: 'Lower Strength A', split: 'Upper/Lower', day: 'Tue',
+          exercises: [
+            { id: 'e4', name: 'Back Squat', sets: [
+              { weight: 140, reps: 5, rir: 2, done: false },
+              { weight: 140, reps: 5, rir: 2, done: false },
+              { weight: 130, reps: 6, rir: 1, done: false }
+            ]},
+            { id: 'e5', name: 'Romanian Deadlift', sets: [
+              { weight: 120, reps: 8, rir: 2, done: false },
+              { weight: 120, reps: 8, rir: 1, done: false }
+            ]}
+          ]
+        }
+      ],
+      activeWorkout: 'w1',
+      prs: { 'Barbell Bench Press': 112.5, 'Back Squat': 160, 'Weighted Pull-Up': 28 },
+      habits: [
+        { id: 'h1', name: 'Morning sunlight 10 min', cat: 'Hormonal', done: true, streak: 12 },
+        { id: 'h2', name: 'Sleep before 22:30', cat: 'Sleep', done: true, streak: 8 },
+        { id: 'h3', name: 'Magnesium + zinc evening', cat: 'Micronutrients', done: false, streak: 5 },
+        { id: 'h4', name: 'Cold shower / contrast', cat: 'Recovery', done: false, streak: 3 },
+        { id: 'h5', name: 'Retinoid + SPF AM/PM', cat: 'Dermatology', done: true, streak: 21 },
+        { id: 'h6', name: 'Neck / jaw isometrics', cat: 'Looksmaxxing', done: false, streak: 4 },
+        { id: 'h7', name: 'Posture resets (hourly)', cat: 'Posture', done: true, streak: 6 },
+        { id: 'h8', name: 'Stage tan practice', cat: 'Presentation', done: false, streak: 0 }
+      ],
+      supplements: [
+        { id: 's1', name: 'Creatine Monohydrate', tier: 'A', dose: '5 g', cost: 0.18, informed: true, banned: false, inStack: true, evidence: 'Most researched ergogenic; strength & lean mass' },
+        { id: 's2', name: 'Whey Protein Isolate', tier: 'A', dose: '25–40 g', cost: 0.85, informed: true, banned: false, inStack: true, evidence: 'High leucine, rapid absorption post-training' },
+        { id: 's3', name: 'Caffeine Anhydrous', tier: 'A', dose: '3–6 mg/kg', cost: 0.12, informed: true, banned: false, inStack: true, evidence: 'Performance, focus; cycle to avoid tolerance' },
+        { id: 's4', name: 'L-Citrulline Malate 2:1', tier: 'A', dose: '6–8 g', cost: 0.45, informed: true, banned: false, inStack: false, evidence: 'Pumps, endurance via NO pathway' },
+        { id: 's5', name: 'Vitamin D3 + K2', tier: 'A', dose: '2000–4000 IU', cost: 0.15, informed: true, banned: false, inStack: true, evidence: 'Hormone support, bone, immunity' },
+        { id: 's6', name: 'Omega-3 (EPA/DHA)', tier: 'A', dose: '2–3 g EPA+DHA', cost: 0.40, informed: true, banned: false, inStack: true, evidence: 'Inflammation, lipids, mood' },
+        { id: 's7', name: 'Magnesium Glycinate', tier: 'A', dose: '200–400 mg', cost: 0.22, informed: true, banned: false, inStack: true, evidence: 'Sleep quality, recovery, insulin sensitivity' },
+        { id: 's8', name: 'Ashwagandha KSM-66', tier: 'B', dose: '300–600 mg', cost: 0.35, informed: true, banned: false, inStack: false, evidence: 'Cortisol modulation; situational stress' },
+        { id: 's9', name: 'Beta-Alanine', tier: 'B', dose: '3.2–6.4 g', cost: 0.30, informed: true, banned: false, inStack: false, evidence: 'Buffering for 1–4 min efforts' },
+        { id: 's10', name: 'Tongkat Ali 100:1', tier: 'B', dose: '200–400 mg', cost: 0.50, informed: false, banned: false, inStack: false, evidence: 'Mixed free-testosterone data' },
+        { id: 's11', name: 'DMAA / Geranium extract', tier: 'Banned', dose: '—', cost: 0, informed: false, banned: true, inStack: false, evidence: 'WADA prohibited stimulant' },
+        { id: 's12', name: 'Cardarine (GW501516)', tier: 'Banned', dose: '—', cost: 0, informed: false, banned: true, inStack: false, evidence: 'WADA prohibited; cancer risk in animal models' }
+      ],
+      equipment: [
+        { id: 'eq1', name: 'Texas Power Bar 20 kg', cat: 'Bars', price: 320, space: 'med', budget: 'high', emoji: '🏋️', desc: 'Aggressive knurl, stiff for max strength' },
+        { id: 'eq2', name: 'Micro plates 0.25–1 kg set', cat: 'Plates', price: 45, space: 'low', budget: 'low', emoji: '⚙️', desc: 'Essential for natural progressive overload' },
+        { id: 'eq3', name: 'Adjustable dumbbells 2–32 kg', cat: 'Free weights', price: 380, space: 'med', budget: 'high', emoji: '💪', desc: 'Space-efficient home hypertrophy' },
+        { id: 'eq4', name: 'Lat / row cable attachment kit', cat: 'Cables', price: 55, space: 'low', budget: 'low', emoji: '🔗', desc: 'Mag grip, single D, rope' },
+        { id: 'eq5', name: 'NPC / IFBB posing trunks', cat: 'Stage', price: 48, space: 'low', budget: 'low', emoji: '🩲', desc: 'Competition cut, multiple colours' },
+        { id: 'eq6', name: 'LED panel softbox pair', cat: 'Lighting', price: 120, space: 'med', budget: 'med', emoji: '💡', desc: 'Check-in & stage simulation lighting' },
+        { id: 'eq7', name: 'Omron BP monitor', cat: 'Health', price: 55, space: 'low', budget: 'low', emoji: '🩺', desc: 'Track peak-week fluid shifts' },
+        { id: 'eq8', name: 'Continuous glucose sensor kit', cat: 'Health', price: 90, space: 'low', budget: 'med', emoji: '📊', desc: 'Metabolic feedback during mini-cuts' },
+        { id: 'eq9', name: 'Safety squat bar', cat: 'Bars', price: 280, space: 'med', budget: 'high', emoji: '🦺', desc: 'Shoulder-friendly heavy lower work' },
+        { id: 'eq10', name: 'Hip thrust bench + pad', cat: 'Accessories', price: 95, space: 'med', budget: 'med', emoji: '🪑', desc: 'Glute emphasis for lower aesthetics' }
+      ],
+      cart: [],
+      filter: { suppTier: 'all', equipCat: 'all', q: '' }
+    };
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem(App.config.STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p?.version === 1) { App.data = p; return; }
+      }
+    } catch { /* */ }
+    App.data = this.seed();
+    this.persist(false);
+  },
+
+  persist(broadcast = true) {
+    try { localStorage.setItem(App.config.STORAGE_KEY, JSON.stringify(App.data)); }
+    catch (e) { console.warn('Persist failed', e); }
+    if (broadcast && this.channel) {
+      try { this.channel.postMessage({ type: 'sync', data: App.data }); } catch { /* */ }
+    }
+  },
+
+  initChannel() {
+    try {
+      this.channel = new BroadcastChannel(App.config.CHANNEL);
+      this.channel.onmessage = (ev) => {
+        if (ev.data?.type === 'sync' && ev.data.data) {
+          App.data = ev.data.data;
+          App.Controller.render({ fromSync: true });
+          App.Utils.toast('Synced from another tab');
+        }
+      };
+    } catch { /* */ }
+  },
+
+  setPortal(p) { App.data.portal = p; this.persist(); },
+  setPhase(ph) { App.data.phase = ph; this.persist(); },
+
+  updateCheckin(fields) {
+    Object.assign(App.data.checkin, fields);
+    if (fields.weight != null) {
+      App.data.biometrics.weight = +fields.weight;
+      App.data.weightLog.push({ ts: Date.now(), kg: +fields.weight });
+      if (App.data.weightLog.length > 30) App.data.weightLog.shift();
+    }
+    this.persist();
+  },
+
+  updateBiometrics(fields) {
+    Object.assign(App.data.biometrics, fields);
+    this.persist();
+  },
+
+  logSet(workoutId, exerciseId, setIdx, patch) {
+    const w = App.data.workouts.find(x => x.id === workoutId);
+    if (!w) return;
+    const ex = w.exercises.find(x => x.id === exerciseId);
+    if (!ex || !ex.sets[setIdx]) return;
+    Object.assign(ex.sets[setIdx], patch);
+    if (patch.done && patch.weight != null && patch.reps != null) {
+      const e1 = App.Utils.e1rm(patch.weight, patch.reps);
+      const prev = App.data.prs[ex.name] || 0;
+      if (e1 > prev) {
+        App.data.prs[ex.name] = e1;
+        return { pr: true, e1rm: e1 };
+      }
+    }
+    this.persist();
+    return { pr: false };
+  },
+
+  toggleHabit(id) {
+    const h = App.data.habits.find(x => x.id === id);
+    if (!h) return;
+    h.done = !h.done;
+    if (h.done) h.streak += 1;
+    this.persist();
+  },
+
+  toggleSupplement(id) {
+    const s = App.data.supplements.find(x => x.id === id);
+    if (!s || s.banned) return;
+    s.inStack = !s.inStack;
+    this.persist();
+  },
+
+  addToCart(id) {
+    if (!App.data.cart.includes(id)) App.data.cart.push(id);
+    this.persist();
+  },
+  removeFromCart(id) {
+    App.data.cart = App.data.cart.filter(x => x !== id);
+    this.persist();
+  },
+
+  reset() {
+    App.data = this.seed();
+    this.persist();
+  },
+
+  exportState() {
+    return structuredClone?.(App.data) ?? JSON.parse(JSON.stringify(App.data));
+  },
+
+  importState(obj) {
+    if (!obj || obj.version !== 1) return { ok: false, msg: 'Invalid data' };
+    App.data = obj;
+    this.persist();
+    return { ok: true };
+  }
+};
+
+/* ─────────────────────────── VIEW ─────────────────────────── */
+App.View = {
+  ui: {
+    icon(name, size = 17) {
+      const p = {
+        home: `<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>`,
+        dumbbell: `<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>`,
+        spark: `<path d="M12 2l1.5 6.5L20 10l-6.5 1.5L12 18l-1.5-6.5L4 10l6.5-1.5z"/>`,
+        flask: `<path d="M9 3h6M10 3v6l-5 9h14l-5-9V3"/><path d="M8.5 14h7"/>`,
+        gear: `<circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`,
+        check: `<path d="M5 13l4 4L19 7"/>`,
+        x: `<path d="M6 6l12 12M18 6L6 18"/>`,
+        play: `<path d="M7 5l12 7-12 7z"/>`,
+        pause: `<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>`,
+        refresh: `<path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0114.1-3.4L23 10M1 14l5.4 4.4A9 9 0 0020.5 15"/>`,
+        download: `<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>`,
+        upload: `<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>`,
+        cart: `<path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>`,
+        timer: `<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M10 3h4"/>`
+      };
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p[name] || ''}</svg>`;
+    },
+
+    badge(text, cls = 'badge-muted') {
+      return `<span class="badge ${cls}">${text}</span>`;
+    },
+
+    btn(label, action, opts = {}) {
+      const cls = `btn ${opts.variant ? 'btn-' + opts.variant : 'btn-secondary'} ${opts.sm ? 'btn-sm' : ''} ${opts.cls || ''}`;
+      return `<button type="button" class="${cls}" data-action="${action}" ${opts.disabled ? 'disabled' : ''} ${opts.attrs || ''}>${opts.icon || ''}${label}</button>`;
+    },
+
+    statTile(label, value, delta = '') {
+      return `<div class="stat-tile"><div class="stat-label">${label}</div><div class="stat-value num">${value}</div>${delta ? `<div class="stat-delta">${delta}</div>` : ''}</div>`;
+    },
+
+    empty(msg) {
+      return `<div class="empty">${this.icon('spark', 36)}<p>${msg}</p></div>`;
+    },
+
+    gauge(score) {
+      const r = 54, c = 2 * Math.PI * r;
+      const offset = c - (score / 100) * c;
+      const color = score >= 80 ? 'var(--emerald)' : score >= 55 ? 'var(--gold)' : 'var(--rose)';
+      return `
+<div class="gauge-wrap">
+  <div class="gauge" role="img" aria-label="Stage readiness ${score} percent">
+    <svg viewBox="0 0 120 120">
+      <circle class="gauge-bg" cx="60" cy="60" r="${r}"/>
+      <circle class="gauge-fg" cx="60" cy="60" r="${r}"
+        stroke="${color}"
+        stroke-dasharray="${c}" stroke-dashoffset="${offset}"/>
+    </svg>
+    <div class="gauge-center">
+      <div>
+        <div class="gauge-score num">${score}</div>
+        <div class="gauge-label">READINESS</div>
+      </div>
+    </div>
+  </div>
+</div>`;
+    }
+  },
+
+  renderShell(body) {
+    const portal = App.data.portal;
+    const portals = [
+      { id: 'dashboard', label: 'Command' },
+      { id: 'training', label: 'Training' },
+      { id: 'looks', label: 'Looksmax' },
+      { id: 'supps', label: 'Supps' },
+      { id: 'gear', label: 'Gear' }
+    ];
+    return `
+<header class="app-header">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="4" y="14" width="24" height="12" rx="2" fill="#EAB308"/>
+      <path d="M10 14V8a6 6 0 0112 0v6" stroke="#F4F4F6" stroke-width="2"/>
+      <circle cx="16" cy="20" r="3" fill="#0B0D10"/>
+    </svg>
+    Stage Ready
+  </div>
+  <span class="phase-pill" title="Prep phase">${App.data.phase}</span>
+  <nav class="nav-switcher" aria-label="Portal">
+    ${portals.map(p => `
+      <button type="button" class="nav-btn" data-action="set-portal" data-portal="${p.id}"
+        aria-current="${portal === p.id ? 'page' : 'false'}">${p.label}</button>
+    `).join('')}
+  </nav>
+  <div class="header-actions">
+    <button type="button" class="btn btn-icon btn-ghost" data-action="open-caps" aria-label="Platform capabilities" title="Capabilities">
+      ${this.ui.icon('spark')}
+    </button>
+  </div>
+</header>
+<main id="main" class="main">${body}</main>`;
+  },
+
+  /* ── Dashboard ── */
+  renderDashboard() {
+    const score = App.Utils.readinessScore(App.data);
+    const b = App.data.biometrics;
+    const ideals = App.Utils.goldenRatios(b);
+    const pot = App.Utils.muscularPotential(b.height, b.wrist, b.ankle);
+    const c = App.data.checkin;
+    const t = App.data.timer;
+    const mm = String(Math.floor(t.remaining / 60)).padStart(2, '0');
+    const ss = String(t.remaining % 60).padStart(2, '0');
+
+    return `
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Command Center</h1>
+    <p class="page-sub">Stage readiness · biometrics · rest timer</p>
+  </div>
+  <div class="row">
+    <select data-action="set-phase" aria-label="Prep phase">
+      ${App.config.PHASES.map(ph => `<option value="${ph}" ${App.data.phase === ph ? 'selected' : ''}>${ph}</option>`).join('')}
+    </select>
+  </div>
+</div>
+
+<div class="grid-stats">
+  ${this.ui.statTile('Bodyweight', b.weight + ' kg')}
+  ${this.ui.statTile('Sleep', c.sleep + ' h')}
+  ${this.ui.statTile('Water', c.waterL + ' L')}
+  ${this.ui.statTile('Macro adherence', c.macroAdherence + '%')}
+</div>
+
+<div class="two-col">
+  <div class="stack">
+    <div class="card">
+      <div class="card-head">${this.ui.icon('spark')} Stage Readiness</div>
+      <div class="card-body">
+        ${this.ui.gauge(score)}
+        <div class="stack" style="max-width:280px;margin:0 auto">
+          <div class="row fs-xs"><span>Sleep</span><span class="spacer"></span><span class="num">${Math.round(c.sleep / 8 * 100)}%</span></div>
+          <div class="progress-bar"><span style="width:${App.Utils.clamp(c.sleep / 8 * 100, 0, 100)}%"></span></div>
+          <div class="row fs-xs"><span>Macros</span><span class="spacer"></span><span class="num">${c.macroAdherence}%</span></div>
+          <div class="progress-bar"><span style="width:${c.macroAdherence}%"></span></div>
+          <div class="row fs-xs"><span>Training</span><span class="spacer"></span><span class="num">${c.trainingDone ? 90 : 40}%</span></div>
+          <div class="progress-bar progress-emerald"><span style="width:${c.trainingDone ? 90 : 40}%"></span></div>
+          <div class="row fs-xs"><span>Hydration</span><span class="spacer"></span><span class="num">${Math.round(c.waterL / 3.5 * 100)}%</span></div>
+          <div class="progress-bar"><span style="width:${App.Utils.clamp(c.waterL / 3.5 * 100, 0, 100)}%"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${this.ui.icon('timer')} Rest Timer</div>
+      <div class="card-body ta-center">
+        <div class="timer-display ${t.running ? 'running' : ''} num" id="timer-display">${mm}:${ss}</div>
+        <div class="row mt-3" style="justify-content:center">
+          ${this.ui.btn(t.running ? 'Pause' : 'Start', 'timer-toggle', { variant: 'primary', sm: true, icon: this.ui.icon(t.running ? 'pause' : 'play', 14) })}
+          ${this.ui.btn('90s', 'timer-set:90', { sm: true })}
+          ${this.ui.btn('120s', 'timer-set:120', { sm: true })}
+          ${this.ui.btn('180s', 'timer-set:180', { sm: true })}
+          ${this.ui.btn('Reset', 'timer-reset', { sm: true })}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-head">Golden Ratio & Natural Potential</div>
+      <div class="card-body">
+        <div class="radar-wrap">
+          <svg viewBox="0 0 200 200" width="100%" aria-label="Proportion radar">
+            ${this.drawRadar(b, ideals)}
+          </svg>
+        </div>
+        <div class="table-wrap mt-3">
+          <table class="data">
+            <thead><tr><th>Measure</th><th>Yours</th><th>Ideal</th><th>Potential</th></tr></thead>
+            <tbody>
+              <tr><td>Chest</td><td class="num">${b.chest} cm</td><td class="num">${ideals.chest}</td><td class="num text-gold">${pot.chest}</td></tr>
+              <tr><td>Arms</td><td class="num">${b.arms} cm</td><td class="num">${ideals.arms}</td><td class="num text-gold">${pot.arms}</td></tr>
+              <tr><td>Waist</td><td class="num">${b.waist} cm</td><td class="num">${ideals.waist}</td><td class="num">—</td></tr>
+              <tr><td>Shoulders</td><td class="num">${b.shoulders} cm</td><td class="num">${ideals.shoulders}</td><td class="num">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        ${this.ui.btn('Edit biometrics', 'edit-biometrics', { sm: true, cls: 'mt-3' })}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Daily Check-In</div>
+      <div class="card-body stack">
+        <div class="row">
+          <label class="field" style="flex:1">Weight (kg)
+            <input type="number" step="0.1" id="ci-weight" value="${b.weight}">
+          </label>
+          <label class="field" style="flex:1">Sleep (h)
+            <input type="number" step="0.1" id="ci-sleep" value="${c.sleep}">
+          </label>
+        </div>
+        <div class="row">
+          <label class="field" style="flex:1">Water (L)
+            <input type="number" step="0.1" id="ci-water" value="${c.waterL}">
+          </label>
+          <label class="field" style="flex:1">Macro %
+            <input type="number" min="0" max="100" id="ci-macro" value="${c.macroAdherence}">
+          </label>
+        </div>
+        ${this.ui.btn('Save check-in', 'save-checkin', { variant: 'primary', sm: true })}
+        <canvas class="sparkline mt-2" id="weight-spark" width="400" height="44" aria-label="Weight trend"></canvas>
+      </div>
+    </div>
+  </div>
+</div>`;
+  },
+
+  drawRadar(b, ideals) {
+    const keys = ['shoulders', 'chest', 'arms', 'waist', 'thighs'];
+    const labels = ['Shoulders', 'Chest', 'Arms', 'Waist', 'Thighs'];
+    const cx = 100, cy = 100, r = 70;
+    const n = keys.length;
+    let grid = '', you = '', ideal = '', labs = '';
+    for (let ring = 1; ring <= 3; ring++) {
+      const rr = r * ring / 3;
+      let pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+        pts.push(`${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`);
+      }
+      grid += `<polygon points="${pts.join(' ')}" fill="none" stroke="#2A3340" stroke-width="1"/>`;
+    }
+    const maxVals = keys.map(k => Math.max(b[k] || 0, ideals[k] || 0, 1) * 1.15);
+    const poly = (src, color, fill) => {
+      let pts = [];
+      keys.forEach((k, i) => {
+        const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const val = (src[k] || 0) / maxVals[i];
+        const rr = r * App.Utils.clamp(val, 0, 1);
+        pts.push(`${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`);
+      });
+      return `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="${color}" stroke-width="1.5"/>`;
+    };
+    ideal = poly(ideals, '#EAB308', 'rgba(234,179,8,.12)');
+    you = poly(b, '#10B981', 'rgba(16,185,129,.18)');
+    labels.forEach((lab, i) => {
+      const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      const x = cx + (r + 16) * Math.cos(a);
+      const y = cy + (r + 16) * Math.sin(a);
+      labs += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="#9BA3AF" font-size="9">${lab}</text>`;
+    });
+    return grid + ideal + you + labs;
+  },
+
+  /* ── Training ── */
+  renderTraining() {
+    const w = App.data.workouts.find(x => x.id === App.data.activeWorkout) || App.data.workouts[0];
+    const prs = App.data.prs;
+
+    const exerciseBlocks = w.exercises.map(ex => {
+      const bestE1 = prs[ex.name];
+      const sets = ex.sets.map((s, i) => `
+        <div class="set-row">
+          <button type="button" class="set-check ${s.done ? 'done' : ''}" data-action="toggle-set" data-wid="${w.id}" data-eid="${ex.id}" data-idx="${i}" aria-label="Toggle set ${i + 1}">
+            ${s.done ? this.ui.icon('check', 12) : (i + 1)}
+          </button>
+          <input type="number" class="num" value="${s.weight}" data-field="weight" data-wid="${w.id}" data-eid="${ex.id}" data-idx="${i}" aria-label="Weight" style="padding:5px 7px">
+          <input type="number" class="num" value="${s.reps}" data-field="reps" data-wid="${w.id}" data-eid="${ex.id}" data-idx="${i}" aria-label="Reps" style="padding:5px 7px">
+          <input type="number" class="num" value="${s.rir}" data-field="rir" data-wid="${w.id}" data-eid="${ex.id}" data-idx="${i}" aria-label="RIR" style="padding:5px 7px">
+          <span class="fs-xs text-muted num">${s.done ? App.Utils.e1rm(s.weight, s.reps) + ' e1' : '—'}</span>
+        </div>
+      `).join('');
+      return `
+        <div class="card mb-3">
+          <div class="card-head">
+            ${ex.name}
+            <span class="spacer"></span>
+            ${bestE1 ? this.ui.badge('PR e1RM ' + bestE1 + ' kg', 'badge-gold') : ''}
+          </div>
+          <div class="card-body">
+            <div class="set-row fs-xs text-muted" style="border:none;padding-bottom:4px">
+              <span></span><span>kg</span><span>Reps</span><span>RIR</span><span>e1RM</span>
+            </div>
+            ${sets}
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Hypertrophy Lab</h1>
+    <p class="page-sub">Periodized natural splits · RIR · progressive overload</p>
+  </div>
+  <select data-action="set-workout" aria-label="Active workout">
+    ${App.data.workouts.map(wo => `<option value="${wo.id}" ${wo.id === w.id ? 'selected' : ''}>${wo.day} · ${wo.name}</option>`).join('')}
+  </select>
+</div>
+<div class="grid-stats">
+  ${this.ui.statTile('Split', w.split)}
+  ${this.ui.statTile('Exercises', w.exercises.length)}
+  ${this.ui.statTile('Sets logged', w.exercises.reduce((n, e) => n + e.sets.filter(s => s.done).length, 0))}
+  ${this.ui.statTile('PRs tracked', Object.keys(prs).length)}
+</div>
+${exerciseBlocks}
+<div class="card mt-3">
+  <div class="card-head">Personal Records (e1RM)</div>
+  <div class="card-body">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Lift</th><th>e1RM</th></tr></thead>
+        <tbody>
+          ${Object.entries(prs).map(([k, v]) => `<tr><td>${k}</td><td class="num fw-700 text-gold">${v} kg</td></tr>`).join('') || '<tr><td colspan="2">No PRs yet</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>`;
+  },
+
+  /* ── Looksmaxxing ── */
+  renderLooks() {
+    const habits = App.data.habits;
+    const doneCount = habits.filter(h => h.done).length;
+    const byCat = {};
+    habits.forEach(h => { (byCat[h.cat] = byCat[h.cat] || []).push(h); });
+
+    return `
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Wellness & Looksmaxxing</h1>
+    <p class="page-sub">Hormonal · dermatology · posture · stage presentation</p>
+  </div>
+</div>
+<div class="grid-stats">
+  ${this.ui.statTile('Habits today', `${doneCount}/${habits.length}`)}
+  ${this.ui.statTile('Best streak', Math.max(...habits.map(h => h.streak)) + ' d')}
+  ${this.ui.statTile('Dermatology', habits.filter(h => h.cat === 'Dermatology' && h.done).length ? 'On track' : 'Pending')}
+  ${this.ui.statTile('Phase', App.data.phase.split(' ')[0])}
+</div>
+<div class="progress-bar mb-4" style="height:8px"><span style="width:${(doneCount / habits.length) * 100}%"></span></div>
+${Object.entries(byCat).map(([cat, items]) => `
+  <div class="card mb-3">
+    <div class="card-head">${cat}</div>
+    <div class="card-body stack">
+      ${items.map(h => `
+        <button type="button" class="habit-item ${h.done ? 'done' : ''}" data-action="toggle-habit" data-id="${h.id}">
+          <span class="habit-check">${h.done ? this.ui.icon('check', 12) : ''}</span>
+          <span class="spacer fw-600 fs-sm" style="text-align:left">${h.name}</span>
+          <span class="streak-dots" title="Streak ${h.streak}">
+            ${Array.from({ length: 5 }, (_, i) => `<span class="streak-dot ${i < Math.min(5, h.streak) ? 'on' : ''}"></span>`).join('')}
+          </span>
+          <span class="fs-xs text-muted num">${h.streak}d</span>
+        </button>
+      `).join('')}
+    </div>
+  </div>
+`).join('')}
+<div class="card">
+  <div class="card-head">Protocol Notes</div>
+  <div class="card-body fs-sm text-muted stack">
+    <p><strong class="text-gold">Natural testosterone support:</strong> sleep 7.5–9 h, morning light, resistance training, vitamin D, zinc/magnesium, body-fat in healthy range.</p>
+    <p><strong class="text-gold">Facial leanness:</strong> typically visible detail around 10–12% BF for most natural males; prioritize sustainable deficit over crash diets.</p>
+    <p><strong class="text-gold">Stage presentation:</strong> practice posing under similar lighting; progressive tan; peak-week carb/water strategy individualized.</p>
+  </div>
+</div>`;
+  },
+
+  /* ── Supplements ── */
+  renderSupps() {
+    const { supplements, filter } = App.data;
+    let list = supplements;
+    if (filter.suppTier === 'A') list = list.filter(s => s.tier === 'A');
+    else if (filter.suppTier === 'B') list = list.filter(s => s.tier === 'B');
+    else if (filter.suppTier === 'stack') list = list.filter(s => s.inStack);
+    else if (filter.suppTier === 'banned') list = list.filter(s => s.banned);
+    if (filter.q) {
+      const q = filter.q.toLowerCase();
+      list = list.filter(s => s.name.toLowerCase().includes(q));
+    }
+    const stack = supplements.filter(s => s.inStack);
+    const monthly = stack.reduce((s, x) => s + x.cost * 30, 0);
+
+    return `
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Clean Supplement Stack</h1>
+    <p class="page-sub">Evidence tiers · WADA / natural-fed compliance</p>
+  </div>
+</div>
+<div class="grid-stats">
+  ${this.ui.statTile('In stack', stack.length)}
+  ${this.ui.statTile('Est. monthly', App.Utils.money(monthly))}
+  ${this.ui.statTile('Tier A selected', stack.filter(s => s.tier === 'A').length)}
+  ${this.ui.statTile('Banned flagged', supplements.filter(s => s.banned).length)}
+</div>
+<div class="filter-bar">
+  <input type="search" placeholder="Search…" value="${filter.q || ''}" data-action="filter-supp-q" aria-label="Search supplements">
+  <select data-action="filter-supp-tier" aria-label="Tier filter">
+    <option value="all" ${filter.suppTier === 'all' ? 'selected' : ''}>All</option>
+    <option value="A" ${filter.suppTier === 'A' ? 'selected' : ''}>Tier A — Proven</option>
+    <option value="B" ${filter.suppTier === 'B' ? 'selected' : ''}>Tier B — Situational</option>
+    <option value="stack" ${filter.suppTier === 'stack' ? 'selected' : ''}>My stack</option>
+    <option value="banned" ${filter.suppTier === 'banned' ? 'selected' : ''}>Banned / avoid</option>
+  </select>
+</div>
+<div class="grid-cards">
+  ${list.map(s => `
+    <div class="supp-card ${s.inStack ? 'in-stack' : ''}">
+      <div class="row">
+        <strong class="fs-sm">${s.name}</strong>
+        <span class="spacer"></span>
+        ${s.banned ? this.ui.badge('BANNED', 'badge-rose') : this.ui.badge('Tier ' + s.tier, s.tier === 'A' ? 'badge-tier-a' : 'badge-tier-b')}
+      </div>
+      <div class="fs-xs text-muted">${s.evidence}</div>
+      <div class="row fs-xs">
+        <span class="num">${s.dose}</span>
+        <span class="text-faint">·</span>
+        <span class="num">${App.Utils.money(s.cost)}/day</span>
+        ${s.informed ? this.ui.badge('Informed-Sport', 'badge-blue') : ''}
+      </div>
+      ${s.banned
+        ? `<span class="fs-xs text-rose">Do not use — federation & health risk</span>`
+        : this.ui.btn(s.inStack ? 'Remove from stack' : 'Add to stack', `toggle-supp:${s.id}`, { sm: true, variant: s.inStack ? 'secondary' : 'primary' })
+      }
+    </div>
+  `).join('') || this.ui.empty('No matches')}
+</div>`;
+  },
+
+  /* ── Equipment ── */
+  renderGear() {
+    const { equipment, cart, filter } = App.data;
+    let list = equipment;
+    if (filter.equipCat !== 'all') list = list.filter(e => e.cat === filter.equipCat);
+    const cats = ['all', ...new Set(equipment.map(e => e.cat))];
+    const cartItems = equipment.filter(e => cart.includes(e.id));
+    const cartTotal = cartItems.reduce((s, e) => s + e.price, 0);
+
+    return `
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Gear Armory</h1>
+    <p class="page-sub">Home & stage equipment · progressive overload tools</p>
+  </div>
+</div>
+<div class="grid-stats">
+  ${this.ui.statTile('Wishlist', cart.length)}
+  ${this.ui.statTile('Cart total', App.Utils.money(cartTotal))}
+  ${this.ui.statTile('Categories', cats.length - 1)}
+</div>
+<div class="filter-bar">
+  <select data-action="filter-equip-cat" aria-label="Category">
+    ${cats.map(c => `<option value="${c}" ${filter.equipCat === c ? 'selected' : ''}>${c === 'all' ? 'All categories' : c}</option>`).join('')}
+  </select>
+</div>
+<div class="two-col">
+  <div class="grid-cards">
+    ${list.map(e => `
+      <div class="equip-card">
+        <div class="equip-icon" aria-hidden="true">${e.emoji}</div>
+        <div class="card-body stack">
+          <div class="fw-700 fs-sm">${e.name}</div>
+          <div class="fs-xs text-muted">${e.desc}</div>
+          <div class="row">
+            ${this.ui.badge(e.cat, 'badge-muted')}
+            ${this.ui.badge(e.budget, 'badge-gold')}
+            <span class="spacer"></span>
+            <span class="num fw-700">${App.Utils.money(e.price)}</span>
+          </div>
+          ${cart.includes(e.id)
+            ? this.ui.btn('In wishlist ✓', `remove-cart:${e.id}`, { sm: true })
+            : this.ui.btn('Add to wishlist', `add-cart:${e.id}`, { sm: true, variant: 'primary' })
+          }
+        </div>
+      </div>
+    `).join('')}
+  </div>
+  <div>
+    <div class="card" style="position:sticky;top:calc(var(--header-h) + 12px)">
+      <div class="card-head">${this.ui.icon('cart')} Wishlist</div>
+      <div class="card-body stack">
+        ${cartItems.length ? cartItems.map(e => `
+          <div class="row fs-sm">
+            <span>${e.emoji} ${e.name}</span>
+            <span class="spacer"></span>
+            <span class="num">${App.Utils.money(e.price)}</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="remove-cart:${e.id}" aria-label="Remove">×</button>
+          </div>
+        `).join('') : this.ui.empty('Wishlist empty')}
+        ${cartItems.length ? `
+          <div class="row mt-2">
+            <strong>Total</strong>
+            <span class="spacer"></span>
+            <strong class="num text-gold">${App.Utils.money(cartTotal)}</strong>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card mt-4">
+  <div class="card-head">Data Portability</div>
+  <div class="card-body row">
+    ${this.ui.btn('Export JSON', 'export-data', { sm: true, icon: this.ui.icon('download', 14) })}
+    ${this.ui.btn('Import JSON', 'import-data', { sm: true, icon: this.ui.icon('upload', 14) })}
+    ${this.ui.btn('Reset demo', 'reset-demo', { sm: true })}
+  </div>
+</div>
+<input type="file" id="import-file" accept="application/json" class="hidden" data-action="import-file">`;
+  },
+
+  renderCaps() {
+    const c = App.Utils.caps();
+    const items = [
+      ['View Transitions', c.viewTransitions, 'Portal & phase morphs'],
+      ['Dialog element', c.dialog, 'Calculators & editors'],
+      ['BroadcastChannel', c.broadcast, 'Cross-tab macro/weight sync'],
+      ['Web Audio', c.webAudio, 'Rest timer & PR chimes'],
+      ['Container Queries', c.containerQueries, 'Card-level responsive'],
+      [':has() selector', c.has, 'Parent-state styling'],
+      ['Canvas 2D', c.canvas, 'Weight sparklines'],
+      ['localStorage', c.localStorage, 'Prep log persistence'],
+      ['Clipboard', c.clipboard, 'Copy export payloads']
+    ];
+    return `
+<div class="dialog-head">
+  <h2 id="modal-title" style="font-size:1.05rem">Platform Capabilities</h2>
+  <span class="spacer"></span>
+  <button type="button" class="btn btn-icon btn-ghost" data-action="close-modal" aria-label="Close">${this.ui.icon('x')}</button>
+</div>
+<div class="dialog-body">
+  <p class="fs-sm text-muted mb-3">Native features used by Stage Ready. Unavailable APIs degrade gracefully.</p>
+  <div class="cap-grid">
+    ${items.map(([label, on, desc]) => `
+      <div class="cap-item">
+        <span class="cap-dot ${on ? 'cap-on' : 'cap-off'}"></span>
+        <div><div class="fw-600">${label}</div><div class="text-faint">${desc}</div></div>
+      </div>
+    `).join('')}
+  </div>
+</div>`;
+  },
+
+  renderBiometricsEditor() {
+    const b = App.data.biometrics;
+    const fields = [
+      ['height', 'Height (cm)', b.height],
+      ['weight', 'Weight (kg)', b.weight],
+      ['wrist', 'Wrist (cm)', b.wrist],
+      ['ankle', 'Ankle (cm)', b.ankle],
+      ['chest', 'Chest (cm)', b.chest],
+      ['shoulders', 'Shoulders (cm)', b.shoulders],
+      ['waist', 'Waist (cm)', b.waist],
+      ['arms', 'Arms (cm)', b.arms],
+      ['thighs', 'Thighs (cm)', b.thighs]
+    ];
+    return `
+<div class="dialog-head">
+  <h2 id="modal-title" style="font-size:1.05rem">Edit Biometrics</h2>
+  <span class="spacer"></span>
+  <button type="button" class="btn btn-icon btn-ghost" data-action="close-modal" aria-label="Close">${this.ui.icon('x')}</button>
+</div>
+<div class="dialog-body">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    ${fields.map(([k, lab, v]) => `
+      <label class="field">${lab}
+        <input type="number" step="0.1" id="bio-${k}" value="${v}">
+      </label>
+    `).join('')}
+  </div>
+</div>
+<div class="dialog-foot">
+  ${this.ui.btn('Cancel', 'close-modal', { sm: true })}
+  ${this.ui.btn('Save', 'save-biometrics', { sm: true, variant: 'primary' })}
+</div>`;
+  }
+};
+
+/* ─────────────────────────── CONTROLLER ─────────────────────────── */
+App.Controller = {
+  timerInterval: null,
+
+  init() {
+    App.Model.load();
+    App.Model.initChannel();
+    this.bind();
+    const hash = location.hash.slice(1);
+    if (['dashboard', 'training', 'looks', 'supps', 'gear'].includes(hash)) {
+      App.data.portal = hash;
+    }
+    this.render();
+    if (App.data.timer.running) this.startTimerLoop();
+  },
+
+  bind() {
+    const root = document.getElementById('app');
+    root.addEventListener('click', (e) => this.handleAction(e));
+    root.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.dataset.action === 'set-phase') {
+        App.Model.setPhase(t.value);
+        this.render();
+      }
+      if (t.dataset.action === 'set-workout') {
+        App.data.activeWorkout = t.value;
+        App.Model.persist();
+        this.render();
+      }
+      if (t.dataset.action === 'filter-supp-tier') {
+        App.data.filter.suppTier = t.value;
+        this.render();
+      }
+      if (t.dataset.action === 'filter-equip-cat') {
+        App.data.filter.equipCat = t.value;
+        this.render();
+      }
+      if (t.dataset.action === 'import-file' && t.files?.[0]) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const obj = JSON.parse(reader.result);
+            const res = App.Model.importState(obj);
+            if (res.ok) { App.Utils.toast('Imported'); this.render(); }
+            else App.Utils.toast(res.msg || 'Import failed');
+          } catch { App.Utils.toast('Invalid JSON'); }
+        };
+        reader.readAsText(t.files[0]);
+        t.value = '';
+      }
+    });
+    root.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.dataset.action === 'filter-supp-q') {
+        App.data.filter.q = t.value;
+        this.render();
+      }
+      if (t.dataset.field && t.dataset.wid) {
+        const val = t.dataset.field === 'rir' ? +t.value : +t.value;
+        const w = App.data.workouts.find(x => x.id === t.dataset.wid);
+        const ex = w?.exercises.find(x => x.id === t.dataset.eid);
+        if (ex?.sets[t.dataset.idx]) {
+          ex.sets[t.dataset.idx][t.dataset.field] = val;
+          App.Model.persist(false);
+        }
+      }
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') document.getElementById('modal')?.close();
+    });
+    window.addEventListener('hashchange', () => {
+      const h = location.hash.slice(1);
+      if (['dashboard', 'training', 'looks', 'supps', 'gear'].includes(h) && h !== App.data.portal) {
+        App.data.portal = h;
+        App.Model.persist();
+        this.render();
+      }
+    });
+  },
+
+  handleAction(e) {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.dataset.action;
+    e.preventDefault();
+
+    const withVT = (fn) => {
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(fn);
+      } else fn();
+    };
+
+    if (action === 'set-portal') {
+      const p = el.dataset.portal;
+      withVT(() => {
+        App.Model.setPortal(p);
+        location.hash = p;
+        this.render();
+      });
+      return;
+    }
+
+    if (action === 'timer-toggle') {
+      App.data.timer.running = !App.data.timer.running;
+      if (App.data.timer.running) this.startTimerLoop();
+      else this.stopTimerLoop();
+      App.Model.persist();
+      this.render();
+      return;
+    }
+    if (action.startsWith('timer-set:')) {
+      const sec = +action.split(':')[1];
+      App.data.timer.remaining = sec;
+      App.data.timer.total = sec;
+      App.data.timer.running = false;
+      this.stopTimerLoop();
+      App.Model.persist();
+      this.render();
+      return;
+    }
+    if (action === 'timer-reset') {
+      App.data.timer.remaining = App.data.timer.total;
+      App.data.timer.running = false;
+      this.stopTimerLoop();
+      App.Model.persist();
+      this.render();
+      return;
+    }
+
+    if (action === 'save-checkin') {
+      App.Model.updateCheckin({
+        weight: +document.getElementById('ci-weight')?.value,
+        sleep: +document.getElementById('ci-sleep')?.value,
+        waterL: +document.getElementById('ci-water')?.value,
+        macroAdherence: +document.getElementById('ci-macro')?.value
+      });
+      App.Utils.chime('ok');
+      App.Utils.toast('Check-in saved');
+      this.render();
+      return;
+    }
+
+    if (action === 'edit-biometrics') {
+      const modal = document.getElementById('modal');
+      modal.innerHTML = App.View.renderBiometricsEditor();
+      modal.showModal();
+      return;
+    }
+    if (action === 'save-biometrics') {
+      const keys = ['height', 'weight', 'wrist', 'ankle', 'chest', 'shoulders', 'waist', 'arms', 'thighs'];
+      const fields = {};
+      keys.forEach(k => { fields[k] = +document.getElementById('bio-' + k)?.value; });
+      App.Model.updateBiometrics(fields);
+      document.getElementById('modal').close();
+      App.Utils.toast('Biometrics updated');
+      this.render();
+      return;
+    }
+
+    if (action === 'toggle-set') {
+      const { wid, eid, idx } = el.dataset;
+      const w = App.data.workouts.find(x => x.id === wid);
+      const ex = w?.exercises.find(x => x.id === eid);
+      const set = ex?.sets[+idx];
+      if (!set) return;
+      const done = !set.done;
+      const res = App.Model.logSet(wid, eid, +idx, {
+        done, weight: set.weight, reps: set.reps, rir: set.rir
+      });
+      if (res?.pr) {
+        App.Utils.chime('pr');
+        App.Utils.toast(`PR! ${ex.name} e1RM ${res.e1rm} kg`);
+      } else if (done) App.Utils.chime('ok');
+      App.Model.persist();
+      this.render();
+      return;
+    }
+
+    if (action === 'toggle-habit') {
+      App.Model.toggleHabit(el.dataset.id);
+      App.Utils.chime('ok');
+      this.render();
+      return;
+    }
+
+    if (action.startsWith('toggle-supp:')) {
+      App.Model.toggleSupplement(action.split(':')[1]);
+      this.render();
+      return;
+    }
+
+    if (action.startsWith('add-cart:')) {
+      App.Model.addToCart(action.split(':')[1]);
+      App.Utils.toast('Added to wishlist');
+      this.render();
+      return;
+    }
+    if (action.startsWith('remove-cart:')) {
+      App.Model.removeFromCart(action.split(':')[1]);
+      this.render();
+      return;
+    }
+
+    if (action === 'open-caps') {
+      const modal = document.getElementById('modal');
+      modal.innerHTML = App.View.renderCaps();
+      modal.showModal();
+      return;
+    }
+    if (action === 'close-modal') {
+      document.getElementById('modal').close();
+      return;
+    }
+
+    if (action === 'export-data') {
+      App.Utils.downloadJSON(App.Model.exportState(), `stageready-${new Date().toISOString().slice(0, 10)}.json`);
+      App.Utils.toast('Exported');
+      return;
+    }
+    if (action === 'import-data') {
+      document.getElementById('import-file')?.click();
+      return;
+    }
+    if (action === 'reset-demo') {
+      if (confirm('Reset all athlete data to demo seed?')) {
+        App.Model.reset();
+        App.Utils.toast('Demo data restored');
+        this.render();
+      }
+      return;
+    }
+  },
+
+  startTimerLoop() {
+    this.stopTimerLoop();
+    this.timerInterval = setInterval(() => {
+      if (!App.data.timer.running) return;
+      if (App.data.timer.remaining <= 0) {
+        App.data.timer.running = false;
+        App.data.timer.remaining = 0;
+        this.stopTimerLoop();
+        App.Utils.chime('done');
+        App.Utils.toast('Rest complete');
+        App.Model.persist();
+        this.render();
+        return;
+      }
+      App.data.timer.remaining -= 1;
+      if (App.data.timer.remaining <= 3 && App.data.timer.remaining > 0) {
+        App.Utils.chime('beep');
+      }
+      const el = document.getElementById('timer-display');
+      if (el) {
+        const m = String(Math.floor(App.data.timer.remaining / 60)).padStart(2, '0');
+        const s = String(App.data.timer.remaining % 60).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+      }
+      if (App.data.timer.remaining % 5 === 0) App.Model.persist(false);
+    }, 1000);
+  },
+
+  stopTimerLoop() {
+    if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
+  },
+
+  render() {
+    const p = App.data.portal;
+    let body = '';
+    if (p === 'dashboard') body = App.View.renderDashboard();
+    else if (p === 'training') body = App.View.renderTraining();
+    else if (p === 'looks') body = App.View.renderLooks();
+    else if (p === 'supps') body = App.View.renderSupps();
+    else body = App.View.renderGear();
+
+    document.getElementById('app').innerHTML = App.View.renderShell(body);
+    document.title = `Stage Ready · ${{ dashboard: 'Command', training: 'Training', looks: 'Looksmax', supps: 'Supps', gear: 'Gear' }[p]}`;
+
+    if (p === 'dashboard') this.drawWeightSpark();
+  },
+
+  drawWeightSpark() {
+    const canvas = document.getElementById('weight-spark');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = devicePixelRatio || 1;
+    const w = canvas.clientWidth || 400;
+    const h = 44;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.scale(dpr, dpr);
+    const data = App.data.weightLog.map(x => x.kg);
+    if (data.length < 2) return;
+    const min = Math.min(...data) - 0.3;
+    const max = Math.max(...data) + 0.3;
+    const step = w / (data.length - 1);
+    ctx.beginPath();
+    data.forEach((v, i) => {
+      const x = i * step;
+      const y = h - 4 - ((v - min) / (max - min)) * (h - 8);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#EAB308';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(234,179,8,.12)';
+    ctx.fill();
+  }
+};
+
+App.Controller.init();
+</script>
+</body>
+</html>

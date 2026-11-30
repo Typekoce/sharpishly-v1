@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f6">
+<title>Tuck Shop — The neighbourhood supply chain</title>
+<style>
+/* Tuck Shop — single-file retail ecosystem */
+:root{
+ --bg:#faf9f6;--paper:#fffefa;--ink:#18181b;--muted:#71717a;--line:#e7e3dc;
+ --orange:#ff5a1f;--mint:#10b981;--berry:#6366f1;--yellow:#facc15;--red:#dc2626;
+ --radius:18px;--shadow:0 12px 35px #18181b0c;--motion:1; color-scheme:light;
+}
+*{box-sizing:border-box}
+@layer reset,base,layout,components,motion;
+@layer reset{html{scroll-behavior:smooth}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}img,svg{max-width:100%}}
+@layer base{
+ body{background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2rem,5vw,3.7rem);line-height:1.05;letter-spacing:-.045em;text-wrap:balance}h2{font-size:clamp(1.35rem,3vw,2rem);letter-spacing:-.03em}h3{font-size:1.1rem}
+ p{color:var(--muted)}a{color:inherit}button{border:0}
+ :focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+ .num,.price,.sku{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+ .muted{color:var(--muted)}.small{font-size:.82rem}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:800;color:var(--muted)}
+ .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+}
+@layer layout{
+ .shell{max-width:1440px;margin:auto;padding:0 clamp(12px,3vw,34px)}
+ header.topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+ .top-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px}
+ .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.04em;font-size:1.3rem;text-decoration:none}
+ .logo{width:42px;height:42px;border-radius:13px;background:var(--orange);display:grid;place-items:center;color:white}
+ .nav-actions{display:flex;align-items:center;gap:8px}
+ .role-wrap{display:flex;align-items:center;gap:8px}
+ .role-select{max-width:200px}
+ main{padding:28px 0 60px}
+ .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}
+ .sidebar{position:sticky;top:100px;align-self:start}
+ .nav-list{display:grid;gap:6px}
+ .nav-link{padding:12px 14px;border-radius:12px;text-decoration:none;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:10px}
+ .nav-link.active,.nav-link:hover{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+ .content{min-width:0}
+ .grid{display:grid;gap:16px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:20px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,42px);overflow:hidden}
+ .hero-art{min-height:210px;display:grid;place-items:center;background:linear-gradient(140deg,#ffddad,#fff3e3);border-radius:24px}
+ .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 16px}
+ .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+ table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:13px 15px;border-bottom:1px solid var(--line);font-size:.9rem}th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}tr:last-child td{border-bottom:0}
+}
+@layer components{
+ .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);container-type:inline-size}
+ .tile{background:var(--paper);border:1px solid var(--line);padding:18px;border-radius:18px}.tile strong{display:block;font-size:clamp(1.4rem,3vw,2rem);letter-spacing:-.04em}
+ .btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:10px 15px;border-radius:12px;background:var(--ink);color:white;font-weight:750;text-decoration:none;transition:transform .15s,background .15s}
+ .btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}
+ .btn.secondary{background:var(--paper);color:var(--ink);border:1px solid var(--line)}.btn.orange{background:var(--orange)}.btn.mint{background:var(--mint)}.btn.danger{background:var(--red)}.btn.small{padding:7px 10px;min-height:36px}
+ .iconbtn{width:44px;height:44px;border:1px solid var(--line);background:var(--paper);border-radius:12px;display:grid;place-items:center}
+ .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;background:#f4f4f5;color:#3f3f46;font-weight:750;font-size:.75rem;white-space:nowrap}
+ .badge.green{background:#d1fae5;color:#065f46}.badge.orange{background:#ffedd5;color:#9a3412}.badge.red{background:#fee2e2;color:#991b1b}.badge.blue{background:#e0e7ff;color:#3730a3}
+ .product{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start}.product-art{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;font-size:2rem;background:var(--product-bg,#fef3c7)}
+ .product h3{margin:0 0 5px}.product p{margin:0 0 8px;font-size:.84rem}
+ .field{display:grid;gap:6px;margin:10px 0}.field label{font-size:.82rem;font-weight:750}.field input,.field select,.field textarea,input.search{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:11px 12px;min-height:44px}.field textarea{min-height:90px}
+ .inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{display:flex;align-items:center;justify-content:space-between;gap:12px}.stack{display:grid;gap:12px}.empty{padding:32px 18px;text-align:center;color:var(--muted)}
+ .progress{height:9px;border-radius:99px;background:#e7e5e4;overflow:hidden}.progress>span{display:block;height:100%;background:var(--mint);border-radius:inherit}
+ .counter{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 5px;border-radius:8px;background:var(--orange);color:white;font-weight:800;font-size:.8rem}
+ .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+ .modal{border:1px solid var(--line);border-radius:24px;padding:0;width:min(560px,calc(100% - 24px));background:var(--paper);color:var(--ink);box-shadow:0 30px 90px #0003}.modal::backdrop{background:#18181b66;backdrop-filter:blur(3px)}.modal-body{padding:24px}.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
+ .flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.flow-node{padding:14px 18px;border-radius:18px;background:var(--paper);border:1px solid var(--line);font-weight:800}.flow-arrow{color:var(--orange);font-weight:900;font-size:1.5rem}
+ .demand-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+ .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:50;background:var(--ink);color:white;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px #0002}
+ [hidden]{display:none!important}
+ .cap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.cap{border:1px solid var(--line);padding:10px;border-radius:12px;display:flex;justify-content:space-between;gap:8px;font-size:.84rem}
+ .cart{border-left:3px solid var(--orange);padding-left:12px}
+}
+@layer motion{
+ @media(prefers-reduced-motion:no-preference){.card,.btn,.nav-link{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}.card:hover{box-shadow:0 15px 40px #18181b12}}
+ @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+ @supports(animation-timeline:scroll()){.scroll-progress{transform-origin:left;animation:progress linear both;animation-timeline:scroll(root)}@keyframes progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}}
+}
+@container (max-width:350px){.product{grid-template-columns:1fr}.product-art{width:100%;height:90px}}
+@supports selector(:has(*)){.field:has(input:focus){border-radius:12px}}
+@supports (anchor-name:--x){.help-anchor{anchor-name:--help-anchor}.help-pop{position-anchor:--help-anchor;position-area:bottom right}}
+@supports not (anchor-name:--x){.help-pop{position:absolute;right:10px;top:60px}}
+@supports (font-size:1cqi){.card h3{font-size:clamp(1rem,4cqi,1.15rem)}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main" style="position:fixed;z-index:100;background:white;padding:12px" onfocus="this.classList.remove('sr-only')">Skip to content</a>
+<header class="topbar">
+ <div class="shell top-inner">
+  <a href="#consumer" class="brand" aria-label="Tuck Shop home">
+   <span class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M5 10h16l-2 12H7L5 10Z" stroke="white" stroke-width="2"/><path d="M8 10 13 3l5 7M9 14h8" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="17" r="2" fill="white"/></svg></span>
+   <span>Tuck Shop<span style="color:var(--orange)">.</span></span>
+  </a>
+  <div class="nav-actions">
+   <label class="eyebrow" for="role">Portal</label>
+   <select id="role" class="role-select" aria-label="Switch stakeholder portal">
+    <option value="consumer">Consumer shop</option><option value="retailer">Retailer hub</option><option value="supplier">Supplier portal</option><option value="chain">Chain ledger</option>
+   </select>
+   <button class="iconbtn" data-action="open-capabilities" aria-label="Platform capabilities" title="Platform capabilities">⚙</button>
+  </div>
+ </div><div class="scroll-progress" style="height:3px;background:var(--orange);transform:scaleX(0)"></div>
+</header>
+<main id="main" class="shell">
+ <div class="layout">
+  <aside class="sidebar" aria-label="Portal navigation"><div class="nav-list" id="nav"></div>
+   <div class="card" style="margin-top:18px"><div class="eyebrow">Demo status</div><p style="margin:8px 0 0"><span class="badge green">● Local simulation</span></p><p class="small" style="margin:10px 0 0">Orders, stock and requests stay in this browser.</p></div>
+  </aside>
+  <div class="content" id="view" tabindex="-1"></div>
+ </div>
+</main>
+<footer class="shell small muted" style="padding:0 0 30px">Tuck Shop · A local-first retail demo · No payments or supplier integrations are connected.</footer>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<dialog id="modal" class="modal" aria-labelledby="modal-title"><div class="modal-body" id="modal-content"></div></dialog>
+<dialog id="cap-modal" class="modal" aria-labelledby="cap-title"><div class="modal-body" id="cap-content"></div></dialog>
+<script type="module">
+/* Tuck Shop: data model, stateless view templates, and delegated controller */
+const App={data:null,config:{storageKey:"tuckshop-demo-v1",channel:"tuckshop-sync"},Model:{},View:{ui:{}},Controller:{},Utils:{}};
+const seedProducts=[
+{id:"p01",name:"Fizz Pop Cola",category:"Drinks",emoji:"🥤",bg:"#fee2e2",price:.85,wholesale:.42,stock:24,par:12,unit:"bottle",description:"Classic bubbly cola in a chilled single-serve bottle.",tags:["classic","cold"]},
+{id:"p02",name:"Rainbow Jawbreaker",category:"Sweets",emoji:"🌈",bg:"#fce7f3",price:.35,wholesale:.12,stock:46,par:20,unit:"piece",description:"A colourful, long-lasting pocket-sized sweet.",tags:["colourful","retro"]},
+{id:"p03",name:"Chocolate Caramel Bar",category:"Chocolate",emoji:"🍫",bg:"#f5d0a9",price:.75,wholesale:.38,stock:18,par:10,unit:"bar",description:"Milk chocolate with a soft caramel centre.",tags:["chocolate","popular"]},
+{id:"p04",name:"Salt & Vinegar Crisps",category:"Snacks",emoji:"🥔",bg:"#dcfce7",price:.65,wholesale:.31,stock:9,par:15,unit:"bag",description:"Crunchy tangy crisps in a lunch-sized bag.",tags:["crisps","savory"]},
+{id:"p05",name:"Strawberry Chew",category:"Sweets",emoji:"🍓",bg:"#ffe4e6",price:.2,wholesale:.08,stock:58,par:25,unit:"piece",description:"A soft fruity chew with strawberry flavour.",tags:["fruit","classic"]},
+{id:"p06",name:"Ginger Beer",category:"Drinks",emoji:"🫚",bg:"#ffedd5",price:1.15,wholesale:.62,stock:7,par:10,unit:"bottle",description:"Gently sparkling ginger beer with a warming finish.",tags:["craft","sparkling"]},
+{id:"p07",name:"Oat Flapjack",category:"Bakery",emoji:"🍪",bg:"#fde68a",price:1.1,wholesale:.55,stock:13,par:8,unit:"slice",description:"A chewy oat flapjack made for the afternoon slump.",tags:["bakery","oats"]},
+{id:"p08",name:"Apple Juice Carton",category:"Drinks",emoji:"🧃",bg:"#d9f99d",price:.7,wholesale:.34,stock:16,par:10,unit:"carton",description:"Juicy apple drink in a handy carton.",tags:["fruit","lunch"]},
+{id:"p09",name:"Mint Humbugs",category:"Sweets",emoji:"🍬",bg:"#ccfbf1",price:.4,wholesale:.16,stock:5,par:14,unit:"pack",description:"Traditional mint hard-boiled sweets.",tags:["mint","retro"]},
+{id:"p10",name:"Cheese Crackers",category:"Snacks",emoji:"🧀",bg:"#fef3c7",price:.8,wholesale:.39,stock:21,par:10,unit:"pack",description:"Savory cheese crackers for a quick snack.",tags:["savory","snack"]},
+{id:"p11",name:"Fruit & Nut Mix",category:"Better Bites",emoji:"🥜",bg:"#d1fae5",price:1.25,wholesale:.68,stock:11,par:7,unit:"bag",description:"A small trail mix of fruit and nuts.",tags:["better-bites","nuts"]},
+{id:"p12",name:"Lemon Sherbet",category:"Sweets",emoji:"🍋",bg:"#fef9c3",price:.45,wholesale:.19,stock:0,par:12,unit:"pack",description:"A tangy lemon sherbet sweet with a fizz.",tags:["sherbet","popular"]},
+{id:"p13",name:"Chocolate Digestives",category:"Bakery",emoji:"🍪",bg:"#e7d5c0",price:.6,wholesale:.29,stock:17,par:9,unit:"pack",description:"Crunchy biscuits topped with chocolate.",tags:["biscuits","chocolate"]},
+{id:"p14",name:"Orange Soda",category:"Drinks",emoji:"🍊",bg:"#fed7aa",price:.95,wholesale:.48,stock:3,par:10,unit:"bottle",description:"Bright orange sparkling soda.",tags:["citrus","sparkling"]},
+{id:"p15",name:"Mini Pretzel Bag",category:"Snacks",emoji:"🥨",bg:"#e5e7eb",price:.55,wholesale:.25,stock:15,par:8,unit:"bag",description:"Little salted pretzels with a satisfying crunch.",tags:["savory","snack"]}
+];
+const seed=()=>({version:1,products:structuredClone(seedProducts),orders:[],demands:[{id:"d1",productId:"p12",name:"Lemon Sherbet",votes:7,status:"Open"},{id:"d2",productId:null,name:"Sour belts",votes:4,status:"Open"},{id:"d3",productId:null,name:"Vegan chocolate",votes:3,status:"Open"}],loyalty:0,transactions:[],preferences:{sound:false},events:[],});
+App.Utils.money=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(n);
+App.Utils.id=()=>crypto.randomUUID?.()||("id"+Date.now()+Math.random().toString(16).slice(2));
+App.Utils.announce=s=>{const l=document.querySelector("#live");l.textContent="";setTimeout(()=>l.textContent=s,20)};
+App.Utils.escape=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[c]));
+App.Utils.toast=s=>{let t=document.querySelector("#toast");t.textContent=s;t.hidden=false;clearTimeout(App.Utils.toastTimer);App.Utils.toastTimer=setTimeout(()=>t.hidden=true,2600);App.Utils.announce(s)};
+App.Utils.chime=kind=>{if(!App.data.preferences.sound)return;try{const ctx=new AudioContext(),o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=kind==="alert"?440:660;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.05,ctx.currentTime+.03);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.22);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.24);o.onended=()=>ctx.close()}catch{}};
+App.Model.init=()=>{
+ let state=seed();try{const raw=localStorage.getItem(App.config.storageKey);if(raw){const parsed=JSON.parse(raw);if(parsed?.version===1&&Array.isArray(parsed.products)&&Array.isArray(parsed.orders))state={...state,...parsed};}}catch{}
+ App.data=state;App.Model.persist();
+ try{App.Model.channel=new BroadcastChannel(App.config.channel);App.Model.channel.onmessage=e=>{if(e.data?.type==="state"&&e.data.state){App.data=e.data.state;App.Model.persist(false);App.Controller.render()}}}catch{}
+};
+App.Model.persist=(broadcast=true)=>{try{localStorage.setItem(App.config.storageKey,JSON.stringify(App.data))}catch(e){console.warn("Storage unavailable",e)}if(broadcast)try{App.Model.channel?.postMessage({type:"state",state:App.data})}catch{}};
+App.Model.update=fn=>{fn(App.data);App.Model.persist();App.Controller.render()};
+App.Model.product=id=>App.data.products.find(p=>p.id===id);
+App.Model.orderConsumer=(id,qty)=>{
+ const p=App.Model.product(id);if(!p||qty<1||p.stock<qty)return false;
+ App.Model.update(d=>{p.stock-=qty;d.loyalty+=1;d.transactions.unshift({id:App.Utils.id(),type:"Sale",product:p.name,qty,amount:p.price*qty,at:new Date().toISOString()});d.orders.unshift({id:App.Utils.id(),type:"consumer",productId:p.id,product:p.name,qty,status:"Paid (demo)",total:p.price*qty,at:new Date().toISOString()});});
+ App.Utils.chime("sale");return true;
+};
+App.Model.posSale=(id,qty=1)=>{const p=App.Model.product(id);if(!p||p.stock<qty)return false;App.Model.update(d=>{p.stock-=qty;d.transactions.unshift({id:App.Utils.id(),type:"POS sale",product:p.name,qty,amount:p.price*qty,at:new Date().toISOString()});d.orders.unshift({id:App.Utils.id(),type:"pos",productId:p.id,product:p.name,qty,status:"Completed",total:p.price*qty,at:new Date().toISOString()});});App.Utils.chime("sale");return true};
+App.Model.triggerPO=(id,qty)=>{
+ const p=App.Model.product(id);if(!p)return;
+ App.Model.update(d=>{d.orders.unshift({id:App.Utils.id(),type:"wholesale",productId:id,product:p.name,qty,status:"Pending",total:p.wholesale*qty,at:new Date().toISOString()});d.events.unshift({message:"Purchase order sent to supplier",at:new Date().toISOString()});});
+ App.Utils.toast("Purchase order sent to supplier");App.Utils.chime("alert");
+};
+App.Model.fulfill=(orderId,status)=>{
+ const o=App.data.orders.find(x=>x.id===orderId);if(!o)return;
+ App.Model.update(d=>{o.status=status;if(status==="Delivered"&&o.type==="wholesale"){const p=App.Model.product(o.productId);if(p)p.stock+=o.qty;d.transactions.unshift({id:App.Utils.id(),type:"Delivery",product:p?.name||o.product,qty:o.qty,amount:0,at:new Date().toISOString()});d.events.unshift({message:`Delivered ${o.qty} ${p?.name||o.product}; inventory replenished`,at:new Date().toISOString()});}});
+ if(status==="Delivered")App.Utils.chime("sale");
+};
+App.Model.vote=(name,productId)=>{
+ const d=App.data.demands.find(x=>x.name.toLowerCase()===name.toLowerCase());
+ App.Model.update(s=>{if(d)d.votes++;else s.demands.push({id:App.Utils.id(),productId,name,votes:1,status:"Open"});});
+ App.Utils.toast("Request added to the retailer demand feed");
+};
+App.Model.reset=()=>{App.data=seed();App.Model.persist();App.Controller.render();App.Utils.toast("Demo data restored")};
+App.View.ui.badge=(text,cls="")=>`<span class="badge ${cls}">${App.Utils.escape(text)}</span>`;
+App.View.ui.card=(body,cls="")=>`<article class="card ${cls}">${body}</article>`;
+App.View.ui.tile=(label,value,sub="")=>`<div class="tile"><span class="eyebrow">${App.Utils.escape(label)}</span><strong class="num">${App.Utils.escape(value)}</strong><div class="small muted">${App.Utils.escape(sub)}</div></div>`;
+App.View.ui.product=(p,role)=>`<article class="card product-card" style="--product-bg:${p.bg}">
+ <div class="product"><div class="product-art" aria-hidden="true">${p.emoji}</div><div><h3>${App.Utils.escape(p.name)}</h3><p>${App.Utils.escape(p.description)}</p>
+ <div class="inline"><strong class="price">${App.Utils.money(p.price)}</strong>${App.View.ui.badge(p.stock===0?"Sold out":p.stock<=p.par?"Low stock":"In stock",p.stock===0?"red":p.stock<=p.par?"orange":"green")}</div>
+ <p class="small muted">Stock <span class="num">${p.stock}</span> · ${App.Utils.escape(p.category)}</p></div></div>
+ <div class="inline" style="margin-top:14px">${role==="consumer"?`<button class="btn orange" data-action="buy" data-id="${p.id}" ${p.stock<1?"disabled":""}>${p.stock?"Add to basket":"Unavailable"}</button><button class="btn secondary small" data-action="request" data-name="${App.Utils.escape(p.name)}" data-id="${p.id}">Request</button>`:`<button class="btn" data-action="pos" data-id="${p.id}" ${p.stock<1?"disabled":""}>Quick sale · ${App.Utils.money(p.price)}</button><button class="btn secondary small" data-action="restock" data-id="${p.id}">Restock</button>`}</div>
+ </article>`;
+App.View.nav=()=>{let links=[["consumer","🛍","Consumer shop"],["retailer","🏪","Retailer hub"],["supplier","📦","Supplier portal"],["chain","🔄","Chain ledger"],["settings","⚙","Settings"]];document.querySelector("#nav").innerHTML=links.map(([r,ic,n])=>`<a class="nav-link ${App.Controller.role===r?"active":""}" href="#${r}" ${App.Controller.role===r?'aria-current="page"':''}><span aria-hidden="true">${ic}</span>${n}</a>`).join("")};
+App.View.renderConsumer=()=>{
+ const products=App.data.products;const total=products.reduce((a,p)=>a+p.stock,0);
+ return `<section class="hero"><div><span class="eyebrow">The neighbourhood counter</span><h1>Good things.<br>Just around the corner.</h1><p>Classic tuck-shop favourites, new discoveries and a little treat for the journey.</p><div class="inline"><button class="btn orange" data-action="scroll-products">Shop the shelf</button><button class="btn secondary" data-action="request-open">Request a treat</button></div></div><div class="hero-art" aria-label="Illustration of a tuck shop counter"><svg viewBox="0 0 360 230" width="100%" role="img" aria-label="Illustrated colourful sweet jars and shop counter"><rect x="35" y="105" width="290" height="100" rx="18" fill="#d97706"/><rect x="25" y="95" width="310" height="30" rx="12" fill="#fb923c"/><g fill="#fff7ed" stroke="#9a3412" stroke-width="4"><rect x="65" y="40" width="62" height="70" rx="13"/><rect x="148" y="28" width="65" height="82" rx="13"/><rect x="234" y="50" width="58" height="60" rx="13"/></g><g fill="#f472b6"><circle cx="82" cy="72" r="8"/><circle cx="102" cy="85" r="9"/><circle cx="93" cy="55" r="9"/><circle cx="171" cy="61" r="8"/><circle cx="190" cy="83" r="8"/><circle cx="175" cy="92" r="7"/></g><g fill="#22c55e"><circle cx="254" cy="73" r="9"/><circle cx="272" cy="85" r="8"/><circle cx="266" cy="62" r="7"/></g><path d="M44 128h272M62 152h235" stroke="#fff7ed" stroke-width="5" stroke-linecap="round"/><text x="180" y="184" font-size="22" font-weight="900" text-anchor="middle" fill="#fff7ed">TUCK SHOP</text></svg></div></section>
+ <section class="grid four" style="margin-top:18px">${App.View.ui.tile("Shelf items",total,"Units across the shop")}${App.View.ui.tile("Treat points",App.data.loyalty,"One stamp per demo purchase")}${App.View.ui.tile("Products",products.length,"Curated shelf")}${App.View.ui.tile("Requests",App.data.demands.length,"Ideas from customers")}</section>
+ <div class="section-head" id="products-head"><div><span class="eyebrow">Pick your favourite</span><h2 style="margin:4px 0">On the shelf</h2></div><div class="toolbar"><input class="search" id="search" placeholder="Search snacks…" aria-label="Search products"><select id="category" aria-label="Filter category"><option value="">All categories</option>${[...new Set(products.map(p=>p.category))].map(c=>`<option>${App.Utils.escape(c)}</option>`).join("")}</select></div></div>
+ <div class="product-grid" id="products">${products.map(p=>App.View.ui.product(p,"consumer")).join("")}</div>
+ <section class="section-head"><div><span class="eyebrow">Your voice matters</span><h2>Request a treat</h2><p>Ask the shop to stock something new. Every request joins the retailer's demand feed.</p></div></section>
+ <div class="card"><form id="request-form" class="inline"><label class="sr-only" for="request-name">Item to request</label><input id="request-name" class="search" required maxlength="60" placeholder="What would you love to see?" style="flex:1"><button class="btn orange" type="submit">Send request</button></form><div class="small muted" style="margin-top:10px">Requests are demo data, not sent to a real shop.</div></div>`;
+};
+App.View.renderRetailer=()=>{
+ const low=App.data.products.filter(p=>p.stock<=p.par);const demands=[...App.data.demands].sort((a,b)=>b.votes-a.votes);
+ return `<section class="hero"><div><span class="eyebrow">Independent retailer workspace</span><h1>Your counter.<br>Your community.</h1><p>Sell quickly, keep shelves healthy and turn customer requests into orders.</p><button class="btn orange" data-action="pos-mode">Open quick-tap POS</button></div><div class="hero-art"><svg viewBox="0 0 340 220" width="100%" role="img" aria-label="Shop counter illustration"><rect x="40" y="90" width="260" height="100" rx="15" fill="#10b981"/><rect x="30" y="75" width="280" height="25" rx="10" fill="#059669"/><path d="M80 80V45h60v35M160 80V30h60v50" stroke="#18181b" stroke-width="5" fill="#d1fae5"/><g fill="#fbbf24"><rect x="90" y="48" width="18" height="30" rx="4"/><rect x="112" y="48" width="18" height="30" rx="4"/><rect x="175" y="36" width="18" height="40" rx="4"/><rect x="197" y="36" width="18" height="40" rx="4"/></g><text x="170" y="153" text-anchor="middle" font-size="22" font-weight="900" fill="white">OPEN FOR BUSINESS</text></svg></div></section>
+ <section class="grid three" style="margin-top:18px">${App.View.ui.tile("Sales",App.Utils.money(App.data.transactions.filter(t=>t.type.includes("sale")).reduce((a,t)=>a+t.amount,0)),"Recorded demo transactions")}${App.View.ui.tile("Low stock",low.length,"Items at or below par")}${App.View.ui.tile("Demand signals",App.data.demands.reduce((a,d)=>a+d.votes,0),"Community votes")}</section>
+ <div class="section-head"><div><span class="eyebrow">Inventory health</span><h2>Keep the shelves full</h2></div></div>
+ <div class="grid two">${low.map(p=>App.View.ui.card(`<div class="between"><h3>${p.emoji} ${App.Utils.escape(p.name)}</h3>${App.View.ui.badge(p.stock===0?"Sold out":"Below par",p.stock===0?"red":"orange")}</div><p class="small">Stock ${p.stock} / par ${p.par} · ${App.Utils.money(p.wholesale)} wholesale per unit</p><div class="progress"><span style="width:${Math.min(100,p.stock/p.par*100)}%;background:${p.stock===0?"var(--red)":"var(--orange)"}"></span></div><div class="inline" style="margin-top:12px"><button class="btn orange" data-action="restock" data-id="${p.id}">Auto-dispatch PO</button><button class="btn secondary small" data-action="pos" data-id="${p.id}">Sell one</button></div>`)).join("")}</div>
+ <div class="section-head"><div><span class="eyebrow">Community pulse</span><h2>Customer demand</h2></div></div><div class="card">${demands.map(d=>`<div class="demand-row"><div><strong>${App.Utils.escape(d.name)}</strong><div class="small muted">${d.votes} votes · ${d.status}</div></div><button class="btn small" data-action="demand-order" data-id="${d.id}">Order from supplier</button></div>`).join("")}</div>
+ <div class="section-head"><div><span class="eyebrow">Stockroom</span><h2>Quick-tap POS</h2></div></div><div class="product-grid">${App.data.products.map(p=>App.View.ui.product(p,"retailer")).join("")}</div>`;
+};
+App.View.renderSupplier=()=>{
+ const orders=App.data.orders.filter(o=>o.type==="wholesale");
+ return `<section class="hero"><div><span class="eyebrow">Wholesale fulfilment</span><h1>Supply the<br>local favourites.</h1><p>Pick, dispatch and deliver retailer purchase orders. Deliveries update stock automatically in this demo.</p></div><div class="hero-art"><svg viewBox="0 0 340 220" width="100%" role="img" aria-label="Illustrated delivery boxes"><g fill="#d97706" stroke="#92400e" stroke-width="3"><rect x="55" y="75" width="95" height="100" rx="9"/><rect x="165" y="50" width="110" height="125" rx="9"/><rect x="115" y="110" width="70" height="65" rx="8"/></g><g stroke="#fde68a" stroke-width="8"><path d="M100 75v100M55 125h95M220 50v125M165 112h110M150 110v65"/></g><text x="220" y="145" text-anchor="middle" font-weight="900" fill="#fff">T S</text></svg></div></section>
+ <div class="section-head"><div><span class="eyebrow">Order pipeline</span><h2>Retailer purchase orders</h2></div><span class="badge orange">${orders.filter(o=>o.status!=="Delivered").length} awaiting fulfilment</span></div>
+ ${orders.length?`<div class="stack">${orders.map(o=>App.View.ui.card(`<div class="between"><div><h3>${App.Utils.escape(o.product)} · ×${o.qty}</h3><div class="small muted">PO ${App.Utils.escape(o.id.slice(0,8))} · ${new Date(o.at).toLocaleString("en-GB")}</div></div>${App.View.ui.badge(o.status,o.status==="Delivered"?"green":o.status==="In Transit"?"blue":"orange")}</div><div class="inline" style="margin-top:12px">${["Pending","Picked","In Transit","Delivered"].map(s=>`<button class="btn ${s===o.status?"orange":"secondary"} small" data-action="fulfill" data-id="${o.id}" data-status="${s}" ${o.status==="Delivered"?"disabled":""}>${s}</button>`).join("")}</div>`)).join("")}</div>`:`<div class="empty card">No purchase orders yet. The retailer portal can dispatch a restock order.</div>`}
+ <div class="section-head"><div><span class="eyebrow">Catalogue management</span><h2>Wholesale shelf & pricing</h2></div></div><div class="table-wrap"><table><thead><tr><th>Item</th><th>Wholesale</th><th>Retail</th><th>Available</th><th>Action</th></tr></thead><tbody>${App.data.products.map(p=>`<tr><td>${p.emoji} ${App.Utils.escape(p.name)}</td><td>${App.Utils.money(p.wholesale)}</td><td>${App.Utils.money(p.price)}</td><td>${p.stock}</td><td><button class="btn secondary small" data-action="price" data-id="${p.id}">Adjust price</button></td></tr>`).join("")}</tbody></table></div>`;
+};
+App.View.renderChain=()=>{
+ const sales=App.data.transactions.filter(t=>t.type.includes("sale"));const revenue=sales.reduce((a,t)=>a+t.amount,0);const low=App.data.products.filter(p=>p.stock<=p.par).length;
+ return `<section class="hero"><div><span class="eyebrow">Closed-loop visibility</span><h1>From maker<br>to moment.</h1><p>Watch wholesale supply, neighbourhood retail and consumer demand converge into one shared ledger.</p><button class="btn orange" data-action="reset">Reset demonstration</button></div><div class="hero-art"><svg viewBox="0 0 360 220" width="100%" role="img" aria-label="Circular supply chain diagram"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L0 6 L6 3z" fill="#ff5a1f"/></marker></defs><circle cx="180" cy="110" r="75" fill="none" stroke="#ff5a1f" stroke-width="4" stroke-dasharray="7 6"/><g fill="#fff" stroke="#18181b" stroke-width="2"><rect x="132" y="20" width="96" height="38" rx="12"/><rect x="250" y="150" width="90" height="38" rx="12"/><rect x="20" y="150" width="90" height="38" rx="12"/></g><g font-size="12" font-weight="900" fill="#18181b" text-anchor="middle"><text x="180" y="44">SUPPLIER</text><text x="295" y="174">CONSUMER</text><text x="65" y="174">RETAILER</text></g><path d="M225 55 265 145M250 170 112 170M110 145 135 60" fill="none" stroke="#ff5a1f" stroke-width="4" marker-end="url(#arrow)"/><circle cx="180" cy="110" r="32" fill="#10b981"/><text x="180" y="116" text-anchor="middle" font-size="17" font-weight="900" fill="white">LOOP</text></svg></div></section>
+ <div class="grid four" style="margin-top:18px">${App.View.ui.tile("Sales value",App.Utils.money(revenue),"Consumer & counter sales")}${App.View.ui.tile("Transactions",sales.length,"Recorded sale events")}${App.View.ui.tile("Items needing attention",low,"At/below stock par")}${App.View.ui.tile("Requests",App.data.demands.reduce((a,d)=>a+d.votes,0),"Community vote volume")}</div>
+ <div class="section-head"><div><span class="eyebrow">Flow of value</span><h2>Supply → shelf → customer → signal</h2></div></div><div class="card"><div class="flow"><div class="flow-node">📦 Supplier</div><span class="flow-arrow">→</span><div class="flow-node">🏪 Retailer</div><span class="flow-arrow">→</span><div class="flow-node">🛍 Consumer</div><span class="flow-arrow">→</span><div class="flow-node">💡 Demand</div></div><p class="small muted" style="text-align:center;margin:16px 0 0">Demo metrics are derived from the shared local state. No real-world orders or payments are processed.</p></div>
+ <div class="section-head"><div><span class="eyebrow">Live events</span><h2>Chain ledger</h2></div><button class="btn secondary small" data-action="export">Export state JSON</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Event</th><th>Item</th><th>Units</th><th>Value</th><th>When</th></tr></thead><tbody>${App.data.transactions.slice(0,25).map(t=>`<tr><td>${App.Utils.escape(t.type)}</td><td>${App.Utils.escape(t.product)}</td><td>${t.qty}</td><td>${App.Utils.money(t.amount)}</td><td>${new Date(t.at).toLocaleString("en-GB")}</td></tr>`).join("")||`<tr><td colspan="5">No ledger entries yet. Complete a sale or delivery to create activity.</td></tr>`}</tbody></table></div>
+ <div class="section-head"><div><span class="eyebrow">Demand signal</span><h2>Community requests</h2></div></div><div class="card">${App.data.demands.slice().sort((a,b)=>b.votes-a.votes).map(d=>`<div class="demand-row"><strong>${App.Utils.escape(d.name)}</strong>${App.View.ui.badge(`${d.votes} votes`,"orange")}</div>`).join("")}</div>`;
+};
+App.View.renderSettings=()=>`<section class="hero"><div><span class="eyebrow">System</span><h1>Make it yours.</h1><p>Local settings, portability and a clear view of browser features.</p></div><div class="hero-art"><div style="font-size:4rem" aria-hidden="true">🧰</div></div></section>
+<div class="grid two" style="margin-top:18px"><div class="card"><h2>Preferences</h2><label class="field"><span>Feedback sounds (optional)</span><span><input type="checkbox" id="sound" ${App.data.preferences.sound?"checked":""}> Enable procedural chimes</span></label><p class="small muted">Sound is off by default and only generated after an action.</p><button class="btn secondary" data-action="reset">Restore seed data</button></div><div class="card"><h2>Portable data</h2><p>Download or restore the demonstration state. Imported data is validated before replacing the current state.</p><div class="inline"><button class="btn" data-action="export">Export JSON</button><label class="btn secondary" for="import-file">Import JSON</label><input id="import-file" type="file" accept="application/json,.json" hidden></div></div></div>
+<div class="section-head"><div><span class="eyebrow">About</span><h2>Local-first demonstration</h2></div></div><div class="card"><p>Tuck Shop is a browser-only prototype demonstrating how independent retail, wholesale supply and customer demand might connect. It does not collect personal information, accept payments, or send purchase orders to external systems. Data is stored in local browser storage and can be exported.</p><button class="btn secondary" data-action="open-capabilities">View platform capabilities</button></div>`;
+App.View.render=role=>({consumer:App.View.renderConsumer,retailer:App.View.renderRetailer,supplier:App.View.renderSupplier,chain:App.View.renderChain,settings:App.View.renderSettings}[role]||App.View.renderConsumer)();
+App.Controller.role="consumer";App.Controller.render=()=>{
+ App.View.nav();const view=document.querySelector("#view");const old=view.innerHTML;
+ const update=()=>{view.innerHTML=App.View.render(App.Controller.role);document.title=`${App.Controller.role==="consumer"?"Shop":App.Controller.role==="retailer"?"Retailer":App.Controller.role==="supplier"?"Supplier":App.Controller.role==="chain"?"Chain ledger":"System"} · Tuck Shop`;App.Controller.bindFilters();};
+ if(document.startViewTransition&&old)document.startViewTransition(update);else update();
+};
+App.Controller.bindFilters=()=>{
+ const search=document.querySelector("#search"),cat=document.querySelector("#category");
+ if(!search)return;
+ const filter=()=>{const term=search.value.toLowerCase(),category=cat.value;document.querySelectorAll("#products .product-card").forEach(el=>{const p=App.data.products.find(p=>el.textContent.includes(p.name));el.hidden=!!p&&(!!term&&!p.name.toLowerCase().includes(term)&&!p.description.toLowerCase().includes(term)||!!category&&p.category!==category)});};
+ search.addEventListener("input",filter);cat.addEventListener("change",filter);
+};
+App.Controller.go=role=>{App.Controller.role=role;location.hash=role;App.Controller.render()};
+App.Controller.handleAction=e=>{
+ const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action,id=b.dataset.id;
+ if(a==="buy"){const p=App.Model.product(id);if(p&&App.Model.orderConsumer(id,1))App.Utils.toast(`${p.name} added — checkout complete (demo)`);}
+ if(a==="pos"){const p=App.Model.product(id);if(p&&App.Model.posSale(id))App.Utils.toast(`${p.name} sold at the counter`);}
+ if(a==="restock"){const p=App.Model.product(id);if(p)App.Model.triggerPO(id,Math.max(p.par*2-p.stock,p.par));}
+ if(a==="demand-order"){const d=App.data.demands.find(x=>x.id===id);if(d){const p=App.data.products.find(x=>x.name.toLowerCase()===d.name.toLowerCase());App.Model.triggerPO(p?.id||App.data.products[0].id, p?Math.max(p.par*2-p.stock,p.par):12);}}
+ if(a==="fulfill")App.Model.fulfill(id,b.dataset.status);
+ if(a==="request"){App.Model.vote(b.dataset.name,id);App.Utils.toast("Request added");}
+ if(a==="request-open"){document.querySelector("#request-name")?.focus();}
+ if(a==="scroll-products")document.querySelector("#products-head")?.scrollIntoView({behavior:"smooth"});
+ if(a==="pos-mode")document.querySelector("#products")?.scrollIntoView({behavior:"smooth"});
+ if(a==="price"){const p=App.Model.product(id);if(!p)return;App.Controller.openModal(`<div class="modal-head"><h2 id="modal-title">Adjust wholesale price</h2><button class="iconbtn" data-action="close-modal" aria-label="Close">×</button></div><p>${App.Utils.escape(p.name)}</p><form id="price-form"><input type="hidden" name="id" value="${p.id}"><div class="field"><label for="price-value">Wholesale price (£)</label><input id="price-value" name="price" type="number" min=".01" step=".01" value="${p.wholesale}" required></div><button class="btn orange">Save price</button></form>`);}
+ if(a==="export")App.Controller.export();
+ if(a==="reset")App.Controller.confirmReset();
+ if(a==="open-capabilities")App.Controller.capabilities();
+ if(a==="close-modal")document.querySelector("#modal").close();
+};
+App.Controller.openModal=html=>{const d=document.querySelector("#modal");document.querySelector("#modal-content").innerHTML=html;d.showModal();};
+App.Controller.confirmReset=()=>App.Controller.openModal(`<div class="modal-head"><h2 id="modal-title">Restore seed data?</h2><button class="iconbtn" data-action="close-modal">×</button></div><p>This replaces the current demo data with the original products, requests and empty transaction history.</p><div class="inline"><button class="btn danger" data-action="reset-confirm">Restore data</button><button class="btn secondary" data-action="close-modal">Cancel</button></div>`);
+App.Controller.export=()=>{const blob=new Blob([JSON.stringify(App.data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="tuck-shop-demo-data.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);App.Utils.toast("Data exported");};
+App.Controller.capabilities=()=>{
+ const css=(s)=>CSS.supports(s);const caps=[
+ ["View Transitions API",!!document.startViewTransition,"Smooth SPA transitions"],
+ ["Scroll animations",css("animation-timeline:scroll()"),"Progress bar tracks page scroll"],
+ ["Container queries",css("container-type:inline-size"),"Cards adapt to their container"],
+ ["Container style queries",css("(--density: compact)"),"Style-query support"],
+ ["CSS nesting",css("& > * { color: red }"),"Nested component styles"],
+ ["@scope",css("@scope (.card) { p { color: red } }"),"Scoped styles"],
+ ["Anchor positioning",css("position-anchor: --x"),"Anchored contextual positioning"],
+ ["Popover API", "popover" in HTMLElement.prototype,"Native popover overlays"],
+ ["dialog",typeof HTMLDialogElement!=="undefined","Native modal dialog"],
+ [":has()",css("selector(:has(*))"),"Parent-aware styling"],
+ ["field-sizing",css("field-sizing:content"),"Intrinsic form field sizing"],
+ ["Trusted Types",!!window.trustedTypes,"HTML injection policy support"],
+ ["Navigation API",!!window.navigation,"Enhanced navigation interception"],
+ ["Web Animations",!!Element.prototype.animate,"Interactive motion"],
+ ["Canvas 2D",!!document.createElement("canvas").getContext("2d"),"Canvas rendering"],
+ ["Web Audio",!!window.AudioContext,"Optional chimes"],
+ ["Clipboard API",!!navigator.clipboard,"Copy support"],
+ ["Web Share API",!!navigator.share,"Native sharing"],
+ ["localStorage",(()=>{try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return true}catch{return false}})(),"Persistent local demo state"]
+ ];
+ document.querySelector("#cap-content").innerHTML=`<div class="modal-head"><h2 id="cap-title">Platform capabilities</h2><button class="iconbtn" data-action="close-cap" aria-label="Close">×</button></div><p class="small muted">Detection reflects this browser and device.</p><div class="cap-grid">${caps.map(([n,ok,desc])=>`<div class="cap"><div><strong>${App.Utils.escape(n)}</strong><div class="small muted">${App.Utils.escape(desc)}</div></div>${App.View.ui.badge(ok?"Available":"Fallback",""+(ok?"green":"orange"))}</div>`).join("")}</div><div style="margin-top:18px"><button class="btn secondary" data-action="close-cap">Close</button></div>`;
+ const d=document.querySelector("#cap-modal");d.showModal();
+};
+App.Controller.init=()=>{
+ App.Model.init();
+ document.querySelector("#role").addEventListener("change",e=>App.Controller.go(e.target.value));
+ document.querySelector("#app")?.addEventListener("click",App.Controller.handleAction);
+ document.addEventListener("click",App.Controller.handleAction);
+ document.addEventListener("submit",e=>{
+  if(e.target.id==="request-form"){e.preventDefault();const name=document.querySelector("#request-name").value.trim();if(name){App.Model.vote(name,null);e.target.reset();}}
+  if(e.target.id==="price-form"){e.preventDefault();const id=e.target.elements.id.value,price=Number(e.target.elements.price.value);if(price>0&&Number.isFinite(price)){App.Model.update(d=>{App.Model.product(id).wholesale=price});document.querySelector("#modal").close();App.Utils.toast("Wholesale price updated");}}
+ });
+ document.addEventListener("change",e=>{
+  if(e.target.id==="sound")App.Model.update(d=>d.preferences.sound=e.target.checked);
+  if(e.target.id==="import-file"&&e.target.files[0])App.Controller.import(e.target.files[0]);
+ });
+ document.addEventListener("click",e=>{
+  if(e.target.dataset.action==="reset-confirm"){App.Model.reset();document.querySelector("#modal").close();}
+  if(e.target.dataset.action==="close-cap")document.querySelector("#cap-modal").close();
+ });
+ window.addEventListener("hashchange",()=>{const r=location.hash.slice(1);if(["consumer","retailer","supplier","chain","settings"].includes(r)){App.Controller.role=r;document.querySelector("#role").value=r;App.Controller.render()}});
+ const r=location.hash.slice(1);if(["consumer","retailer","supplier","chain","settings"].includes(r))App.Controller.role=r;document.querySelector("#role").value=App.Controller.role;App.Controller.render();
+};
+App.Controller.import=async file=>{
+ try{if(file.size>1e6)throw Error("File must be under 1 MB.");const parsed=JSON.parse(await file.text());if(parsed.version!==1||!Array.isArray(parsed.products)||!Array.isArray(parsed.demands)||!Array.isArray(parsed.orders))throw Error("JSON does not match the Tuck Shop data format.");if(parsed.products.length>100||parsed.demands.length>300||parsed.orders.length>1000)throw Error("Imported dataset exceeds limits.");App.data={...seed(),...parsed};App.Model.persist();App.Controller.render();App.Utils.toast("Data imported successfully");}
+ catch(e){App.Utils.toast("Import failed: "+e.message)}finally{document.querySelector("#import-file").value=""}
+};
+App.Controller.init();
+</script>
+</body>
+</html>

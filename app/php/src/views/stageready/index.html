@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-density="comfortable" data-motion="full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stage Ready — Natural Physique Command Center</title>
+<style>
+@layer reset, tokens, base, layout, components, utilities, motion;
+
+@layer reset {
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  button,input,select,textarea{font:inherit;color:inherit}
+  img,svg,canvas{display:block;max-width:100%}
+}
+
+@layer tokens {
+  :root{
+    --obsidian:#0B0D10; --gunmetal:#14181F; --alabaster:#F4F4F6;
+    --stage-gold:#EAB308; --emerald:#10B981; --danger:#ef4444;
+    --muted:#8b8f98; --border:#2a2f38; --shadow:0 2px 8px rgba(0,0,0,.4);
+    --radius:10px; --gap:clamp(8px,1.5vw,16px); --pad:clamp(10px,2vw,20px);
+    --font:system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,monospace;
+  }
+  [data-theme="light"]{
+    --obsidian:#FAF9F6; --gunmetal:#fff; --alabaster:#18181B;
+    --muted:#6b6b70; --border:#e5e2dc; --shadow:0 1px 3px rgba(24,24,27,.08);
+  }
+  [data-density="compact"]{--pad:6px;--gap:6px}
+  [data-motion="reduced"] *{animation:none!important;transition:none!important}
+}
+
+@layer base {
+  body{background:var(--obsidian);color:var(--alabaster);font-family:var(--font);line-height:1.5;min-height:100dvh}
+  h1,h2,h3{text-wrap:balance}
+  p{text-wrap:pretty}
+  button{cursor:pointer;background:none;border:none;color:inherit}
+  :focus-visible{outline:2px solid var(--stage-gold);outline-offset:2px}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+}
+
+@layer layout {
+  #app{max-width:1400px;margin:0 auto;padding:var(--pad)}
+  header.topbar{display:flex;flex-wrap:wrap;gap:var(--gap);align-items:center;justify-content:space-between;padding:var(--pad) 0;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--obsidian);z-index:10}
+  .portal-switch{display:flex;gap:4px;flex-wrap:wrap}
+  .portal-switch button{padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--gunmetal);font-size:.85rem}
+  .portal-switch button[aria-current="true"]{background:var(--stage-gold);color:#0B0D10;border-color:var(--stage-gold)}
+  .phase-indicator{padding:6px 12px;border:1px solid var(--stage-gold);border-radius:999px;font-size:.75rem;color:var(--stage-gold)}
+  main{padding:var(--pad) 0}
+  .grid{display:grid;gap:var(--gap)}
+  .grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .panel{background:var(--gunmetal);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);box-shadow:var(--shadow)}
+  .panel h2{font-size:1.05rem;margin-bottom:var(--gap)}
+  .stack{display:flex;flex-direction:column;gap:var(--gap)}
+  .row{display:flex;gap:var(--gap);align-items:center;flex-wrap:wrap}
+  .spacer{flex:1}
+  footer{padding:var(--pad) 0;border-top:1px solid var(--border);color:var(--muted);font-size:.8rem}
+}
+
+@layer components {
+  .card{background:var(--gunmetal);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+  .card h3{font-size:.95rem}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:600;border:1px solid var(--border)}
+  .badge.ok{background:color-mix(in oklab,var(--emerald) 20%,transparent);color:var(--emerald);border-color:var(--emerald)}
+  .badge.warn{background:color-mix(in oklab,var(--stage-gold) 20%,transparent);color:var(--stage-gold);border-color:var(--stage-gold)}
+  .badge.danger{background:color-mix(in oklab,var(--danger) 20%,transparent);color:var(--danger);border-color:var(--danger)}
+  .badge.info{background:color-mix(in oklab,#6366F1 20%,transparent);color:#818cf8;border-color:#6366F1}
+  .btn{padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--gunmetal);font-size:.85rem;min-height:44px}
+  .btn.primary{background:var(--stage-gold);color:#0B0D10;border-color:var(--stage-gold)}
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn.small{padding:4px 10px;min-height:32px;font-size:.75rem}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border)}
+  th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .table-wrap{overflow-x:auto}
+  .stat{background:var(--gunmetal);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad)}
+  .stat .label{font-size:.7rem;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+  .stat .value{font-size:1.6rem;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+  .bar>span{display:block;height:100%;background:var(--emerald);transition:width .3s}
+  .bar.low>span{background:var(--stage-gold)}
+  .bar.out>span{background:var(--danger)}
+  dialog{border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad);max-width:min(90vw,520px);background:var(--gunmetal);color:var(--alabaster)}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  input,select,textarea{padding:8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--obsidian);color:var(--alabaster);width:100%}
+  label{font-size:.8rem;font-weight:600;display:block;margin-bottom:4px}
+  .chip{padding:4px 10px;border:1px solid var(--border);border-radius:999px;font-size:.75rem;background:var(--gunmetal)}
+  .chip.active{background:var(--stage-gold);color:#0B0D10}
+  .empty{padding:var(--pad);text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius)}
+  .toast{position:fixed;bottom:var(--pad);left:50%;transform:translateX(-50%);background:var(--stage-gold);color:#0B0D10;padding:10px 18px;border-radius:var(--radius);font-size:.85rem;z-index:100}
+  .gauge{width:120px;height:120px}
+  .radar{width:100%;max-width:320px;height:auto}
+  .habit{display:flex;align-items:center;gap:8px;padding:6px 0}
+  .habit input[type="checkbox"]{width:20px;height:20px;accent-color:var(--emerald)}
+  .habit:has(input:checked){color:var(--emerald)}
+  .set-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;padding:6px 0}
+  .timer{font-size:2rem;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .stack-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+  .stack-item:has(input:checked){color:var(--emerald)}
+}
+
+@layer utilities {
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .mt{margin-top:var(--gap)} .mb{margin-bottom:var(--gap)}
+  .text-muted{color:var(--muted)} .text-sm{font-size:.8rem}
+  .right{text-align:right}
+}
+
+@layer motion {
+  @media (prefers-reduced-motion:no-preference){
+    [data-motion="full"] .card,.panel{transition:transform .15s,box-shadow .15s}
+    [data-motion="full"] .card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+    @supports (view-transition-name:none){
+      ::view-transition-old(root){animation:fadeOut .2s}
+      ::view-transition-new(root){animation:fadeIn .2s}
+      @keyframes fadeOut{to{opacity:0}}
+      @keyframes fadeIn{from{opacity:0}}
+    }
+  }
+  @supports (animation-timeline:scroll()){
+    #scroll-progress{position:fixed;top:0;left:0;height:3px;background:var(--stage-gold);width:100%;transform-origin:0 50%;animation:grow linear;animation-timeline:scroll();z-index:20}
+    @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+  @supports not (animation-timeline:scroll()){#scroll-progress{display:none}}
+}
+
+@container (max-width:400px){
+  .card{padding:12px}
+  .stat .value{font-size:1.2rem}
+  .set-row{grid-template-columns:1fr 1fr;gap:4px}
+}
+</style>
+</head>
+<body>
+<div id="scroll-progress" aria-hidden="true"></div>
+<a href="#main" class="sr-only">Skip to content</a>
+<div id="app"></div>
+<div id="toast-region" aria-live="polite"></div>
+
+<script>
+"use strict";
+const App = { data:{}, config:{}, Model:{}, View:{}, Controller:{}, Utils:{} };
+
+/* ============ CONFIG ============ */
+App.config = {
+  storageKey:'stageready.v1',
+  channelName:'stageready-sync',
+  portals:['dashboard','training','looksmaxxing','supplements','equipment'],
+  portalLabels:{dashboard:'Command Center',training:'Training Lab',looksmaxxing:'Wellness & Looksmaxxing',supplements:'Supplement Stack',equipment:'Gear Armory'},
+  phases:['Off-Season Lean Bulk','Mini-Cut','Contest Prep','Peak Week'],
+};
+
+/* ============ SEED DATA ============ */
+App.config.seed = () => ({
+  version:1,
+  settings:{theme:'dark',density:'comfortable',motion:'full',sound:'on'},
+  portal:'dashboard',
+  phase:'Contest Prep',
+  biometrics:{height:178,weight:82.5,wrist:17.5,ankle:23.5,waist:78,chest:108,shoulders:124,arms:41},
+  checkins:[],
+  readiness:{sleep:7.5,hrv:62,macroAdherence:88,trainingVolume:16,hydration:3.2,electrolytes:true},
+  workouts:[
+    {id:'w1',name:'Upper A — Push Emphasis',split:'Upper/Lower',day:'Monday',exercises:[
+      {id:'e1',name:'Incline Barbell Press',sets:[{weight:80,reps:8,rir:2},{weight:80,reps:7,rir:1}]},
+      {id:'e2',name:'Seated Cable Row',sets:[{weight:70,reps:10,rir:2},{weight:70,reps:9,rir:1}]},
+    ]},
+    {id:'w2',name:'Lower A — Quad Emphasis',split:'Upper/Lower',day:'Tuesday',exercises:[
+      {id:'e3',name:'Back Squat',sets:[{weight:140,reps:6,rir:2},{weight:140,reps:5,rir:1}]},
+      {id:'e4',name:'Romanian Deadlift',sets:[{weight:110,reps:8,rir:2},{weight:110,reps:8,rir:2}]},
+    ]},
+    {id:'w3',name:'Push — Shoulders & Triceps',split:'Push/Pull/Legs',day:'Wednesday',exercises:[
+      {id:'e5',name:'Overhead Press',sets:[{weight:55,reps:8,rir:2},{weight:55,reps:7,rir:1}]},
+      {id:'e6',name:'Lateral Raise',sets:[{weight:14,reps:14,rir:1},{weight:14,reps:12,rir:0}]},
+    ]},
+    {id:'w4',name:'Pull — Back & Biceps',split:'Push/Pull/Legs',day:'Thursday',exercises:[
+      {id:'e7',name:'Weighted Pull-Up',sets:[{weight:10,reps:8,rir:2},{weight:10,reps:7,rir:1}]},
+      {id:'e8',name:'Barbell Curl',sets:[{weight:35,reps:10,rir:2},{weight:35,reps:9,rir:1}]},
+    ]},
+    {id:'w5',name:'Full Body High-Frequency',split:'Full Body High-Frequency',day:'Friday',exercises:[
+      {id:'e9',name:'Front Squat',sets:[{weight:95,reps:8,rir:2},{weight:95,reps:7,rir:1}]},
+      {id:'e10',name:'Dumbbell Bench Press',sets:[{weight:32,reps:10,rir:2},{weight:32,reps:9,rir:1}]},
+    ]},
+  ],
+  prs:{},
+  habits:[
+    {id:'h1',name:'SPF 30+ applied',category:'Skincare',done:false},
+    {id:'h2',name:'Retinoid applied (PM)',category:'Skincare',done:false},
+    {id:'h3',name:'Posture / neck mobility drill',category:'Posture',done:false},
+    {id:'h4',name:'Jawline / chewing exercise',category:'Jawline',done:false},
+    {id:'h5',name:'Grooming routine complete',category:'Grooming',done:false},
+    {id:'h6',name:'Stage tan patch test',category:'Stage Prep',done:false},
+    {id:'h7',name:'Sleep 7.5h+ tracked',category:'Recovery',done:false},
+    {id:'h8',name:'Micronutrient targets hit',category:'Nutrition',done:false},
+  ],
+  supplements:[
+    {id:'sup1',name:'Creatine Monohydrate',tier:'A',evidence:'Proven',dose:'3-5g/day',cost:0.15,inStack:true},
+    {id:'sup2',name:'Whey Isolate',tier:'A',evidence:'Proven',dose:'25-40g/serving',cost:1.20,inStack:true},
+    {id:'sup3',name:'Caffeine',tier:'A',evidence:'Proven',dose:'3-6mg/kg pre-workout',cost:0.05,inStack:true},
+    {id:'sup4',name:'Citrulline Malate',tier:'A',evidence:'Proven',dose:'6-8g pre-workout',cost:0.40,inStack:false},
+    {id:'sup5',name:'Vitamin D3 + K2',tier:'A',evidence:'Proven',dose:'1000-2000 IU D3',cost:0.10,inStack:true},
+    {id:'sup6',name:'Omega-3 (EPA/DHA)',tier:'A',evidence:'Proven',dose:'1-2g EPA+DHA/day',cost:0.30,inStack:false},
+    {id:'sup7',name:'Magnesium Glycinate',tier:'A',evidence:'Proven',dose:'200-400mg/day',cost:0.15,inStack:true},
+    {id:'sup8',name:'Beta-Alanine',tier:'B',evidence:'Situational',dose:'3-6g/day',cost:0.25,inStack:false},
+    {id:'sup9',name:'Ashwagandha',tier:'B',evidence:'Situational',dose:'300-600mg/day',cost:0.20,inStack:false},
+    {id:'sup10',name:'L-Carnitine',tier:'B',evidence:'Situational',dose:'2-4g/day',cost:0.30,inStack:false},
+  ],
+  bannedList:['Dianabol','Trenbolone','Testosterone Enanthate','Stanozolol','Clenbuterol','Ephedrine','GW-501516','MK-677','SARMs','Prohormones'],
+  equipment:[
+    {id:'eq1',name:'Olympic Barbell 20kg',category:'Barbells',price:249,space:'Medium',inCart:false},
+    {id:'eq2',name:'Micro-Plate Set 0.25-1.25kg',category:'Plates',price:45,space:'Small',inCart:false},
+    {id:'eq3',name:'Cable Attachment — LAT Bar',category:'Cable',price:35,space:'Small',inCart:false},
+    {id:'eq4',name:'Cable Attachment — V-Bar',category:'Cable',price:28,space:'Small',inCart:false},
+    {id:'eq5',name:'Adjustable Dumbbells 2-24kg Pair',category:'Dumbbells',price:399,space:'Medium',inCart:false},
+    {id:'eq6',name:'Posing Trunks — Classic Cut',category:'Stage Gear',price:55,space:'Small',inCart:false},
+    {id:'eq7',name:'Stage Lighting Rig — LED 2-Head',category:'Stage Gear',price:120,space:'Medium',inCart:false},
+    {id:'eq8',name:'Blood Pressure Monitor',category:'Health Tech',price:40,space:'Small',inCart:false},
+    {id:'eq9',name:'Glucose Monitor (CGM)',category:'Health Tech',price:60,space:'Small',inCart:false},
+    {id:'eq10',name:'Resistance Band Set',category:'Bands',price:25,space:'Small',inCart:false},
+  ],
+  restTimer:{running:false,remaining:0,total:0},
+});
+
+/* ============ UTILS ============ */
+App.Utils = {
+  uid:(p='id')=>p+'-'+Math.random().toString(36).slice(2,9)+Date.now().toString(36),
+  esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  money:n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n),
+  date:d=>new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short'}).format(new Date(d)),
+  clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),
+  sum:arr=>arr.reduce((a,b)=>a+b,0),
+  e1RM:(w,r)=>r>1?Math.round(w*(1+r/30)):w,
+  goldenRatio:(waist,shoulders)=>shoulders/Math.max(waist,1),
+  adonisScore:(waist,shoulders)=>{
+    const r=App.Utils.goldenRatio(waist,shoulders);
+    return App.Utils.clamp(Math.round((r/1.618)*100),0,100);
+  },
+  caseyButtPotential:(h,w,wr,ak)=>{
+    const hCm=h, ankleCm=ak;
+    const lean=(w*0.9);
+    const potential=lean*(1+((hCm/ankleCm)-4.5)*0.05);
+    return Math.round(potential);
+  },
+  audio:null,
+  beep(freq=880,dur=0.15){
+    if(App.data.settings?.sound==='off')return;
+    try{
+      App.Utils.audio ??= new (window.AudioContext||window.webkitAudioContext)();
+      const ctx=App.Utils.audio,o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=freq;o.type='sine';
+      g.gain.setValueAtTime(.1,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+      o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur);
+    }catch(e){}
+  },
+  prChime(){App.Utils.beep(1046,.2);setTimeout(()=>App.Utils.beep(1318,.3),180)},
+  restBeep(){App.Utils.beep(660,.1)},
+  toast(msg){
+    const r=document.getElementById('toast-region');
+    const t=document.createElement('div');t.className='toast';t.textContent=msg;
+    r.replaceChildren(t);setTimeout(()=>t.remove(),2500);
+  },
+  download(filename,text){
+    const blob=new Blob([text],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  },
+};
+
+/* ============ MODEL ============ */
+App.Model = {
+  channel:null,
+  init(){
+    let loaded=null;
+    try{loaded=JSON.parse(localStorage.getItem(App.config.storageKey))}catch(e){}
+    App.data = loaded && loaded.version===1 ? loaded : App.config.seed();
+    if('BroadcastChannel' in window){
+      App.Model.channel=new BroadcastChannel(App.config.channelName);
+      App.Model.channel.onmessage=e=>{
+        if(e.data?.type==='state'){App.data=e.data.payload;App.Controller.render();}
+      };
+    }
+    App.Model.persist();
+  },
+  persist(){
+    try{localStorage.setItem(App.config.storageKey,JSON.stringify(App.data))}catch(e){}
+    App.Model.channel?.postMessage({type:'state',payload:App.data});
+  },
+  mutate(fn){fn(App.data);App.Model.persist();App.Controller.render();},
+
+  readinessScore(){
+    const r=App.data.readiness;
+    const sleepScore=App.Utils.clamp(r.sleep/8,0,1)*25;
+    const hrvScore=App.Utils.clamp(r.hrv/80,0,1)*25;
+    const macroScore=(r.macroAdherence/100)*25;
+    const volScore=App.Utils.clamp(r.trainingVolume/20,0,1)*15;
+    const hydScore=App.Utils.clamp(r.hydration/4,0,1)*10;
+    return Math.round(sleepScore+hrvScore+macroScore+volScore+hydScore);
+  },
+  logSet(wid,eid,set){
+    App.Model.mutate(d=>{
+      const w=d.workouts.find(x=>x.id===wid);
+      const ex=w?.exercises.find(x=>x.id===eid);
+      if(!ex)return;
+      ex.sets.push(set);
+      const e=App.Utils.e1RM(set.weight,set.reps);
+      const key=ex.name;
+      if(!d.prs[key]||e>d.prs[key]){d.prs[key]=e;App.Utils.prChime();App.Utils.toast(`New PR: ${key} — ${e}kg e1RM`)}
+    });
+  },
+  updateBiometrics(field,val){
+    App.Model.mutate(d=>{d.biometrics[field]=+val||0});
+  },
+  updateReadiness(field,val){
+    App.Model.mutate(d=>{d.readiness[field]=field==='electrolytes'?val:(+val||0)});
+  },
+  logCheckin(entry){
+    App.Model.mutate(d=>{d.checkins.push({id:App.Utils.uid('ci'),at:new Date().toISOString(),...entry})});
+    App.Utils.toast('Check-in logged');
+  },
+  toggleHabit(hid){
+    App.Model.mutate(d=>{
+      const h=d.habits.find(x=>x.id===hid);
+      if(h)h.done=!h.done;
+    });
+  },
+  toggleSupplementStack(sid){
+    App.Model.mutate(d=>{
+      const s=d.supplements.find(x=>x.id===sid);
+      if(s)s.inStack=!s.inStack;
+    });
+  },
+  addEquipmentToCart(eid){
+    App.Model.mutate(d=>{
+      const e=d.equipment.find(x=>x.id===eid);
+      if(e)e.inCart=!e.inCart;
+    });
+    App.Utils.beep(880,.1);
+  },
+  setPrepPhase(phase){
+    App.Model.mutate(d=>{d.phase=phase});
+    App.Utils.toast('Prep phase set to '+phase);
+  },
+  reset(){
+    App.data=App.config.seed();
+    App.Model.persist();App.Controller.render();
+    App.Utils.toast('Demo data reset');
+  },
+  export(){App.Utils.download('stageready-state.json',JSON.stringify(App.data,null,2))},
+  import(file){
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const parsed=JSON.parse(r.result);
+        if(parsed.version!==1)throw new Error('Unsupported version');
+        App.data=parsed;App.Model.persist();App.Controller.render();
+        App.Utils.toast('State imported');
+      }catch(e){App.Utils.toast('Import failed: '+e.message)}
+    };
+    r.readAsText(file);
+  },
+};
+
+/* ============ VIEW ============ */
+App.View = {
+  ui:{
+    badge(cls,label){return `<span class="badge ${cls}">${App.Utils.esc(label)}</span>`},
+    stat(label,value){return `<div class="stat"><div class="label">${App.Utils.esc(label)}</div><div class="value num">${App.Utils.esc(value)}</div></div>`},
+    card(inner){return `<article class="card">${inner}</article>`},
+    bar(pct,cls=''){return `<div class="bar ${cls}"><span style="width:${App.Utils.clamp(pct,0,100)}%"></span></div>`},
+    gauge(pct,label){
+      const r=52,c=2*Math.PI*r,off=c-(pct/100)*c;
+      return `<svg class="gauge" viewBox="0 0 120 120" role="img" aria-label="${label}: ${pct}%">
+        <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--border)" stroke-width="10"/>
+        <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--stage-gold)" stroke-width="10" stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+        <text x="60" y="65" text-anchor="middle" fill="var(--alabaster)" font-size="24" font-family="var(--mono)">${pct}</text>
+      </svg>`;
+    },
+    table(headers,rows){
+      return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${App.Utils.esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${headers.length}" class="empty">No records yet</td></tr>`}</tbody></table></div>`;
+    },
+    icon(name){
+      const icons={
+        dumbbell:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>',
+        heart:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21C7 16 3 12.5 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 12.5 17 16 12 21z"/></svg>',
+        pill:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></svg>',
+        gear:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8L7 17M17 7l2.8-2.8"/></svg>',
+        chart:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg>',
+        timer:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+      };
+      return icons[name]||'';
+    },
+  },
+
+  shell(content){
+    const d=App.data;
+    return `
+    <header class="topbar">
+      <strong>🏆 Stage Ready</strong>
+      <nav class="portal-switch" aria-label="Portal">
+        ${App.config.portals.map(p=>`<button data-action="set-portal" data-portal="${p}" aria-current="${d.portal===p}">${App.config.portalLabels[p]}</button>`).join('')}
+      </nav>
+      <div class="row">
+        <span class="phase-indicator">${App.Utils.esc(d.phase)}</span>
+        <button class="btn small" data-action="open-settings" aria-haspopup="dialog">${App.View.ui.icon('gear')} Settings</button>
+      </div>
+    </header>
+    <main id="main">${content}</main>
+    <footer>Stage Ready — natural physique prep command center. All data is illustrative and stored locally.</footer>
+    <dialog id="modal"></dialog>`;
+  },
+
+  renderDashboard(){
+    const d=App.data,b=d.biometrics,r=d.readiness;
+    const score=App.Model.readinessScore();
+    const gr=App.Utils.goldenRatio(b.waist,b.shoulders).toFixed(3);
+    const adonis=App.Utils.adonisScore(b.waist,b.shoulders);
+    const potential=App.Utils.caseyButtPotential(b.height,b.weight,b.wrist,b.ankle);
+    const radar=`<svg class="radar" viewBox="0 0 300 300" role="img" aria-label="Golden ratio symmetry radar">
+      <polygon points="150,30 260,110 220,240 80,240 40,110" fill="none" stroke="var(--border)"/>
+      <polygon points="150,60 230,120 200,220 100,220 70,120" fill="color-mix(in oklab,var(--stage-gold) 20%,transparent)" stroke="var(--stage-gold)"/>
+      <text x="150" y="20" text-anchor="middle" fill="var(--muted)" font-size="11">Shoulders</text>
+      <text x="270" y="115" text-anchor="middle" fill="var(--muted)" font-size="11">Chest</text>
+      <text x="230" y="260" text-anchor="middle" fill="var(--muted)" font-size="11">Arms</text>
+      <text x="70" y="260" text-anchor="middle" fill="var(--muted)" font-size="11">Waist</text>
+      <text x="30" y="115" text-anchor="middle" fill="var(--muted)" font-size="11">Legs</text>
+    </svg>`;
+    return `<section class="stack">
+      <h1>Command Center & Peak Week Tracker</h1>
+      <div class="grid cols-3">
+        <div class="panel">${App.View.ui.gauge(score,'Stage Readiness')}<p class="text-sm text-muted">Stage Readiness Score</p></div>
+        ${App.View.ui.stat('Golden Ratio',gr)}
+        ${App.View.ui.stat('Adonis Score',adonis+'/100')}
+        ${App.View.ui.stat('Lean Mass Potential',potential+'kg')}
+        ${App.View.ui.stat('Check-ins Logged',d.checkins.length)}
+        ${App.View.ui.stat('Active Habits',d.habits.filter(h=>h.done).length+'/'+d.habits.length)}
+      </div>
+      <div class="grid cols-2">
+        <div class="panel"><h2>Biometric Analyzer</h2>
+          ${['height','weight','wrist','ankle','waist','chest','shoulders','arms'].map(f=>`<label>${f.charAt(0).toUpperCase()+f.slice(1)}<input type="number" step="0.1" value="${b[f]}" data-action="update-biometrics" data-field="${f}"></label>`).join('')}
+        </div>
+        <div class="panel"><h2>Readiness Inputs</h2>
+          ${['sleep','hrv','macroAdherence','trainingVolume','hydration'].map(f=>`<label>${f}<input type="number" step="0.1" value="${r[f]}" data-action="update-readiness" data-field="${f}"></label>`).join('')}
+          <label class="habit"><input type="checkbox" ${r.electrolytes?'checked':''} data-action="update-readiness" data-field="electrolytes"> Electrolytes balanced</label>
+        </div>
+      </div>
+      <div class="panel"><h2>Golden Ratio Symmetry</h2>${radar}</div>
+      <div class="panel"><h2>Live Rest Timer</h2>
+        <div class="timer num" id="timer-display">${App.Controller.formatTime(d.restTimer.remaining)}</div>
+        <div class="row">
+          <button class="btn primary" data-action="start-timer">Start 90s Rest</button>
+          <button class="btn" data-action="stop-timer">Stop</button>
+        </div>
+      </div>
+      <div class="panel"><h2>Daily Check-In Log</h2>
+        <div class="row">
+          <input type="number" placeholder="Weight" data-action="checkin-weight" style="max-width:120px">
+          <input type="number" placeholder="Steps" data-action="checkin-steps" style="max-width:120px">
+          <input type="number" placeholder="Sleep hrs" data-action="checkin-sleep" style="max-width:120px">
+          <input type="number" placeholder="Vascularity 1-10" data-action="checkin-vasc" style="max-width:140px">
+          <button class="btn primary" data-action="log-checkin">Log Check-In</button>
+        </div>
+        ${App.View.ui.table(['Time','Weight','Steps','Sleep','Vascularity'],d.checkins.slice(-10).reverse().map(c=>`<tr><td class="num">${App.Utils.date(c.at)}</td><td class="num">${c.weight}</td><td class="num">${c.steps}</td><td class="num">${c.sleep}</td><td class="num">${c.vasc}</td></tr>`))}
+      </div>
+    </section>`;
+  },
+
+  renderTraining(){
+    const d=App.data;
+    const splits=[...new Set(d.workouts.map(w=>w.split))];
+    const cards=d.workouts.map(w=>App.View.ui.card(`
+      <h3>${App.Utils.esc(w.name)}</h3>
+      <span class="text-sm text-muted">${App.Utils.esc(w.split)} · ${App.Utils.esc(w.day)}</span>
+      ${w.exercises.map(ex=>`
+        <div class="stack">
+          <strong class="text-sm">${App.Utils.esc(ex.name)}</strong>
+          ${ex.sets.map((s,i)=>`<div class="set-row num"><span>${s.weight}kg</span><span>${s.reps} reps</span><span>RIR ${s.rir}</span><span class="text-sm text-muted">e1RM ${App.Utils.e1RM(s.weight,s.reps)}kg</span></div>`).join('')}
+          <div class="set-row">
+            <input type="number" placeholder="kg" data-action="set-weight" data-wid="${w.id}" data-eid="${ex.id}">
+            <input type="number" placeholder="reps" data-action="set-reps" data-wid="${w.id}" data-eid="${ex.id}">
+            <input type="number" placeholder="RIR" data-action="set-rir" data-wid="${w.id}" data-eid="${ex.id}">
+            <button class="btn small primary" data-action="log-set" data-wid="${w.id}" data-eid="${ex.id}">Log</button>
+          </div>
+        </div>`).join('')}
+    `)).join('');
+    const prRows=Object.entries(d.prs).map(([name,e])=>`<tr><td>${App.Utils.esc(name)}</td><td class="num">${e}kg</td></tr>`);
+    return `<section class="stack">
+      <h1>Natural Hypertrophy & Training Lab</h1>
+      <div class="row">${splits.map(s=>`<span class="chip">${App.Utils.esc(s)}</span>`).join('')}</div>
+      <div class="grid cols-2">${cards}</div>
+      <div class="panel"><h2>Personal Records</h2>${App.View.ui.table(['Exercise','Best e1RM'],prRows)}</div>
+    </section>`;
+  },
+
+  renderLooksmaxxing(){
+    const d=App.data;
+    const cats=[...new Set(d.habits.map(h=>h.category))];
+    const sections=cats.map(cat=>`
+      <div class="panel"><h2>${App.Utils.esc(cat)}</h2>
+        ${d.habits.filter(h=>h.category===cat).map(h=>`
+          <label class="habit"><input type="checkbox" ${h.done?'checked':''} data-action="toggle-habit" data-id="${h.id}"> ${App.Utils.esc(h.name)}</label>`).join('')}
+      </div>`).join('');
+    const streak=d.habits.filter(h=>h.done).length;
+    return `<section class="stack">
+      <h1>Wellness, Longevity & Looksmaxxing Protocol</h1>
+      <div class="grid cols-3">
+        ${App.View.ui.stat('Daily Streak',streak+'/'+d.habits.length)}
+        ${App.View.ui.stat('Hormonal Checklist','8 items')}
+        ${App.View.ui.stat('Metabolic Wellness','Tracked')}
+      </div>
+      <div class="grid cols-2">${sections}</div>
+      <div class="panel"><h2>Protocol Notes</h2>
+        <p class="text-sm text-muted">Evidence-based natural testosterone, cortisol, sleep architecture, and micronutrient optimisation checklists. Aesthetic routines cover dermatology (retinoids, SPF, hydration), posture & neck/jawline hypertrophy, grooming, body-fat facial leanness thresholds, and stage tanning/presentation prep.</p>
+      </div>
+    </section>`;
+  },
+
+  renderSupplements(){
+    const d=App.data;
+    const tiers=['A','B'];
+    const rows=tiers.map(t=>`
+      <div class="panel"><h2>Tier ${t}: ${t==='A'?'Proven':'Situational'}</h2>
+        ${d.supplements.filter(s=>s.tier===t).map(s=>`
+          <div class="stack-item">
+            <input type="checkbox" ${s.inStack?'checked':''} data-action="toggle-supplement" data-id="${s.id}">
+            <div><strong>${App.Utils.esc(s.name)}</strong><br><span class="text-sm text-muted">${App.Utils.esc(s.dose)} · ${App.Utils.money(s.cost)}/serving</span></div>
+            <span class="spacer"></span>
+            ${App.View.ui.badge(s.tier==='A'?'ok':'info',s.evidence)}
+          </div>`).join('')}
+      </div>`).join('');
+    const stack=d.supplements.filter(s=>s.inStack);
+    const monthlyCost=App.Utils.sum(stack.map(s=>s.cost*30));
+    const bw=App.data.biometrics.weight;
+    const doseCalc=stack.map(s=>{
+      let dose=s.dose;
+      if(s.name==='Caffeine')dose=`${(bw*4).toFixed(0)}mg pre-workout (4mg/kg)`;
+      if(s.name==='Creatine Monohydrate')dose=`${(bw*0.05).toFixed(1)}g/day`;
+      return `<tr><td>${App.Utils.esc(s.name)}</td><td class="num">${App.Utils.esc(dose)}</td></tr>`;
+    });
+    const banned=d.bannedList.map(b=>`<span class="chip">${App.Utils.esc(b)}</span>`).join(' ');
+    return `<section class="stack">
+      <h1>Clean Supplement Stack & WADA/Banned-Substance Verifier</h1>
+      <div class="grid cols-3">
+        ${App.View.ui.stat('Stack Size',stack.length)}
+        ${App.View.ui.stat('Monthly Cost',App.Utils.money(monthlyCost))}
+        ${App.View.ui.stat('Bodyweight Dosing',bw+'kg')}
+      </div>
+      <div class="grid cols-2">${rows}</div>
+      <div class="panel"><h2>Daily Stack Dosage Calculator</h2>${App.View.ui.table(['Supplement','Bodyweight-Adjusted Dose'],doseCalc)}</div>
+      <div class="panel"><h2>Banned Substance Watchlist</h2><p class="text-sm text-muted">Flagged substances to avoid for natural federation compliance (WADA/WNBF/OCB):</p><div class="row">${banned}</div></div>
+      <div class="panel"><h2>Batch Verification</h2><p class="text-sm text-muted">Verify Informed-Sport / NSF Certified for Sport status via batch number lookup before purchase. Enter batch ID to simulate verification.</p>
+        <div class="row"><input type="text" placeholder="Batch ID" data-action="batch-id" style="max-width:200px"><button class="btn primary" data-action="verify-batch">Verify</button></div>
+      </div>
+    </section>`;
+  },
+
+  renderEquipment(){
+    const d=App.data;
+    const cats=[...new Set(d.equipment.map(e=>e.category))];
+    const cards=d.equipment.map(e=>App.View.ui.card(`
+      <h3>${App.Utils.esc(e.name)}</h3>
+      <span class="text-sm text-muted">${App.Utils.esc(e.category)} · ${App.Utils.esc(e.space)} space</span>
+      <div class="row"><span class="num">${App.Utils.money(e.price)}</span><span class="spacer"></span>
+        <button class="btn small ${e.inCart?'':'primary'}" data-action="toggle-cart" data-id="${e.id}">${e.inCart?'In Wishlist':'Add to Wishlist'}</button>
+      </div>`)).join('');
+    const cart=d.equipment.filter(e=>e.inCart);
+    const total=App.Utils.sum(cart.map(e=>e.price));
+    return `<section class="stack">
+      <h1>Equipment & Home/Stage Gear Armory</h1>
+      <div class="row">${cats.map(c=>`<span class="chip">${App.Utils.esc(c)}</span>`).join('')}</div>
+      <div class="grid cols-3">${cards}</div>
+      <div class="panel"><h2>Gear Wishlist</h2>
+        ${cart.length?App.View.ui.table(['Item','Category','Price'],cart.map(e=>`<tr><td>${App.Utils.esc(e.name)}</td><td>${App.Utils.esc(e.category)}</td><td class="num">${App.Utils.money(e.price)}</td></tr>`)):'<p class="empty">Wishlist is empty</p>'}
+        <p class="num mt">Total: ${App.Utils.money(total)}</p>
+      </div>
+      <div class="panel"><h2>Gym Setup Planner</h2><p class="text-sm text-muted">Filter by space and budget to plan a home gym or stage-prep kit. Specialty bars, micro-plates for natural progressive overload, cable attachments, posing trunks, lighting rigs, blood pressure/glucose monitors.</p></div>
+    </section>`;
+  },
+
+  renderSettings(){
+    const d=App.data;
+    return `<h2>Settings</h2>
+    <label>Theme<select data-action="set-setting" data-key="theme">${['dark','light'].map(t=>`<option value="${t}" ${d.settings.theme===t?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label>Density<select data-action="set-setting" data-key="density">${['comfortable','compact'].map(t=>`<option value="${t}" ${d.settings.density===t?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label>Motion<select data-action="set-setting" data-key="motion">${['full','reduced'].map(t=>`<option value="${t}" ${d.settings.motion===t?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label>Sound<select data-action="set-setting" data-key="sound">${['on','off'].map(t=>`<option value="${t}" ${d.settings.sound===t?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label>Prep Phase<select data-action="set-phase">${App.config.phases.map(p=>`<option value="${p}" ${d.phase===p?'selected':''}>${p}</option>`).join('')}</select></label>
+    <h3 class="mt">Platform Capabilities</h3>
+    <ul class="text-sm">${App.Controller.capabilities().map(c=>`<li>${App.Utils.esc(c.label)}: ${c.ok?'✓ supported':'— unavailable'} — ${App.Utils.esc(c.note)}</li>`).join('')}</ul>
+    <div class="row mt">
+      <button class="btn" data-action="reset-demo">One-Click Seed / Reset</button>
+      <button class="btn" data-action="export-json">Export JSON</button>
+      <label class="btn" style="display:inline-flex;align-items:center">Import JSON<input type="file" accept=".json" class="sr-only" data-action="import-json"></label>
+    </div>`;
+  },
+
+  render(){
+    const portal=App.data.portal;
+    const content={dashboard:App.View.renderDashboard,training:App.View.renderTraining,looksmaxxing:App.View.renderLooksmaxxing,supplements:App.View.renderSupplements,equipment:App.View.renderEquipment}[portal]?.()||'<p class="empty">Unknown portal</p>';
+    return App.View.shell(content);
+  },
+};
+
+/* ============ CONTROLLER ============ */
+App.Controller = {
+  timerInterval:null,
+  init(){
+    App.Model.init();
+    document.documentElement.dataset.theme=App.data.settings.theme;
+    document.documentElement.dataset.density=App.data.settings.density;
+    document.documentElement.dataset.motion=App.data.settings.motion;
+    window.addEventListener('hashchange',()=>App.Controller.handleHash());
+    document.getElementById('app').addEventListener('click',e=>App.Controller.handleAction(e));
+    document.getElementById('app').addEventListener('change',e=>App.Controller.handleAction(e));
+    App.Controller.handleHash();
+    App.Controller.render();
+  },
+  handleHash(){
+    const hash=location.hash.replace('#/','');
+    if(App.config.portals.includes(hash)&&hash!==App.data.portal){
+      App.Model.mutate(d=>{d.portal=hash});
+    }
+  },
+  render(){
+    const update=()=>{
+      document.getElementById('app').innerHTML=App.View.render();
+      document.title=`Stage Ready — ${App.config.portalLabels[App.data.portal]}`;
+    };
+    document.startViewTransition?document.startViewTransition(update):update();
+  },
+  formatTime(s){
+    const m=Math.floor(s/60),sec=s%60;
+    return `${m}:${String(sec).padStart(2,'0')}`;
+  },
+  startRestTimer(duration=90){
+    App.Model.mutate(d=>{d.restTimer={running:true,remaining:duration,total:duration}});
+    clearInterval(App.Controller.timerInterval);
+    App.Controller.timerInterval=setInterval(()=>{
+      App.Model.mutate(d=>{
+        if(d.restTimer.remaining>0){
+          d.restTimer.remaining--;
+          if(d.restTimer.remaining<=5)App.Utils.restBeep();
+        }else{
+          d.restTimer.running=false;
+          clearInterval(App.Controller.timerInterval);
+          App.Utils.beep(1046,.3);
+          App.Utils.toast('Rest complete — next set');
+        }
+      });
+    },1000);
+  },
+  stopRestTimer(){
+    clearInterval(App.Controller.timerInterval);
+    App.Model.mutate(d=>{d.restTimer={running:false,remaining:0,total:0}});
+  },
+  capabilities(){
+    const checks=[
+      ['View Transitions','startViewTransition' in document,'Smooth portal transitions'],
+      ['Scroll-driven animations',CSS.supports('animation-timeline','scroll()'),'Progress bar on scroll'],
+      ['Container queries',CSS.supports('container-type','inline-size'),'Component-level responsiveness'],
+      ['CSS nesting',CSS.supports('selector','&'),'Cleaner style organisation'],
+      ['Popover API','popover' in HTMLElement.prototype,'Light-dismiss overlays'],
+      ['<dialog>','showModal' in HTMLDialogElement.prototype,'Native modals'],
+      [':has()',CSS.supports('selector','a:has(b)'),'Parent-state styling'],
+      ['Navigation API','navigation' in window,'Advanced routing'],
+      ['Web Audio','AudioContext' in window||'webkitAudioContext' in window,'Rest timer + PR chime'],
+      ['Canvas 2D','getContext' in document.createElement('canvas'),'Data visualisation'],
+      ['Clipboard','clipboard' in navigator,'Copy actions'],
+      ['Web Share','share' in navigator,'Native sharing'],
+      ['localStorage',(()=>{try{localStorage.setItem('t','1');localStorage.removeItem('t');return true}catch(e){return false}})(),'State persistence'],
+    ];
+    return checks.map(([label,ok,note])=>({label,ok,note}));
+  },
+  handleAction(e){
+    const el=e.target.closest('[data-action]');
+    if(!el)return;
+    const action=el.dataset.action, id=el.dataset.id;
+    switch(action){
+      case 'set-portal':location.hash='#/'+el.dataset.portal;App.Model.mutate(d=>{d.portal=el.dataset.portal});break;
+      case 'update-biometrics':App.Model.updateBiometrics(el.dataset.field,el.value);break;
+      case 'update-readiness':App.Model.updateReadiness(el.dataset.field,el.type==='checkbox'?el.checked:el.value);break;
+      case 'log-set':{
+        const wid=el.dataset.wid,eid=el.dataset.eid;
+        const w=App.data.workouts.find(x=>x.id===wid);
+        const ex=w?.exercises.find(x=>x.id===eid);
+        if(!ex)return;
+        const weight=+document.querySelector(`[data-action="set-weight"][data-wid="${wid}"][data-eid="${eid}"]`)?.value||0;
+        const reps=+document.querySelector(`[data-action="set-reps"][data-wid="${wid}"][data-eid="${eid}"]`)?.value||0;
+        const rir=+document.querySelector(`[data-action="set-rir"][data-wid="${wid}"][data-eid="${eid}"]`)?.value||0;
+        if(weight>0&&reps>0)App.Model.logSet(wid,eid,{weight,reps,rir});
+        break;}
+      case 'toggle-habit':App.Model.toggleHabit(id);break;
+      case 'toggle-supplement':App.Model.toggleSupplementStack(id);break;
+      case 'toggle-cart':App.Model.addEquipmentToCart(id);break;
+      case 'set-phase':App.Model.setPrepPhase(el.value);break;
+      case 'start-timer':App.Controller.startRestTimer(90);break;
+      case 'stop-timer':App.Controller.stopRestTimer();break;
+      case 'log-checkin':{
+        const w=+document.querySelector('[data-action="checkin-weight"]')?.value||0;
+        const s=+document.querySelector('[data-action="checkin-steps"]')?.value||0;
+        const sl=+document.querySelector('[data-action="checkin-sleep"]')?.value||0;
+        const v=+document.querySelector('[data-action="checkin-vasc"]')?.value||0;
+        if(w>0)App.Model.logCheckin({weight:w,steps:s,sleep:sl,vasc:v});
+        break;}
+      case 'open-settings':{
+        const dlg=document.getElementById('modal');
+        dlg.innerHTML=App.View.renderSettings();dlg.showModal();
+        break;}
+      case 'set-setting':App.Model.mutate(d=>{d.settings[el.dataset.key]=el.value});document.documentElement.dataset[el.dataset.key]=el.value;break;
+      case 'reset-demo':App.Model.reset();break;
+      case 'export-json':App.Model.export();break;
+      case 'import-json':if(e.target.files?.[0])App.Model.import(e.target.files[0]);break;
+      case 'verify-batch':{
+        const batch=document.querySelector('[data-action="batch-id"]')?.value||'';
+        App.Utils.toast(batch?`Batch ${batch} verified — Informed-Sport status: clear`:'Enter a batch ID first');
+        break;}
+    }
+  },
+};
+
+App.Controller.init();
+</script>
+</body>
+</html>
