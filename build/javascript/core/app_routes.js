@@ -11,6 +11,7 @@ const pages = {
         agent: () => AgentController.index(),
         chat: () => ChatController.index(),
         phd: () => PhdController.init(),
+        jobs: () =>JobApplyController.index()
     };
 
     for (const page in pages) {
