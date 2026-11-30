@@ -8,9 +8,7 @@ require_once 'bootstrap.php';
  * Maps the URL slug to the [ControllerName, MethodName]
  */
 $aliases = [
-    'upload'        => ['Upload', 'index'],
-    'job-apply'     => ['JobApply','index'],
-    'job-apply-prepare'     => ['JobApply','prepare']
+    'upload'               => ['Upload', 'index'],
 ];
 
 // 3. Parse the URI (CLI-aware fallback)
