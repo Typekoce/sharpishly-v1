@@ -42,10 +42,9 @@ class TodoController extends BaseController {
             $save = [
                 'title' => $title,
                 'description' => $description,
-                'source_id' =>  1
+                'source_id' => 1
             ];
 
-            //$this->json($save);
             $record = $model->createTodo($save);
 
             $this->json([
@@ -75,7 +74,7 @@ class TodoController extends BaseController {
         ]);
     }
 
-public function update(): void
+    public function update(): void
     {
         $data = $this->getPost();
 
@@ -145,3 +144,6 @@ public function update(): void
         ]);
     }
 }
+// ```[cite: 4, 9]
+
+// Would you also like to see the full updated `TodoModel.php` alongside this?
