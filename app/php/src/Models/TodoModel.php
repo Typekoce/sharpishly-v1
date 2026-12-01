@@ -90,4 +90,42 @@ class TodoModel extends BaseModel {
         return implode(' ', array_slice($words, 0, $limit));
     }
 
+public function updateTodo(array $data)
+    {
+        try {
+            if (empty($data['id'])) {
+                return [
+                    'error'   => true,
+                    'message' => 'Missing record ID for update.'
+                ];
+            }
+
+            $existing = $this->db->find([
+                'tbl'        => 'todo',
+                'conditions' => ['id' => $data['id']],
+                'limit'      => 1
+            ]);
+
+            if (empty($existing)) {
+                return [
+                    'error'   => true,
+                    'message' => 'Record not found.'
+                ];
+            }
+
+            $save = [
+                'id'          => (int) $data['id'],
+                'title'       => $data['title'],
+                'description' => $data['description']
+            ];
+
+            return $this->db->save('todo', $save);
+        } catch (\Throwable $e) {
+            return [
+                'error'   => true,
+                'message' => $e->getMessage()
+            ];
+        }
+    }
+
 }
