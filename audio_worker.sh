@@ -25,7 +25,8 @@ from pypdf import PdfReader
 JOB_ENDPOINT = "http://sharpishly2.test/php/transfer/index"
 STATUS_ENDPOINT = None
 
-VOICE = Path.home() / "piper-voices/en_GB-alan-medium/en_GB-alan-medium.onnx"
+# VOICE = Path.home() / "piper-voices/en_GB-alan-medium/en_GB-alan-medium.onnx"
+VOICE = Path.home() / "piper-voices/en_GB-alan-medium.onnx"
 OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
 OLLAMA_MODEL = "qwen2.5:0.5b"
 MAX_TTS_CHARS = 20_000
