@@ -91,41 +91,44 @@ class TodoModel extends BaseModel {
     }
 
 public function updateTodo(array $data)
-    {
-        try {
-            if (empty($data['id'])) {
-                return [
-                    'error'   => true,
-                    'message' => 'Missing record ID for update.'
-                ];
-            }
-
-            $existing = $this->db->find([
-                'tbl'        => 'todo',
-                'conditions' => ['id' => $data['id']],
-                'limit'      => 1
-            ]);
-
-            if (empty($existing)) {
-                return [
-                    'error'   => true,
-                    'message' => 'Record not found.'
-                ];
-            }
-
-            $save = [
-                'id'          => (int) $data['id'],
-                'title'       => $data['title'],
-                'description' => $data['description']
-            ];
-
-            return $this->db->save('todo', $save);
-        } catch (\Throwable $e) {
+{
+    try {
+        if (empty($data['id'])) {
             return [
                 'error'   => true,
-                'message' => $e->getMessage()
+                'message' => 'Missing record ID for update.'
             ];
         }
+
+        $existing = $this->db->find([
+            'tbl'   => 'todo',
+            'where' => ['id' => (int) $data['id']],
+            'limit' => 1
+        ]);
+
+        if (empty($existing)) {
+            return [
+                'error'   => true,
+                'message' => 'Record not found.'
+            ];
+        }
+
+        $current = $existing[0];
+
+        $save = [
+            'id'          => (int) $data['id'],
+            'title'       => $data['title'],
+            'description' => $data['description'],
+            'source_id'   => $data['source_id'] ?? ($current['source_id'] ?? 1)
+        ];
+
+        return $this->db->save('todo', $save);
+    } catch (\Throwable $e) {
+        return [
+            'error'   => true,
+            'message' => $e->getMessage()
+        ];
     }
+}
 
 }
