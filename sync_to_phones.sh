@@ -96,7 +96,7 @@ PACKAGES=(
 
 log "Updating Ubuntu package lists..."
 
-if ! sudo apt-get update; then
+if ! sudo apt-get -o Acquire::ForceIPv4=true update; then
     error "Package update failed."
     exit 1
 fi
