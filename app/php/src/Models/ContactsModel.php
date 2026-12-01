@@ -52,6 +52,8 @@ class ContactsModel extends BaseModel {
 
             $contacts = $data['prepare'] ?? [];
 
+            $i=0;
+
             foreach ($contacts as $contact) {
 
                 // $email = $contact['email'] ?? '';
@@ -60,7 +62,7 @@ class ContactsModel extends BaseModel {
 
                 if (!empty($email)) {
                     // new dBug($email);
-                    $this->create($email);
+                    $this->createEmailJson($email,$i++);
                 }
             }
         } catch (\InvalidArgumentException | \RuntimeException $e) {
@@ -90,9 +92,9 @@ class ContactsModel extends BaseModel {
         return $data;
     }
 
-    public function create(string $recipient = ""): void
+    public function createEmailJson(string $recipient = "",$i): void
     {
-        $timestamp = date('Y_m_d_H_i_s');
+        $timestamp = $i . "_". date('Y_m_d_H_i_s');
         $path = "storage/email/send/email_{$timestamp}.json";
         $email = json_encode($this->msg($recipient), JSON_PRETTY_PRINT);
         $file = $this->location->baseDir() . $path;
