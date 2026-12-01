@@ -11,7 +11,8 @@ const pages = {
         agent: () => AgentController.index(),
         chat: () => ChatController.index(),
         phd: () => PhdController.init(),
-        jobs: () =>JobApplyController.index()
+        jobs: () =>JobApplyController.index(),
+        audio: () =>AudioController.index()
     };
 
     for (const page in pages) {

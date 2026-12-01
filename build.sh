@@ -18,6 +18,7 @@ CSS_FILES=(
     build/css/chat.css
     build/css/phd.css
     build/css/jobs.css
+    build/css/audio.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -41,6 +42,7 @@ JS_FILES=(
     build/javascript/controllers/chat_controller.js
     build/javascript/controllers/phd_controller.js
     build/javascript/controllers/job_apply_controller.js
+    build/javascript/controllers/audio_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
