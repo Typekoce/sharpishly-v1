@@ -12,8 +12,6 @@ class ContactsModel extends BaseModel {
         $data = $this->template($data);
 
         $data = $this->csv($data);
-
-        new dBug($data);
         
         return $data;
 
@@ -61,8 +59,8 @@ class ContactsModel extends BaseModel {
                 $email = 'paultypekoce@gmail.com';
 
                 if (!empty($email)) {
-                    // new dBug($email);
-                    $this->createEmailJson($email,$i++);
+
+                $this->createEmailJson($email,$i++);
                 }
             }
         } catch (\InvalidArgumentException | \RuntimeException $e) {
@@ -99,7 +97,6 @@ class ContactsModel extends BaseModel {
         $email = json_encode($this->msg($recipient), JSON_PRETTY_PRINT);
         $file = $this->location->baseDir() . $path;
         
-        new dBug($file);
         file_put_contents($file, $email);
     }
 

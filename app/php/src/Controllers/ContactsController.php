@@ -32,6 +32,8 @@ class ContactsController extends BaseController
 
         $data = $m->main($data);
 
+        $this->json(['data' => $data]);
+
     }
 
 }
