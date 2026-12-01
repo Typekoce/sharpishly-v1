@@ -1,0 +1,85 @@
+#audio {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 1.75rem 2rem;
+    background-color: var(--surface-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+#audio .audio-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 1.25rem;
+}
+
+#audio .audio-input,
+#audio .audio-select {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    background-color: var(--surface-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.6rem 0.75rem;
+    color: var(--text-main);
+    width: 100%;
+}
+
+#audio .audio-btn {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    align-self: flex-start;
+}
+
+#audio .audio-btn:hover {
+    background: var(--accent-cyan);
+    color: var(--bg-dark);
+}
+
+#audio .audio-jobs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+#audio .audio-job-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.85rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+}
+
+#audio .audio-download-link {
+    color: var(--accent-cyan);
+    text-decoration: none;
+    border: 1px solid var(--accent-cyan);
+    border-radius: 4px;
+    padding: 0.35rem 0.7rem;
+}
+
+#audio .audio-download-link:hover {
+    text-decoration: underline;
+}
