@@ -32,11 +32,11 @@ echo "[BUILD] Compiling JavaScript..."
 JS_FILES=(
     build/javascript/core/app.js
     build/javascript/core/app_routes.js
+    build/javascript/controllers/render_controller.js
     build/javascript/controllers/home_controller.js
     build/javascript/controllers/ai_controller.js
     build/javascript/controllers/articles_controller.js
     build/javascript/controllers/agent_controller.js
-    build/javascript/controllers/render_controller.js
     build/javascript/controllers/context_controller.js
     build/javascript/controllers/multiple_prompts_controller.js
     build/javascript/controllers/chat_controller.js
