@@ -1,25 +1,29 @@
 #!/usr/bin/env bash
 
 # ============================================================
-# Sharpishly Mobile Audio Transfer
+# SHARPISHLY MULTI-PHONE AUDIO SYNCHRONISATION
 # Ubuntu 22.04
 #
-# Source:
-#   /home/maxie/sharpishly-audio/output/
+# Source:      ~/sharpishly-audio/output
+# Destination: Music/Sharpishly
 #
-# Destination:
-#   Android phone -> Music/Sharpishly/
+# Supports Android MTP devices.
+# Detects Apple devices but does not mount iPhones through MTP.
+# Skips unresponsive devices and continues.
 #
-# Supports:
-#   Android MTP (USB)
-#   iPhone support packages (USB access requires pairing)
+# No automatic factory resets, rooting or bootloader unlocking.
 # ============================================================
 
-set -Eeuo pipefail
+set -uo pipefail
+ulimit -c 0
 
 SOURCE="$HOME/sharpishly-audio/output"
-MOUNT_POINT="$HOME/mnt/sharpishly-phone"
+MOUNT_ROOT="$HOME/mnt/sharpishly-phones"
+LOG_DIR="$HOME/sharpishly-audio/logs"
+LOG_FILE="$LOG_DIR/phone_sync.log"
 DESTINATION="Music/Sharpishly"
+
+mkdir -p "$MOUNT_ROOT" "$LOG_DIR"
 
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -28,66 +32,51 @@ NC='\033[0m'
 
 log() {
     echo -e "${GREEN}[SHARPISHLY]${NC} $*"
+    echo "[$(date '+%F %T')] $*" >> "$LOG_FILE"
 }
 
 warn() {
-    echo -e "${YELLOW}[WARNING]${NC} $*"
+    echo -e "${YELLOW}[SKIP]${NC} $*"
+    echo "[$(date '+%F %T')] SKIP: $*" >> "$LOG_FILE"
 }
 
 error() {
-    echo -e "${RED}[ERROR]${NC} $*" >&2
+    echo -e "${RED}[ERROR]${NC} $*"
+    echo "[$(date '+%F %T')] ERROR: $*" >> "$LOG_FILE"
 }
 
-cleanup() {
-    if mountpoint -q "$MOUNT_POINT"; then
-        log "Unmounting mobile device..."
-        fusermount3 -u "$MOUNT_POINT" 2>/dev/null ||
-            fusermount -u "$MOUNT_POINT" 2>/dev/null ||
-            true
+cleanup_mount() {
+    local mount_dir="$1"
+
+    if mountpoint -q "$mount_dir"; then
+        fusermount -u "$mount_dir" 2>/dev/null ||
+        fusermount3 -u "$mount_dir" 2>/dev/null ||
+        true
     fi
 }
 
-trap cleanup EXIT INT TERM
-
 # ------------------------------------------------------------
-# 1. Check operating system
-# ------------------------------------------------------------
-
-if [[ ! -f /etc/os-release ]]; then
-    error "Cannot identify operating system."
-    exit 1
-fi
-
-source /etc/os-release
-
-log "Operating system: $PRETTY_NAME"
-
-if [[ "$ID" != "ubuntu" ]]; then
-    warn "This script was designed for Ubuntu."
-fi
-
-# ------------------------------------------------------------
-# 2. Check source directory
+# 1. Check source files
 # ------------------------------------------------------------
 
 if [[ ! -d "$SOURCE" ]]; then
-    error "Audio output directory not found: $SOURCE"
+    error "Audio directory not found: $SOURCE"
     exit 1
 fi
 
 shopt -s nullglob
 
-AUDIO_FILES=("$SOURCE"/*.wav)
+WAV_FILES=("$SOURCE"/*.wav)
 
-if [[ ${#AUDIO_FILES[@]} -eq 0 ]]; then
-    error "No WAV files found in $SOURCE"
+if [[ ${#WAV_FILES[@]} -eq 0 ]]; then
+    error "No WAV files found."
     exit 1
 fi
 
-log "Found ${#AUDIO_FILES[@]} WAV file(s)."
+log "Found ${#WAV_FILES[@]} WAV files."
 
 # ------------------------------------------------------------
-# 3. Install required packages
+# 2. Install dependencies
 # ------------------------------------------------------------
 
 PACKAGES=(
@@ -97,196 +86,316 @@ PACKAGES=(
     gvfs
     gvfs-backends
     gvfs-fuse
+    rsync
+    adb
+    fastboot
     libimobiledevice-utils
     ifuse
     usbmuxd
-    rsync
 )
 
-log "Checking required packages..."
+log "Updating Ubuntu package lists..."
 
-if ! command -v jmtpfs >/dev/null 2>&1 ||
-   ! command -v mtp-detect >/dev/null 2>&1; then
+if ! sudo apt-get update; then
+    error "Package update failed."
+    exit 1
+fi
 
-    log "Installing USB and mobile device packages..."
+log "Installing device support packages..."
 
-    sudo apt-get update
-    sudo apt-get install -y "${PACKAGES[@]}"
-
-else
-    log "Core Android MTP packages are already installed."
+if ! sudo apt-get install -y "${PACKAGES[@]}"; then
+    error "Package installation failed."
+    exit 1
 fi
 
 # ------------------------------------------------------------
-# 4. Check USB devices
+# 3. Detect USB devices
 # ------------------------------------------------------------
 
 log "Scanning USB devices..."
 
-lsusb
+lsusb | tee -a "$LOG_FILE"
 
 echo
 
-if ! command -v jmtpfs >/dev/null 2>&1; then
-    error "jmtpfs is not installed."
-    exit 1
-fi
+# Common Android USB vendor IDs.
+# Sony  = 0fce
+# LG    = 1004
+# Google= 18d1
+# Samsung=04e8
+# HTC   = 0bb4
+# Motorola=22b8
+# OnePlus=2a70
+# Xiaomi=2717
+
+ANDROID_VENDORS=(
+    0fce
+    1004
+    18d1
+    04e8
+    0bb4
+    22b8
+    2a70
+    2717
+    2d95
+    12d1
+    19d2
+    2a45
+    05c6
+    17ef
+    0e8d
+)
+
+is_android_vendor() {
+    local vendor="$1"
+
+    for known in "${ANDROID_VENDORS[@]}"; do
+        [[ "$vendor" == "$known" ]] && return 0
+    done
+
+    return 1
+}
 
 # ------------------------------------------------------------
-# 5. Check Android MTP availability
+# 4. Process each Android device independently
 # ------------------------------------------------------------
 
-log "Checking for MTP devices..."
-
-if ! mtp-detect 2>&1 | grep -qiE 'Found [0-9]+ device|Android|MTP'; then
-    warn "No obvious MTP device detected."
-    warn "Check that your phone is unlocked and set to File Transfer."
-
-    echo
-    read -r -p "Attempt to mount anyway? (y/N): " ANSWER
-
-    if [[ ! "$ANSWER" =~ ^[Yy]$ ]]; then
-        exit 1
-    fi
-fi
-
-# ------------------------------------------------------------
-# 6. Prepare mount point
-# ------------------------------------------------------------
-
-mkdir -p "$MOUNT_POINT"
-
-if mountpoint -q "$MOUNT_POINT"; then
-    error "Mount point is already in use: $MOUNT_POINT"
-    error "Unmount it before running this script again."
-    exit 1
-fi
-
-# ------------------------------------------------------------
-# 7. Mount Android phone
-# ------------------------------------------------------------
-
-echo
-log "Attempting to mount Android phone..."
-warn "Connect only ONE Android phone at a time."
-
-read -r -p "Press ENTER when your phone is unlocked and in File Transfer mode..."
-
-if ! jmtpfs "$MOUNT_POINT"; then
-    error "Unable to mount phone."
-    warn "Check the USB cable, unlock the phone and select File Transfer (MTP)."
-    exit 1
-fi
-
-sleep 3
-
-if ! mountpoint -q "$MOUNT_POINT"; then
-    error "Phone did not mount successfully."
-    exit 1
-fi
-
-log "Phone mounted successfully."
-
-# ------------------------------------------------------------
-# 8. Locate phone storage
-# ------------------------------------------------------------
-
-PHONE_STORAGE="$MOUNT_POINT"
-
-for DIRECTORY in "$MOUNT_POINT"/*; do
-    if [[ -d "$DIRECTORY" ]]; then
-        case "$(basename "$DIRECTORY")" in
-            *Internal*|*internal*|*Phone*|*phone*)
-                PHONE_STORAGE="$DIRECTORY"
-                break
-                ;;
-        esac
-    fi
-done
-
-log "Phone storage: $PHONE_STORAGE"
-
-# ------------------------------------------------------------
-# 9. Create destination directory
-# ------------------------------------------------------------
-
-DEST="$PHONE_STORAGE/$DESTINATION"
-
-if ! mkdir -p "$DEST"; then
-    error "Cannot create destination directory on phone."
-    exit 1
-fi
-
-log "Destination: $DEST"
-
-# ------------------------------------------------------------
-# 10. Transfer WAV and associated source documents
-# ------------------------------------------------------------
-
-COPIED=0
+SUCCESS=0
+FAILED=0
 SKIPPED=0
+DEVICE_NUMBER=0
 
-for WAV in "${AUDIO_FILES[@]}"; do
+while read -r BUS DEVICE VENDOR PRODUCT; do
 
-    FILENAME=$(basename "$WAV")
-    BASENAME="${FILENAME%.wav}"
+    DEVICE_NUMBER=$((DEVICE_NUMBER + 1))
 
-    if [[ ! -s "$WAV" ]]; then
-        warn "Skipping empty audio file: $FILENAME"
-        ((SKIPPED+=1))
+    BUS="${BUS#Bus}"
+    DEVICE="${DEVICE#Device}"
+
+    BUS="${BUS// /}"
+    DEVICE="${DEVICE// /}"
+
+    VENDOR="${VENDOR,,}"
+
+    if [[ "$VENDOR" == "05ac" ]]; then
+        warn "Apple device detected. iPhone requires separate handling."
+        SKIPPED=$((SKIPPED + 1))
         continue
     fi
 
-    log "Copying audio: $FILENAME"
-
-    if rsync -h --progress "$WAV" "$DEST/"; then
-        ((COPIED+=1))
-    else
-        error "Failed to copy $FILENAME"
+    if ! is_android_vendor "$VENDOR"; then
         continue
     fi
 
-    # Copy associated PDF and HTML files when available.
-    for EXT in pdf html; do
+    log "--------------------------------------------------"
+    log "Android USB device detected:"
+    log "Vendor: $VENDOR"
+    log "Product: $PRODUCT"
+    log "USB: $BUS,$DEVICE"
 
-        DOCUMENT="$SOURCE/$BASENAME.$EXT"
+    # --------------------------------------------------------
+    # Give each device its own mount directory.
+    # --------------------------------------------------------
 
-        if [[ -s "$DOCUMENT" ]]; then
-            log "Copying associated document: $(basename "$DOCUMENT")"
+    MOUNT="$MOUNT_ROOT/device_${BUS}_${DEVICE}"
 
-            if rsync -h "$DOCUMENT" "$DEST/"; then
-                ((COPIED+=1))
-            else
-                warn "Could not copy $(basename "$DOCUMENT")"
-            fi
+    mkdir -p "$MOUNT"
+
+    if mountpoint -q "$MOUNT"; then
+        warn "Device mount already exists: $MOUNT"
+        SKIPPED=$((SKIPPED + 1))
+        continue
+    fi
+
+    # --------------------------------------------------------
+    # Attempt MTP mount.
+    # --------------------------------------------------------
+
+    log "Attempting MTP connection..."
+
+    DEVICE_LOG="$LOG_DIR/mtp_${BUS}_${DEVICE}.log"
+
+    jmtpfs "-device=${BUS},${DEVICE}" "$MOUNT" \
+        > "$DEVICE_LOG" 2>&1 &
+
+    JMTP_PID=$!
+
+    MOUNTED=0
+
+    # Allow up to 15 seconds for the mount.
+    for SECOND in {1..15}; do
+
+        sleep 1
+
+        if mountpoint -q "$MOUNT"; then
+            MOUNTED=1
+            break
+        fi
+
+        if ! kill -0 "$JMTP_PID" 2>/dev/null; then
+            break
         fi
 
     done
 
-done
+    # --------------------------------------------------------
+    # Failed device: clean up and continue.
+    # --------------------------------------------------------
+
+    if [[ "$MOUNTED" -ne 1 ]]; then
+
+        wait "$JMTP_PID" 2>/dev/null || true
+
+        warn "Device $BUS:$DEVICE did not respond to MTP."
+
+        cat "$DEVICE_LOG" >> "$LOG_FILE"
+
+        cleanup_mount "$MOUNT"
+
+        FAILED=$((FAILED + 1))
+        continue
+    fi
+
+    log "MTP connection successful."
+
+    # --------------------------------------------------------
+    # Locate phone storage.
+    # --------------------------------------------------------
+
+    PHONE_STORAGE="$MOUNT"
+
+    FIRST_DIRECTORY=""
+
+    for DIRECTORY in "$MOUNT"/*; do
+        if [[ -d "$DIRECTORY" ]]; then
+            FIRST_DIRECTORY="$DIRECTORY"
+            break
+        fi
+    done
+
+    if [[ -n "$FIRST_DIRECTORY" ]]; then
+        PHONE_STORAGE="$FIRST_DIRECTORY"
+    fi
+
+    # --------------------------------------------------------
+    # Create destination.
+    # --------------------------------------------------------
+
+    DEST="$PHONE_STORAGE/$DESTINATION"
+
+    if ! mkdir -p "$DEST"; then
+
+        warn "Cannot create destination on this phone."
+
+        cleanup_mount "$MOUNT"
+
+        FAILED=$((FAILED + 1))
+        continue
+    fi
+
+    # --------------------------------------------------------
+    # Transfer audio and matching documents.
+    # --------------------------------------------------------
+
+    DEVICE_COPIED=0
+
+    for WAV in "${WAV_FILES[@]}"; do
+
+        FILENAME=$(basename "$WAV")
+        BASENAME="${FILENAME%.wav}"
+
+        if [[ ! -s "$WAV" ]]; then
+            continue
+        fi
+
+        log "Copying $FILENAME"
+
+        if rsync -h --progress "$WAV" "$DEST/" \
+            >> "$LOG_FILE" 2>&1; then
+
+            DEVICE_COPIED=$((DEVICE_COPIED + 1))
+
+        else
+            warn "Failed to copy $FILENAME"
+            continue
+        fi
+
+        for EXT in pdf html; do
+
+            DOCUMENT="$SOURCE/$BASENAME.$EXT"
+
+            if [[ -s "$DOCUMENT" ]]; then
+
+                if rsync -h "$DOCUMENT" "$DEST/" \
+                    >> "$LOG_FILE" 2>&1; then
+
+                    DEVICE_COPIED=$((DEVICE_COPIED + 1))
+
+                else
+                    warn "Failed to copy $(basename "$DOCUMENT")"
+                fi
+
+            fi
+
+        done
+
+    done
+
+    log "Transferred $DEVICE_COPIED files to device $BUS:$DEVICE."
+
+    # --------------------------------------------------------
+    # Unmount before next phone.
+    # --------------------------------------------------------
+
+    cleanup_mount "$MOUNT"
+
+    SUCCESS=$((SUCCESS + 1))
+
+    log "Device $BUS:$DEVICE completed."
+
+done < <(
+    lsusb | awk '
+    {
+        bus = $2
+        sub(":", "", bus)
+
+        device = $4
+        sub(":", "", device)
+
+        split($6, ids, ":")
+
+        print bus, device, ids[1], ids[2]
+    }'
+)
 
 # ------------------------------------------------------------
-# 11. Final report
+# 5. Final report
 # ------------------------------------------------------------
 
 echo
-echo "============================================================"
-log "TRANSFER COMPLETE"
-echo "============================================================"
+echo "=================================================="
+echo "SHARPISHLY PHONE SYNCHRONISATION"
+echo "=================================================="
 
-echo "Files transferred: $COPIED"
-echo "Files skipped:     $SKIPPED"
-echo "Phone destination: $DEST"
-
-echo
-log "Your audio files should now be available in:"
-echo "Music/Sharpishly/"
+echo "Successful devices: $SUCCESS"
+echo "Failed devices:     $FAILED"
+echo "Skipped devices:    $SKIPPED"
 
 echo
-warn "Do not disconnect the phone until it has been unmounted."
+echo "Source:"
+echo "$SOURCE"
 
-read -r -p "Press ENTER to safely disconnect the phone..."
+echo
+echo "Destination:"
+echo "$DESTINATION"
 
-cleanup
+echo
+echo "Log:"
+echo "$LOG_FILE"
 
-log "Phone safely unmounted."
+echo "=================================================="
+
+log "All detected devices processed."
+
+echo
+echo "Reconnect any skipped devices after correcting their USB mode."
