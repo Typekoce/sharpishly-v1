@@ -1,16 +1,14 @@
 const app = {
     currentPage: 'home',
-
     dom: {},
-
-    data:{},
-
+    data: {},
     baseUrl: 'http://sharpishly2.test/php/',
 
-    url(url){
-        url = this.baseUrl + url;
-        app.dBug('URL',url);
-        return url;
+    url(endpoint) {
+        const cleanEndpoint = String(endpoint).replace(/^\/+/, '');
+        const fullUrl = `${this.baseUrl}${cleanEndpoint}`;
+        this.dBug('URL', fullUrl);
+        return fullUrl;
     },
 
     setDom(key, val) {
@@ -29,43 +27,43 @@ const app = {
     init() {
         void this.getPage('home');
         this.gotoPage();
-        // Removed synchronous navigation() here to prevent running before fetch completes
     },
+
     async getPage(page) {
         this.setPage(page);
         const container = this.el('app');
         if (!container) return;
 
         try {
-            template = `/views/pages/${encodeURIComponent(page)}.html`;
-            this.dBug('Template',template);
+            const template = `/views/pages/${encodeURIComponent(page)}.html`;
+            this.dBug('Template', template);
             const res = await fetch(template);
+            if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
             container.innerHTML = await res.text();
             this.setDom(page, this.el(page));
-            // Trigger navigation / controller execution after DOM elements exist
             this.navigation();
         } catch (error) {
             console.error(`Failed to load page: ${page}`, error);
-        } 
+        }
     },
 
     gotoPage() {
         document.addEventListener('click', (event) => {
             const target = event.target.closest('[data-page]');
-            if (target) {
-                event.preventDefault();
-                const page = target.getAttribute('data-page');
-                if (page) void this.getPage(page);
-            }
+            if (!target) return;
+            event.preventDefault();
+            const page = target.getAttribute('data-page');
+            if (page) void this.getPage(page);
         });
     },
-    async request(url) {
+
+    async request(url, options = {}) {
         try {
-            const res = await fetch(url);
+            const res = await fetch(url, options);
             if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
             return await res.json();
         } catch (error) {
-            console.error(`Failed to load URL: ${url}`, error);
+            console.error(`Failed request to URL: ${url}`, error);
             return null;
         }
     },
@@ -75,8 +73,25 @@ const app = {
     },
 
     get(endpoint) {
-        const cleanEndpoint = endpoint.replace(/^\/+/, '');
-        return this.request(`http://sharpishly2.test/php/${cleanEndpoint}`);
+        return this.request(this.url(endpoint));
+    },
+
+    async post(endpoint, data) {
+        const targetUrl = this.url(endpoint);
+        try {
+            const res = await fetch(targetUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+            return await res.json();
+        } catch (error) {
+            console.error(`Failed to post to URL: ${endpoint}`, error);
+            return { success: false, error: error.message };
+        }
     },
 
     item(tag, className = '', text = '') {
@@ -87,10 +102,9 @@ const app = {
     },
 
     dBug(key, val) {
-        console.log({ key: key, value: val });
+        console.log({ key, value: val });
     },
-    // Add inside app object in app.js
-// Add inside app object in app.js
+
     loadingSpinner(label = 'Thinking…') {
         const wrapper = this.item('div', 'loading-spinner-wrapper');
         wrapper.style.display = 'inline-flex';
@@ -119,29 +133,7 @@ const app = {
         wrapper.appendChild(textSpan);
 
         return wrapper;
-    },
-get(endpoint) {
-        const cleanEndpoint = endpoint.replace(/^\/+/, '');
-        return this.request(`http://sharpishly2.test/php/${cleanEndpoint}`);
-    },
-
-    async post(endpoint, data) {
-        const cleanEndpoint = endpoint.replace(/^\/+/, '');
-        try {
-            const res = await fetch(`http://sharpishly2.test/php/${cleanEndpoint}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(data)
-            });
-            if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-            return await res.json();
-        } catch (error) {
-            console.error(`Failed to post to URL: ${cleanEndpoint}`, error);
-            return { success: false, error: error.message };
-        }
-    },
+    }
 };
 const RenderController = {
     async index(page, url) {
