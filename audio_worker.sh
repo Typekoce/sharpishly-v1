@@ -14,8 +14,11 @@ import requests
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
 
+
+### TODO use curl instead of samba curl -i http://sharpishly2.test/php/transfer/index
+### clean up code
+
 # BASE = Path.home() / "path/to/your/project/storage/audio"
-BASE = Path("/mnt/sharpishly/storage/audio")
 VOICE = Path.home() / "piper-voices/en_GB-alan-medium/en_GB-alan-medium.onnx"
 OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
 OLLAMA_MODEL = "qwen2.5:0.5b"
