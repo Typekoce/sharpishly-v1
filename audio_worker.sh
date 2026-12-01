@@ -23,7 +23,7 @@ from pypdf import PdfReader
 # ──────────────────────────────────────────────────────────────
 
 JOB_ENDPOINT = "http://sharpishly2.test/php/transfer/index"
-STATUS_ENDPOINT = None
+STATUS_ENDPOINT = "http://sharpishly2.test/php/transfer/status"
 
 # VOICE = Path.home() / "piper-voices/en_GB-alan-medium/en_GB-alan-medium.onnx"
 VOICE = Path.home() / "piper-voices/en_GB-alan-medium.onnx"
@@ -185,20 +185,46 @@ def process_job(job: dict) -> None:
 # Main loop – poll HTTP endpoint
 # ──────────────────────────────────────────────────────────────
 
+# def fetch_next_job() -> dict | None:
+#     """
+#     Call the endpoint.
+#     Expected behaviour:
+#       - 200 + JSON body  → a job to process
+#       - 204 / empty body → no work right now
+#       - other            → treat as transient error
+#     """
+#     try:
+#         r = requests.get(JOB_ENDPOINT, timeout=15)
+#         if r.status_code == 204 or not r.content.strip():
+#             return None
+#         r.raise_for_status()
+#         return r.json()
+#     except Exception as e:
+#         print(f"Endpoint error: {e}", file=sys.stderr)
+#         return None
+
+
 def fetch_next_job() -> dict | None:
     """
-    Call the endpoint.
-    Expected behaviour:
-      - 200 + JSON body  → a job to process
-      - 204 / empty body → no work right now
-      - other            → treat as transient error
+    Fetch the next available job.
+
+    An empty JSON object/list or HTTP 204 means no job is available.
     """
     try:
         r = requests.get(JOB_ENDPOINT, timeout=15)
+
         if r.status_code == 204 or not r.content.strip():
             return None
+
         r.raise_for_status()
-        return r.json()
+
+        job = r.json()
+
+        if not isinstance(job, dict) or not job.get("job_id"):
+            return None
+
+        return job
+
     except Exception as e:
         print(f"Endpoint error: {e}", file=sys.stderr)
         return None
