@@ -43,6 +43,7 @@ const HomeController = Object.assign(Object.create(RenderController), {
         }
 
         const res = await app.post('todo/update', payload);
+        app.dBug('todo/update',{res:res});
         if (res?.success) {
             await this.records();
         } else {
