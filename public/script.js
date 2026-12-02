@@ -522,7 +522,7 @@ const AiController = {
     this.bindEvents(form, input);
     this.getModel();
     this.loadToolsDropdown();
-    
+
     // Load historical messages on startup
     this.loadChatHistory();
   },
@@ -608,10 +608,6 @@ const AiController = {
     const toolSelect = app.el('tool-select');
     const tool = toolSelect?.value;
 
-    if (!tool) {
-      throw new Error('No MCP tool is available.');
-    }
-
     if (!prompt) return;
 
     // Save the user prompt using ContextController
@@ -632,6 +628,10 @@ const AiController = {
     }
 
     try {
+      if (!tool) {
+        throw new Error('No MCP tool is available.');
+      }
+
       const result = await this.executeTool(tool, prompt);
       this.renderAssistantResponse(loadingMessage, tool, prompt, result);
     } catch (error) {
@@ -642,48 +642,7 @@ const AiController = {
     }
   },
 
-  // async executeTool(tool, prompt) {
-  //   let args = {};
-
-  //   if (tool === 'gmail') {
-  //     let cleanPrompt = prompt.trim();
-  //     if (cleanPrompt.startsWith('{') && cleanPrompt.endsWith('}')) {
-  //       try {
-  //         const parsed = JSON.parse(cleanPrompt);
-  //         args = parsed.args || parsed;
-  //       } catch (e) {
-  //         args = { action: 'list', query: cleanPrompt };
-  //       }
-  //     } else if (cleanPrompt.toLowerCase().startsWith('read ')) {
-  //       args = { action: 'read', query: cleanPrompt.substring(5).trim() };
-  //     } else if (cleanPrompt.toLowerCase() === 'list' || cleanPrompt === '') {
-  //       args = { action: 'list', query: '' };
-  //     } else {
-  //       args = { action: 'search', query: cleanPrompt };
-  //     }
-  //   } else if (tool === 'calculator') {
-  //     args = { expression: prompt };
-  //   } else if (tool === 'stock_quote') {
-  //     args = { ticker: prompt.toUpperCase() };
-  //   } else {
-  //     args = { query: prompt };
-  //   }
-
-  //   const response = await fetch(this.executeEndpoint, {
-  //     method: 'POST',
-  //     headers: { 'Content-Type': 'application/json' },
-  //     body: JSON.stringify({ tool, args })
-  //   });
-
-  //   const result = await response.json();
-  //   if (!response.ok || result.status !== 'success') {
-  //     throw new Error(result.message ?? 'Tool execution failed.');
-  //   }
-
-  //   return result.output;
-  // },
-
-async executeTool(tool, prompt) {
+  async executeTool(tool, prompt) {
     let args = {};
     const cleanPrompt = prompt.trim();
 
@@ -693,10 +652,10 @@ async executeTool(tool, prompt) {
           const parsed = JSON.parse(cleanPrompt);
           args = parsed.args || parsed;
         } catch (e) {
-          args = { action: 'list', query: cleanPrompt };
+          args = { action: 'list', folder: 'INBOX', json: false };
         }
       } else if (/^list(\s+inbox)?$/i.test(cleanPrompt) || cleanPrompt === '') {
-        args = { action: 'list', folder: 'INBOX', json: true };
+        args = { action: 'list', folder: 'INBOX', json: false };
       } else if (/^read\s+/i.test(cleanPrompt)) {
         args = { action: 'read', message_id: cleanPrompt.replace(/^read\s+/i, '').trim() };
       } else if (/^folders?$/i.test(cleanPrompt)) {
@@ -704,7 +663,7 @@ async executeTool(tool, prompt) {
       } else if (/^accounts?$/i.test(cleanPrompt)) {
         args = { action: 'accounts' };
       } else {
-        args = { action: 'search', query: cleanPrompt, json: true };
+        args = { action: 'search', query: cleanPrompt, json: false };
       }
     } else if (tool === 'gmail') {
       if (cleanPrompt.startsWith('{') && cleanPrompt.endsWith('}')) {
@@ -741,24 +700,9 @@ async executeTool(tool, prompt) {
     }
 
     return result.output;
-  },  
+  },
 
-  // renderAssistantResponse(messageEl, tool, prompt, output) {
-  //   const content = messageEl.querySelector('.message-content');
-  //   if (!content) return;
-  //   content.innerHTML = '';
-
-  //   const formattedOutput = this.formatToolOutput(tool, output);
-    
-  //   if (tool === 'gmail' && output.output) {
-  //     content.appendChild(app.item('pre', 'himalaya-output', output.output));
-  //   } else {
-  //     content.appendChild(app.item('div', 'tool-call-badge', `⚡ Executed [${tool}]`));
-  //     content.appendChild(app.item('p', '', formattedOutput));
-  //   }
-  // },
-
-renderAssistantResponse(messageEl, tool, prompt, output) {
+  renderAssistantResponse(messageEl, tool, prompt, output) {
     const content = messageEl.querySelector('.message-content');
     if (!content) return;
     content.innerHTML = '';
@@ -845,6 +789,7 @@ renderAssistantResponse(messageEl, tool, prompt, output) {
     if (stream) stream.scrollTop = stream.scrollHeight;
   }
 };
+
 const ArticlesController = {
     index(){
         app.dBug('Controller','ArticlesController');
