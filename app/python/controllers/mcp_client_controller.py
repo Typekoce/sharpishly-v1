@@ -8,6 +8,7 @@ from core.controller import Controller
 from models.mcp_tool_model import McpToolModel
 from models.mcp_qwen_model import McpQwenModel
 from models.mcp_gmail_model import McpGmailModel
+from models.himalaya_model import HimalayaModel
 
 _ALLOWED_BINOPS = {
     ast.Add: operator.add,
@@ -48,6 +49,7 @@ class McpClientController(Controller):
         self.model = McpToolModel()
         self.qwen_model = McpQwenModel()
         self.gmail_model = McpGmailModel()
+        self.himalaya_model = HimalayaModel()
         self.tools = {t["name"]: t for t in self.model.load_tools()}
 
     def list_tools(self) -> list:
@@ -283,3 +285,6 @@ class McpClientController(Controller):
             raise ValueError(stderr.decode("utf-8", errors="replace").strip() or f"Command exited with {process.returncode}.")
 
         return stdout.decode("utf-8", errors="replace").strip()
+
+    async def _run_himalaya_tool(self, args: dict) -> dict:
+        return await self.himalaya_model._run_himalaya_tool(args)

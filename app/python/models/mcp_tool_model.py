@@ -366,7 +366,53 @@ class McpToolModel(Model):
                     "required": ["prompt"]
                 },
                 "handler": "_run_qenl"
+            },
+            {
+                "name": "himalaya",
+                "description": "Manages email accounts, folders, envelopes, messages (CRUD, flags, move/copy, reply/forward), attachments, and triage via Himalaya CLI.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": [
+                                "list", "search", "read", "send", "draft", "reply", "forward",
+                                "move", "copy", "flags", "delete",
+                                "accounts", "folders", "folder_create", "folder_delete", "folder_expunge",
+                                "attachments", "sender_digest", "export_snapshot", "exec"
+                            ]
+                        },
+                        "account": {"type": "string"},
+                        "folder": {"type": "string"},
+                        "query": {"type": "string"},
+                        "page": {"type": "integer", "default": 1},
+                        "page_size": {"type": "integer", "default": 20},
+                        "json": {"type": "boolean", "default": False},
+                        "message_id": {"type": "string"},
+                        "message_ids": {"type": "array", "items": {"type": "string"}},
+                        "recipient": {"type": "string"},
+                        "cc": {"type": "string"},
+                        "bcc": {"type": "string"},
+                        "subject": {"type": "string"},
+                        "body": {"type": "string"},
+                        "message": {"type": "string"},
+                        "all": {"type": "boolean", "default": False},
+                        "target_folder": {"type": "string"},
+                        "folder_name": {"type": "string"},
+                        "flags": {"type": "array", "items": {"type": "string"}},
+                        "mode": {"type": "string", "enum": ["add", "remove", "set"], "default": "add"},
+                        "raw": {"type": "boolean", "default": False},
+                        "headers": {"type": "boolean", "default": False},
+                        "output_path": {"type": "string"},
+                        "args": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["action"]
+                },
+                "handler": "_run_himalaya_tool"
             }
+
+
+            
         ]
 
     async def call_qwen(self, prompt: str, model: str = "qwen2.5:0.5b") -> dict:
