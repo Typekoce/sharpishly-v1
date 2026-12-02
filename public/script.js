@@ -452,6 +452,7 @@ const HomeController = Object.assign(Object.create(RenderController), {
         }
 
         const res = await app.post('todo/update', payload);
+        app.dBug('todo/update',{res:res});
         if (res?.success) {
             await this.records();
         } else {
@@ -641,11 +642,71 @@ const AiController = {
     }
   },
 
-  async executeTool(tool, prompt) {
-    let args = {};
+  // async executeTool(tool, prompt) {
+  //   let args = {};
 
-    if (tool === 'gmail') {
-      let cleanPrompt = prompt.trim();
+  //   if (tool === 'gmail') {
+  //     let cleanPrompt = prompt.trim();
+  //     if (cleanPrompt.startsWith('{') && cleanPrompt.endsWith('}')) {
+  //       try {
+  //         const parsed = JSON.parse(cleanPrompt);
+  //         args = parsed.args || parsed;
+  //       } catch (e) {
+  //         args = { action: 'list', query: cleanPrompt };
+  //       }
+  //     } else if (cleanPrompt.toLowerCase().startsWith('read ')) {
+  //       args = { action: 'read', query: cleanPrompt.substring(5).trim() };
+  //     } else if (cleanPrompt.toLowerCase() === 'list' || cleanPrompt === '') {
+  //       args = { action: 'list', query: '' };
+  //     } else {
+  //       args = { action: 'search', query: cleanPrompt };
+  //     }
+  //   } else if (tool === 'calculator') {
+  //     args = { expression: prompt };
+  //   } else if (tool === 'stock_quote') {
+  //     args = { ticker: prompt.toUpperCase() };
+  //   } else {
+  //     args = { query: prompt };
+  //   }
+
+  //   const response = await fetch(this.executeEndpoint, {
+  //     method: 'POST',
+  //     headers: { 'Content-Type': 'application/json' },
+  //     body: JSON.stringify({ tool, args })
+  //   });
+
+  //   const result = await response.json();
+  //   if (!response.ok || result.status !== 'success') {
+  //     throw new Error(result.message ?? 'Tool execution failed.');
+  //   }
+
+  //   return result.output;
+  // },
+
+async executeTool(tool, prompt) {
+    let args = {};
+    const cleanPrompt = prompt.trim();
+
+    if (tool === 'himalaya') {
+      if (cleanPrompt.startsWith('{') && cleanPrompt.endsWith('}')) {
+        try {
+          const parsed = JSON.parse(cleanPrompt);
+          args = parsed.args || parsed;
+        } catch (e) {
+          args = { action: 'list', query: cleanPrompt };
+        }
+      } else if (/^list(\s+inbox)?$/i.test(cleanPrompt) || cleanPrompt === '') {
+        args = { action: 'list', folder: 'INBOX', json: true };
+      } else if (/^read\s+/i.test(cleanPrompt)) {
+        args = { action: 'read', message_id: cleanPrompt.replace(/^read\s+/i, '').trim() };
+      } else if (/^folders?$/i.test(cleanPrompt)) {
+        args = { action: 'folders' };
+      } else if (/^accounts?$/i.test(cleanPrompt)) {
+        args = { action: 'accounts' };
+      } else {
+        args = { action: 'search', query: cleanPrompt, json: true };
+      }
+    } else if (tool === 'gmail') {
       if (cleanPrompt.startsWith('{') && cleanPrompt.endsWith('}')) {
         try {
           const parsed = JSON.parse(cleanPrompt);
@@ -676,25 +737,43 @@ const AiController = {
 
     const result = await response.json();
     if (!response.ok || result.status !== 'success') {
-      throw new Error(result.message ?? 'Tool execution failed.');
+      throw new Error(result.error?.message || result.message || 'Tool execution failed.');
     }
 
     return result.output;
-  },
+  },  
 
-  renderAssistantResponse(messageEl, tool, prompt, output) {
+  // renderAssistantResponse(messageEl, tool, prompt, output) {
+  //   const content = messageEl.querySelector('.message-content');
+  //   if (!content) return;
+  //   content.innerHTML = '';
+
+  //   const formattedOutput = this.formatToolOutput(tool, output);
+    
+  //   if (tool === 'gmail' && output.output) {
+  //     content.appendChild(app.item('pre', 'himalaya-output', output.output));
+  //   } else {
+  //     content.appendChild(app.item('div', 'tool-call-badge', `⚡ Executed [${tool}]`));
+  //     content.appendChild(app.item('p', '', formattedOutput));
+  //   }
+  // },
+
+renderAssistantResponse(messageEl, tool, prompt, output) {
     const content = messageEl.querySelector('.message-content');
     if (!content) return;
     content.innerHTML = '';
 
-    const formattedOutput = this.formatToolOutput(tool, output);
-    
-    if (tool === 'gmail' && output.output) {
-      content.appendChild(app.item('pre', 'himalaya-output', output.output));
-    } else {
-      content.appendChild(app.item('div', 'tool-call-badge', `⚡ Executed [${tool}]`));
-      content.appendChild(app.item('p', '', formattedOutput));
+    content.appendChild(app.item('div', 'tool-call-badge', `⚡ Executed [${tool}]`));
+
+    if ((tool === 'gmail' || tool === 'himalaya') && output && typeof output === 'object') {
+      const textBlock = output.raw_output ?? output.content ?? output.output;
+      if (typeof textBlock === 'string') {
+        content.appendChild(app.item('pre', 'himalaya-output', textBlock));
+        return;
+      }
     }
+
+    content.appendChild(app.item('pre', 'tool-output', this.formatToolOutput(tool, output)));
   },
 
   renderError(messageEl, errorMessage) {
