@@ -168,8 +168,58 @@ class McpClientController(Controller):
             "as_of": "2026-11-04T14:28:00Z"
         }
 
+    # async def _run_gmail_tool(self, args: dict) -> dict:
+    #     return await self.gmail_model._run_gmail_tool(args)
+
     async def _run_gmail_tool(self, args: dict) -> dict:
-        return await self.gmail_model._run_gmail_tool(args)
+        safe_args = dict(args or {})
+        action = str(safe_args.get("action", "list")).strip().lower()
+
+        if action == "send":
+            return await self._send_gmail_message(safe_args)
+
+        return await self.gmail_model._run_gmail_tool(safe_args)
+
+
+    async def _send_gmail_message(self, args: dict) -> dict:
+        recipient = str(args.get("recipient", "")).strip()
+        subject = str(args.get("subject", "")).strip()
+        body = str(args.get("message", ""))
+
+        sender = os.environ.get("HIMALAYA_FROM_ADDRESS", "").strip()
+
+        if not sender:
+            raise ValueError(
+                "HIMALAYA_FROM_ADDRESS is not configured; set it to your Gmail address."
+            )
+
+        if not recipient or "@" not in recipient or "." not in recipient.split("@")[-1]:
+            raise ValueError("A valid recipient email address is required.")
+
+        if not subject:
+            raise ValueError("A subject is required.")
+
+        raw_message = (
+            f"From: {sender}\r\n"
+            f"To: {recipient}\r\n"
+            f"Subject: {subject}\r\n"
+            "\r\n"
+            f"{body}\r\n"
+        ).encode("utf-8")
+
+        output = await self._run_himalaya(
+            ["himalaya", "message", "send"],
+            input_bytes=raw_message,
+            timeout=30,
+        )
+
+        return {
+            "action": "send",
+            "sender": sender,
+            "recipient": recipient,
+            "subject": subject,
+            "output": output,
+        }
 
     async def _run_github_tool(self, args: dict) -> dict:
         safe_args = args or {}

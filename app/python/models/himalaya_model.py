@@ -163,7 +163,7 @@ class HimalayaModel(McpToolModel):
                 "envelopes": envelopes,
             }
 
-        raw = await self._run_cli(args, account=account, folder=target_folder)
+        raw = await self._run_cli(args, account=account, folder=target_folder, json_output=False)
         return {
             "action": "list",
             "folder": target_folder,
