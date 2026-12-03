@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sally Sells Comics</title>
+<meta name="description" content="Sally Sells Comics: graded back-issues, indie books and manga, hand-picked and shipped in bag & board.">
+<style>
+:root{
+  --paper:#FAF8F5; --ink:#141414; --red:#E63946; --yellow:#FFB703; --blue:#1D3557;
+  --muted:#4a4a4a; --ok:#1b7a3d;
+  --shadow:4px 4px 0 var(--ink); --shadow-lg:8px 8px 0 var(--ink);
+  --display:"Arial Black","Impact",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --gap:clamp(.75rem,2vw,1.5rem);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--body);color:var(--ink);line-height:1.5;background-color:var(--paper);
+  background-image:radial-gradient(circle,rgba(20,20,20,.09) 1px,transparent 1.6px);background-size:9px 9px;min-height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;line-height:1.1;margin:0 0 .5rem}
+h1{font-size:clamp(1.6rem,5vw,2.6rem)} h2{font-size:clamp(1.2rem,3vw,1.7rem)} h3{font-size:1rem}
+a{color:var(--blue)} img,svg{max-width:100%}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--yellow);border:3px solid var(--ink);padding:.5rem 1rem;z-index:100;font-weight:700}
+.skip:focus{left:.5rem;top:.5rem}
+.wrap{width:min(1200px,100% - 2rem);margin-inline:auto}
+
+/* Header */
+.masthead{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:4px solid var(--ink)}
+.masthead .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding-block:.6rem}
+.logo{font-family:var(--display);text-transform:uppercase;text-decoration:none;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);box-shadow:var(--shadow);padding:.25rem .7rem;transform:rotate(-1.5deg);font-size:clamp(1rem,3.5vw,1.4rem);letter-spacing:.05em}
+.logo span{color:var(--red);-webkit-text-stroke:1px var(--ink)}
+.nav{display:flex;gap:.25rem;margin-left:auto;flex-wrap:wrap}
+.nav a{font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem;text-decoration:none;color:var(--ink);padding:.6rem .8rem;border:3px solid transparent;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{border-color:var(--ink)} .nav a[aria-current=page]{background:var(--ink);color:var(--paper)}
+.bag-btn{position:relative}
+.badge{display:inline-grid;place-items:center;min-width:1.6rem;height:1.6rem;padding:0 .3rem;margin-left:.4rem;background:var(--red);color:var(--ink);border:2px solid var(--ink);border-radius:999px;font-size:.8rem;font-weight:900}
+
+/* Buttons & forms */
+.btn{font:inherit;font-weight:900;text-transform:uppercase;letter-spacing:.07em;font-size:.82rem;cursor:pointer;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);box-shadow:var(--shadow);padding:.65rem 1rem;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled{background:#d8d4cc;color:#555;cursor:not-allowed;box-shadow:none;transform:none}
+.btn.red{background:var(--red)} .btn.blue{background:var(--blue);color:#fff} .btn.ghost{background:var(--paper)}
+.btn.small{padding:.35rem .6rem;min-height:36px;box-shadow:2px 2px 0 var(--ink)}
+.link{font:inherit;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:.5rem;min-height:44px}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);padding:.55rem .65rem;min-height:44px;width:100%;border-radius:0}
+textarea{resize:vertical;field-sizing:content;min-height:5rem}
+label{font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.req{color:var(--red)} .hint{margin:.2rem 0 0;font-size:.8rem;color:var(--muted)}
+.error{margin:.25rem 0 0;color:#a1121f;font-weight:700;font-size:.85rem;min-height:0}
+.error:not(:empty)::before{content:"⚠ "}
+[aria-invalid=true]{border-color:var(--red);background:#fff3f3}
+.field{display:grid;gap:.25rem;margin-bottom:1rem}
+fieldset{border:3px solid var(--ink);padding:.75rem 1rem 1rem;margin:0 0 1rem;background:#fff}
+legend{font-family:var(--display);text-transform:uppercase;padding:0 .4rem;font-size:.85rem}
+.radio{display:flex;gap:.6rem;align-items:flex-start;padding:.6rem;border:3px solid var(--ink);margin-bottom:.5rem;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:600;min-height:44px}
+.radio input{width:auto;min-height:0;margin-top:.25rem}
+.radio:has(input:checked){background:var(--yellow);box-shadow:var(--shadow)}
+
+/* Hero */
+.hero{background:var(--blue);color:#fff;border:4px solid var(--ink);box-shadow:var(--shadow-lg);margin-block:var(--gap);display:grid;gap:var(--gap);padding:clamp(1rem,3vw,2rem);position:relative;overflow:hidden;
+  background-image:radial-gradient(circle,rgba(255,183,3,.55) 22%,transparent 24%);background-size:16px 16px}
+.hero-copy{position:relative;background:rgba(29,53,87,.92);padding:1rem;border:3px solid var(--ink)}
+.sticker{display:inline-block;background:var(--red);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--display);text-transform:uppercase;padding:.2rem .6rem;transform:rotate(-2deg);margin-bottom:.75rem;font-size:.85rem;letter-spacing:.06em}
+.hero .price{font-family:var(--display);font-size:1.8rem;color:var(--yellow)}
+.hero-cover{width:min(220px,60%);margin-inline:auto;border:4px solid var(--ink);box-shadow:var(--shadow-lg);background:#fff;transform:rotate(2deg);aspect-ratio:2/3}
+.hero-cover svg{display:block;width:100%;height:100%}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+@media(min-width:720px){.hero{grid-template-columns:1fr 240px;align-items:center}}
+
+/* Toolbar */
+.toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;align-items:end;background:#fff;border:3px solid var(--ink);box-shadow:var(--shadow);padding:1rem}
+.toolbar .field{margin:0}
+.toggle{display:flex;gap:.5rem;align-items:center;min-height:44px;border:3px solid var(--ink);padding:0 .6rem;cursor:pointer;text-transform:none;letter-spacing:0}
+.toggle input{width:auto;min-height:0}
+.toggle:has(input:checked){background:var(--yellow)}
+.count{font-weight:700;margin:1rem 0 .5rem}
+
+/* Grid & cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--gap);padding-bottom:2rem}
+.card{background:#fff;border:3px solid var(--ink);box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .12s}
+.card:hover{transform:translateY(-3px) rotate(-.4deg)}
+.cover{position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;border:0;border-bottom:3px solid var(--ink);background:#eee;cursor:pointer}
+.cover svg{width:100%;height:100%;display:block}
+.flag{position:absolute;top:.5rem;right:.5rem;background:var(--yellow);border:2px solid var(--ink);font-size:.7rem;font-weight:900;text-transform:uppercase;padding:.1rem .4rem;transform:rotate(3deg)}
+.flag.sold{background:var(--ink);color:#fff;left:.5rem;right:auto}
+.card-body{padding:.75rem;display:grid;gap:.4rem;flex:1;grid-template-rows:auto auto auto auto 1fr}
+.card-body h3{margin:0}
+.card-body .btn{align-self:end}
+.meta{margin:0;font-size:.8rem;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.grade{background:var(--blue);color:#fff;font-weight:900;font-size:.75rem;padding:.15rem .5rem;border:2px solid var(--ink)}
+.price{font-family:var(--display);font-size:1.2rem}
+.stock{margin:0;font-size:.8rem;font-weight:700}.stock.low{color:#a1121f}.stock.out{color:var(--muted)}.stock.ok{color:var(--ok)}
+.empty{grid-column:1/-1;background:#fff;border:3px dashed var(--ink);padding:2rem;text-align:center}
+
+/* Dialog */
+dialog{border:4px solid var(--ink);box-shadow:var(--shadow-lg);padding:0;width:min(94vw,860px);max-height:92dvh;background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(20,20,20,.7);background-image:radial-gradient(circle,rgba(255,183,3,.3) 1.5px,transparent 2px);background-size:10px 10px}
+.modal-grid{display:grid;gap:1rem;padding:1rem}
+.modal-cover{border:4px solid var(--ink);box-shadow:var(--shadow);aspect-ratio:2/3;background:#fff;max-width:340px;width:100%;justify-self:center}
+.modal-cover svg{width:100%;height:100%;display:block}
+.modal-info{position:relative;padding-top:2.5rem}
+.close{position:absolute;top:0;right:0;font:inherit;font-weight:900;width:44px;height:44px;border:3px solid var(--ink);background:var(--red);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.kicker{margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;color:var(--red)}
+.credits{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem;margin:.75rem 0}
+.credits dt{font-weight:800;text-transform:uppercase;font-size:.8rem}.credits dd{margin:0}
+.notes{background:#fff;border:3px solid var(--ink);padding:.75rem;margin:.75rem 0}
+.notes p{margin:0}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+@media(min-width:680px){.modal-grid{grid-template-columns:300px 1fr;padding:1.5rem}}
+
+/* Drawer */
+.scrim{position:fixed;inset:0;background:rgba(20,20,20,.6);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--paper);border-left:4px solid var(--ink);z-index:50;display:flex;flex-direction:column;transform:translateX(105%);visibility:hidden;transition:transform .3s,visibility .3s}
+#cart-root.open .scrim{opacity:1;visibility:visible}
+#cart-root.open .drawer{transform:none;visibility:visible}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding:.75rem 1rem;border-bottom:4px solid var(--ink);background:var(--yellow)}
+.drawer-head h2{margin:0}
+.drawer-head .close{position:static}
+.drawer-body{overflow:auto;padding:1rem;flex:1}
+.lines{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.75rem}
+.line{display:grid;grid-template-columns:56px 1fr auto;gap:.75rem;background:#fff;border:3px solid var(--ink);padding:.5rem}
+.thumb{border:2px solid var(--ink);aspect-ratio:2/3;align-self:start}.thumb svg{width:100%;height:100%;display:block}
+.qty{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.qty button:not(.link){width:36px;height:36px;font:inherit;font-weight:900;border:2px solid var(--ink);background:var(--yellow);cursor:pointer}
+.qty button:disabled{background:#ddd;cursor:not-allowed}
+.qty output{min-width:1.8rem;text-align:center;font-weight:900}
+.ship{background:#fff;border:3px solid var(--ink);padding:.6rem;margin-bottom:1rem}.ship p{margin:0 0 .4rem;font-weight:700;font-size:.85rem}
+.bar{height:14px;border:2px solid var(--ink);background:#eee}.bar span{display:block;height:100%;background:var(--red);transition:width .3s}
+.promo{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:end;margin-bottom:.25rem}
+.promo label{grid-column:1/-1}
+.promo-msg{min-height:1.4rem;margin:.25rem 0 1rem;font-size:.85rem;font-weight:700}.promo-msg.good{color:var(--ok)}.promo-msg.bad{color:#a1121f}
+.tag{background:var(--yellow);border:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center;padding:0 .5rem;font-weight:800;margin:0 0 1rem}
+.breakdown{margin:0;border-top:3px solid var(--ink);padding-top:.5rem}
+.breakdown div{display:flex;justify-content:space-between;padding:.2rem 0}
+.breakdown dt,.breakdown dd{margin:0}
+.breakdown .total{font-family:var(--display);font-size:1.25rem;border-top:3px double var(--ink);margin-top:.4rem;padding-top:.4rem}
+.breakdown .good{color:var(--ok);font-weight:700}
+
+/* Pages */
+.page{padding-block:var(--gap) 3rem}
+.panel{background:#fff;border:3px solid var(--ink);box-shadow:var(--shadow);padding:1rem;margin-bottom:var(--gap)}
+.layout{display:grid;gap:var(--gap)}
+@media(min-width:900px){.layout{grid-template-columns:1.3fr 1fr;align-items:start}}
+.sum-line{display:flex;justify-content:space-between;gap:1rem;padding:.25rem 0;border-bottom:1px dotted var(--ink)}
+.receipt{border:3px dashed var(--ink);padding:1rem;background:var(--paper)}
+.receipt h3{margin-top:0}.receipt table{width:100%;border-collapse:collapse;margin:.75rem 0;font-size:.9rem}
+.receipt th,.receipt td{text-align:left;padding:.3rem;border-bottom:1px solid #ccc;font-variant-numeric:tabular-nums}
+.receipt td:last-child,.receipt th:last-child{text-align:right}
+.pay{background:var(--yellow);border:3px solid var(--ink);padding:.75rem;margin:1rem 0}
+.pay p{margin:0 0 .4rem}
+details.order{border:3px solid var(--ink);margin-bottom:.75rem;background:#fff}
+details.order summary{cursor:pointer;padding:.7rem;font-weight:800;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;min-height:44px}
+details.order .receipt{margin:.5rem}
+.reqs{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+.reqs li{border:2px solid var(--ink);padding:.5rem;background:var(--paper)}
+.status{display:inline-block;background:var(--yellow);border:2px solid var(--ink);padding:0 .4rem;font-size:.75rem;font-weight:800;text-transform:uppercase}
+
+/* Toast & footer */
+#toast{position:fixed;left:50%;bottom:1rem;transform:translate(-50%,150%);background:var(--ink);color:#fff;border:3px solid var(--yellow);padding:.7rem 1rem;z-index:80;max-width:min(92vw,520px);font-weight:700;transition:transform .25s}
+#toast.show{transform:translate(-50%,0)} #toast.error{border-color:var(--red)}
+.foot{margin-top:auto;background:var(--ink);color:#eee;padding:1.5rem 0;font-size:.85rem}
+.foot a{color:var(--yellow)} .foot summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800}
+.caps{list-style:none;padding:0;margin:.5rem 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.4rem}
+.caps li{border:1px solid #666;padding:.4rem .5rem}
+.caps b{color:var(--yellow)}
+@media print{.masthead,.foot,#cart-root,.actions,#toast{display:none!important}body{background:#fff}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.card:hover{transform:none}}
+@media(prefers-contrast:more){:root{--muted:#222}.card,.panel{border-width:4px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead" id="masthead">
+  <div class="wrap">
+    <a class="logo" href="#catalog">Sally <span>Sells</span> Comics</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#catalog" data-route-link="catalog">Catalog</a>
+      <a href="#orders" data-route-link="orders">Orders &amp; Pull-List</a>
+      <a href="#checkout" data-route-link="checkout">Checkout</a>
+      <button class="btn bag-btn" data-action="openCart" id="bag-btn" aria-label="Open bag, 0 items">Bag <span class="badge" id="cart-count">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section id="view-catalog" class="wrap page" data-route="catalog" aria-label="Catalog"></section>
+  <section id="view-checkout" class="wrap page" data-route="checkout" aria-label="Checkout" hidden></section>
+  <section id="view-orders" class="wrap page" data-route="orders" aria-label="Orders and pull-list" hidden></section>
+</main>
+
+<footer class="foot" id="footer">
+  <div class="wrap">
+    <p>Sally Sells Comics is a demo shop: all titles, publishers and creators are fictional. Everything lives in your browser's <code>localStorage</code>; no network requests are made.</p>
+    <details><summary>Platform capabilities</summary><ul class="caps" id="caps"></ul></details>
+  </div>
+</footer>
+
+<div id="cart-root">
+  <div class="scrim" data-action="closeCart"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true" inert>
+    <div class="drawer-head"><h2 id="cart-title">Your Bag</h2><button class="close" data-action="closeCart" aria-label="Close bag">✕</button></div>
+    <div class="drawer-body" id="cart-body"></div>
+  </aside>
+</div>
+
+<dialog id="product-dialog" aria-labelledby="modal-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+'use strict';
+/* ==========================================================================
+   1. CORE UTILITIES & EVENTBUS
+   ========================================================================== */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+class Raw { constructor(s){ this.s = s; } toString(){ return this.s; } }
+const raw = s => new Raw(s);
+/** Tagged template that escapes every interpolation unless wrapped in raw() or produced by html``. */
+const html = (strings, ...vals) => new Raw(strings.reduce((out, s, i) => {
+  let v = i < vals.length ? vals[i] : '';
+  if (Array.isArray(v)) v = v.map(x => x instanceof Raw ? x.s : esc(x)).join('');
+  else v = v instanceof Raw ? v.s : esc(v);
+  return out + s + v;
+}, ''));
+
+const USD = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD' });
+const money = cents => USD.format(cents / 100);
+const usd = dollars => USD.format(dollars);
+const fmtDate = iso => new Intl.DateTimeFormat('en-GB', { dateStyle:'medium', timeStyle:'short' }).format(new Date(iso));
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const Persist = {
+  read(key, fallback){ try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
+  write(key, value){ try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
+};
+
+class EventBus {
+  constructor(){ this.map = new Map(); }
+  on(evt, fn){ if (!this.map.has(evt)) this.map.set(evt, new Set()); this.map.get(evt).add(fn); return () => this.off(evt, fn); }
+  off(evt, fn){ this.map.get(evt)?.delete(fn); }
+  emit(evt, payload){ this.map.get(evt)?.forEach(fn => { try { fn(payload); } catch (err) { console.error(`Handler for "${evt}" failed`, err); } }); }
+}
+
+/* ==========================================================================
+   2. BASE MVC CLASSES
+   ========================================================================== */
+/** Reactive, persisted state holder. Never touches the DOM. */
+class BaseModel extends EventBus {
+  constructor(storageKey, defaults){
+    super();
+    this.storageKey = storageKey;
+    this.state = structuredClone(defaults);
+    const saved = Persist.read(storageKey, null);
+    if (saved && saved.v === 1 && saved.data && typeof saved.data === 'object') this.state = { ...this.state, ...saved.data };
+  }
+  persistable(){ return this.state; }
+  set(patch, { silent = false } = {}){
+    this.state = { ...this.state, ...patch };
+    Persist.write(this.storageKey, { v:1, data:this.persistable() });
+    if (!silent) this.emit('change', this.state);
+  }
+}
+
+/** Renders into a root element, translates DOM events into bus intents, never mutates models. */
+class BaseView {
+  constructor(root, bus){
+    this.root = root; this.bus = bus;
+    root.addEventListener('click', e => {
+      const el = e.target.closest('[data-action]');
+      if (!el || !root.contains(el) || el.disabled) return;
+      this.emit('ui:' + el.dataset.action, { ...el.dataset, el });
+    });
+    root.addEventListener('input', e => {
+      const el = e.target.closest('[data-input]');
+      if (el) this.emit('input:' + el.dataset.input, { ...el.dataset, value: el.value, checked: el.checked });
+    });
+    root.addEventListener('submit', e => {
+      const form = e.target.closest('form[data-form]');
+      if (!form) return;
+      e.preventDefault();
+      this.emit('form:' + form.dataset.form, { form, data: Object.fromEntries(new FormData(form)) });
+    });
+  }
+  emit(evt, payload = {}){ this.bus.emit(evt, payload); }
+  setHTML(el, tpl){ el.innerHTML = String(tpl); }
+  /** Re-render while keeping keyboard focus on the equivalent control. */
+  keepFocus(fn){
+    const a = document.activeElement, d = a && this.root.contains(a) ? { ...a.dataset } : null;
+    fn();
+    if (d && d.action && d.id){
+      this.root.querySelector(`[data-action="${CSS.escape(d.action)}"][data-id="${CSS.escape(d.id)}"]:not(:disabled)`)?.focus();
+    }
+  }
+  issueLabel(c){ return c.vol ? `Vol. ${c.issueNumber}` : `#${c.issueNumber}`; }
+  stockText(c){ return c.stock === 0 ? ['Sold out','out'] : c.stock <= 2 ? [`Only ${c.stock} left`,'low'] : [`${c.stock} in stock`,'ok']; }
+  field(prefix, f){
+    const id = `${prefix}-${f.name}`;
+    const control = f.type === 'textarea'
+      ? html`<textarea id="${id}" name="${f.name}" rows="${f.rows || 3}" autocomplete="${f.ac || 'off'}" aria-describedby="${id}-err"></textarea>`
+      : html`<input id="${id}" name="${f.name}" type="${f.type || 'text'}" autocomplete="${f.ac || 'off'}" aria-describedby="${id}-err" ${raw(f.attrs || '')}>`;
+    return html`<div class="field"><label for="${id}">${f.label}${f.required ? raw('<span class="req"> *</span>') : ''}</label>${control}${f.hint ? html`<p class="hint">${f.hint}</p>` : ''}<p class="error" id="${id}-err" data-error-for="${f.name}"></p></div>`;
+  }
+  showErrors(form, errors){
+    let first = null;
+    form.querySelectorAll('[data-error-for]').forEach(p => {
+      const name = p.dataset.errorFor, msg = errors[name] || '';
+      p.textContent = msg;
+      const input = form.querySelector(`[name="${CSS.escape(name)}"]`);
+      if (input){ if (msg){ input.setAttribute('aria-invalid','true'); first ??= input; } else input.removeAttribute('aria-invalid'); }
+    });
+    first?.focus();
+  }
+  breakdownHTML(t){
+    return html`<dl class="breakdown">
+      <div><dt>Subtotal (${t.count} ${t.count === 1 ? 'issue' : 'issues'})</dt><dd>${money(t.subtotal)}</dd></div>
+      ${t.discount ? html`<div class="good"><dt>${t.promo} discount</dt><dd>−${money(t.discount)}</dd></div>` : ''}
+      <div><dt>Tax (${t.taxRate}%)</dt><dd>${money(t.tax)}</dd></div>
+      <div><dt>Shipping · ${t.speedLabel}</dt><dd>${t.count && t.shipping === 0 ? 'FREE' : money(t.shipping)}</dd></div>
+      <div class="total"><dt>Total</dt><dd>${money(t.total)}</dd></div></dl>`;
+  }
+  receiptHTML(o){
+    return html`<article class="receipt" aria-label="Receipt ${o.id}">
+      <h3>Receipt ${o.id}</h3>
+      <p class="meta">${fmtDate(o.createdAt)} · <span class="status">${o.status}</span></p>
+      <p><strong>${o.customer.name}</strong> · ${o.customer.email}<br>${o.customer.address}</p>
+      <table><thead><tr><th>Issue</th><th>Grade</th><th>Qty</th><th>Amount</th></tr></thead><tbody>
+      ${o.lines.map(l => html`<tr><td>${l.title} ${l.label}</td><td>${l.grade}</td><td>${l.qty}</td><td>${money(l.unitCents * l.qty)}</td></tr>`)}
+      </tbody></table>
+      ${this.breakdownHTML(o.totals)}
+      ${o.customer.note ? html`<p><strong>Note to Sally:</strong> ${o.customer.note}</p>` : ''}
+      <div class="pay"><p><strong>How you pay:</strong> Sally will email a PayPal or Stripe payment link to ${o.customer.email} within one business day.</p>
+      <p>Your copies are held for 48 hours. Payment reference: <strong>${o.id}</strong></p></div></article>`;
+  }
+}
+
+/** Thin orchestrator: receives a context of models/views/bus and wires them in bind(). */
+class BaseController {
+  constructor(ctx){ Object.assign(this, ctx); this.bind(); }
+  bind(){}
+  toast(msg, kind = 'info'){ this.bus.emit('toast', { msg, kind }); }
+}
+
+/* ==========================================================================
+   3. DOMAIN MODELS
+   ========================================================================== */
+const INK = '#141414', PAPER = '#FAF8F5';
+const MOTIFS = {
+  rocket: a => `<path d="M150 140C192 200 192 285 172 345H128C108 285 108 200 150 140Z" fill="${PAPER}" stroke="${INK}" stroke-width="5"/><circle cx="150" cy="235" r="19" fill="${a}" stroke="${INK}" stroke-width="5"/><path d="M130 318L96 372L134 348ZM170 318L204 372L166 348Z" fill="${a}" stroke="${INK}" stroke-width="5"/><path d="M136 350L150 405L164 350Z" fill="#FFB703" stroke="${INK}" stroke-width="5"/>`,
+  mask: a => `<path d="M82 205L70 150L115 185ZM218 205L230 150L185 185Z" fill="${a}" stroke="${INK}" stroke-width="5"/><path d="M75 200Q150 150 225 200L218 285Q150 375 82 285Z" fill="${a}" stroke="${INK}" stroke-width="5"/><path d="M100 235L140 252L104 275ZM200 235L160 252L196 275Z" fill="${PAPER}" stroke="${INK}" stroke-width="4"/><path d="M120 320Q150 340 180 320" fill="none" stroke="${INK}" stroke-width="5"/>`,
+  bolt: a => `<circle cx="150" cy="265" r="105" fill="${PAPER}" stroke="${INK}" stroke-width="5"/><path d="M170 140L100 280H146L124 395L208 245H160Z" fill="${a}" stroke="${INK}" stroke-width="5"/>`,
+  skull: a => `<circle cx="150" cy="240" r="108" fill="${a}" stroke="${INK}" stroke-width="5"/><circle cx="150" cy="240" r="75" fill="${PAPER}" stroke="${INK}" stroke-width="5"/><rect x="118" y="290" width="64" height="50" fill="${PAPER}" stroke="${INK}" stroke-width="5"/><circle cx="122" cy="235" r="20" fill="${INK}"/><circle cx="178" cy="235" r="20" fill="${INK}"/><path d="M150 255L138 280H162Z" fill="${INK}"/><path d="M132 305V340M150 305V340M168 305V340" stroke="${INK}" stroke-width="4"/>`,
+  star: a => `<polygon points="150,135 177,212 258,214 193,262 217,340 150,294 83,340 107,262 42,214 123,212" fill="${a}" stroke="${INK}" stroke-width="5"/><circle cx="150" cy="250" r="34" fill="${PAPER}" stroke="${INK}" stroke-width="5"/>`,
+  city: a => `<circle cx="215" cy="170" r="34" fill="#FFB703" stroke="${INK}" stroke-width="5"/><g fill="${INK}"><rect x="30" y="290" width="50" height="130"/><rect x="85" y="240" width="55" height="180"/><rect x="145" y="300" width="45" height="120"/><rect x="195" y="260" width="60" height="160"/></g><g fill="${a}"><rect x="95" y="255" width="10" height="14"/><rect x="115" y="255" width="10" height="14"/><rect x="95" y="285" width="10" height="14"/><rect x="210" y="275" width="10" height="14"/><rect x="230" y="305" width="10" height="14"/><rect x="42" y="310" width="10" height="14"/></g>`,
+  robot: a => `<path d="M150 140V170" stroke="${INK}" stroke-width="5"/><circle cx="150" cy="140" r="9" fill="${a}" stroke="${INK}" stroke-width="4"/><rect x="95" y="170" width="110" height="95" rx="12" fill="${PAPER}" stroke="${INK}" stroke-width="5"/><circle cx="125" cy="212" r="15" fill="${a}" stroke="${INK}" stroke-width="4"/><circle cx="175" cy="212" r="15" fill="${a}" stroke="${INK}" stroke-width="4"/><rect x="120" y="240" width="60" height="12" fill="${INK}"/><rect x="80" y="280" width="140" height="110" rx="10" fill="${a}" stroke="${INK}" stroke-width="5"/><circle cx="150" cy="335" r="22" fill="${PAPER}" stroke="${INK}" stroke-width="5"/>`,
+  eye: a => `<path d="M40 250Q150 140 260 250Q150 360 40 250Z" fill="${PAPER}" stroke="${INK}" stroke-width="5"/><circle cx="150" cy="250" r="52" fill="${a}" stroke="${INK}" stroke-width="5"/><circle cx="150" cy="250" r="22" fill="${INK}"/><circle cx="162" cy="238" r="8" fill="${PAPER}"/>`,
+  wave: a => `<circle cx="150" cy="205" r="58" fill="${a}" stroke="${INK}" stroke-width="5"/><path d="M0 320Q40 280 75 320T150 320T225 320T300 320V450H0Z" fill="${INK}"/><path d="M0 360Q40 320 75 360T150 360T225 360T300 360V450H0Z" fill="${PAPER}" stroke="${INK}" stroke-width="5"/>`
+};
+/** Procedural cover: flat colours, halftone dots, motif, title banner, issue badge. No ids, so it renders in any hidden/visible context. */
+function buildCover(s){
+  const { bg, bg2, ac, m } = s.art, label = s.vol ? `V${s.issueNumber}` : `#${s.issueNumber}`;
+  let dots = '';
+  for (let r = 0; r < 8; r++) for (let k = 0; k < 15; k++) dots += `<circle cx="${8 + k * 21 + (r % 2) * 10}" cy="${405 - r * 14}" r="${(4.5 - r * .55).toFixed(2)}" fill="${INK}" opacity=".28"/>`;
+  const t = s.title.toUpperCase(), tl = Math.min(260, Math.round(t.length * 21));
+  return `<svg viewBox="0 0 300 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cover of ${esc(s.title)} ${label}" preserveAspectRatio="xMidYMid slice">`
+    + `<rect width="300" height="450" fill="${bg}"/><polygon points="0,450 300,190 300,450" fill="${bg2}"/>${dots}${MOTIFS[m](ac)}`
+    + `<rect x="10" y="10" width="280" height="84" fill="${PAPER}" stroke="${INK}" stroke-width="5"/>`
+    + `<text x="150" y="66" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-size="34" fill="${INK}" textLength="${tl}" lengthAdjust="spacingAndGlyphs">${esc(t)}</text>`
+    + `<circle cx="42" cy="118" r="28" fill="#FFB703" stroke="${INK}" stroke-width="5"/><text x="42" y="126" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="20" fill="${INK}">${label}</text>`
+    + `<rect x="4" y="418" width="292" height="28" fill="${INK}"/><text x="150" y="437" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="13" letter-spacing="2" fill="#fff">${esc(s.publisher.toUpperCase())}</text>`
+    + `<rect x="4" y="4" width="292" height="442" fill="none" stroke="${INK}" stroke-width="8"/></svg>`;
+}
+
+const SEED = [
+  { id:'cc-001', title:'Captain Comet', issueNumber:1, publisher:'Brightstar Comics', year:1941, era:'Golden Age', conditionGrade:'CGC 9.8', gradeScore:9.8, price:240, stock:1, writer:'Harold Vance', artist:'Mickey Dorsett', featured:true,
+    synopsis:'A mild-mannered lighthouse keeper swallows a fallen star and becomes the Atlantic\'s guardian. Comet races a U-boat wolfpack to save a convoy in this landmark first issue.',
+    gradingNotes:'Blue-label slab. Cream-to-off-white pages, razor-sharp corners and a bright, unbroken spine. A showpiece.', art:{bg:'#FFB703',bg2:'#E63946',ac:'#1D3557',m:'star'} },
+  { id:'mo-012', title:'The Midnight Owl', issueNumber:12, publisher:'Nightingale Publications', year:1946, era:'Golden Age', conditionGrade:'FN 6.0', gradeScore:6, price:89, stock:2, writer:'Edith Larkin', artist:'Sal Corrigan', featured:false,
+    synopsis:'The Owl swoops over a rain-slicked waterfront to unmask the Clockmaker, a thief who steals only on the stroke of midnight.',
+    gradingNotes:'Moderate spine stress, light tanning at the edges, a 1-inch tear on the back cover. Colours still pop.', art:{bg:'#1D3557',bg2:'#141414',ac:'#FFB703',m:'eye'} },
+  { id:'rr-007', title:'Rocket Rangers', issueNumber:7, publisher:'Starline Comics', year:1963, era:'Silver Age', conditionGrade:'VF+ 8.5', gradeScore:8.5, price:64, stock:3, writer:'Walt Hartigan', artist:'Lou Benedet
