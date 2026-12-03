@@ -2,6 +2,7 @@
 import asyncio
 import email.utils
 import json
+import re
 from collections import Counter
 from email.message import EmailMessage
 from pathlib import Path
@@ -9,6 +10,26 @@ from models.mcp_tool_model import McpToolModel
 
 
 class HimalayaModel(McpToolModel):
+    _SEARCH_START_TOKENS = {
+        "not",
+        "date",
+        "after",
+        "from",
+        "to",
+        "subject",
+        "body",
+        "flag",
+        "order",
+    }
+
+    _MAILBOX_SUBCOMMANDS = {
+        "envelope",
+        "message",
+        "flag",
+        "attachment",
+        "template",
+    }
+
     def __init__(self, default_account: str | None = None, default_folder: str = "INBOX"):
         super().__init__()
         self.default_account = default_account
@@ -27,38 +48,56 @@ class HimalayaModel(McpToolModel):
         input_bytes: bytes | None = None,
         timeout: int = 20,
     ) -> str:
-        cmd = ["himalaya"]
-        acct = (account or self.default_account or "").strip()
-        if acct:
-            cmd.extend(["-a", acct])
-        cmd.extend(args)
-        if folder:
-            cmd.extend(["-m", folder])
-        if json_output:
-            cmd.append("--json")
+        subcmd = args[0].strip().lower() if args else ""
+        use_mailbox = bool(folder and subcmd in self._MAILBOX_SUBCOMMANDS)
 
-        try:
-            proc = await asyncio.create_subprocess_exec(
-                *cmd,
-                stdin=asyncio.subprocess.PIPE,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-            )
-            stdout, stderr = await asyncio.wait_for(
-                proc.communicate(input=input_bytes), timeout=timeout
-            )
-        except FileNotFoundError:
-            raise RuntimeError("Himalaya CLI client is not installed or not in PATH.")
-        except asyncio.TimeoutError:
-            proc.kill()
-            await proc.wait()
-            raise RuntimeError("Himalaya command timed out.")
+        async def _exec(include_folder: bool) -> tuple[int, str, str]:
+            cmd = ["himalaya"]
+            acct = (account or self.default_account or "").strip()
+            if acct:
+                cmd.extend(["-a", acct])
+            cmd.extend(args)
+            if include_folder and folder:
+                cmd.extend(["-m", folder])
+            if json_output:
+                cmd.append("--json")
 
-        if proc.returncode != 0:
-            detail = stderr.decode(errors="replace").strip() or stdout.decode(errors="replace").strip()
+            try:
+                proc = await asyncio.create_subprocess_exec(
+                    *cmd,
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
+                )
+                stdout, stderr = await asyncio.wait_for(
+                    proc.communicate(input=input_bytes), timeout=timeout
+                )
+            except FileNotFoundError:
+                raise RuntimeError("Himalaya CLI client is not installed or not in PATH.")
+            except asyncio.TimeoutError:
+                proc.kill()
+                await proc.wait()
+                raise RuntimeError("Himalaya command timed out.")
+
+            return (
+                proc.returncode,
+                stdout.decode(errors="replace").strip(),
+                stderr.decode(errors="replace").strip(),
+            )
+
+        rc, out, err = await _exec(use_mailbox)
+        detail = err or out
+
+        if rc != 0 and use_mailbox and (
+            "unexpected argument '-m'" in detail or "unexpected argument '--mailbox'" in detail
+        ):
+            rc, out, err = await _exec(False)
+            detail = err or out
+
+        if rc != 0:
             raise RuntimeError(f"Himalaya command failed: {detail}")
 
-        return stdout.decode(errors="replace").strip()
+        return out
 
     async def _run_json(self, args: list[str], account: str | None = None, folder: str | None = None) -> dict | list:
         raw = await self._run_cli(args, account=account, folder=folder, json_output=True)
@@ -102,6 +141,36 @@ class HimalayaModel(McpToolModel):
             msg["References"] = references
         msg.set_content(body)
         return msg.as_bytes()
+
+    @classmethod
+    def _normalize_search_query(cls, query: str) -> str | None:
+        raw = query.strip()
+        if not raw or raw.lower() in {"all", "*"}:
+            return None
+
+        from_match = re.search(r"\b(?:emails?|messages?)\s+from\s+([^\s,]+)", raw, re.IGNORECASE)
+        if from_match:
+            raw = f"from {from_match.group(1).strip()}"
+
+        tokens = raw.lower().split()
+        first_idx = None
+        first_token = None
+        for idx, tok in enumerate(tokens):
+            cleaned = tok.lstrip("(").split(":")[0]
+            if cleaned:
+                first_idx = idx
+                first_token = cleaned
+                break
+
+        if first_token is None or first_token not in cls._SEARCH_START_TOKENS:
+            return None
+
+        if first_token == "order":
+            next_tok = tokens[first_idx + 1] if first_idx + 1 < len(tokens) else ""
+            if next_tok != "by":
+                return None
+
+        return raw
 
     # =========================================================================
     # Accounts & Folders
@@ -151,8 +220,12 @@ class HimalayaModel(McpToolModel):
         page_num = str(max(1, page))
         size_num = str(max(1, page_size))
         clean_query = query.strip()
+        search_query = self._normalize_search_query(clean_query)
 
-        if clean_query and clean_query.lower() not in {"all", "*"}:
+        search_ignored = False
+        note = None
+
+        if search_query:
             args = [
                 "envelope",
                 "search",
@@ -160,7 +233,7 @@ class HimalayaModel(McpToolModel):
                 page_num,
                 "-s",
                 size_num,
-                *clean_query.split(),
+                *search_query.split(),
             ]
         else:
             args = [
@@ -171,10 +244,16 @@ class HimalayaModel(McpToolModel):
                 "-s",
                 size_num,
             ]
+            if clean_query and clean_query.lower() not in {"all", "*"}:
+                search_ignored = True
+                note = (
+                    f"Query '{clean_query}' is not valid Himalaya search syntax; "
+                    "listed envelopes without server-side filtering."
+                )
 
         if as_json:
             envelopes = await self._run_json(args, account=account, folder=target_folder)
-            return {
+            payload = {
                 "action": "list",
                 "folder": target_folder,
                 "page": page,
@@ -182,9 +261,13 @@ class HimalayaModel(McpToolModel):
                 "query": query,
                 "envelopes": envelopes,
             }
+            if search_ignored:
+                payload["search_ignored"] = True
+                payload["note"] = note
+            return payload
 
         raw = await self._run_cli(args, account=account, folder=target_folder, json_output=False)
-        return {
+        payload = {
             "action": "list",
             "folder": target_folder,
             "page": page,
@@ -192,6 +275,10 @@ class HimalayaModel(McpToolModel):
             "query": query,
             "raw_output": raw,
         }
+        if search_ignored:
+            payload["search_ignored"] = True
+            payload["note"] = note
+        return payload
 
     async def read_message(
         self,
@@ -619,3 +706,4 @@ class HimalayaModel(McpToolModel):
             return await self.exec_raw(safe.get("args") or [], account=account, folder=folder)
 
         raise ValueError(f"Unsupported Himalaya action: {action}")
+# ```[cite: 2]
