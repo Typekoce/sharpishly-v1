@@ -142,15 +142,60 @@ class HimalayaModel(McpToolModel):
         msg.set_content(body)
         return msg.as_bytes()
 
+    # @classmethod
+    # def _normalize_search_query(cls, query: str) -> str | None:
+    #     raw = query.strip()
+    #     if not raw or raw.lower() in {"all", "*"}:
+    #         return None
+
+    #     from_match = re.search(r"\b(?:emails?|messages?)\s+from\s+([^\s,]+)", raw, re.IGNORECASE)
+    #     if from_match:
+    #         raw = f"from {from_match.group(1).strip()}"
+
+    #     tokens = raw.lower().split()
+    #     first_idx = None
+    #     first_token = None
+    #     for idx, tok in enumerate(tokens):
+    #         cleaned = tok.lstrip("(").split(":")[0]
+    #         if cleaned:
+    #             first_idx = idx
+    #             first_token = cleaned
+    #             break
+
+    #     if first_token is None or first_token not in cls._SEARCH_START_TOKENS:
+    #         return None
+
+    #     if first_token == "order":
+    #         next_tok = tokens[first_idx + 1] if first_idx + 1 < len(tokens) else ""
+    #         if next_tok != "by":
+    #             return None
+
+    #     return raw
+
     @classmethod
     def _normalize_search_query(cls, query: str) -> str | None:
         raw = query.strip()
         if not raw or raw.lower() in {"all", "*"}:
             return None
 
+        # 1. "emails/messages from <sender>" -> "from <sender>"
         from_match = re.search(r"\b(?:emails?|messages?)\s+from\s+([^\s,]+)", raw, re.IGNORECASE)
         if from_match:
             raw = f"from {from_match.group(1).strip()}"
+
+        # 2. "emails/messages to <recipient>" -> "to <recipient>"
+        to_match = re.search(r"\b(?:emails?|messages?)\s+to\s+([^\s,]+)", raw, re.IGNORECASE)
+        if to_match and raw == query.strip():
+            raw = f"to {to_match.group(1).strip()}"
+
+        # 3. "about/with subject <term>" -> "subject <term>"
+        subj_match = re.search(r"\b(?:about|subject)\s+([^\s,]+)", raw, re.IGNORECASE)
+        if subj_match and raw == query.strip():
+            raw = f"subject {subj_match.group(1).strip()}"
+
+        # 4. "unread" / "unseen" -> "not flag seen"
+        if re.search(r"\b(?:unread|unseen)\b", raw, re.IGNORECASE) and raw == query.strip():
+            raw = "not flag seen"
 
         tokens = raw.lower().split()
         first_idx = None
