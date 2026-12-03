@@ -3,6 +3,7 @@ import asyncio
 import email.utils
 import json
 import re
+import shlex
 from collections import Counter
 from email.message import EmailMessage
 from pathlib import Path
@@ -30,6 +31,8 @@ class HimalayaModel(McpToolModel):
         "template",
     }
 
+    _OPEN_INTENT = re.compile(r"^\s*(?:please\s+)?(?:open|read|view|display)\b", re.IGNORECASE)
+
     def __init__(self, default_account: str | None = None, default_folder: str = "INBOX"):
         super().__init__()
         self.default_account = default_account
@@ -56,12 +59,17 @@ class HimalayaModel(McpToolModel):
             acct = (account or self.default_account or "").strip()
             if acct:
                 cmd.extend(["-a", acct])
-            cmd.extend(args)
+
+            # Options must precede trailing positional args (e.g. search queries),
+            # otherwise Himalaya parses "-m INBOX" as part of the query.
+            cmd.extend(args[:2])
             if include_folder and folder:
                 cmd.extend(["-m", folder])
             if json_output:
                 cmd.append("--json")
+            cmd.extend(args[2:])
 
+            proc = None
             try:
                 proc = await asyncio.create_subprocess_exec(
                     *cmd,
@@ -75,8 +83,9 @@ class HimalayaModel(McpToolModel):
             except FileNotFoundError:
                 raise RuntimeError("Himalaya CLI client is not installed or not in PATH.")
             except asyncio.TimeoutError:
-                proc.kill()
-                await proc.wait()
+                if proc:
+                    proc.kill()
+                    await proc.wait()
                 raise RuntimeError("Himalaya command timed out.")
 
             return (
@@ -142,35 +151,29 @@ class HimalayaModel(McpToolModel):
         msg.set_content(body)
         return msg.as_bytes()
 
-    # @classmethod
-    # def _normalize_search_query(cls, query: str) -> str | None:
-    #     raw = query.strip()
-    #     if not raw or raw.lower() in {"all", "*"}:
-    #         return None
+    # =========================================================================
+    # Search Query Handling
+    # =========================================================================
 
-    #     from_match = re.search(r"\b(?:emails?|messages?)\s+from\s+([^\s,]+)", raw, re.IGNORECASE)
-    #     if from_match:
-    #         raw = f"from {from_match.group(1).strip()}"
+    @classmethod
+    def _first_token(cls, raw: str) -> tuple[int | None, str | None]:
+        tokens = raw.lower().split()
+        for idx, tok in enumerate(tokens):
+            cleaned = tok.lstrip("(").split(":")[0]
+            if cleaned:
+                return idx, cleaned
+        return None, None
 
-    #     tokens = raw.lower().split()
-    #     first_idx = None
-    #     first_token = None
-    #     for idx, tok in enumerate(tokens):
-    #         cleaned = tok.lstrip("(").split(":")[0]
-    #         if cleaned:
-    #             first_idx = idx
-    #             first_token = cleaned
-    #             break
-
-    #     if first_token is None or first_token not in cls._SEARCH_START_TOKENS:
-    #         return None
-
-    #     if first_token == "order":
-    #         next_tok = tokens[first_idx + 1] if first_idx + 1 < len(tokens) else ""
-    #         if next_tok != "by":
-    #             return None
-
-    #     return raw
+    @classmethod
+    def _is_valid_search_start(cls, raw: str) -> bool:
+        idx, first = cls._first_token(raw)
+        if first is None or first not in cls._SEARCH_START_TOKENS:
+            return False
+        if first == "order":
+            tokens = raw.lower().split()
+            nxt = tokens[idx + 1] if idx + 1 < len(tokens) else ""
+            return nxt == "by"
+        return True
 
     @classmethod
     def _normalize_search_query(cls, query: str) -> str | None:
@@ -178,44 +181,39 @@ class HimalayaModel(McpToolModel):
         if not raw or raw.lower() in {"all", "*"}:
             return None
 
-        # 1. "emails/messages from <sender>" -> "from <sender>"
-        from_match = re.search(r"\b(?:emails?|messages?)\s+from\s+([^\s,]+)", raw, re.IGNORECASE)
+        # Queries already in Himalaya grammar are passed through untouched.
+        if cls._is_valid_search_start(raw):
+            return raw
+
+        parts: list[str] = []
+
+        if re.search(r"\b(?:unread|unseen)\b", raw, re.IGNORECASE):
+            parts.append("not flag seen")
+
+        from_match = re.search(r"\b(?:emails?|messages?|mail)\s+from\s+([^\s,]+)", raw, re.IGNORECASE)
         if from_match:
-            raw = f"from {from_match.group(1).strip()}"
+            parts.append(f"from {from_match.group(1).strip()}")
 
-        # 2. "emails/messages to <recipient>" -> "to <recipient>"
-        to_match = re.search(r"\b(?:emails?|messages?)\s+to\s+([^\s,]+)", raw, re.IGNORECASE)
-        if to_match and raw == query.strip():
-            raw = f"to {to_match.group(1).strip()}"
+        to_match = re.search(r"\b(?:emails?|messages?|mail)\s+to\s+([^\s,]+)", raw, re.IGNORECASE)
+        if to_match:
+            parts.append(f"to {to_match.group(1).strip()}")
 
-        # 3. "about/with subject <term>" -> "subject <term>"
         subj_match = re.search(r"\b(?:about|subject)\s+([^\s,]+)", raw, re.IGNORECASE)
-        if subj_match and raw == query.strip():
-            raw = f"subject {subj_match.group(1).strip()}"
+        if subj_match:
+            parts.append(f"subject {subj_match.group(1).strip()}")
 
-        # 4. "unread" / "unseen" -> "not flag seen"
-        if re.search(r"\b(?:unread|unseen)\b", raw, re.IGNORECASE) and raw == query.strip():
-            raw = "not flag seen"
-
-        tokens = raw.lower().split()
-        first_idx = None
-        first_token = None
-        for idx, tok in enumerate(tokens):
-            cleaned = tok.lstrip("(").split(":")[0]
-            if cleaned:
-                first_idx = idx
-                first_token = cleaned
-                break
-
-        if first_token is None or first_token not in cls._SEARCH_START_TOKENS:
+        if not parts:
             return None
 
-        if first_token == "order":
-            next_tok = tokens[first_idx + 1] if first_idx + 1 < len(tokens) else ""
-            if next_tok != "by":
-                return None
+        candidate = " and ".join(parts)
+        return candidate if cls._is_valid_search_start(candidate) else None
 
-        return raw
+    @staticmethod
+    def _split_query(query: str) -> list[str]:
+        try:
+            return shlex.split(query)
+        except ValueError:
+            return query.split()
 
     # =========================================================================
     # Accounts & Folders
@@ -278,7 +276,7 @@ class HimalayaModel(McpToolModel):
                 page_num,
                 "-s",
                 size_num,
-                *search_query.split(),
+                *self._split_query(search_query),
             ]
         else:
             args = [
@@ -296,30 +294,21 @@ class HimalayaModel(McpToolModel):
                     "listed envelopes without server-side filtering."
                 )
 
-        if as_json:
-            envelopes = await self._run_json(args, account=account, folder=target_folder)
-            payload = {
-                "action": "list",
-                "folder": target_folder,
-                "page": page,
-                "page_size": page_size,
-                "query": query,
-                "envelopes": envelopes,
-            }
-            if search_ignored:
-                payload["search_ignored"] = True
-                payload["note"] = note
-            return payload
-
-        raw = await self._run_cli(args, account=account, folder=target_folder, json_output=False)
         payload = {
             "action": "list",
             "folder": target_folder,
             "page": page,
             "page_size": page_size,
             "query": query,
-            "raw_output": raw,
         }
+
+        if as_json:
+            payload["envelopes"] = await self._run_json(args, account=account, folder=target_folder)
+        else:
+            payload["raw_output"] = await self._run_cli(
+                args, account=account, folder=target_folder, json_output=False
+            )
+
         if search_ignored:
             payload["search_ignored"] = True
             payload["note"] = note
@@ -349,6 +338,72 @@ class HimalayaModel(McpToolModel):
             "folder": target_folder,
             "message_id": msg_id,
             "content": content,
+        }
+
+    async def open_messages(
+        self,
+        query: str = "",
+        limit: int = 3,
+        folder: str | None = None,
+        account: str | None = None,
+        headers: bool = False,
+    ) -> dict:
+        limit = max(1, min(int(limit), 10))
+        target_folder = folder or self.default_folder
+        clean_query = query.strip()
+
+        search_query = self._normalize_search_query(clean_query)
+        if clean_query and clean_query.lower() not in {"all", "*"} and not search_query:
+            return {
+                "action": "open",
+                "folder": target_folder,
+                "query": query,
+                "messages": [],
+                "note": (
+                    f"Could not interpret '{clean_query}' as a search. "
+                    "Use e.g. 'from Reed', 'subject invoice', or 'not flag seen'."
+                ),
+            }
+
+        if search_query and not re.search(r"\border\s+by\b", search_query, re.IGNORECASE):
+            search_query = f"{search_query} order by date desc"
+
+        res = await self.list_envelopes(
+            query=search_query or "",
+            page=1,
+            page_size=limit,
+            folder=target_folder,
+            account=account,
+            as_json=True,
+        )
+        envelopes = res.get("envelopes") if isinstance(res.get("envelopes"), list) else []
+
+        messages = []
+        for env in envelopes[:limit]:
+            mid = str(env.get("id", "")).strip()
+            if not mid:
+                continue
+            entry = {
+                "message_id": mid,
+                "subject": env.get("subject"),
+                "from": env.get("from"),
+                "date": env.get("date"),
+            }
+            try:
+                msg = await self.read_message(
+                    mid, folder=target_folder, account=account, headers=headers
+                )
+                entry["content"] = msg["content"]
+            except RuntimeError as exc:
+                entry["error"] = str(exc)
+            messages.append(entry)
+
+        return {
+            "action": "open",
+            "folder": target_folder,
+            "query": query,
+            "count": len(messages),
+            "messages": messages,
         }
 
     async def send_message(
@@ -639,9 +694,18 @@ class HimalayaModel(McpToolModel):
         account = safe.get("account")
         folder = safe.get("folder")
 
-        if action in ("list", "search"):
+        if action in ("list", "search", "open"):
+            query = str(safe.get("query", "")).strip()
+            if action == "open" or (action != "search" and self._OPEN_INTENT.match(query)):
+                return await self.open_messages(
+                    query=query,
+                    limit=int(safe.get("limit", 3)),
+                    folder=folder,
+                    account=account,
+                    headers=bool(safe.get("headers", False)),
+                )
             return await self.list_envelopes(
-                query=str(safe.get("query", "")).strip(),
+                query=query,
                 page=int(safe.get("page", 1)),
                 page_size=int(safe.get("page_size", 20)),
                 folder=folder,
@@ -751,4 +815,3 @@ class HimalayaModel(McpToolModel):
             return await self.exec_raw(safe.get("args") or [], account=account, folder=folder)
 
         raise ValueError(f"Unsupported Himalaya action: {action}")
-# ```[cite: 2]

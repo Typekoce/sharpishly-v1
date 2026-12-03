@@ -10,6 +10,7 @@ from models.mcp_qwen_model import McpQwenModel
 from models.mcp_gmail_model import McpGmailModel
 from models.himalaya_model import HimalayaModel
 
+
 _ALLOWED_BINOPS = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
@@ -19,6 +20,7 @@ _ALLOWED_BINOPS = {
     ast.Mod: operator.mod,
     ast.Pow: operator.pow,
 }
+
 
 _ALLOWED_UNARYOPS = {
     ast.UAdd: operator.pos,
@@ -168,9 +170,6 @@ class McpClientController(Controller):
             "as_of": "2026-11-04T14:28:00Z"
         }
 
-    # async def _run_gmail_tool(self, args: dict) -> dict:
-    #     return await self.gmail_model._run_gmail_tool(args)
-
     async def _run_gmail_tool(self, args: dict) -> dict:
         safe_args = dict(args or {})
         action = str(safe_args.get("action", "list")).strip().lower()
@@ -179,7 +178,6 @@ class McpClientController(Controller):
             return await self._send_gmail_message(safe_args)
 
         return await self.gmail_model._run_gmail_tool(safe_args)
-
 
     async def _send_gmail_message(self, args: dict) -> dict:
         recipient = str(args.get("recipient", "")).strip()
@@ -207,8 +205,8 @@ class McpClientController(Controller):
             f"{body}\r\n"
         ).encode("utf-8")
 
-        output = await self._run_himalaya(
-            ["himalaya", "message", "send"],
+        output = await self.himalaya_model._run_cli(
+            ["message", "send"],
             input_bytes=raw_message,
             timeout=30,
         )
@@ -266,7 +264,7 @@ class McpClientController(Controller):
             raise ValueError("Query must be between 1 and 512 characters.")
 
         cmd = ["curl", "-s", "-X", "POST", "https://slack.com/api/chat.postMessage",
-               "-H", "Authorization: Bearer $SLACK_BOT_TOKEN",
+               "-H", f"Authorization: Bearer {os.environ.get('SLACK_BOT_TOKEN', '')}",
                "-H", "Content-Type: application/json",
                "-d", json.dumps({"channel": "general", "text": query})]
 
