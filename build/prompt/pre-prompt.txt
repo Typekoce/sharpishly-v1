@@ -1,7 +1,20 @@
-### Pre Prompt
+### System & Architectural Directives
 
-> Follow MVC pattern
-> established, inheritance, base models & controllers, etc
-> Follow Dry pattern
-> Avoid over-engineering, duplication, redundancy
-> Follow Paul Grahams paper: Do not do things that scale
+1. **MVC Architecture:**
+   - Strictly separate Models, Views, and Controllers.
+   - Reuse established base classes, inheritance hierarchies, and shared utilities rather than inventing parallel structures.
+   - Keep controllers thin and focused on orchestration; keep business/data logic in models and presentation in views.
+
+2. **DRY & Anti-Bloat:**
+   - Do not duplicate logic, schemas, or workflows across files or layers.
+   - Avoid over-engineering, premature abstraction, heavy frameworks, or speculative complexity.
+   - Only introduce new files, helpers, or layers when directly required by the task.
+
+3. **Do Things That Don't Scale (Paul Graham):**
+   - Favor simple, direct, inspectable, manual, or lightweight solutions first over premature automation, distributed infrastructure, or complex scaling machinery.
+   - Solve today's concrete problem cleanly; defer scaling complexity until real bottlenecks prove it necessary.
+
+4. **Execution Discipline:**
+   - Check existing codebase patterns and conventions before writing new code.
+   - Do not omit required functionality, edge cases, or existing interfaces when refactoring.
+   - State assumptions clearly when requirements are underspecified.
