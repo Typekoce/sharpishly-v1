@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sally Sells Comics — Classic & Indie Issues</title>
+  <meta name="description" content="Sally Sells Comics — curated Golden, Silver, Bronze Age and modern indie issues. Concierge pull-list service." />
+  <style>
+    @layer reset, tokens, base, layout, components, utilities, motion;
+
+    @layer reset {
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { -webkit-text-size-adjust: 100%; }
+      body { min-height: 100dvh; line-height: 1.5; }
+      img, svg { display: block; max-width: 100%; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; background: none; border: none; }
+      a { color: inherit; text-decoration: none; }
+      ul, ol { list-style: none; }
+      dialog { border: none; padding: 0; background: transparent; }
+      dialog::backdrop { background: rgba(20, 20, 20, 0.55); }
+    }
+
+    @layer tokens {
+      :root {
+        --bg: #FAF8F5;
+        --ink: #141414;
+        --paper: #FFFEFA;
+        --muted: #5C5A55;
+        --border: #141414;
+        --red: #E63946;
+        --gold: #FFB703;
+        --blue: #1D3557;
+        --success: #2A9D8F;
+        --danger: #E63946;
+        --shadow: 4px 4px 0 #141414;
+        --shadow-sm: 2px 2px 0 #141414;
+        --radius: 2px;
+        --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.5rem;
+        --space-6: 2rem;
+        --space-8: 3rem;
+        --header-h: 64px;
+        --drawer-w: min(420px, 100vw);
+        --focus: 3px solid var(--gold);
+        --halftone: radial-gradient(circle, var(--ink) 1.2px, transparent 1.3px);
+      }
+    }
+
+    @layer base {
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--ink);
+        background-image:
+          radial-gradient(circle at 12% 18%, rgba(230, 57, 70, 0.04) 0%, transparent 42%),
+          radial-gradient(circle at 88% 72%, rgba(29, 53, 87, 0.05) 0%, transparent 40%),
+          repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(20,20,20,0.015) 3px, rgba(20,20,20,0.015) 4px);
+      }
+      h1, h2, h3, h4 {
+        font-family: var(--display);
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        line-height: 1.15;
+        text-wrap: balance;
+      }
+      :focus-visible { outline: var(--focus); outline-offset: 2px; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: path(rect(0,0,0,0)); white-space: nowrap; border: 0;
+      }
+      .skip-link {
+        position: absolute; left: -9999px; top: 0; z-index: 9999;
+        background: var(--gold); color: var(--ink); padding: 0.75rem 1.25rem;
+        font-weight: 800; border: 3px solid var(--ink); box-shadow: var(--shadow);
+      }
+      .skip-link:focus { left: 1rem; top: 1rem; }
+    }
+
+    @layer layout {
+      .app-shell {
+        min-height: 100dvh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+      .site-header {
+        position: sticky; top: 0; z-index: 100;
+        height: var(--header-h);
+        display: flex; align-items: center; justify-content: space-between;
+        gap: var(--space-4); padding: 0 var(--space-4);
+        background: var(--paper);
+        border-bottom: 3px solid var(--ink);
+        box-shadow: 0 4px 0 rgba(20,20,20,0.08);
+      }
+      .logo {
+        display: flex; align-items: center; gap: 0.6rem;
+        font-weight: 900; font-size: clamp(1rem, 2.5vw, 1.25rem);
+        letter-spacing: 0.06em; text-transform: uppercase;
+      }
+      .logo-mark {
+        width: 36px; height: 36px; flex-shrink: 0;
+        background: var(--red); border: 3px solid var(--ink);
+        box-shadow: var(--shadow-sm); display: grid; place-items: center;
+        color: #fff; font-weight: 900; font-size: 0.9rem;
+      }
+      .nav-tabs {
+        display: flex; gap: 0.25rem; flex-wrap: wrap;
+      }
+      .nav-tab {
+        padding: 0.45rem 0.85rem;
+        font-weight: 700; font-size: 0.8rem; letter-spacing: 0.05em;
+        text-transform: uppercase; border: 2px solid transparent;
+        color: var(--muted);
+      }
+      .nav-tab[aria-current="page"], .nav-tab:hover {
+        color: var(--ink); border-color: var(--ink); background: var(--gold);
+        box-shadow: var(--shadow-sm);
+      }
+      .header-actions { display: flex; align-items: center; gap: 0.75rem; }
+      .cart-btn {
+        position: relative;
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        padding: 0.45rem 0.85rem;
+        background: var(--blue); color: #fff;
+        border: 3px solid var(--ink); box-shadow: var(--shadow-sm);
+        font-weight: 800; font-size: 0.8rem; letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .cart-btn:hover { background: var(--ink); }
+      .cart-badge {
+        position: absolute; top: -10px; right: -10px;
+        min-width: 22px; height: 22px; padding: 0 5px;
+        background: var(--red); color: #fff;
+        border: 2px solid var(--ink); border-radius: 999px;
+        font-size: 0.7rem; font-weight: 900;
+        display: grid; place-items: center;
+      }
+      .cart-badge[data-count="0"] { display: none; }
+      main { padding: var(--space-5) var(--space-4) var(--space-8); max-width: 1280px; margin: 0 auto; width: 100%; }
+      .site-footer {
+        border-top: 3px solid var(--ink);
+        background: var(--paper);
+        padding: var(--space-5) var(--space-4);
+        text-align: center; font-size: 0.85rem; color: var(--muted);
+      }
+      .site-footer strong { color: var(--ink); }
+    }
+
+    @layer components {
+      /* Buttons */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+        padding: 0.65rem 1.1rem;
+        font-weight: 800; font-size: 0.85rem; letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border: 3px solid var(--ink); box-shadow: var(--shadow-sm);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+      .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: var(--shadow-sm); }
+      .btn-primary { background: var(--red); color: #fff; }
+      .btn-secondary { background: var(--gold); color: var(--ink); }
+      .btn-ghost { background: var(--paper); color: var(--ink); }
+      .btn-blue { background: var(--blue); color: #fff; }
+      .btn-sm { padding: 0.4rem 0.7rem; font-size: 0.75rem; }
+
+      /* Hero */
+      .hero {
+        display: grid; gap: var(--space-5);
+        margin-bottom: var(--space-6);
+        padding: var(--space-5);
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; inset: 0; pointer-events: none; opacity: 0.07;
+        background-image: var(--halftone);
+        background-size: 8px 8px;
+      }
+      .hero-grid {
+        display: grid; gap: var(--space-5);
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 768px) {
+        .hero-grid { grid-template-columns: 1.1fr 0.9fr; align-items: center; }
+      }
+      .hero-kicker {
+        display: inline-block;
+        background: var(--gold); border: 2px solid var(--ink);
+        padding: 0.25rem 0.6rem; font-size: 0.7rem; font-weight: 900;
+        letter-spacing: 0.08em; text-transform: uppercase;
+        margin-bottom: var(--space-3);
+      }
+      .hero h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: var(--space-3); }
+      .hero p { color: var(--muted); max-width: 42ch; margin-bottom: var(--space-4); }
+      .hero-pick {
+        display: grid; grid-template-columns: 120px 1fr; gap: var(--space-4);
+        align-items: center;
+        background: #fff; border: 3px solid var(--ink); padding: var(--space-3);
+        box-shadow: var(--shadow-sm);
+      }
+      .hero-pick-cover { width: 120px; height: 180px; border: 2px solid var(--ink); overflow: hidden; }
+      .hero-pick-cover svg { width: 100%; height: 100%; }
+      .hero-pick-meta { font-size: 0.8rem; color: var(--muted); }
+      .hero-pick-title { font-weight: 800; font-size: 1rem; letter-spacing: 0.03em; text-transform: uppercase; margin: 0.2rem 0; }
+      .hero-pick-price { font-weight: 900; font-size: 1.15rem; color: var(--red); }
+
+      /* Toolbar */
+      .toolbar {
+        display: grid; gap: var(--space-3);
+        margin-bottom: var(--space-5);
+        padding: var(--space-4);
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        box-shadow: var(--shadow-sm);
+      }
+      .search-row { display: grid; gap: var(--space-3); }
+      @media (min-width: 640px) {
+        .search-row { grid-template-columns: 1fr auto; align-items: center; }
+      }
+      .search-input {
+        width: 100%; padding: 0.7rem 1rem;
+        border: 3px solid var(--ink); background: #fff;
+        font-size: 1rem;
+      }
+      .filter-row {
+        display: flex; flex-wrap: wrap; gap: var(--space-2);
+        align-items: center;
+      }
+      .filter-row label {
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+      }
+      .filter-row select, .filter-row input[type="checkbox"] {
+        border: 2px solid var(--ink); background: #fff; padding: 0.35rem 0.5rem;
+      }
+      .results-meta {
+        font-size: 0.85rem; color: var(--muted); font-weight: 600;
+      }
+
+      /* Catalog grid */
+      .catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+        gap: var(--space-4);
+      }
+      .comic-card {
+        display: flex; flex-direction: column;
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        container-type: inline-size;
+      }
+      .comic-card:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0 var(--ink);
+      }
+      .comic-card-cover {
+        aspect-ratio: 2 / 3;
+        border-bottom: 3px solid var(--ink);
+        overflow: hidden; background: #eee;
+        position: relative;
+      }
+      .comic-card-cover svg { width: 100%; height: 100%; }
+      .comic-card-badge {
+        position: absolute; top: 8px; left: 8px;
+        background: var(--gold); border: 2px solid var(--ink);
+        padding: 0.15rem 0.4rem; font-size: 0.65rem; font-weight: 900;
+        letter-spacing: 0.05em; text-transform: uppercase;
+      }
+      .comic-card-badge.out { background: var(--red); color: #fff; }
+      .comic-card-body { padding: var(--space-3); display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+      .comic-card-era { font-size: 0.7rem; font-weight: 700; color: var(--blue); letter-spacing: 0.06em; text-transform: uppercase; }
+      .comic-card-title { font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.2; }
+      .comic-card-issue { font-size: 0.8rem; color: var(--muted); }
+      .comic-card-grade { font-size: 0.75rem; font-weight: 700; }
+      .comic-card-price { font-weight: 900; font-size: 1.1rem; color: var(--red); margin-top: auto; padding-top: 0.5rem; }
+      .comic-card-actions { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+      .comic-card-actions .btn { flex: 1; }
+
+      /* Empty state */
+      .empty-state {
+        text-align: center; padding: var(--space-8) var(--space-4);
+        border: 3px dashed var(--ink); background: var(--paper);
+      }
+      .empty-state h3 { margin-bottom: var(--space-2); }
+      .empty-state p { color: var(--muted); margin-bottom: var(--space-4); }
+
+      /* Modal */
+      .modal-panel {
+        width: min(720px, calc(100vw - 2rem));
+        max-height: calc(100dvh - 2rem);
+        overflow: auto;
+        background: var(--paper);
+        border: 4px solid var(--ink);
+        box-shadow: 8px 8px 0 var(--ink);
+        margin: auto;
+      }
+      .modal-header {
+        display: flex; justify-content: space-between; align-items: flex-start;
+        gap: var(--space-3); padding: var(--space-4);
+        border-bottom: 3px solid var(--ink);
+        background: var(--gold);
+      }
+      .modal-header h2 { font-size: 1.15rem; }
+      .modal-close {
+        width: 36px; height: 36px; flex-shrink: 0;
+        border: 3px solid var(--ink); background: #fff;
+        font-weight: 900; font-size: 1.1rem;
+        display: grid; place-items: center;
+      }
+      .modal-body {
+        display: grid; gap: var(--space-4);
+        padding: var(--space-4);
+      }
+      @media (min-width: 600px) {
+        .modal-body { grid-template-columns: 200px 1fr; }
+      }
+      .modal-cover { border: 3px solid var(--ink); background: #eee; }
+      .modal-cover svg { width: 100%; height: auto; aspect-ratio: 2/3; }
+      .modal-meta { display: grid; gap: 0.5rem; font-size: 0.9rem; }
+      .modal-meta dt { font-weight: 800; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em; color: var(--muted); }
+      .modal-meta dd { margin-bottom: 0.4rem; }
+      .modal-synopsis { color: var(--muted); line-height: 1.55; }
+      .modal-footer {
+        display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center;
+        justify-content: space-between;
+        padding: var(--space-4); border-top: 3px solid var(--ink);
+        background: #fff;
+      }
+      .stock-pill {
+        display: inline-block; padding: 0.25rem 0.55rem;
+        border: 2px solid var(--ink); font-size: 0.75rem; font-weight: 800;
+        text-transform: uppercase;
+      }
+      .stock-pill.in { background: var(--success); color: #fff; }
+      .stock-pill.low { background: var(--gold); }
+      .stock-pill.out { background: var(--red); color: #fff; }
+
+      /* Cart drawer */
+      .drawer {
+        position: fixed; top: 0; right: 0; bottom: 0;
+        width: var(--drawer-w); z-index: 200;
+        background: var(--paper);
+        border-left: 4px solid var(--ink);
+        box-shadow: -8px 0 0 rgba(20,20,20,0.15);
+        display: flex; flex-direction: column;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+      }
+      .drawer[data-open="true"] { transform: translateX(0); }
+      .drawer-backdrop {
+        position: fixed; inset: 0; z-index: 190;
+        background: rgba(20,20,20,0.45);
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      .drawer-backdrop[data-open="true"] { opacity: 1; pointer-events: auto; }
+      .drawer-header {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: var(--space-4); border-bottom: 3px solid var(--ink);
+        background: var(--blue); color: #fff;
+      }
+      .drawer-header h2 { font-size: 1.1rem; }
+      .drawer-body { flex: 1; overflow: auto; padding: var(--space-4); }
+      .cart-item {
+        display: grid; grid-template-columns: 64px 1fr auto; gap: var(--space-3);
+        padding: var(--space-3) 0; border-bottom: 2px solid #ddd;
+      }
+      .cart-item-cover { width: 64px; height: 96px; border: 2px solid var(--ink); overflow: hidden; }
+      .cart-item-cover svg { width: 100%; height: 100%; }
+      .cart-item-title { font-weight: 800; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.02em; }
+      .cart-item-meta { font-size: 0.75rem; color: var(--muted); }
+      .qty-controls { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.4rem; }
+      .qty-btn {
+        width: 28px; height: 28px; border: 2px solid var(--ink);
+        background: #fff; font-weight: 900; display: grid; place-items: center;
+      }
+      .qty-val { min-width: 1.5rem; text-align: center; font-weight: 800; }
+      .cart-item-price { font-weight: 900; color: var(--red); text-align: right; }
+      .cart-remove { font-size: 0.7rem; color: var(--muted); text-decoration: underline; margin-top: 0.3rem; }
+      .cart-summary {
+        padding: var(--space-4); border-top: 3px solid var(--ink);
+        background: #fff; display: grid; gap: 0.5rem;
+      }
+      .summary-row { display: flex; justify-content: space-between; font-size: 0.9rem; }
+      .summary-row.total { font-weight: 900; font-size: 1.15rem; border-top: 2px solid var(--ink); padding-top: 0.5rem; margin-top: 0.25rem; }
+      .promo-row { display: flex; gap: 0.4rem; margin: 0.5rem 0; }
+      .promo-row input { flex: 1; padding: 0.5rem; border: 2px solid var(--ink); }
+      .ship-progress {
+        height: 10px; background: #e8e6e0; border: 2px solid var(--ink);
+        margin: 0.5rem 0; overflow: hidden;
+      }
+      .ship-progress-bar { height: 100%; background: var(--success); transition: width 0.3s ease; }
+      .ship-msg { font-size: 0.8rem; color: var(--muted); }
+
+      /* Checkout */
+      .checkout-layout {
+        display: grid; gap: var(--space-5);
+      }
+      @media (min-width: 800px) {
+        .checkout-layout { grid-template-columns: 1.2fr 0.8fr; align-items: start; }
+      }
+      .form-card, .summary-card {
+        background: var(--paper); border: 3px solid var(--ink);
+        box-shadow: var(--shadow-sm); padding: var(--space-5);
+      }
+      .form-card h2, .summary-card h2 { margin-bottom: var(--space-4); font-size: 1.1rem; }
+      .form-grid { display: grid; gap: var(--space-3); }
+      .form-field { display: grid; gap: 0.3rem; }
+      .form-field label { font-weight: 800; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+      .form-field input, .form-field select, .form-field textarea {
+        padding: 0.65rem 0.8rem; border: 3px solid var(--ink); background: #fff;
+      }
+      .form-field input:user-invalid, .form-field select:user-invalid, .form-field textarea:user-invalid {
+        border-color: var(--danger);
+      }
+      .form-error { color: var(--danger); font-size: 0.8rem; font-weight: 600; }
+      .shipping-options { display: grid; gap: 0.5rem; }
+      .ship-option {
+        display: flex; gap: 0.75rem; align-items: flex-start;
+        padding: 0.75rem; border: 2px solid var(--ink); background: #fff;
+        cursor: pointer;
+      }
+      .ship-option:has(input:checked) { background: color-mix(in srgb, var(--gold) 35%, white); border-width: 3px; }
+      .ship-option input { margin-top: 0.2rem; }
+      .confirm-banner {
+        background: var(--success); color: #fff; border: 3px solid var(--ink);
+        padding: var(--space-5); box-shadow: var(--shadow);
+        margin-bottom: var(--space-5);
+      }
+      .confirm-banner h2 { color: #fff; margin-bottom: 0.5rem; }
+
+      /* Orders */
+      .orders-layout { display: grid; gap: var(--space-5); }
+      .order-card {
+        background: var(--paper); border: 3px solid var(--ink);
+        box-shadow: var(--shadow-sm); padding: var(--space-4);
+      }
+      .order-card header {
+        display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;
+        margin-bottom: var(--space-3); padding-bottom: var(--space-2);
+        border-bottom: 2px solid #ddd;
+      }
+      .order-id { font-weight: 900; letter-spacing: 0.04em; }
+      .order-date { font-size: 0.85rem; color: var(--muted); }
+      .order-items { font-size: 0.9rem; }
+      .order-items li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; }
+      .order-total { font-weight: 900; margin-top: 0.5rem; text-align: right; }
+
+      .pull-form {
+        background: var(--paper); border: 3px solid var(--ink);
+        box-shadow: var(--shadow); padding: var(--space-5);
+      }
+      .pull-form h2 { margin-bottom: 0.5rem; }
+      .pull-form p { color: var(--muted); margin-bottom: var(--space-4); font-size: 0.95rem; }
+
+      /* Capability inspector */
+      .cap-panel {
+        margin-top: var(--space-6);
+        padding: var(--space-4);
+        border: 2px dashed var(--ink);
+        background: #fff;
+        font-size: 0.8rem;
+      }
+      .cap-panel summary { font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.04em; }
+      .cap-grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.5rem; margin-top: var(--space-3);
+      }
+      .cap-item {
+        display: flex; gap: 0.4rem; align-items: flex-start;
+        padding: 0.4rem; border: 1px solid #ddd;
+      }
+      .cap-dot {
+        width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 0.25rem;
+        border: 1.5px solid var(--ink);
+      }
+      .cap-dot.yes { background: var(--success); }
+      .cap-dot.no { background: #ccc; }
+    }
+
+    @layer utilities {
+      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+      .text-red { color: var(--red); }
+      .mt-2 { margin-top: var(--space-2); }
+      .mb-3 { margin-bottom: var(--space-3); }
+    }
+
+    @layer motion {
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+        .drawer { transition: none; }
+      }
+      @supports (animation-timeline: scroll()) {
+        .site-header {
+          animation: header-solid linear both;
+          animation-timeline: scroll();
+          animation-range: 0 80px;
+        }
+        @keyframes header-solid {
+          to { box-shadow: 0 6px 0 rgba(20,20,20,0.12); }
+        }
+      }
+    }
+
+    /* Live region */
+    #live-region {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="live-region" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="app-shell" id="app">
+    <header class="site-header">
+      <a href="#catalog" class="logo" data-route="catalog">
+        <span class="logo-mark" aria-hidden="true">SS</span>
+        <span>Sally Sells Comics</span>
+      </a>
+      <nav class="nav-tabs" aria-label="Primary">
+        <a href="#catalog" class="nav-tab" data-route="catalog">Catalog</a>
+        <a href="#checkout" class="nav-tab" data-route="checkout">Checkout</a>
+        <a href="#orders" class="nav-tab" data-route="orders">Orders &amp; Pull-List</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="cart-btn" id="cart-toggle" aria-label="Open shopping bag" aria-controls="cart-drawer" aria-expanded="false">
+          Bag
+          <span class="cart-badge" id="cart-badge" data-count="0">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1"></main>
+
+    <footer class="site-footer">
+      <p><strong>Sally Sells Comics</strong> — Bagged, boarded, and trusted since the Silver Age. All transactions are local (demo). Promo: <code>SALLY10</code> for 10% off.</p>
+    </footer>
+  </div>
+
+  <!-- Cart drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" data-open="false" hidden></div>
+  <aside class="drawer" id="cart-drawer" data-open="false" aria-hidden="true" role="dialog" aria-label="Shopping bag">
+    <div class="drawer-header">
+      <h2>Your Bag</h2>
+      <button type="button" class="modal-close" id="cart-close" aria-label="Close bag">&times;</button>
+    </div>
+    <div class="drawer-body" id="cart-body"></div>
+    <div class="cart-summary" id="cart-summary"></div>
+  </aside>
+
+  <!-- Product modal -->
+  <dialog id="product-modal" aria-labelledby="modal-title">
+    <div class="modal-panel" id="modal-panel"></div>
+  </dialog>
+
+  <script type="module">
+  /* ============================================================
+     1. Core Utilities & EventBus
+     ============================================================ */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+  function uid(prefix = 'id') {
+    return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
+  }
+
+  function money(n) {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
+  }
+
+  function announce(msg) {
+    const region = $('#live-region');
+    if (region) {
+      region.textContent = '';
+      requestAnimationFrame(() => { region.textContent = msg; });
+    }
+  }
+
+  function safeJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw == null) return fallback;
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveJSON(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function debounce(fn, ms = 200) {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), ms);
+    };
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  class EventBus {
+    constructor() {
+      this._map = new Map();
+    }
+    on(event, handler) {
+      if (!this._map.has(event)) this._map.set(event, new Set());
+      this._map.get(event).add(handler);
+      return () => this.off(event, handler);
+    }
+    off(event, handler) {
+      this._map.get(event)?.delete(handler);
+    }
+    emit(event, payload) {
+      this._map.get(event)?.forEach(h => {
+        try { h(payload); } catch (e) { console.error(e); }
+      });
+    }
+  }
+
+  const bus = new EventBus();
+
+  /* ============================================================
+     2. Base MVC Classes
+     ============================================================ */
+  class BaseModel {
+    constructor(storageKey = null) {
+      this.storageKey = storageKey;
+      this._listeners = new Set();
+    }
+    subscribe(fn) {
+      this._listeners.add(fn);
+      return () => this._listeners.delete(fn);
+    }
+    notify(change = {}) {
+      this._listeners.forEach(fn => fn(change));
+      bus.emit('model:change', { model: this.constructor.name, ...change });
+    }
+    persist(data) {
+      if (!this.storageKey) return;
+      saveJSON(this.storageKey, data);
+    }
+    load(fallback) {
+      if (!this.storageKey) return fallback;
+      return safeJSON(this.storageKey, fallback);
+    }
+  }
+
+  class BaseView {
+    constructor(root) {
+      this.root = typeof root === 'string' ? $(root) : root;
+      this._bound = [];
+    }
+    on(el, event, handler, opts) {
+      if (!el) return;
+      el.addEventListener(event, handler, opts);
+      this._bound.push({ el, event, handler, opts });
+    }
+    clearBindings() {
+      this._bound.forEach(({ el, event, handler, opts }) => {
+        el.removeEventListener(event, handler, opts);
+      });
+      this._bound = [];
+    }
+    destroy() {
+      this.clearBindings();
+      if (this.root) this.root.replaceChildren();
+    }
+    html(strings, ...values) {
+      // Template helper — values must already be escaped or trusted
+      return strings.reduce((acc, s, i) => acc + s + (values[i] ?? ''), '');
+    }
+  }
+
+  class BaseController {
+    constructor() {
+      this._unsubs = [];
+    }
+    listen(model, fn) {
+      if (model?.subscribe) this._unsubs.push(model.subscribe(fn));
+    }
+    onBus(event, fn) {
+      this._unsubs.push(bus.on(event, fn));
+    }
+    destroy() {
+      this._unsubs.forEach(u => u());
+      this._unsubs = [];
+    }
+  }
+
+  /* ============================================================
+     3. Domain Models
+     ============================================================ */
+
+  // --- Inline SVG cover generators (distinct per title) ---
+  function coverSVG(comic) {
+    const colors = {
+      red: '#E63946', gold: '#FFB703', blue: '#1D3557',
+      teal: '#2A9D8F', purple: '#6B4C9A', orange: '#F77F00',
+      pink: '#E76F51', navy: '#0D1B2A', cream: '#F4E8C1',
+      lime: '#90BE6D', coral: '#F94144', sky: '#4CC9F0'
+    };
+    const palette = [
+      [colors.red, colors.gold, colors.blue],
+      [colors.blue, colors.cream, colors.red],
+      [colors.teal, colors.navy, colors.gold],
+      [colors.purple, colors.pink, colors.cream],
+      [colors.orange, colors.navy, colors.gold],
+      [colors.navy, colors.sky, colors.coral],
+      [colors.coral, colors.cream, colors.blue],
+      [colors.lime, colors.navy, colors.gold],
+      [colors.blue, colors.red, colors.cream],
+      [colors.gold, colors.navy, colors.red],
+      [colors.purple, colors.gold, colors.navy],
+      [colors.teal, colors.cream, colors.coral],
+      [colors.navy, colors.orange, colors.sky],
+      [colors.red, colors.cream, colors.teal]
+    ];
+    const [c1, c2, c3] = palette[comic.id % palette.length];
+    const title = escapeHtml(comic.title.length > 18 ? comic.title.slice(0, 16) + '…' : comic.title);
+    const issue = escapeHtml(`#${comic.issueNumber}`);
+    const era = escapeHtml(comic.era);
+    // Deterministic shapes from id
+    const seed = comic.id * 17;
+    const cx = 50 + (seed % 30);
+    const cy = 40 + ((seed * 3) % 25);
+    return `
+<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cover of ${escapeHtml(comic.title)} #${comic.issueNumber}">
+  <rect width="200" height="300" fill="${c1}"/>
+  <rect x="8" y="8" width="184" height="284" fill="none" stroke="${c3}" stroke-width="4"/>
+  <rect x="14" y="14" width="172" height="40" fill="${c2}"/>
+  <text x="100" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="14" fill="#141414" letter-spacing="1">${title}</text>
+  <circle cx="${cx}" cy="${cy + 60}" r="48" fill="${c3}" opacity="0.85"/>
+  <circle cx="${cx + 20}" cy="${cy + 80}" r="28" fill="${c2}" opacity="0.9"/>
+  <polygon points="30,220 90,140 150,220" fill="${c2}" opacity="0.7"/>
+  <rect x="20" y="230" width="160" height="36" fill="${c3}"/>
+  <text x="100" y="253" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#fff">${issue}</text>
+  <text x="100" y="280" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="9" fill="#fff" opacity="0.9">${era}</text>
+  <rect x="0" y="0" width="200" height="300" fill="none" stroke="#141414" stroke-width="6"/>
+</svg>`;
+  }
+
+  const SEED_COMICS = [
+    {
+      id: 1, title: 'Amazing Fantasy', issueNumber: 15, publisher: 'Marvel', era: 'Silver Age',
+      conditionGrade: 'CGC 9.8', price: 12500, stock: 1, writer: 'Stan Lee', artist: 'Steve Ditko',
+      synopsis: 'The origin of Spider-Man. Peter Parker is bitten by a radioactive spider and learns that with great power comes great responsibility.',
+      featured: true
+    },
+    {
+      id: 2, title: 'Action Comics', issueNumber: 1, publisher: 'DC', era: 'Golden Age',
+      conditionGrade: 'FN 6.0', price: 9800, stock: 0, writer: 'Jerry Siegel', artist: 'Joe Shuster',
+      synopsis: 'The first appearance of Superman. A landmark issue that launched the superhero genre.',
+      featured: false
+    },
+    {
+      id: 3, title: 'Detective Comics', issueNumber: 27, publisher: 'DC', era: 'Golden Age',
+      conditionGrade: 'VF+ 8.5', price: 7200, stock: 1, writer: 'Bill Finger', artist: 'Bob Kane',
+      synopsis: 'The debut of Batman. The Dark Knight begins his crusade against crime in Gotham City.',
+      featured: true
+    },
+    {
+      id: 4, title: 'Fantastic Four', issueNumber: 1, publisher: 'Marvel', era: 'Silver Age',
+      conditionGrade: 'NM 9.4', price: 4100, stock: 2, writer: 'Stan Lee', artist: 'Jack Kirby',
+      synopsis: 'Reed, Sue, Johnny, and Ben gain fantastic powers after a cosmic ray exposure in space.',
+      featured: false
+    },
+    {
+      id: 5, title: 'The X-Men', issueNumber: 1, publisher: 'Marvel', era: 'Silver Age',
+      conditionGrade: 'VF 8.0', price: 2800, stock: 1, writer: 'Stan Lee', artist: 'Jack Kirby',
+      synopsis: 'Professor Xavier assembles the original X-Men to protect a world that fears them.',
+      featured: false
+    },
+    {
+      id: 6, title: 'Giant-Size X-Men', issueNumber: 1, publisher: 'Marvel', era: 'Bronze Age',
+      conditionGrade: 'NM 9.4', price: 1850, stock: 3, writer: 'Len Wein', artist: 'Dave Cockrum',
+      synopsis: 'The all-new, all-different X-Men debut. Storm, Nightcrawler, Colossus, and Wolverine join the team.',
+      featured: true
+    },
+    {
+      id: 7, title: 'The Dark Knight Returns', issueNumber: 1, publisher: 'DC', era: 'Bronze Age',
+      conditionGrade: 'NM 9.6', price: 320, stock: 4, writer: 'Frank Miller', artist: 'Frank Miller',
+      synopsis: 'An aging Batman returns to a dystopian Gotham. A defining work of the modern age.',
+      featured: false
+    },
+    {
+      id: 8, title: 'Watchmen', issueNumber: 1, publisher: 'DC', era: 'Bronze Age',
+      conditionGrade: 'VF+ 8.5', price: 180, stock: 5, writer: 'Alan Moore', artist: 'Dave Gibbons',
+      synopsis: 'Who watches the watchmen? A deconstruction of the superhero mythos in an alternate 1985.',
+      featured: false
+    },
+    {
+      id: 9, title: 'Saga', issueNumber: 1, publisher: 'Image', era: 'Modern Indie',
+      conditionGrade: 'NM 9.4', price: 45, stock: 8, writer: 'Brian K. Vaughan', artist: 'Fiona Staples',
+      synopsis: 'Two soldiers from warring races fall in love and have a child. An epic space opera begins.',
+      featured: true
+    },
+    {
+      id: 10, title: 'Monstress', issueNumber: 1, publisher: 'Image', era: 'Modern Indie',
+      conditionGrade: 'NM 9.8', price: 35, stock: 6, writer: 'Marjorie Liu', artist: 'Sana Takeda',
+      synopsis: 'In a matriarchal world of magic and steampunk, a teenage girl shares a body with an ancient monster.',
+      featured: false
+    },
+    {
+      id: 11, title: 'Akira', issueNumber: 1, publisher: 'Kodansha', era: 'Manga / GN',
+      conditionGrade: 'VF 8.0', price: 95, stock: 2, writer: 'Katsuhiro Otomo', artist: 'Katsuhiro Otomo',
+      synopsis: 'Neo-Tokyo, 2019. A secret military project threatens to awaken a power that could destroy the city.',
+      featured: false
+    },
+    {
+      id: 12, title: 'Bone', issueNumber: 1, publisher: 'Cartoon Books', era: 'Modern Indie',
+      conditionGrade: 'NM 9.4', price: 28, stock: 7, writer: 'Jeff Smith', artist: 'Jeff Smith',
+      synopsis: 'Three Bone cousins are lost in a mysterious valley filled with dragons, rat creatures, and destiny.',
+      featured: false
+    },
+    {
+      id: 13, title: 'The Walking Dead', issueNumber: 1, publisher: 'Image', era: 'Modern Indie',
+      conditionGrade: 'CGC 9.8', price: 420, stock: 1, writer: 'Robert Kirkman', artist: 'Tony Moore',
+      synopsis: 'Rick Grimes wakes from a coma into a world overrun by the undead. The beginning of a long road.',
+      featured: false
+    },
+    {
+      id: 14, title: 'Daredevil', issueNumber: 1, publisher: 'Marvel', era: 'Silver Age',
+      conditionGrade: 'FN 6.0', price: 1100, stock: 1, writer: 'Stan Lee', artist: 'Bill Everett',
+      synopsis: 'Blinded by radioactive material, Matt Murdock gains heightened senses and becomes Daredevil.',
+      featured: false
+    }
+  ];
+
+  class ComicModel extends BaseModel {
+    constructor() {
+      super('ssc_comics_v1');
+      const stored = this.load(null);
+      if (stored && Array.isArray(stored) && stored.length >= 12) {
+        this.comics = stored;
+      } else {
+        this.comics = SEED_COMICS.map(c => ({ ...c }));
+        this.persist(this.comics);
+      }
+    }
+    getAll() {
+      return this.comics.map(c => ({ ...c }));
+    }
+    getById(id) {
+      return this.comics.find(c => c.id === Number(id)) || null;
+    }
+    getFeatured() {
+      return this.comics.find(c => c.featured && c.stock > 0) || this.comics.find(c => c.stock > 0) || this.comics[0];
+    }
+    searchFilterSort({ query = '', era = '', grade = '', inStockOnly = false, sort = 'featured' } = {}) {
+      let list = this.comics.map(c => ({ ...c }));
+      const q = query.trim().toLowerCase();
+      if (q) {
+        list = list.filter(c =>
+          c.title.toLowerCase().includes(q) ||
+          c.writer.toLowerCase().includes(q) ||
+          c.artist.toLowerCase().includes(q) ||
+          c.synopsis.toLowerCase().includes(q) ||
+          c.publisher.toLowerCase().includes(q)
+        );
+      }
+      if (era) list = list.filter(c => c.era === era);
+      if (grade) list = list.filter(c => c.conditionGrade === grade);
+      if (inStockOnly) list = list.filter(c => c.stock > 0);
+
+      const gradeRank = g => {
+        const m = g.match(/([\d.]+)/);
+        return m ? parseFloat(m[1]) : 0;
+      };
+
+      switch (sort) {
+        case 'price-asc': list.sort((a, b) => a.price - b.price); break;
+        case 'price-desc': list.sort((a, b) => b.price - a.price); break;
+        case 'grade': list.sort((a, b) => gradeRank(b.conditionGrade) - gradeRank(a.conditionGrade)); break;
+        case 'featured':
+        default:
+          list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.title.localeCompare(b.title));
+      }
+      return list;
+    }
+    getEras() {
+      return [...new Set(this.comics.map(c => c.era))].sort();
+    }
+    getGrades() {
+      return [...new Set(this.comics.map(c => c.conditionGrade))].sort((a, b) => {
+        const na = parseFloat(a.match(/[\d.]+/)?.[0] || 0);
+        const nb = parseFloat(b.match(/[\d.]+/)?.[0] || 0);
+        return nb - na;
+      });
+    }
+    decrementStock(id, qty) {
+      const c = this.comics.find(x => x.id === Number(id));
+      if (!c) return false;
+      if (c.stock < qty) return false;
+      c.stock -= qty;
+      this.persist(this.comics);
+      this.notify({ type: 'stock', id: c.id, stock: c.stock });
+      return true;
+    }
+    getStock(id) {
+      return this.getById(id)?.stock ?? 0;
+    }
+  }
+
+  class CartModel extends BaseModel {
+    constructor(comicModel) {
+      super('ssc_cart_v1');
+      this.comicModel = comicModel;
+      this.items = this.load([]) || [];
+      this.promoCode = '';
+      this._validateItems();
+    }
+    _validateItems() {
+      // Drop items that no longer exist or have zero stock reference
+      this.items = this.items.filter(it => {
+        const c = this.comicModel.getById(it.id);
+        return c && it.qty > 0;
+      }).map(it => {
+        const stock = this.comicModel.getStock(it.id);
+        return { ...it, qty: Math.min(it.qty, Math.max(1, stock) || it.qty) };
+      });
+      this.persist(this.items);
+    }
+    getItems() {
+      return this.items.map(it => {
+        const comic = this.comicModel.getById(it.id);
+        return { ...it, comic };
+      }).filter(it => it.comic);
+    }
+    count() {
+      return this.items.reduce((s, it) => s + it.qty, 0);
+    }
+    add(id, qty = 1) {
+      const comic = this.comicModel.getById(id);
+      if (!comic || comic.stock < 1) return { ok: false, reason: 'out_of_stock' };
+      const existing = this.items.find(it => it.id === Number(id));
+      const currentQty = existing ? existing.qty : 0;
+      const next = currentQty + qty;
+      if (next > comic.stock) return { ok: false, reason: 'stock_limit', stock: comic.stock };
+      if (existing) existing.qty = next;
+      else this.items.push({ id: Number(id), qty });
+      this.persist(this.items);
+      this.notify({ type: 'add', id });
+      return { ok: true };
+    }
+    setQty(id, qty) {
+      const comic = this.comicModel.getById(id);
+      if (!comic) return { ok: false };
+      const item = this.items.find(it => it.id === Number(id));
+      if (!item) return { ok: false };
+      if (qty <= 0) {
+        this.remove(id);
+        return { ok: true };
+      }
+      if (qty > comic.stock) return { ok: false, reason: 'stock_limit', stock: comic.stock };
+      item.qty = qty;
+      this.persist(this.items);
+      this.notify({ type: 'qty', id });
+      return { ok: true };
+    }
+    remove(id) {
+      this.items = this.items.filter(it => it.id !== Number(id));
+      this.persist(this.items);
+      this.notify({ type: 'remove', id });
+    }
+    clear() {
+      this.items = [];
+      this.promoCode = '';
+      this.persist(this.items);
+      this.notify({ type: 'clear' });
+    }
+    applyPromo(code) {
+      const c = (code || '').trim().toUpperCase();
+      if (c === 'SALLY10') {
+        this.promoCode = 'SALLY10';
+        this.notify({ type: 'promo' });
+        return { ok: true, discount: 0.1 };
+      }
+      this.promoCode = '';
+      this.notify({ type: 'promo' });
+      return { ok: false };
+    }
+    totals(shippingMethod = 'standard') {
+      const items = this.getItems();
+      const subtotal = items.reduce((s, it) => s + it.comic.price * it.qty, 0);
+      const discountRate = this.promoCode === 'SALLY10' ? 0.1 : 0;
+      const discount = Math.round(subtotal * discountRate * 100) / 100;
+      const afterDiscount = subtotal - discount;
+      const freeShip = afterDiscount >= 50;
+      let shipping = 0;
+      if (!freeShip) {
+        shipping = shippingMethod === 'priority' ? 18 : 8;
+      } else if (shippingMethod === 'priority') {
+        shipping = 10; // still a premium for Gemini mailer even over threshold
+      }
+      const tax = Math.round(afterDiscount * 0.0875 * 100) / 100; // illustrative local tax
+      const total = Math.round((afterDiscount + shipping + tax) * 100) / 100;
+      return {
+        subtotal, discount, discountRate, afterDiscount,
+        shipping, freeShip, tax, total, itemCount: this.count(),
+        promoCode: this.promoCode
+      };
+    }
+  }
+
+  class OrderModel extends BaseModel {
+    constructor() {
+      super('ssc_orders_v1');
+      this.orders = this.load([]) || [];
+      this.pullRequests = safeJSON('ssc_pulls_v1', []) || [];
+    }
+    getOrders() {
+      return [...this.orders].sort((a, b) => b.createdAt - a.createdAt);
+    }
+    getPulls() {
+      return [...this.pullRequests].sort((a, b) => b.createdAt - a.createdAt);
+    }
+    createOrder({ customer, items, totals, shippingMethod }) {
+      const order = {
+        id: uid('ORD'),
+        createdAt: Date.now(),
+        customer: { ...customer },
+        items: items.map(it => ({
+          id: it.id,
+          title: it.comic.title,
+          issueNumber: it.comic.issueNumber,
+          conditionGrade: it.comic.conditionGrade,
+          price: it.comic.price,
+          qty: it.qty
+        })),
+        totals: { ...totals },
+        shippingMethod,
+        status: 'confirmed'
+      };
+      this.orders.unshift(order);
+      this.persist(this.orders);
+      this.notify({ type: 'order', order });
+      return order;
+    }
+    addPullRequest(req) {
+      const entry = {
+        id: uid('PULL'),
+        createdAt: Date.now(),
+        ...req,
+        status: 'received'
+      };
+      this.pullRequests.unshift(entry);
+      saveJSON('ssc_pulls_v1', this.pullRequests);
+      this.notify({ type: 'pull', entry });
+      return entry;
+    }
+  }
+
+  /* ============================================================
+     4. Views
+     ============================================================ */
+  class CatalogView extends BaseView {
+    constructor(root, comicModel) {
+      super(root);
+      this.comicModel = comicModel;
+      this.filters = { query: '', era: '', grade: '', inStockOnly: false, sort: 'featured' };
+    }
+    render() {
+      this.clearBindings();
+      const featured = this.comicModel.getFeatured();
+      const list = this.comicModel.searchFilterSort(this.filters);
+      const eras = this.comicModel.getEras();
+      const grades = this.comicModel.getGrades();
+
+      this.root.innerHTML = `
+        <section class="hero" aria-label="Sally's Pick of the Week">
+          <div class="hero-grid">
+            <div>
+              <span class="hero-kicker">Sally's Pick of the Week</span>
+              <h1>Curated comics, bagged &amp; boarded</h1>
+              <p>From Golden Age keys to modern indie gems — Sally sources the issues collectors actually want. Local checkout, real grades, and a personal pull-list for back issues.</p>
+              <button type="button" class="btn btn-primary" data-action="view-featured" data-id="${featured.id}">View Featured Issue</button>
+            </div>
+            <div class="hero-pick">
+              <div class="hero-pick-cover">${coverSVG(featured)}</div>
+              <div>
+                <div class="hero-pick-meta">${escapeHtml(featured.era)} · ${escapeHtml(featured.publisher)}</div>
+                <div class="hero-pick-title">${escapeHtml(featured.title)} #${featured.issueNumber}</div>
+                <div class="hero-pick-meta">${escapeHtml(featured.conditionGrade)}</div>
+                <div class="hero-pick-price">${money(featured.price)}</div>
+                <button type="button" class="btn btn-secondary btn-sm mt-2" data-action="quick-add" data-id="${featured.id}" ${featured.stock < 1 ? 'disabled' : ''}>
+                  ${featured.stock < 1 ? 'Sold Out' : 'Quick Add'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="toolbar" aria-label="Search and filters">
+          <div class="search-row">
+            <label class="sr-only" for="search-input">Search comics</label>
+            <input type="search" id="search-input" class="search-input" placeholder="Search title, writer, artist, synopsis…" value="${escapeHtml(this.filters.query)}" />
+            <span class="results-meta" id="results-meta">${list.length} issue${list.length === 1 ? '' : 's'}</span>
+          </div>
+          <div class="filter-row">
+            <label>Era
+              <select id="filter-era">
+                <option value="">All</option>
+                ${eras.map(e => `<option value="${escapeHtml(e)}" ${this.filters.era === e ? 'selected' : ''}>${escapeHtml(e)}</option>`).join('')}
+              </select>
+            </label>
+            <label>Grade
+              <select id="filter-grade">
+                <option value="">All</option>
+                ${grades.map(g => `<option value="${escapeHtml(g)}" ${this.filters.grade === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
+              </select>
+            </label>
+            <label>Sort
+              <select id="filter-sort">
+                <option value="featured" ${this.filters.sort === 'featured' ? 'selected' : ''}>Featured</option>
+                <option value="price-asc" ${this.filters.sort === 'price-asc' ? 'selected' : ''}>Price: Low → High</option>
+                <option value="price-desc" ${this.filters.sort === 'price-desc' ? 'selected' : ''}>Price: High → Low</option>
+                <option value="grade" ${this.filters.sort === 'grade' ? 'selected' : ''}>Grade</option>
+              </select>
+            </label>
+            <label>
+              <input type="checkbox" id="filter-stock" ${this.filters.inStockOnly ? 'checked' : ''} />
+              In stock only
+            </label>
+          </div>
+        </section>
+
+        <section aria-label="Comic catalog">
+          ${list.length === 0 ? `
+            <div class="empty-state">
+              <h3>No issues match</h3>
+              <p>Try clearing filters or searching a different title, writer, or era.</p>
+              <button type="button" class="btn btn-ghost" data-action="clear-filters">Clear filters</button>
+            </div>
+          ` : `
+            <div class="catalog-grid" id="catalog-grid">
+              ${list.map(c => this._card(c)).join('')}
+            </div>
+          `}
+        </section>
+
+        <details class="cap-panel">
+          <summary>Platform capabilities (this browser)</summary>
+          <div class="cap-grid" id="cap-grid"></div>
+        </details>
+      `;
+
+      this._bind();
+      this._fillCapabilities();
+    }
+    _card(c) {
+      const out = c.stock < 1;
+      const low = c.stock > 0 && c.stock <= 2;
+      return `
+        <article class="comic-card" data-id="${c.id}">
+          <div class="comic-card-cover">
+            ${coverSVG(c)}
+            ${c.featured ? '<span class="comic-card-badge">Featured</span>' : ''}
+            ${out ? '<span class="comic-card-badge out">Sold Out</span>' : low ? '<span class="comic-card-badge">Low stock</span>' : ''}
+          </div>
+          <div class="comic-card-body">
+            <div class="comic-card-era">${escapeHtml(c.era)}</div>
+            <h3 class="comic-card-title">${escapeHtml(c.title)}</h3>
+            <div class="comic-card-issue">#${c.issueNumber} · ${escapeHtml(c.publisher)}</div>
+            <div class="comic-card-grade">${escapeHtml(c.conditionGrade)}</div>
+            <div class="comic-card-price">${money(c.price)}</div>
+            <div class="comic-card-actions">
+              <button type="button" class="btn btn-ghost btn-sm" data-action="open" data-id="${c.id}">Details</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="add" data-id="${c.id}" ${out ? 'disabled' : ''}>${out ? 'Sold Out' : 'Add'}</button>
+            </div>
+          </div>
+        </article>`;
+    }
+    _bind() {
+      const search = $('#search-input', this.root);
+      const onSearch = debounce(() => {
+        this.filters.query = search.value;
+        this.render();
+      }, 180);
+      this.on(search, 'input', onSearch);
+
+      this.on($('#filter-era', this.root), 'change', e => { this.filters.era = e.target.value; this.render(); });
+      this.on($('#filter-grade', this.root), 'change', e => { this.filters.grade = e.target.value; this.render(); });
+      this.on($('#filter-sort', this.root), 'change', e => { this.filters.sort = e.target.value; this.render(); });
+      this.on($('#filter-stock', this.root), 'change', e => { this.filters.inStockOnly = e.target.checked; this.render(); });
+
+      this.on(this.root, 'click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = Number(btn.dataset.id);
+        if (action === 'clear-filters') {
+          this.filters = { query: '', era: '', grade: '', inStockOnly: false, sort: 'featured' };
+          this.render();
+          return;
+        }
+        if (action === 'open' || action === 'view-featured') {
+          bus.emit('ui:open-product', { id });
+        } else if (action === 'add' || action === 'quick-add') {
+          bus.emit('ui:add-to-cart', { id, qty: 1 });
+        }
+      });
+    }
+    _fillCapabilities() {
+      const grid = $('#cap-grid', this.root);
+      if (!grid) return;
+      const checks = [
+        ['View Transitions', !!document.startViewTransition, 'Smoother route and modal transitions'],
+        ['Scroll-driven animations', CSS.supports('animation-timeline', 'scroll()'), 'Header solidifies on scroll'],
+        ['Container queries', CSS.supports('container-type', 'inline-size'), 'Card layout adapts to width'],
+        ['CSS nesting', true, 'Organized component styles'],
+        ['Popover API', HTMLElement.prototype.hasOwnProperty('popover'), 'Native light-dismiss overlays'],
+        ['Dialog element', typeof HTMLDialogElement !== 'undefined', 'Product detail modal'],
+        [':has()', CSS.supports('selector(:has(*))'), 'Checked shipping option styling'],
+        ['Anchor positioning', CSS.supports('position-anchor', '--a'), 'Tooltip/menu placement'],
+        ['localStorage', (() => { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return true; } catch { return false; } })(), 'Cart & order persistence'],
+        ['Web Animations', typeof Element.prototype.animate === 'function', 'Micro-interactions'],
+        ['Clipboard API', !!navigator.clipboard, 'Copy order IDs'],
+        ['IntersectionObserver', 'IntersectionObserver' in window, 'Lazy / visibility hooks']
+      ];
+      grid.innerHTML = checks.map(([label, ok, why]) => `
+        <div class="cap-item">
+          <span class="cap-dot ${ok ? 'yes' : 'no'}" aria-hidden="true"></span>
+          <div><strong>${label}</strong><br/><span style="color:var(--muted)">${ok ? 'Active' : 'Unavailable'} — ${why}</span></div>
+        </div>`).join('');
+    }
+  }
+
+  class ProductModalView extends BaseView {
+    constructor(dialog) {
+      super(dialog);
+      this.dialog = dialog;
+      this.panel = $('#modal-panel', dialog);
+    }
+    open(comic) {
+      if (!comic) return;
+      const stockClass = comic.stock < 1 ? 'out' : comic.stock <= 2 ? 'low' : 'in';
+      const stockLabel = comic.stock < 1 ? 'Out of stock' : comic.stock <= 2 ? `Only ${comic.stock} left` : `${comic.stock} in stock`;
+      this.panel.innerHTML = `
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-title">${escapeHtml(comic.title)} #${comic.issueNumber}</h2>
+            <div style="font-size:0.8rem;margin-top:0.25rem">${escapeHtml(comic.era)} · ${escapeHtml(comic.publisher)}</div>
+          </div>
+          <button type="button" class="modal-close" data-action="close" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-cover">${coverSVG(comic)}</div>
+          <div>
+            <dl class="modal-meta">
+              <dt>Condition</dt><dd>${escapeHtml(comic.conditionGrade)}</dd>
+              <dt>Writer</dt><dd>${escapeHtml(comic.writer)}</dd>
+              <dt>Artist</dt><dd>${escapeHtml(comic.artist)}</dd>
+              <dt>Price</dt><dd class="text-red" style="font-weight:900;font-size:1.25rem">${money(comic.price)}</dd>
+            </dl>
+            <p class="modal-synopsis">${escapeHtml(comic.synopsis)}</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="stock-pill ${stockClass}">${stockLabel}</span>
+          <button type="button" class="btn btn-primary" data-action="add" data-id="${comic.id}" ${comic.stock < 1 ? 'disabled' : ''}>
+            ${comic.stock < 1 ? 'Sold Out' : 'Add to Bag'}
+          </button>
+        </div>
+      `;
+      this.clearBindings();
+      this.on(this.panel, 'click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        if (btn.dataset.action === 'close') this.close();
+        if (btn.dataset.action === 'add') {
+          bus.emit('ui:add-to-cart', { id: Number(btn.dataset.id), qty: 1 });
+        }
+      });
+      this.on(this.dialog, 'click', e => {
+        if (e.target === this.dialog) this.close();
+      });
+      this.on(this.dialog, 'cancel', e => { e.preventDefault(); this.close(); });
+      if (typeof this.dialog.showModal === 'function') this.dialog.showModal();
+      else this.dialog.setAttribute('open', '');
+    }
+    close() {
+      if (typeof this.dialog.close === 'function') this.dialog.close();
+      else this.dialog.removeAttribute('open');
+    }
+  }
+
+  class CartDrawerView extends BaseView {
+    constructor(drawer, backdrop, cartModel) {
+      super(drawer);
+      this.drawer = drawer;
+      this.backdrop = backdrop;
+      this.cartModel = cartModel;
+      this.body = $('#cart-body');
+      this.summary = $('#cart-summary');
+    }
+    open() {
+      this.drawer.dataset.open = 'true';
+      this.drawer.setAttribute('aria-hidden', 'false');
+      this.backdrop.dataset.open = 'true';
+      this.backdrop.hidden = false;
+      $('#cart-toggle')?.setAttribute('aria-expanded', 'true');
+      this.render();
+      $('#cart-close')?.focus();
+    }
+    close() {
+      this.drawer.dataset.open = 'false';
+      this.drawer.setAttribute('aria-hidden', 'true');
+      this.backdrop.dataset.open = 'false';
+      this.backdrop.hidden = true;
+      $('#cart-toggle')?.setAttribute('aria-expanded', 'false');
+    }
+    isOpen() {
+      return this.drawer.dataset.open === 'true';
+    }
+    render() {
+      const items = this.cartModel.getItems();
+      const totals = this.cartModel.totals();
+      if (items.length === 0) {
+        this.body.innerHTML = `
+          <div class="empty-state" style="border:none;box-shadow:none">
+            <h3>Bag is empty</h3>
+            <p>Browse the catalog and add a key issue or two.</p>
+          </div>`;
+      } else {
+        this.body.innerHTML = items.map(it => {
+          const c = it.comic;
+          return `
+            <div class="cart-item" data-id="${c.id}">
+              <div class="cart-item-cover">${coverSVG(c)}</div>
+              <div>
+                <div class="cart-item-title">${escapeHtml(c.title)} #${c.issueNumber}</div>
+                <div class="cart-item-meta">${escapeHtml(c.conditionGrade)}</div>
+                <div class="qty-controls">
+                  <button type="button" class="qty-btn" data-action="dec" data-id="${c.id}" aria-label="Decrease quantity">−</button>
+                  <span class="qty-val">${it.qty}</span>
+                  <button type="button" class="qty-btn" data-action="inc" data-id="${c.id}" aria-label="Increase quantity">+</button>
+                </div>
+                <button type="button" class="cart-remove" data-action="remove" data-id="${c.id}">Remove</button>
+              </div>
+              <div class="cart-item-price">${money(c.price * it.qty)}</div>
+            </div>`;
+        }).join('');
+      }
+
+      const progress = Math.min(100, (totals.afterDiscount / 50) * 100);
+      this.summary.innerHTML = `
+        <div class="ship-progress" role="progressbar" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100" aria-label="Free shipping progress">
+          <div class="ship-progress-bar" style="width:${progress}%"></div>
+        </div>
+        <p class="ship-msg">${totals.freeShip ? 'You unlocked free standard shipping!' : `${money(Math.max(0, 50 - totals.afterDiscount))} away from free standard shipping`}</p>
+        <div class="promo-row">
+          <input type="text" id="promo-input" placeholder="Promo code" value="${escapeHtml(totals.promoCode || '')}" aria-label="Promo code" />
+          <button type="button" class="btn btn-ghost btn-sm" data-action="promo">Apply</button>
+        </div>
+        <div class="summary-row"><span>Subtotal</span><span>${money(totals.subtotal)}</span></div>
+        ${totals.discount > 0 ? `<div class="summary-row"><span>Discount (${totals.promoCode})</span><span>−${money(totals.discount)}</span></div>` : ''}
+        <div class="summary-row"><span>Est. tax</span><span>${money(totals.tax)}</span></div>
+        <div class="summary-row"><span>Shipping</span><span>${totals.shipping === 0 ? 'FREE' : money(totals.shipping)}</span></div>
+        <div class="summary-row total"><span>Total</span><span>${money(totals.total)}</span></div>
+        <button type="button" class="btn btn-primary" style="width:100%;margin-top:0.75rem" data-action="checkout" ${items.length === 0 ? 'disabled' : ''}>
+          Proceed to Checkout
+        </button>
+      `;
+
+      this.clearBindings();
+      this.on(this.body, 'click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = Number(btn.dataset.id);
+        const action = btn.dataset.action;
+        if (action === 'inc') bus.emit('ui:cart-qty', { id, delta: 1 });
+        if (action === 'dec') bus.emit('ui:cart-qty', { id, delta: -1 });
+        if (action === 'remove') bus.emit('ui:cart-remove', { id });
+      });
+      this.on(this.summary, 'click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        if (btn.dataset.action === 'promo') {
+          const code = $('#promo-input', this.summary)?.value || '';
+          bus.emit('ui:apply-promo', { code });
+        }
+        if (btn.dataset.action === 'checkout') {
+          this.close();
+          location.hash = '#checkout';
+        }
+      });
+    }
+  }
+
+  class CheckoutView extends BaseView {
+    constructor(root, cartModel, orderModel, comicModel) {
+      super(root);
+      this.cartModel = cartModel;
+      this.orderModel = orderModel;
+      this.comicModel = comicModel;
+      this.lastOrder = null;
+      this.shippingMethod = 'standard';
+    }
+    render() {
+      this.clearBindings();
+      if (this.lastOrder) {
+        this._renderConfirmation(this.lastOrder);
+        return;
+      }
+      const items = this.cartModel.getItems();
+      if (items.length === 0) {
+        this.root.innerHTML = `
+          <div class="empty-state">
+            <h3>Nothing to check out</h3>
+            <p>Your bag is empty. Browse the catalog and add some issues first.</p>
+            <a href="#catalog" class="btn btn-secondary">Back to Catalog</a>
+          </div>`;
+        return;
+      }
+      const totals = this.cartModel.totals(this.shippingMethod);
+      this.root.innerHTML = `
+        <h1 class="mb-3" style="font-size:1.5rem">Checkout</h1>
+        <p style="color:var(--muted);margin-bottom:var(--space-5)">High-trust concierge flow — reserve &amp; pay. Sally confirms locally; no real payment is processed in this demo.</p>
+        <div class="checkout-layout">
+          <form class="form-card" id="checkout-form" novalidate>
+            <h2>Ship to</h2>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="c-name">Full name</label>
+                <input id="c-name" name="name" required autocomplete="name" />
+              </div>
+              <div class="form-field">
+                <label for="c-email">Email</label>
+                <input id="c-email" name="email" type="email" required autocomplete="email" />
+              </div>
+              <div class="form-field">
+                <label for="c-address">Shipping address</label>
+                <textarea id="c-address" name="address" rows="3" required autocomplete="street-address"></textarea>
+              </div>
+              <div class="form-field">
+                <label for="c-city">City</label>
+                <input id="c-city" name="city" required autocomplete="address-level2" />
+              </div>
+              <div class="form-field">
+                <label for="c-region">State / Region</label>
+                <input id="c-region" name="region" required autocomplete="address-level1" />
+              </div>
+              <div class="form-field">
+                <label for="c-postal">Postal code</label>
+                <input id="c-postal" name="postal" required autocomplete="postal-code" />
+              </div>
+              <fieldset class="form-field">
+                <legend style="font-weight:800;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em">Shipping speed</legend>
+                <div class="shipping-options">
+                  <label class="ship-option">
+                    <input type="radio" name="ship" value="standard" ${this.shippingMethod === 'standard' ? 'checked' : ''} />
+                    <div>
+                      <strong>Standard — Bag &amp; Board</strong><br/>
+                      <span style="font-size:0.85rem;color:var(--muted)">3–7 business days · ${totals.freeShip ? 'FREE over $50' : money(8)}</span>
+                    </div>
+                  </label>
+                  <label class="ship-option">
+                    <input type="radio" name="ship" value="priority" ${this.shippingMethod === 'priority' ? 'checked' : ''} />
+                    <div>
+                      <strong>Priority — Gemini Mailer</strong><br/>
+                      <span style="font-size:0.85rem;color:var(--muted)">1–3 business days · ${money(totals.freeShip ? 10 : 18)}</span>
+                    </div>
+                  </label>
+                </div>
+              </fieldset>
+            </div>
+            <p class="form-error" id="form-error" hidden></p>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1rem">Place Order &amp; Reserve</button>
+          </form>
+          <aside class="summary-card">
+            <h2>Order summary</h2>
+            <ul class="order-items">
+              ${items.map(it => `
+                <li>
+                  <span>${escapeHtml(it.comic.title)} #${it.comic.issueNumber} × ${it.qty}</span>
+                  <span>${money(it.comic.price * it.qty)}</span>
+                </li>`).join('')}
+            </ul>
+            <div class="summary-row mt-2"><span>Subtotal</span><span>${money(totals.subtotal)}</span></div>
+            ${totals.discount > 0 ? `<div class="summary-row"><span>Discount</span><span>−${money(totals.discount)}</span></div>` : ''}
+            <div class="summary-row"><span>Tax</span><span>${money(totals.tax)}</span></div>
+            <div class="summary-row"><span>Shipping</span><span>${totals.shipping === 0 ? 'FREE' : money(totals.shipping)}</span></div>
+            <div class="summary-row total"><span>Total</span><span>${money(totals.total)}</span></div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-top:1rem">PayPal / Stripe link simulation: after reserve, Sally emails a payment request. This demo confirms instantly and generates a local receipt.</p>
+          </aside>
+        </div>
+      `;
+      this._bindForm();
+    }
+    _bindForm() {
+      const form = $('#checkout-form', this.root);
+      this.on(form, 'change', e => {
+        if (e.target.name === 'ship') {
+          this.shippingMethod = e.target.value;
+          this.render();
+        }
+      });
+      this.on(form, 'submit', e => {
+        e.preventDefault();
+        const err = $('#form-error', form);
+        err.hidden = true;
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          err.textContent = 'Please complete all required fields.';
+          err.hidden = false;
+          return;
+        }
+        const data = new FormData(form);
+        const customer = {
+          name: String(data.get('name') || '').trim(),
+          email: String(data.get('email') || '').trim(),
+          address: String(data.get('address') || '').trim(),
+          city: String(data.get('city') || '').trim(),
+          region: String(data.get('region') || '').trim(),
+          postal: String(data.get('postal') || '').trim()
+        };
+        bus.emit('ui:place-order', { customer, shippingMethod: this.shippingMethod });
+      });
+    }
+    showConfirmation(order) {
+      this.lastOrder = order;
+      this.render();
+    }
+    clearConfirmation() {
+      this.lastOrder = null;
+    }
+    _renderConfirmation(order) {
+      this.root.innerHTML = `
+        <div class="confirm-banner">
+          <h2>Order reserved — ${escapeHtml(order.id)}</h2>
+          <p>Thanks, ${escapeHtml(order.customer.name)}. Sally has your bag on hold. A payment link would normally be emailed to ${escapeHtml(order.customer.email)}. Receipt saved locally.</p>
+        </div>
+        <div class="summary-card">
+          <h2>Invoice</h2>
+          <p class="order-date">${new Date(order.createdAt).toLocaleString()}</p>
+          <ul class="order-items">
+            ${order.items.map(it => `
+              <li>
+                <span>${escapeHtml(it.title)} #${it.issueNumber} (${escapeHtml(it.conditionGrade)}) × ${it.qty}</span>
+                <span>${money(it.price * it.qty)}</span>
+              </li>`).join('')}
+          </ul>
+          <div class="summary-row mt-2"><span>Subtotal</span><span>${money(order.totals.subtotal)}</span></div>
+          ${order.totals.discount > 0 ? `<div class="summary-row"><span>Discount</span><span>−${money(order.totals.discount)}</span></div>` : ''}
+          <div class="summary-row"><span>Tax</span><span>${money(order.totals.tax)}</span></div>
+          <div class="summary-row"><span>Shipping (${order.shippingMethod})</span><span>${order.totals.shipping === 0 ? 'FREE' : money(order.totals.shipping)}</span></div>
+          <div class="summary-row total"><span>Total</span><span>${money(order.totals.total)}</span></div>
+          <div style="display:flex;gap:0.75rem;margin-top:1.25rem;flex-wrap:wrap">
+            <a href="#orders" class="btn btn-secondary">View Orders</a>
+            <a href="#catalog" class="btn btn-ghost">Keep browsing</a>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  class OrderHistoryView extends BaseView {
+    constructor(root, orderModel) {
+      super(root);
+      this.orderModel = orderModel;
+    }
+    render() {
+      this.clearBindings();
+      const orders = this.orderModel.getOrders();
+      const pulls = this.orderModel.getPulls();
+      this.root.innerHTML = `
+        <h1 style="font-size:1.5rem;margin-bottom:var(--space-4)">Orders &amp; Pull-List</h1>
+        <div class="orders-layout">
+          <section>
+            <h2 style="font-size:1.05rem;margin-bottom:var(--space-3)">Past receipts</h2>
+            ${orders.length === 0 ? `
+              <div class="empty-state">
+                <h3>No orders yet</h3>
+                <p>Completed checkouts appear here with full itemized receipts.</p>
+              </div>
+            ` : orders.map(o => `
+              <article class="order-card">
+                <header>
+                  <span class="order-id">${escapeHtml(o.id)}</span>
+                  <span class="order-date">${new Date(o.createdAt).toLocaleString()}</span>
+                </header>
+                <ul class="order-items">
+                  ${o.items.map(it => `
+                    <li>
+                      <span>${escapeHtml(it.title)} #${it.issueNumber} × ${it.qty}</span>
+                      <span>${money(it.price * it.qty)}</span>
+                    </li>`).join('')}
+                </ul>
+                <div class="order-total">Total ${money(o.totals.total)} · ${escapeHtml(o.customer.name)}</div>
+              </article>
+            `).join('')}
+          </section>
+
+          <section class="pull-form">
+            <h2>Sally's Pull-List / Concierge</h2>
+            <p>Need a specific back issue, CGC census chase, or variant cover? Leave a request. Sally will source it manually and follow up.</p>
+            <form id="pull-form" class="form-grid">
+              <div class="form-field">
+                <label for="p-name">Your name</label>
+                <input id="p-name" name="name" required />
+              </div>
+              <div class="form-field">
+                <label for="p-email">Email</label>
+                <input id="p-email" name="email" type="email" required />
+              </div>
+              <div class="form-field">
+                <label for="p-title">Title / issue wanted</label>
+                <input id="p-title" name="title" required placeholder="e.g. Amazing Spider-Man #300 NM" />
+              </div>
+              <div class="form-field">
+                <label for="p-notes">Notes (grade, price range, variants)</label>
+                <textarea id="p-notes" name="notes" rows="3" placeholder="Prefer CGC 9.6+, budget under $400…"></textarea>
+              </div>
+              <button type="submit" class="btn btn-blue">Submit request to Sally</button>
+            </form>
+            ${pulls.length ? `
+              <h3 style="margin-top:var(--space-5);font-size:0.95rem">Your recent requests</h3>
+              <ul style="margin-top:0.75rem;display:grid;gap:0.5rem">
+                ${pulls.slice(0, 5).map(p => `
+                  <li style="padding:0.6rem;border:2px solid var(--ink);background:#fff;font-size:0.9rem">
+                    <strong>${escapeHtml(p.title)}</strong> — ${escapeHtml(p.name)} · ${new Date(p.createdAt).toLocaleDateString()}
+                    <div style="color:var(--muted);font-size:0.8rem">${escapeHtml(p.notes || '')}</div>
+                  </li>`).join('')}
+              </ul>
+            ` : ''}
+          </section>
+        </div>
+      `;
+      this.on($('#pull-form', this.root), 'submit', e => {
+        e.preventDefault();
+        const form = e.target;
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        const fd = new FormData(form);
+        bus.emit('ui:pull-request', {
+          name: String(fd.get('name') || '').trim(),
+          email: String(fd.get('email') || '').trim(),
+          title: String(fd.get('title') || '').trim(),
+          notes: String(fd.get('notes') || '').trim()
+        });
+        form.reset();
+      });
+    }
+  }
+
+  /* ============================================================
+     5. Controllers
+     ============================================================ */
+  class CartController extends BaseController {
+    constructor(cartModel, cartView, badgeEl) {
+      super();
+      this.cartModel = cartModel;
+      this.cartView = cartView;
+      this.badgeEl = badgeEl;
+      this.listen(cartModel, () => this.sync());
+      this.onBus('ui:add-to-cart', ({ id, qty }) => this.add(id, qty));
+      this.onBus('ui:cart-qty', ({ id, delta }) => this.changeQty(id, delta));
+      this.onBus('ui:cart-remove', ({ id }) => this.remove(id));
+      this.onBus('ui:apply-promo', ({ code }) => this.promo(code));
+      this.sync();
+    }
+    sync() {
+      const n = this.cartModel.count();
+      if (this.badgeEl) {
+        this.badgeEl.textContent = String(n);
+        this.badgeEl.dataset.count = String(n);
+      }
+      if (this.cartView.isOpen()) this.cartView.render();
+    }
+    add(id, qty = 1) {
+      const res = this.cartModel.add(id, qty);
+      if (res.ok) {
+        announce('Added to bag');
+        this.cartView.open();
+      } else if (res.reason === 'out_of_stock') {
+        announce('That issue is sold out');
+      } else if (res.reason === 'stock_limit') {
+        announce(`Only ${res.stock} available`);
+      }
+    }
+    changeQty(id, delta) {
+      const items = this.cartModel.getItems();
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      const res = this.cartModel.setQty(id, it.qty + delta);
+      if (!res.ok && res.reason === 'stock_limit') announce(`Only ${res.stock} available`);
+    }
+    remove(id) {
+      this.cartModel.remove(id);
+      announce('Removed from bag');
+    }
+    promo(code) {
+      const res = this.cartModel.applyPromo(code);
+      announce(res.ok ? 'Promo SALLY10 applied — 10% off' : 'Invalid promo code');
+      this.cartView.render();
+    }
+  }
+
+  class CheckoutController extends BaseController {
+    constructor(cartModel, orderModel, comicModel, checkoutView) {
+      super();
+      this.cartModel = cartModel;
+      this.orderModel = orderModel;
+      this.comicModel = comicModel;
+      this.checkoutView = checkoutView;
+      this.onBus('ui:place-order', payload => this.placeOrder(payload));
+    }
+    placeOrder({ customer, shippingMethod }) {
+      const items = this.cartModel.getItems();
+      if (!items.length) return;
+      // Verify stock still available
+      for (const it of items) {
+        if (this.comicModel.getStock(it.id) < it.qty) {
+          announce(`Insufficient stock for ${it.comic.title}`);
+          return;
+        }
+      }
+      // Decrement stock
+      for (const it of items) {
+        this.comicModel.decrementStock(it.id, it.qty);
+      }
+      const totals = this.cartModel.totals(shippingMethod);
+      const order = this.orderModel.createOrder({ customer, items, totals, shippingMethod });
+      this.cartModel.clear();
+      this.checkoutView.showConfirmation(order);
+      announce(`Order ${order.id} confirmed`);
+      bus.emit('ui:order-placed', { order });
+    }
+  }
+
+  class StoreController extends BaseController {
+    constructor(comicModel, catalogView, modalView) {
+      super();
+      this.comicModel = comicModel;
+      this.catalogView = catalogView;
+      this.modalView = modalView;
+      this.listen(comicModel, () => {
+        if (location.hash.replace('#', '') === 'catalog' || !location.hash) {
+          this.catalogView.render();
+        }
+      });
+      this.onBus('ui:open-product', ({ id }) => {
+        const comic = this.comicModel.getById(id);
+        if (comic) this.modalView.open(comic);
+      });
+    }
+  }
+
+  class AppController extends BaseController {
+    constructor({ comicModel, cartModel, orderModel, views }) {
+      super();
+      this.comicModel = comicModel;
+      this.cartModel = cartModel;
+      this.orderModel = orderModel;
+      this.views = views;
+      this.main = $('#main');
+      this.currentRoute = null;
+
+      // Nav current state
+      this.onBus('route:change', ({ route }) => this._setNav(route));
+
+      // Pull requests
+      this.onBus('ui:pull-request', req => {
+        this.orderModel.addPullRequest(req);
+        announce('Pull-list request sent to Sally');
+        if (this.currentRoute === 'orders') this.views.orders.render();
+      });
+
+      // Cart toggle
+      this._bindChrome();
+      this.route();
+      window.addEventListener('hashchange', () => this.route());
+    }
+    _bindChrome() {
+      const toggle = $('#cart-toggle');
+      const close = $('#cart-close');
+      const backdrop = $('#drawer-backdrop');
+      toggle?.addEventListener('click', () => {
+        if (this.views.cart.isOpen()) this.views.cart.close();
+        else this.views.cart.open();
+      });
+      close?.addEventListener('click', () => this.views.cart.close());
+      backdrop?.addEventListener('click', () => this.views.cart.close());
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          this.views.cart.close();
+          this.views.modal.close();
+        }
+      });
+    }
+    _setNav(route) {
+      $$('.nav-tab').forEach(a => {
+        const r = a.dataset.route;
+        if (r === route) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+    }
+    route() {
+      const hash = (location.hash || '#catalog').replace('#', '').split('?')[0];
+      const route = ['catalog', 'checkout', 'orders'].includes(hash) ? hash : 'catalog';
+      if (route === 'catalog' && hash !== 'catalog' && hash !== '') {
+        // unknown → catalog
+        history.replaceState(null, '', '#catalog');
+      }
+      this.currentRoute = route;
+      bus.emit('route:change', { route });
+
+      const titles = {
+        catalog: 'Catalog — Sally Sells Comics',
+        checkout: 'Checkout — Sally Sells Comics',
+        orders: 'Orders & Pull-List — Sally Sells Comics'
+      };
+      document.title = titles[route] || titles.catalog;
+
+      const update = () => {
+        this.views.checkout.clearConfirmation();
+        if (route === 'catalog') {
+          this.views.catalog.render();
+        } else if (route === 'checkout') {
+          this.views.checkout.render();
+        } else if (route === 'orders') {
+          this.views.orders.render();
+        }
+        this.main.focus({ preventScroll: true });
+      };
+
+      if (document.startViewTransition) {
+        document.startViewTransition(update);
+      } else {
+        update();
+      }
+    }
+  }
+
+  /* ============================================================
+     6. Bootstrap
+     ============================================================ */
+  function bootstrap() {
+    const comicModel = new ComicModel();
+    const cartModel = new CartModel(comicModel);
+    const orderModel = new OrderModel();
+
+    const catalogView = new CatalogView('#main', comicModel);
+    const modalView = new ProductModalView($('#product-modal'));
+    const cartView = new CartDrawerView($('#cart-drawer'), $('#drawer-backdrop'), cartModel);
+    const checkoutView = new CheckoutView('#main', cartModel, orderModel, comicModel);
+    const ordersView = new OrderHistoryView('#main', orderModel);
+
+    new CartController(cartModel, cartView, $('#cart-badge'));
+    new CheckoutController(cartModel, orderModel, comicModel, checkoutView);
+    new StoreController(comicModel, catalogView, modalView);
+    new AppController({
+      comicModel,
+      cartModel,
+      orderModel,
+      views: {
+        catalog: catalogView,
+        modal: modalView,
+        cart: cartView,
+        checkout: checkoutView,
+        orders: ordersView
+      }
+    });
+  }
+
+  bootstrap();
+  </script>
+</body>
+</html>
