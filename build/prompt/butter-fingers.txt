@@ -1,0 +1,60 @@
+
+
+**Role:** You are a senior front-end engineer. Produce a single deliverable: a complete `index.html` file for a Butter Fingers website, built as a single-page application (SPA).
+
+**Context and assumptions**
+Butter Fingers is a small bakery and snack brand. No existing codebase, brand guide or backend is provided. Before writing code, list your assumptions in a short bulleted comment block at the top of the file. Cover brand tone, product list, currency (GBP) and the fact that no payment backend exists. If something is underspecified, choose the simplest reasonable default and record it.
+
+**Deliverable constraints**
+- One file, `index.html`, with inline `<style>` and `<script type="module">`.
+- Vanilla HTML, CSS and JavaScript only. Use no frameworks, no build step and no external dependencies. Allow system fonts only.
+- It must work when opened directly from disk (`file://`).
+- Use hash-based routing (`#/`, `#/menu`, `#/product/:id`, `#/cart`, `#/about`, `#/contact`). Do not use the History API.
+
+**1. MVC architecture (strict)**
+- **Models:** A `BaseModel` class holds shared behaviour (`all()`, `find(id)`, and `save()` to `localStorage` where relevant). `ProductModel` and `CartModel` extend it. All business and data logic lives here, including price calculation, quantity rules, totals and validation. Seed product data is a plain inline array.
+- **Views:** A `BaseView` class provides `render(data)`, `mount(el)` and shared escaping and template helpers. Each page (`HomeView`, `MenuView`, `ProductView`, `CartView`, `AboutView`, `ContactView`) extends it. Views only produce markup and bind DOM events. They contain no business logic.
+- **Controllers:** A `BaseController` and one thin controller per route. Controllers fetch from models, pick a view and wire up events. Keep each method short and do no calculations in controllers.
+- A small `Router` utility maps hash routes to controllers. It is the only shared utility besides the helpers in `BaseView`.
+- Reuse the base classes and inheritance. Do not create parallel structures.
+
+**2. DRY and anti-bloat**
+- Write each piece of logic, schema or workflow once. Examples are the price formatter, the product-card template, the form validator and the escape function.
+- Use one CSS variable palette (warm butter yellow, cream, brown) and one set of reusable component classes.
+- Add no state libraries, no virtual DOM, no animation libraries and no speculative features.
+- Add a new class or helper only if a listed feature needs it.
+
+**3. Do things that don't scale**
+- Keep products in a hard-coded array. Keep the cart in `localStorage`.
+- "Checkout" and "Contact" build a pre-filled `mailto:` link. Do not simulate a server, an API or payments.
+- Add no analytics, no service worker and no caching layers.
+- Leave a short `// TODO(scale):` comment only where a real backend would later replace a manual step.
+
+**4. Execution discipline**
+- Required features:
+  - Home page with a hero section and featured products.
+  - Menu page with category filter.
+  - Product detail page with an add-to-cart button.
+  - Cart page with quantity change, remove and total.
+  - About page.
+  - Contact form with validation.
+  - A 404 route.
+- Edge cases to handle:
+  - Unknown route or unknown product ID.
+  - Empty cart.
+  - Quantity floor of 1 and a sensible maximum.
+  - Corrupt `localStorage` data, which should reset safely.
+  - Escaping of all user-supplied text.
+  - Disabled-JS fallback via `<noscript>`.
+- Accessibility and quality:
+  - Use semantic landmarks and a skip link.
+  - Set focus to the page heading on every route change and update `document.title`.
+  - Make the layout responsive and mobile-first, with visible focus states.
+  - Keep colour contrast at WCAG AA.
+- Do not add placeholder stubs. Every route must work.
+
+**Output format**
+Return only the full `index.html` in a single code block, with no commentary outside it. Inside the file, use clear section comments in this order: Assumptions, Models, Views, Controllers, Router, Bootstrap. Finish with a three-line manual test checklist in a comment.
+
+***
+
