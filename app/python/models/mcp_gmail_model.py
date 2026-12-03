@@ -47,11 +47,33 @@ class McpGmailModel(McpToolModel):
         if action in ["contacts_search", "contacts_list"]:
             return self._handle_contacts_action(action, query)
 
+        if action == "search" and query and query.lower() not in {"all", "*"}:
+            cmd = ["himalaya", "envelope", "search", *query.split()]
+            try:
+                output = await self._run_himalaya(cmd)
+            except RuntimeError:
+                # Fallback if the installed Himalaya version does not support envelope search
+                output = await self._run_himalaya(["himalaya", "envelope", "list"])
+                q_lower = query.lower()
+                output = "\n".join(
+                    line for line in output.splitlines()
+                    if q_lower in line.lower()
+                )
+            return {
+                "action": action,
+                "query": query,
+                "raw_output": output
+            }
+
         if action in ["search", "list"]:
             cmd = ["himalaya", "envelope", "list"]
-            if query:
-                cmd.extend(query.split())
             output = await self._run_himalaya(cmd)
+            if query and query.lower() not in {"all", "*"}:
+                q_lower = query.lower()
+                output = "\n".join(
+                    line for line in output.splitlines()
+                    if q_lower in line.lower()
+                )
             return {
                 "action": action,
                 "query": query,
@@ -191,3 +213,10 @@ class McpGmailModel(McpToolModel):
             "subject": subject,
             "message": message,
         }
+#```[cite: 3]
+
+### What Changed
+
+#* `list` always runs `["himalaya", "envelope", "list"]` without appending raw `query` words as CLI arguments, filtering lines in Python if a non-wildcard `query` is given[cite: 3].
+#* `search` with a query runs `["himalaya", "envelope", "search", *query.split()]` and falls back to filtering `himalaya envelope list` in Python if `envelope search` fails[cite: 3].
+#* `read`, `send`, `contacts_search`, `contacts_list`, `_handle_contacts_action`, and `try_parse_email_send` remain intact[cite: 3].
