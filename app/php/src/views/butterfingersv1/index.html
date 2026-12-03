@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Butter Fingers – Artisan Bakery &amp; Snacks</title>
+  <style>
+    /* ===== Design tokens ===== */
+    :root {
+      --butter: #f5d76e;
+      --butter-dark: #e8c547;
+      --cream: #fdf6e3;
+      --cream-dark: #f5e9c8;
+      --brown: #5c4033;
+      --brown-mid: #7a5c4a;
+      --brown-light: #a67c5d;
+      --text: #2c2118;
+      --text-muted: #5c4a3a;
+      --surface: #fffdf8;
+      --border: #e8d9b8;
+      --error: #9b2c2c;
+      --success: #2d6a4f;
+      --radius: 10px;
+      --shadow: 0 4px 14px rgba(92, 64, 51, 0.12);
+      --focus: 0 0 0 3px var(--butter);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --max: 1100px;
+      --header-h: 3.75rem;
+    }
+
+    /* ===== Reset & base ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--cream);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: var(--brown); text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+    a:hover { color: var(--brown-mid); }
+    :focus-visible { outline: 3px solid var(--butter); outline-offset: 2px; }
+    button, input, select, textarea { font: inherit; }
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+    h1, h2, h3 { line-height: 1.25; margin: 0 0 0.6em; text-wrap: balance; }
+    p { margin: 0 0 1em; text-wrap: pretty; }
+    ul { margin: 0; padding: 0; list-style: none; }
+
+    /* ===== Layout ===== */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 1rem;
+      background: var(--brown);
+      color: var(--cream);
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius);
+      z-index: 100;
+      transition: top 0.2s;
+    }
+    .skip-link:focus { top: 1rem; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: var(--header-h);
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: var(--brown);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .logo span { color: var(--butter-dark); }
+    .nav {
+      display: flex;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--text);
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .nav a:hover, .nav a[aria-current="page"] {
+      background: var(--cream-dark);
+      color: var(--brown);
+    }
+    .cart-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .cart-badge {
+      background: var(--brown);
+      color: var(--cream);
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.3rem;
+    }
+
+    main {
+      flex: 1;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      width: 100%;
+    }
+
+    .site-footer {
+      background: var(--brown);
+      color: var(--cream);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .site-footer a { color: var(--butter); }
+
+    /* ===== Components ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.15s, transform 0.1s;
+      text-decoration: none;
+      border: 2px solid transparent;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--brown);
+      color: var(--cream);
+    }
+    .btn-primary:hover { background: var(--brown-mid); color: var(--cream); }
+    .btn-secondary {
+      background: var(--butter);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: var(--butter-dark); }
+    .btn-outline {
+      border-color: var(--brown);
+      color: var(--brown);
+      background: transparent;
+    }
+    .btn-outline:hover { background: var(--cream-dark); }
+    .btn-danger {
+      background: var(--error);
+      color: #fff;
+    }
+    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.85rem; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--butter) 0%, var(--cream) 100%);
+      border-radius: calc(var(--radius) + 4px);
+      padding: 2.5rem 1.75rem;
+      margin-bottom: 2.5rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 {
+      font-size: clamp(1.75rem, 5vw, 2.6rem);
+      color: var(--brown);
+      margin-bottom: 0.5rem;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 36ch;
+      margin: 0 auto 1.5rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      color: var(--brown);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 3px solid var(--butter);
+      display: inline-block;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(92, 64, 51, 0.15);
+    }
+    .product-card .thumb {
+      aspect-ratio: 4/3;
+      background: var(--cream-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      line-height: 1;
+    }
+    .product-card .body {
+      padding: 1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .product-card h3 {
+      font-size: 1.1rem;
+      margin: 0;
+    }
+    .product-card h3 a {
+      text-decoration: none;
+      color: inherit;
+    }
+    .product-card h3 a:hover { color: var(--brown-mid); }
+    .product-card .price {
+      font-weight: 700;
+      color: var(--brown);
+      font-variant-numeric: tabular-nums;
+    }
+    .product-card .meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .product-card .actions {
+      margin-top: auto;
+      padding-top: 0.5rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .filter-btn {
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .filter-btn:hover, .filter-btn[aria-pressed="true"] {
+      background: var(--brown);
+      color: var(--cream);
+      border-color: var(--brown);
+    }
+
+    .detail {
+      display: grid;
+      gap: 1.75rem;
+    }
+    @media (min-width: 640px) {
+      .detail { grid-template-columns: 1fr 1.2fr; align-items: start; }
+    }
+    .detail-thumb {
+      aspect-ratio: 1;
+      background: var(--cream-dark);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      box-shadow: var(--shadow);
+    }
+    .detail-info h1 { color: var(--brown); font-size: clamp(1.5rem, 4vw, 2rem); }
+    .detail-price {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--brown);
+      margin: 0.5rem 0 1rem;
+    }
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .qty-control button {
+      width: 2.5rem;
+      height: 2.5rem;
+      background: var(--cream-dark);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--brown);
+    }
+    .qty-control button:hover { background: var(--butter); }
+    .qty-control span {
+      min-width: 2.5rem;
+      text-align: center;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cart-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .cart-table th, .cart-table td {
+      padding: 0.9rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-table th {
+      background: var(--cream-dark);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .cart-table tr:last-child td { border-bottom: none; }
+    .cart-summary {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 320px;
+      margin-left: auto;
+    }
+    .cart-summary .row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    .cart-summary .total {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--brown);
+      border-top: 2px solid var(--border);
+      padding-top: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 2px dashed var(--border);
+    }
+    .empty-state p { color: var(--text-muted); margin-bottom: 1.25rem; }
+
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--brown);
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--butter-dark);
+      outline: none;
+      box-shadow: var(--focus);
+    }
+    .form-group .error-msg {
+      color: var(--error);
+      font-size: 0.85rem;
+      margin-top: 0.3rem;
+      display: none;
+    }
+    .form-group.invalid input,
+    .form-group.invalid textarea { border-color: var(--error); }
+    .form-group.invalid .error-msg { display: block; }
+    .form-actions { margin-top: 1.5rem; }
+
+    .prose { max-width: 65ch; }
+    .prose h2 { color: var(--brown); margin-top: 1.75rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--butter);
+      color: var(--text);
+    }
+
+    .page-heading {
+      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      color: var(--brown);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Mobile nav toggle */
+    .nav-toggle {
+      display: none;
+      width: 2.5rem;
+      height: 2.5rem;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: var(--cream-dark);
+    }
+    @media (max-width: 640px) {
+      .nav-toggle { display: inline-flex; }
+      .nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        padding: 0.75rem;
+        box-shadow: var(--shadow);
+      }
+      .nav.open { display: flex; }
+      .nav a { width: 100%; padding: 0.7rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#/" class="logo" data-link>Butter <span>Fingers</span></a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" id="nav-toggle">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <nav class="nav" id="main-nav" aria-label="Primary">
+        <a href="#/" data-link>Home</a>
+        <a href="#/menu" data-link>Menu</a>
+        <a href="#/about" data-link>About</a>
+        <a href="#/contact" data-link>Contact</a>
+        <a href="#/cart" class="cart-link" data-link>
+          Cart
+          <span class="cart-badge" id="cart-badge" hidden>0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- Views mount here -->
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2025 Butter Fingers Bakery · Hand-crafted snacks from Cornwall</p>
+    <p><a href="#/contact" data-link>Get in touch</a> · <a href="mailto:hello@butterfingers.example">hello@butterfingers.example</a></p>
+  </footer>
+
+  <noscript>
+    <div style="padding:2rem;text-align:center;background:#fdf6e3;color:#5c4033;">
+      <h1>Butter Fingers</h1>
+      <p>This site needs JavaScript enabled to browse the menu and manage your cart. Please enable JavaScript or email us at hello@butterfingers.example.</p>
+    </div>
+  </noscript>
+
+  <script type="module">
+/*
+ * ASSUMPTIONS
+ * - Brand tone: warm, playful, slightly nostalgic British bakery; friendly and approachable.
+ * - Products: six hard-coded bakery/snack items (shortbread, cookies, brownies, flapjacks, scones, fudge).
+ * - Currency: GBP (£). Prices are fixed integers in pence for accuracy.
+ * - No payment backend: “Checkout” builds a mailto: link with order summary.
+ * - Contact form also uses mailto: (no server).
+ * - Cart persisted in localStorage under key "bf-cart". Corrupt data is reset.
+ * - Quantity rules: min 1, max 20 per line item.
+ * - Categories: Biscuits, Cakes, Confectionery.
+ * - Hash routing only; works from file://.
+ * - System fonts only; warm butter/cream/brown palette.
+ */
+
+/* ========== MODELS ========== */
+class BaseModel {
+  static storageKey = null;
+  static collection = [];
+
+  static all() {
+    return [...this.collection];
+  }
+
+  static find(id) {
+    return this.collection.find(item => String(item.id) === String(id)) || null;
+  }
+
+  static save() {
+    if (!this.storageKey) return;
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(this.collection));
+    } catch (e) {
+      console.warn('localStorage save failed', e);
+    }
+  }
+
+  static load() {
+    if (!this.storageKey) return;
+    try {
+      const raw = localStorage.getItem(this.storageKey);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (Array.isArray(data)) this.collection = data;
+    } catch (e) {
+      console.warn('Corrupt localStorage – resetting', e);
+      this.collection = [];
+      this.save();
+    }
+  }
+}
+
+class ProductModel extends BaseModel {
+  static collection = [
+    { id: '1', name: 'Cornish Shortbread', price: 450, category: 'Biscuits', emoji: '🍪', description: 'Buttery, crumbly shortbread baked with local Cornish butter and a hint of sea salt. Perfect with afternoon tea.', featured: true },
+    { id: '2', name: 'Chocolate Chunk Cookies', price: 350, category: 'Biscuits', emoji: '🍪', description: 'Chewy cookies loaded with dark chocolate chunks. Made in small batches every morning.', featured: true },
+    { id: '3', name: 'Salted Caramel Brownies', price: 550, category: 'Cakes', emoji: '🍫', description: 'Dense, fudgy brownies swirled with house-made salted caramel. A proper treat.', featured: true },
+    { id: '4', name: 'Honey Flapjacks', price: 300, category: 'Cakes', emoji: '🍯', description: 'Oaty flapjacks sweetened with wildflower honey and a touch of golden syrup.', featured: false },
+    { id: '5', name: 'Clotted Cream Scones', price: 400, category: 'Cakes', emoji: '🧁', description: 'Light, fluffy scones served with a pot of Cornish clotted cream and strawberry jam (sold separately).', featured: false },
+    { id: '6', name: 'Sea Salt Fudge', price: 650, category: 'Confectionery', emoji: '🍬', description: 'Smooth vanilla fudge finished with a sprinkle of Cornish sea salt. Gift box available.', featured: true }
+  ];
+
+  static categories() {
+    return [...new Set(this.collection.map(p => p.category))];
+  }
+
+  static byCategory(cat) {
+    if (!cat || cat === 'All') return this.all();
+    return this.collection.filter(p => p.category === cat);
+  }
+
+  static featured() {
+    return this.collection.filter(p => p.featured);
+  }
+}
+
+class CartModel extends BaseModel {
+  static storageKey = 'bf-cart';
+  static collection = [];
+  static MAX_QTY = 20;
+
+  static load() {
+    super.load();
+    // Validate structure
+    this.collection = this.collection
+      .filter(item => item && item.productId && Number.isInteger(item.qty) && item.qty > 0)
+      .map(item => ({ productId: String(item.productId), qty: Math.min(item.qty, this.MAX_QTY) }));
+  }
+
+  static add(productId, qty = 1) {
+    const product = ProductModel.find(productId);
+    if (!product) return false;
+    qty = Math.max(1, Math.min(Number(qty) || 1, this.MAX_QTY));
+    const existing = this.collection.find(i => i.productId === String(productId));
+    if (existing) {
+      existing.qty = Math.min(existing.qty + qty, this.MAX_QTY);
+    } else {
+      this.collection.push({ productId: String(productId), qty });
+    }
+    this.save();
+    return true;
+  }
+
+  static setQty(productId, qty) {
+    qty = Math.max(1, Math.min(Number(qty) || 1, this.MAX_QTY));
+    const item = this.collection.find(i => i.productId === String(productId));
+    if (!item) return false;
+    item.qty = qty;
+    this.save();
+    return true;
+  }
+
+  static remove(productId) {
+    this.collection = this.collection.filter(i => i.productId !== String(productId));
+    this.save();
+  }
+
+  static clear() {
+    this.collection = [];
+    this.save();
+  }
+
+  static itemCount() {
+    return this.collection.reduce((sum, i) => sum + i.qty, 0);
+  }
+
+  static lines() {
+    return this.collection.map(item => {
+      const product = ProductModel.find(item.productId);
+      if (!product) return null;
+      return {
+        productId: item.productId,
+        qty: item.qty,
+        name: product.name,
+        price: product.price,
+        emoji: product.emoji,
+        lineTotal: product.price * item.qty
+      };
+    }).filter(Boolean);
+  }
+
+  static total() {
+    return this.lines().reduce((sum, l) => sum + l.lineTotal, 0);
+  }
+}
+
+/* ========== VIEWS ========== */
+class BaseView {
+  constructor() {
+    this.el = null;
+  }
+
+  mount(container) {
+    if (this.el) container.replaceChildren(this.el);
+  }
+
+  render(_data) {
+    // override
+  }
+
+  escape(str) {
+    const div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+
+  formatPrice(pence) {
+    return '£' + (pence / 100).toFixed(2);
+  }
+
+  productCard(p) {
+    return `
+      <article class="product-card">
+        <div class="thumb" aria-hidden="true">${this.escape(p.emoji)}</div>
+        <div class="body">
+          <h3><a href="#/product/${this.escape(p.id)}" data-link>${this.escape(p.name)}</a></h3>
+          <p class="meta">${this.escape(p.category)}</p>
+          <p class="price">${this.formatPrice(p.price)}</p>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm" href="#/product/${this.escape(p.id)}" data-link>View</a>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  bindLinks(root) {
+    root.querySelectorAll('[data-link]').forEach(a => {
+      a.addEventListener('click', e => {
+        const href = a.getAttribute('href');
+        if (href && href.startsWith('#/')) {
+          e.preventDefault();
+          location.hash = href.slice(1);
+        }
+      });
+    });
+  }
+}
+
+class HomeView extends BaseView {
+  render({ featured }) {
+    const cards = featured.map(p => this.productCard(p)).join('');
+    this.el = document.createElement('div');
+    this.el.innerHTML = `
+      <section class="hero" aria-labelledby="hero-heading">
+        <h1 id="hero-heading">Butter Fingers</h1>
+        <p>Hand-baked biscuits, brownies and treats from our Cornish kitchen. Simple ingredients, proper flavour.</p>
+        <a class="btn btn-primary" href="#/menu" data-link>Browse the menu</a>
+      </section>
+      <section aria-labelledby="featured-heading">
+        <h2 id="featured-heading" class="section-title">Featured treats</h2>
+        <div class="product-grid">${cards}</div>
+      </section>`;
+    this.bindLinks(this.el);
+  }
+}
+
+class MenuView extends BaseView {
+  render({ products, categories, activeCategory }) {
+    const filters = ['All', ...categories].map(cat => `
+      <button type="button" class="filter-btn" data-cat="${this.escape(cat)}"
+        aria-pressed="${cat === activeCategory ? 'true' : 'false'}">${this.escape(cat)}</button>`).join('');
+    const cards = products.map(p => this.productCard(p)).join('');
+    this.el = document.createElement('div');
+    this.el.innerHTML = `
+      <h1 class="page-heading" id="page-heading">Menu</h1>
+      <div class="filters" role="group" aria-label="Filter by category">${filters}</div>
+      <div class="product-grid" id="menu-grid">${cards || '<p>No products in this category.</p>'}</div>`;
+    this.bindLinks(this.el);
+  }
+
+  onFilter(handler) {
+    this.el.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => handler(btn.dataset.cat));
+    });
+  }
+}
+
+class ProductView extends BaseView {
+  render({ product }) {
+    if (!product) {
+      this.el = document.createElement('div');
+      this.el.innerHTML = `
+        <h1 class="page-heading" id="page-heading">Product not found</h1>
+        <p>We couldn’t find that treat. <a href="#/menu" data-link>Back to menu</a></p>`;
+      this.bindLinks(this.el);
+      return;
+    }
+    this.el = document.createElement('div');
+    this.el.innerHTML = `
+      <div class="detail">
+        <div class="detail-thumb" aria-hidden="true">${this.escape(product.emoji)}</div>
+        <div class="detail-info">
+          <p class="badge">${this.escape(product.category)}</p>
+          <h1 class="page-heading" id="page-heading">${this.escape(product.name)}</h1>
+          <p class="detail-price">${this.formatPrice(product.price)}</p>
+          <p>${this.escape(product.description)}</p>
+          <div class="qty-row">
+            <label for="qty">Quantity</label>
+            <div class="qty-control">
+              <button type="button" data-action="dec" aria-label="Decrease quantity">−</button>
+              <span id="qty-display" aria-live="polite">1</span>
+              <button type="button" data-action="inc" aria-label="Increase quantity">+</button>
+            </div>
+            <input type="hidden" id="qty" value="1" min="1" max="20">
+          </div>
+          <button type="button" class="btn btn-primary" id="add-to-cart">Add to cart</button>
+          <p id="add-feedback" aria-live="polite" style="margin-top:0.75rem;color:var(--success);display:none;"></p>
+        </div>
+      </div>`;
+    this.bindLinks(this.el);
+  }
+
+  getQty() {
+    return parseInt(this.el.querySelector('#qty').value, 10) || 1;
+  }
+
+  setQty(n) {
+    n = Math.max(1, Math.min(n, 20));
+    this.el.querySelector('#qty').value = n;
+    this.el.querySelector('#qty-display').textContent = n;
+  }
+
+  onQtyChange(handler) {
+    this.el.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const delta = btn.dataset.action === 'inc' ? 1 : -1;
+        handler(delta);
+      });
+    });
+  }
+
+  onAdd(handler) {
+    this.el.querySelector('#add-to-cart').addEventListener('click', handler);
+  }
+
+  showFeedback(msg) {
+    const el = this.el.querySelector('#add-feedback');
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 2500);
+  }
+}
+
+class CartView extends BaseView {
+  render({ lines, total }) {
+    this.el = document.createElement('div');
+    if (!lines.length) {
+      this.el.innerHTML = `
+        <h1 class="page-heading" id="page-heading">Your cart</h1>
+        <div class="empty-state">
+          <p>Your cart is empty. Time to treat yourself?</p>
+          <a class="btn btn-primary" href="#/menu" data-link>Browse menu</a>
+        </div>`;
+      this.bindLinks(this.el);
+      return;
+    }
+    const rows = lines.map(l => `
+      <tr data-id="${this.escape(l.productId)}">
+        <td>${this.escape(l.emoji)} ${this.escape(l.name)}</td>
+        <td>
+          <div class="qty-control">
+            <button type="button" data-action="dec" aria-label="Decrease">−</button>
+            <span aria-live="polite">${l.qty}</span>
+            <button type="button" data-action="inc" aria-label="Increase">+</button>
+          </div>
+        </td>
+        <td>${this.formatPrice(l.price)}</td>
+        <td>${this.formatPrice(l.lineTotal)}</td>
+        <td><button type="button" class="btn btn-outline btn-sm" data-action="remove">Remove</button></td>
+      </tr>`).join('');
+    this.el.innerHTML = `
+      <h1 class="page-heading" id="page-heading">Your cart</h1>
+      <div style="overflow-x:auto;">
+        <table class="cart-table">
+          <thead>
+            <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="cart-summary">
+        <div class="row total"><span>Total</span><span>${this.formatPrice(total)}</span></div>
+        <button type="button" class="btn btn-primary" id="checkout-btn" style="width:100%;margin-top:1rem;">Checkout via email</button>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.75rem;margin-bottom:0;">We’ll open your email client with a pre-filled order summary. No payment is taken online.</p>
+      </div>`;
+    this.bindLinks(this.el);
+  }
+
+  onCartAction(handler) {
+    this.el.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const row = btn.closest('tr');
+        if (!row) return;
+        handler(row.dataset.id, btn.dataset.action);
+      });
+    });
+  }
+
+  onCheckout(handler) {
+    const btn = this.el.querySelector('#checkout-btn');
+    if (btn) btn.addEventListener('click', handler);
+  }
+}
+
+class AboutView extends BaseView {
+  render() {
+    this.el = document.createElement('div');
+    this.el.innerHTML = `
+      <h1 class="page-heading" id="page-heading">About Butter Fingers</h1>
+      <div class="prose">
+        <p>Butter Fingers began in a tiny kitchen in Cornwall with one obsession: proper butter biscuits that taste like they came from your grandmother’s oven.</p>
+        <h2>Our kitchen</h2>
+        <p>We bake in small batches using local butter, free-range eggs and as little industrial nonsense as possible. Everything is made by hand – no conveyor belts, no artificial flavours.</p>
+        <h2>What we believe</h2>
+        <p>Good snacks don’t need a long ingredient list. They need care, good butter, and someone who actually tastes the batch before it leaves the kitchen.</p>
+        <p>Whether you’re after a mid-afternoon shortbread or a box of fudge for a friend, we’re glad you’re here.</p>
+      </div>`;
+  }
+}
+
+class ContactView extends BaseView {
+  render() {
+    this.el = document.createElement('div');
+    this.el.innerHTML = `
+      <h1 class="page-heading" id="page-heading">Contact us</h1>
+      <p style="max-width:50ch;margin-bottom:1.5rem;">Questions about an order, wholesale, or just want to say hello? Drop us a line – we read every message.</p>
+      <form id="contact-form" novalidate style="max-width:420px;">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required autocomplete="name" maxlength="80">
+          <p class="error-msg">Please enter your name.</p>
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="email" maxlength="120">
+          <p class="error-msg">Please enter a valid email address.</p>
+        </div>
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" required maxlength="1000"></textarea>
+          <p class="error-msg">Please write a short message.</p>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Send via email</button>
+        </div>
+      </form>
+      <p style="margin-top:1.5rem;font-size:0.9rem;color:var(--text-muted);">Or email us directly: <a href="mailto:hello@butterfingers.example">hello@butterfingers.example</a></p>`;
+  }
+
+  onSubmit(handler) {
+    this.el.querySelector('#contact-form').addEventListener('submit', e => {
+      e.preventDefault();
+      handler(this.el.querySelector('#contact-form'));
+    });
+  }
+
+  clearErrors(form) {
+    form.querySelectorAll('.form-group').forEach(g => g.classList.remove('invalid'));
+  }
+
+  showError(input) {
+    input.closest('.form-group').classList.add('invalid');
+  }
+}
+
+class NotFoundView extends BaseView {
+  render() {
+    this.el = document.createElement('div');
+    this.el.innerHTML = `
+      <h1 class="page-heading" id="page-heading">Page not found</h1>
+      <p>Sorry, that page doesn’t exist. <a href="#/" data-link>Go home</a> or <a href="#/menu" data-link>browse the menu</a>.</p>`;
+    this.bindLinks(this.el);
+  }
+}
+
+/* ========== CONTROLLERS ========== */
+class BaseController {
+  constructor(main) {
+    this.main = main;
+  }
+
+  setTitle(title) {
+    document.title = title ? `${title} – Butter Fingers` : 'Butter Fingers – Artisan Bakery & Snacks';
+  }
+
+  focusHeading() {
+    const h = this.main.querySelector('#page-heading, #hero-heading');
+    if (h) {
+      h.setAttribute('tabindex', '-1');
+      h.focus({ preventScroll: false });
+    }
+  }
+
+  updateCartBadge() {
+    const badge = document.getElementById('cart-badge');
+    const count = CartModel.itemCount();
+    if (count > 0) {
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.hidden = false;
+    } else {
+      badge.hidden = true;
+    }
+  }
+}
+
+class HomeController extends BaseController {
+  show() {
+    const view = new HomeView();
+    view.render({ featured: ProductModel.featured() });
+    view.mount(this.main);
+    this.setTitle('Home');
+    this.focusHeading();
+    this.updateCartBadge();
+  }
+}
+
+class MenuController extends BaseController {
+  show(category = 'All') {
+    const cats = ProductModel.categories();
+    const products = ProductModel.byCategory(category);
+    const view = new MenuView();
+    view.render({ products, categories: cats, activeCategory: category });
+    view.mount(this.main);
+    view.onFilter(cat => {
+      // update URL hash without full reload of controller stack
+      location.hash = cat === 'All' ? '#/menu' : `#/menu?cat=${encodeURIComponent(cat)}`;
+    });
+    this.setTitle('Menu');
+    this.focusHeading();
+    this.updateCartBadge();
+  }
+}
+
+class ProductController extends BaseController {
+  show(id) {
+    const product = ProductModel.find(id);
+    const view = new ProductView();
+    view.render({ product });
+    view.mount(this.main);
+    if (product) {
+      let qty = 1;
+      view.setQty(qty);
+      view.onQtyChange(delta => {
+        qty = Math.max(1, Math.min(qty + delta, 20));
+        view.setQty(qty);
+      });
+      view.onAdd(() => {
+        CartModel.add(product.id, view.getQty());
+        this.updateCartBadge();
+        view.showFeedback(`Added ${view.getQty()} × ${product.name} to cart`);
+      });
+      this.setTitle(product.name);
+    } else {
+      this.setTitle('Not found');
+    }
+    this.focusHeading();
+    this.updateCartBadge();
+  }
+}
+
+class CartController extends BaseController {
+  show() {
+    const lines = CartModel.lines();
+    const total = CartModel.total();
+    const view = new CartView();
+    view.render({ lines, total });
+    view.mount(this.main);
+    view.onCartAction((productId, action) => {
+      if (action === 'remove') {
+        CartModel.remove(productId);
+      } else {
+        const line = CartModel.collection.find(i => i.productId === productId);
+        if (!line) return;
+        const next = action === 'inc' ? line.qty + 1 : line.qty - 1;
+        if (next < 1) CartModel.remove(productId);
+        else CartModel.setQty(productId, next);
+      }
+      this.show(); // re-render
+    });
+    view.onCheckout(() => {
+      const lines = CartModel.lines();
+      if (!lines.length) return;
+      const body = lines.map(l => `${l.qty} × ${l.name} – ${view.formatPrice(l.lineTotal)}`).join('\n')
+        + `\n\nTotal: ${view.formatPrice(CartModel.total())}\n\n(Please reply to confirm and arrange payment/collection.)`;
+      const subject = encodeURIComponent('Butter Fingers order');
+      const mailto = `mailto:orders@butterfingers.example?subject=${subject}&body=${encodeURIComponent(body)}`;
+      // TODO(scale): replace mailto checkout with real payment + order API
+      window.location.href = mailto;
+    });
+    this.setTitle('Cart');
+    this.focusHeading();
+    this.updateCartBadge();
+  }
+}
+
+class AboutController extends BaseController {
+  show() {
+    const view = new AboutView();
+    view.render();
+    view.mount(this.main);
+    this.setTitle('About');
+    this.focusHeading();
+    this.updateCartBadge();
+  }
+}
+
+class ContactController extends BaseController {
+  show() {
+    const view = new ContactView();
+    view.render();
+    view.mount(this.main);
+    view.onSubmit(form => {
+      view.clearErrors(form);
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const message = form.message.value.trim();
+      let valid = true;
+      if (!name) { view.showError(form.name); valid = false; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { view.showError(form.email); valid = false; }
+      if (!message) { view.showError(form.message); valid = false; }
+      if (!valid) return;
+      const subject = encodeURIComponent(`Message from ${name}`);
+      const body = encodeURIComponent(`From: ${name} <${email}>\n\n${message}`);
+      // TODO(scale): replace mailto contact with form endpoint
+      window.location.href = `mailto:hello@butterfingers.example?subject=${subject}&body=${body}`;
+    });
+    this.setTitle('Contact');
+    this.focusHeading();
+    this.updateCartBadge();
+  }
+}
+
+class NotFoundController extends BaseController {
+  show() {
+    const view = new NotFoundView();
+    view.render();
+    view.mount(this.main);
+    this.setTitle('Not found');
+    this.focusHeading();
+    this.updateCartBadge();
+  }
+}
+
+/* ========== ROUTER ========== */
+class Router {
+  constructor(routes) {
+    this.routes = routes;
+  }
+
+  parse() {
+    const hash = location.hash.slice(1) || '/';
+    const [pathPart, queryPart] = hash.split('?');
+    const path = pathPart.startsWith('/') ? pathPart : '/' + pathPart;
+    const params = {};
+    if (queryPart) {
+      queryPart.split('&').forEach(pair => {
+        const [k, v] = pair.split('=');
+        if (k) params[decodeURIComponent(k)] = decodeURIComponent(v || '');
+      });
+    }
+    return { path, params };
+  }
+
+  match(path) {
+    for (const route of this.routes) {
+      const keys = [];
+      const pattern = route.path.replace(/:([^/]+)/g, (_, key) => {
+        keys.push(key);
+        return '([^/]+)';
+      });
+      const re = new RegExp(`^${pattern}$`);
+      const m = path.match(re);
+      if (m) {
+        const params = {};
+        keys.forEach((k, i) => { params[k] = m[i + 1]; });
+        return { handler: route.handler, params };
+      }
+    }
+    return null;
+  }
+
+  start() {
+    const go = () => {
+      const { path, params: query } = this.parse();
+      const matched = this.match(path);
+      if (matched) {
+        matched.handler({ ...matched.params, ...query });
+      } else {
+        this.routes.find(r => r.path === '*')?.handler({});
+      }
+      // close mobile nav
+      document.getElementById('main-nav')?.classList.remove('open');
+      document.getElementById('nav-toggle')?.setAttribute('aria-expanded', 'false');
+      // update current nav
+      document.querySelectorAll('.nav a').forEach(a => {
+        const href = a.getAttribute('href') || '';
+        const isCurrent = href === `#${path}` || (path.startsWith('/menu') && href === '#/menu') || (path === '/' && href === '#/');
+        a.setAttribute('aria-current', isCurrent ? 'page' : null);
+      });
+    };
+    window.addEventListener('hashchange', go);
+    go();
+  }
+}
+
+/* ========== BOOTSTRAP ========== */
+(function bootstrap() {
+  CartModel.load();
+
+  const main = document.getElementById('main');
+  const home = new HomeController(main);
+  const menu = new MenuController(main);
+  const product = new ProductController(main);
+  const cart = new CartController(main);
+  const about = new AboutController(main);
+  const contact = new ContactController(main);
+  const notFound = new NotFoundController(main);
+
+  const router = new Router([
+    { path: '/', handler: () => home.show() },
+    { path: '/menu', handler: (p) => menu.show(p.cat || 'All') },
+    { path: '/product/:id', handler: (p) => product.show(p.id) },
+    { path: '/cart', handler: () => cart.show() },
+    { path: '/about', handler: () => about.show() },
+    { path: '/contact', handler: () => contact.show() },
+    { path: '*', handler: () => notFound.show() }
+  ]);
+
+  // Mobile nav toggle
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('main-nav');
+  toggle?.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+
+  // Delegate data-link clicks in header/footer
+  document.body.addEventListener('click', e => {
+    const a = e.target.closest('[data-link]');
+    if (a && a.getAttribute('href')?.startsWith('#/')) {
+      e.preventDefault();
+      location.hash = a.getAttribute('href').slice(1);
+    }
+  });
+
+  router.start();
+})();
+
+/*
+ * MANUAL TEST CHECKLIST
+ * 1. Open index.html via file:// – all routes (#/, #/menu, #/product/1, #/cart, #/about, #/contact, #/nope) render correctly; cart badge updates; mailto checkout & contact work.
+ * 2. Add items, change qty (min 1 / max 20), remove lines, empty cart state, corrupt localStorage (reset), mobile nav toggle, keyboard focus on headings, skip link.
+ * 3. Filter menu categories, unknown product ID → not-found view, form validation errors, responsive layout at 320 px and desktop, no console errors.
+ */
+  </script>
+</body>
+</html>
