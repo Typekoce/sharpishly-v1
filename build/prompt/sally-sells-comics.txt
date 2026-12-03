@@ -1,0 +1,40 @@
+Build a complete, self-contained, single-file `index.html` Single Page Application (SPA) for an eCommerce comic book store called **Sally Sells Comics**. 
+
+### 1. Core Architectural & Engineering Constraints
+- **Zero Build / Zero External Framework Bloat:** Write clean, vanilla HTML5, CSS3, and ES6+ JavaScript inside a single `index.html` file. Do not import React, Vue, Tailwind, Bootstrap, or external JS/CSS CDNs.
+- **Strict Client-Side MVC Pattern:**
+  - **Base Classes & Shared Utilities (DRY):** Define lightweight base classes (`BaseModel`, `BaseView`, `BaseController`) and a central `EventBus` / reactive state store to prevent code duplication. All domain classes must inherit from these base classes.
+  - **Models (`ComicModel`, `CartModel`, `OrderModel`):** Own all data schemas, filtering/search logic, cart calculations (subtotal, tax, shipping, promo codes), inventory tracking, and `localStorage` persistence. Models must never touch the DOM.
+  - **Views (`CatalogView`, `ProductModalView`, `CartDrawerView`, `CheckoutView`, `OrderHistoryView`):** Own all DOM rendering, template string generation, and UI event binding. Views must contain zero business or pricing logic and must never mutate state directly.
+  - **Controllers (`AppController`, `StoreController`, `CartController`, `CheckoutController`):** Thin orchestrators that bind Model events to View updates, handle hash-based SPA routing (`#catalog`, `#checkout`, `#orders`), and coordinate user actions.
+- **Do Things That Don't Scale (Paul Graham):**
+  - Keep state inspectable and transparent (`localStorage` backed by clean JSON).
+  - Implement a straightforward, high-trust manual/concierge checkout flow (e.g., PayPal/Stripe link simulation, manual reserve-and-pay order confirmation, and instant local order receipt generation) rather than bloated multi-step payment gateway mocks.
+  - Include a lightweight "Sally's Pull-List / Concierge Request" feature (a simple form that logs a special-order request into the local state) so Sally can manually source back-issues for customers.
+
+### 2. Visual Design & Aesthetic Direction
+- **Theme:** Classic Silver/Bronze Age comic shop meets modern indie editorial store. Crisp off-white newsprint background (`#FAF8F5`), deep ink black borders (`#141414`), halftone dot accents via pure CSS radial gradients, and punchy primary comic accents (Vermilion Red `#E63946`, Golden Yellow `#FFB703`, Cobalt Blue `#1D3557`).
+- **Typography:** Use clean system sans-serif stacks for readability paired with bold, high-contrast uppercase display styling (letter-spacing, heavy borders, hard drop-shadows `4px 4px 0px #141414`) for headers, badges, and buttons.
+- **Responsive Layout:** CSS Grid for the comic catalog (auto-fill cards), slide-over drawer for the shopping cart, and clean modal overlays for issue details.
+
+### 3. Functional eCommerce Requirements
+1. **Rich Seed Catalog (12+ Issues):**
+   - Pre-populate `ComicModel` with at least 12 distinct comic issues across eras and publishers (e.g., Golden Age, Silver Age, Bronze Age, Modern Indie, Manga/Graphic Novels).
+   - Each item must include: `id`, `title`, `issueNumber`, `publisher`, `era`, `conditionGrade` (e.g., `NM 9.4`, `VF+ 8.5`, `FN 6.0`, `CGC 9.8`), `price`, `stock`, `writer`, `artist`, `synopsis`, `coverArt` (generate distinct, vibrant, custom inline SVG comic book covers for each issue so there are zero broken external image links), and `featured` boolean.
+2. **Storefront & Discovery (`CatalogView`):**
+   - Hero banner featuring "Sally's Pick of the Week" with quick-add functionality.
+   - Real-time search bar (searches title, writer, artist, synopsis).
+   - Multi-facet filtering by **Era/Category**, **Condition Grade**, **In-Stock Only** toggle, and sorting (**Featured**, **Price: Low to High**, **Price: High to Low**, **Grade**).
+3. **Issue Detail Modal (`ProductModalView`):**
+   - Clicking any comic opens a detailed view showing full credits, grading notes, stock count, high-res SVG cover preview, and "Add to Bag" button (disabled if out of stock).
+4. **Slide-Over Shopping Cart (`CartDrawerView`):**
+   - Persistent cart badge in the sticky header.
+   - Quantity increment/decrement (capped at available `stock`), item removal, promo code input (include working code `SALLY10` for 10% off), free shipping progress bar (free shipping over $50), and itemized breakdown.
+5. **Streamlined Checkout & Order Ledger (`CheckoutView` & `OrderHistoryView`):**
+   - Single-page checkout form with validation (Name, Email, Shipping Address, Shipping Speed: Standard Bag & Board vs. Priority Gemini Mailer).
+   - Submitting an order decrements actual item `stock` in `ComicModel`, clears the cart, saves the receipt to `OrderModel`, and displays an itemized invoice confirmation.
+   - An "Orders & Pull-List" tab allowing users to view past receipts and submit manual back-issue requests to Sally.
+
+### 4. Output Rules
+- Output the complete, runnable `index.html` file with zero placeholders, zero `// TODO` comments, and zero omitted functions.
+- Group the `<script>` cleanly with clear comment banners separating: `1. Core Utilities & EventBus`, `2. Base MVC Classes`, `3. Domain Models`, `4. Views`, `5. Controllers`, and `6. Bootstrap`.

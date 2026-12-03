@@ -1,0 +1,7 @@
+### Pre Prompt
+
+> Follow MVC pattern
+> established, inheritance, base models & controllers, etc
+> Follow Dry pattern
+> Avoid over-engineering, duplication, redundancy
+> Follow Paul Grahams paper: Do not do things that scale
