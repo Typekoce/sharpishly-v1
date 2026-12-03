@@ -310,8 +310,9 @@ const HimalayaController = Object.assign(Object.create(RenderController), {
     buildCliCommand(subcommandArgs = [], { json = true } = {}) {
         const base = ['himalaya'];
         if (this.state.account) base.push('--account', this.state.account);
-        if (json) base.push('--output', 'json');
-        return base.concat(subcommandArgs);
+        base.push(...subcommandArgs);
+        if (json) base.push('--json');
+        return base;
     },
 
     async runRawCommand(args = []) {
