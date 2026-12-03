@@ -1,1 +1,13 @@
-himalaya envelope search -m INBOX -p 1 -s 5 from CV
+Check these behaviors after you deploy:
+
+from Reed and subject invoice should reach the CLI unchanged and run as himalaya -a … envelope search -m INBOX -p 1 -s 20 from Reed and subject invoice.
+
+find unread emails about invoices becomes not flag seen and subject invoices.
+
+subject "annual report" stays one quoted argument.
+
+Moving the options earlier shifts the position of -p and -s. Everything after the first two tokens, including -p and -s, now comes after -m and --json. If envelope search rejects the short -p/-s flags, switch them to --page and --page-size.
+
+With one-token args, such as ["--help"] through exec_raw, args[2:] is empty, so those still work.
+
+Walk me through what changed in this version
