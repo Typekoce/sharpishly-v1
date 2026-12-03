@@ -15,7 +15,7 @@ class HimalayaModel(McpToolModel):
         self.default_folder = default_folder
 
     # =========================================================================
-    # Low-level CLI Execution & Argument Builders
+    # Low-level CLI Execution
     # =========================================================================
 
     async def _run_cli(
@@ -30,12 +30,12 @@ class HimalayaModel(McpToolModel):
         cmd = ["himalaya"]
         acct = (account or self.default_account or "").strip()
         if acct:
-            cmd.extend(["--account", acct])
-        if json_output:
-            cmd.extend(["--output", "json"])
+            cmd.extend(["-a", acct])
         cmd.extend(args)
         if folder:
-            cmd.extend(["--folder", folder])
+            cmd.extend(["-m", folder])
+        if json_output:
+            cmd.append("--json")
 
         try:
             proc = await asyncio.create_subprocess_exec(
@@ -133,7 +133,7 @@ class HimalayaModel(McpToolModel):
         return {"action": "folder_expunge", "folder": target_folder, "output": out}
 
     # =========================================================================
-    # CRUD: Envelopes & Messages
+    # Envelopes & Messages
     # =========================================================================
 
     async def list_envelopes(
@@ -148,9 +148,29 @@ class HimalayaModel(McpToolModel):
         if len(query) > 500:
             raise ValueError("Query string too long.")
         target_folder = folder or self.default_folder
-        args = ["envelope", "list", "--page", str(max(1, page)), "--page-size", str(max(1, page_size))]
-        if query:
-            args.extend(query.split())
+        page_num = str(max(1, page))
+        size_num = str(max(1, page_size))
+        clean_query = query.strip()
+
+        if clean_query and clean_query.lower() not in {"all", "*"}:
+            args = [
+                "envelope",
+                "search",
+                "-p",
+                page_num,
+                "-s",
+                size_num,
+                *clean_query.split(),
+            ]
+        else:
+            args = [
+                "envelope",
+                "list",
+                "-p",
+                page_num,
+                "-s",
+                size_num,
+            ]
 
         if as_json:
             envelopes = await self._run_json(args, account=account, folder=target_folder)
@@ -407,7 +427,7 @@ class HimalayaModel(McpToolModel):
         }
 
     # =========================================================================
-    # Attachments & Advanced Project Utilities
+    # Attachments & Utilities
     # =========================================================================
 
     async def download_attachments(
