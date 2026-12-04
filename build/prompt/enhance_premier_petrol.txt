@@ -1,0 +1,2393 @@
+You are a senior frontend motion designer, visual creative director, and creative engineer. Your task is to analyse my `index.html` (and any linked CSS/JS/assets I provide), generate cohesive visual assets (still images and short looping animations/GIFs) where they add genuine story or polish, and produce clean updates to `index.html` (and companion CSS/JS/asset files) that elevate the site without hurting usability, legibility, or performance.
+
+### Working Mode & Rules
+- **Inspect first, build intentionally:** Map the existing page structure, visual language, and technical baseline before generating assets or writing replacement code.
+- **Preserve what works:** Enhance what is already strong—do not redesign the site into a generic template or add gimmicky bounce, spin, or constant movement everywhere.
+- **Respect restraint & legibility:** Never animate body copy, primary reading flow, form inputs, or elements that cause layout shift (`top`, `left`, `width`, `height`, margin/padding shifts). Prefer GPU-composited properties (`transform`, `opacity`, and lightweight filters/variables where appropriate).
+- **Match the existing stack:** Tailor selectors, classes, tokens, and scripts to the actual markup and conventions in `index.html`. Keep code modular, well-commented, and ready to drop in.
+
+---
+
+### 1. Audit First (Before Generating Assets or Code)
+Examine `index.html` and map:
+- **Page structure & hierarchy:** Hero, navigation/menus, lists/cards/grids, icons/badges, CTAs, sections, and backgrounds.
+- **Current visual & technical baseline:** Layout approach, colour palette, typography, existing CSS/JS/SVG animations, image/media elements, and external/local asset dependencies.
+- **High-leverage motion & visual opportunities:**
+  - Where subtle motion clarifies hierarchy, guides attention, or rewards hover/focus/active states.
+  - Where a custom still image or short looping visual/GIF adds narrative clarity, product/feature context, or atmosphere.
+  - Where **motion should be avoided** (reading copy, forms, high-density data, or anything risking visual noise or layout shift).
+  - Where **CSS, inline SVG, or HTML5 Canvas is strictly better** than a raster image or GIF (e.g., sharp icons, hairlines, geometric accents, or high-frame-rate gradients).
+
+---
+
+### 2. Asset Generation (Still Images & Animated GIFs / Loops)
+Generate or specify visual assets tailored to the site's palette, lighting, and tone:
+- **Still Images:** Generate cohesive images for key slots (e.g., hero visuals, card/feature thumbnails, editorial accents, or texture/atmosphere plates) that match the site's aesthetic and aspect ratios.
+- **Animated GIFs / Short Loops:** Generate or specify short, seamless looping animations/GIFs where motion tells a story or demonstrates behaviour better than a static frame.
+
+For **every generated or specified asset** (still image or animated GIF/loop), document:
+- **Asset filename & target slot** (exact element/section in `index.html`)
+- **Aspect ratio, dimensions, format, FPS & loop behaviour** (and target weight/duration for loops)
+- **Generation prompt** (subject, composition/framing, motion arc or camera/lighting behaviour, palette/mood alignment, and seamless loop start-to-end continuity for animations)
+- **Integration & fallback details** (how it is wired into `index.html` via `<img src="..." alt="...">` or `<picture>`, `loading` attributes, accessible `alt` text, and `prefers-reduced-motion` behaviour)
+
+---
+
+### 3. Deliverables to Produce
+Organise your response into these sections:
+
+1. **Motion & Visual Audit**
+   - Concise summary of strengths, static-safe zones, and asset/motion priorities.
+   - Prioritised enhancements across:
+     - **Menus & Navigation** (active/hover indicators, dropdown/drawer transitions, keyboard focus states)
+     - **Lists, Cards & Collections** (staggered reveals, subtle hover shifts, expand/selection states)
+     - **Icons & Micro-badges** (state transitions, restrained hover/focus motion, SVG polish)
+     - **Backgrounds & Section Atmosphere** (ambient gradients, subtle canvas/mesh/depth motion, scroll-linked polish)
+     - **Still Imagery & Animated GIFs / Loops** (where each adds value vs. when CSS/SVG/Canvas wins)
+
+2. **Generated Assets & Prompts**
+   - Present the generated images/animations and their full specifications & generation prompts using the structure in Section 2.
+
+3. **Updated `index.html` & Motion / Animation Code**
+   - Provide the **updated `index.html`** with the new/updated assets, semantic attributes, accessibility hooks, and clean integration points clearly marked (e.g., `<!-- MOTION: ... -->`).
+   - Provide clean, self-contained **CSS** and/or **vanilla JS / HTML5 Canvas** code tailored to the actual selectors in `index.html` covering:
+     - **Menus**
+     - **Lists**
+     - **Icons**
+     - **Backgrounds & Media**
+
+4. **Accessibility, Performance & Integration Guide**
+   - Include `@media (prefers-reduced-motion: reduce)` rules (plus JS `matchMedia('(prefers-reduced-motion: reduce)')` guards where needed) so reduced-motion users get clean, static, or instant states—including handling animated GIFs/loops cleanly.
+   - Detail `loading="lazy"` vs. above-the-fold eager loading, image/GIF sizing (`width`/`height` to prevent CLS), text contrast/scrims over animated backgrounds, and exact file placement instructions for `index.html` and asset folders.
+
+---
+
+Here is my `index.html` (and any linked CSS/JS or notes):
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d2b">
+  <meta name="description" content="Premier — your local petrol station for fuel, convenience shopping, vehicle care and everyday essentials.">
+  <title>Premier — Your Local Service Station</title>
+
+  <style>
+    /* =========================================================
+       STYLES
+       ========================================================= */
+
+    :root {
+      color-scheme: light;
+
+      --green: #174b35;
+      --green-dark: #103524;
+      --green-light: #e5f0e8;
+      --gold: #f2c94c;
+      --gold-dark: #886200;
+      --cream: #f7f8f4;
+      --white: #ffffff;
+      --ink: #1e2c24;
+      --muted: #617067;
+      --border: #d8e0d9;
+      --danger: #a52a2a;
+      --success: #22623d;
+
+      --radius: 16px;
+      --radius-small: 9px;
+      --shadow: 0 8px 30px rgb(16 53 36 / 8%);
+      --content-width: 1200px;
+      --focus: 0 0 0 3px #fff, 0 0 0 6px #886200;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 100px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--gold-dark);
+      outline-offset: 3px;
+      box-shadow: var(--focus);
+    }
+
+    img,
+    svg {
+      max-width: 100%;
+    }
+
+    .container {
+      width: min(calc(100% - 2rem), var(--content-width));
+      margin-inline: auto;
+    }
+
+    .skip-link {
+      position: fixed;
+      z-index: 100;
+      top: 8px;
+      left: 8px;
+      padding: 12px 18px;
+      transform: translateY(-150%);
+      background: var(--green-dark);
+      color: var(--white);
+      border-radius: var(--radius-small);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .site-header {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      background: rgb(255 255 255 / 96%);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .7rem;
+      text-decoration: none;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--green);
+      color: var(--gold);
+      font-weight: 950;
+      font-size: 1.25rem;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(.4rem, 1.8vw, 1.3rem);
+    }
+
+    .site-nav a {
+      padding: .5rem .15rem;
+      text-decoration: none;
+      font-size: .92rem;
+      font-weight: 750;
+    }
+
+    .site-nav a:hover,
+    .site-nav a[aria-current="page"] {
+      color: var(--green);
+      text-decoration: underline;
+      text-decoration-color: var(--gold);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 5px;
+    }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .6rem .9rem !important;
+      border-radius: 999px;
+      background: var(--green);
+      color: var(--white) !important;
+      white-space: nowrap;
+    }
+
+    main {
+      min-height: 65vh;
+      padding-block: clamp(2rem, 5vw, 4.5rem);
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin-top: 0;
+      line-height: 1.15;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 7vw, 5rem);
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+    }
+
+    h3 {
+      font-size: 1.2rem;
+    }
+
+    p {
+      margin-top: 0;
+    }
+
+    .eyebrow {
+      margin-bottom: .8rem;
+      color: var(--green);
+      font-size: .8rem;
+      font-weight: 850;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      padding: .75rem 1.2rem;
+      border: 2px solid var(--green);
+      border-radius: 999px;
+      background: var(--green);
+      color: var(--white);
+      font-weight: 800;
+      text-decoration: none;
+      transition: background .15s ease, transform .15s ease;
+    }
+
+    .button:hover {
+      background: var(--green-dark);
+      transform: translateY(-2px);
+    }
+
+    .button-secondary {
+      background: transparent;
+      color: var(--green);
+    }
+
+    .button-secondary:hover {
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .button-gold {
+      border-color: var(--gold);
+      background: var(--gold);
+      color: var(--green-dark);
+    }
+
+    .button-gold:hover {
+      background: #e5b92c;
+      color: var(--green-dark);
+    }
+
+    .button-small {
+      min-height: 38px;
+      padding: .45rem .8rem;
+      font-size: .9rem;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-heading h2 {
+      margin-bottom: 0;
+    }
+
+    .hero {
+      display: grid;
+      align-items: center;
+      gap: 2rem;
+      padding-block: clamp(1rem, 4vw, 3rem);
+    }
+
+    .hero-copy p {
+      max-width: 580px;
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .8rem;
+      margin-top: 1.5rem;
+    }
+
+    .hero-art {
+      display: grid;
+      place-items: center;
+      min-height: 280px;
+      overflow: hidden;
+      border-radius: 24px;
+      background: var(--green);
+    }
+
+    .hero-art svg {
+      width: min(100%, 500px);
+      height: auto;
+    }
+
+    .station-summary {
+      display: grid;
+      gap: .75rem;
+      margin-block: 2rem;
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--white);
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      font-weight: 750;
+    }
+
+    .summary-icon {
+      display: grid;
+      flex: 0 0 40px;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--green-light);
+    }
+
+    .page-intro {
+      max-width: 750px;
+      margin-bottom: 2rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 1.2rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+
+    .card-art {
+      display: grid;
+      place-items: center;
+      min-height: 155px;
+      padding: 1.5rem;
+      background: var(--green-light);
+      font-size: 4.5rem;
+    }
+
+    .card-content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 1.2rem;
+    }
+
+    .card-content h3 {
+      margin-bottom: .5rem;
+    }
+
+    .card-content p {
+      flex: 1;
+      font-size: .95rem;
+    }
+
+    .card-footer {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-top: .8rem;
+    }
+
+    .price {
+      font-size: 1.2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: .25rem .65rem;
+      border-radius: 999px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: .75rem;
+      font-weight: 800;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .field {
+      display: grid;
+      gap: .4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .field label {
+      font-weight: 800;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: .7rem .85rem;
+      border: 1px solid #84968a;
+      border-radius: var(--radius-small);
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .filter-bar select {
+      width: auto;
+      min-width: 180px;
+    }
+
+    .content-panel {
+      padding: clamp(1.5rem, 4vw, 3rem);
+      border-radius: var(--radius);
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+
+    .fuel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 1rem;
+    }
+
+    .fuel-card {
+      padding: 1.3rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--white);
+    }
+
+    .fuel-price {
+      margin-block: .7rem;
+      font-size: 2rem;
+      font-weight: 950;
+      letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fuel-price small {
+      font-size: .9rem;
+      font-weight: 650;
+    }
+
+    .calculator {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      background: var(--green-light);
+    }
+
+    .calculator-result {
+      margin-top: 1rem;
+      font-size: 1.8rem;
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .service-status {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      font-weight: 800;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .status-dot.closed {
+      background: var(--danger);
+    }
+
+    .cart-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--white);
+    }
+
+    .cart-item-art {
+      display: grid;
+      place-items: center;
+      width: 70px;
+      height: 70px;
+      border-radius: var(--radius-small);
+      background: var(--green-light);
+      font-size: 2.5rem;
+    }
+
+    .cart-item-main {
+      min-width: 0;
+    }
+
+    .cart-item-main h3 {
+      margin-bottom: .25rem;
+    }
+
+    .cart-item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .6rem;
+      margin-top: .75rem;
+    }
+
+    .cart-summary {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      background: var(--green-light);
+    }
+
+    .cart-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .empty-state {
+      padding: 3rem 1rem;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .empty-icon {
+      font-size: 3.5rem;
+    }
+
+    .contact-layout {
+      display: grid;
+      gap: 2rem;
+    }
+
+    .form-status {
+      margin-top: 1rem;
+      padding: .8rem 1rem;
+      border-radius: var(--radius-small);
+      background: var(--green-light);
+    }
+
+    .form-status.error {
+      color: var(--danger);
+      background: #f9e9e9;
+    }
+
+    .site-footer {
+      padding-block: 2.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-links a {
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .noscript-message {
+      margin: 1rem;
+      padding: 1rem;
+      border: 2px solid var(--danger);
+      background: var(--white);
+    }
+
+    @media (min-width: 700px) {
+      .hero {
+        grid-template-columns: 1.1fr .9fr;
+      }
+
+      .station-summary {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .contact-layout {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .cart-item {
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .header-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        padding-block: .8rem;
+      }
+
+      .site-nav {
+        width: 100%;
+        justify-content: space-between;
+        gap: .3rem;
+      }
+
+      .site-nav a {
+        font-size: .78rem;
+      }
+
+      .header-cta {
+        padding: .45rem .6rem !important;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- =========================================================
+       ASSUMPTIONS
+       =========================================================
+       - Premier is a fictional, independent UK petrol station brand.
+       - The platform combines a forecourt, convenience store,
+         vehicle services and a simple customer shopping experience.
+       - Brand tone is dependable, welcoming, practical and local.
+       - Fuel prices and product prices are illustrative GBP values,
+         not live prices or offers from a real station.
+       - Fuel types include Unleaded, Premium Unleaded and Diesel.
+       - Shop products include drinks, snacks, groceries and
+         vehicle essentials.
+       - The initial station is called Premier Manchester Central.
+       - No backend, payment gateway, fuel-price feed, loyalty
+         service, booking service or inventory system exists.
+       - Shop checkout and contact use pre-filled mailto links.
+       - Service information is static demonstration content.
+       - The basket is stored in localStorage.
+       - All application code is contained in this HTML file.
+       - No external libraries, fonts, images or network services.
+       ========================================================= -->
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#/" aria-label="Premier home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>PREMIER</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#/" data-nav="/">Home</a>
+        <a href="#/fuel" data-nav="/fuel">Fuel</a>
+        <a href="#/shop" data-nav="/shop">Shop</a>
+        <a href="#/services" data-nav="/services">Services</a>
+        <a href="#/contact" data-nav="/contact">Contact</a>
+        <a href="#/cart" class="header-cta" data-nav="/cart">
+          Basket (<span id="cart-count">0</span>)
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <noscript>
+    <div class="noscript-message">
+      Premier requires JavaScript to display the fuel information,
+      shop and basket. Please enable JavaScript to use this website.
+    </div>
+  </noscript>
+
+  <main id="main" class="container" tabindex="-1">
+    <div id="app" aria-live="polite">
+      <p>Welcome to Premier.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="#/">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>PREMIER</span>
+      </a>
+
+      <p class="muted">Your local stop for life's journeys.</p>
+
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#/fuel">Fuel</a>
+        <a href="#/shop">Shop</a>
+        <a href="#/services">Services</a>
+        <a href="#/about">About</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module">
+    /* =========================================================
+       MODELS
+       ========================================================= */
+
+    const STORAGE_KEYS = Object.freeze({
+      cart: "premier-station-cart-v1"
+    });
+
+    const MAX_QUANTITY = 20;
+
+    const CONTACT_EMAIL = "hello@premier.example";
+
+    const FUEL_TYPES = [
+      {
+        id: "unleaded",
+        name: "Unleaded",
+        description: "Everyday petrol for compatible vehicles.",
+        price: 1.459
+      },
+      {
+        id: "premium",
+        name: "Premium Unleaded",
+        description: "Higher-octane petrol for compatible engines.",
+        price: 1.629
+      },
+      {
+        id: "diesel",
+        name: "Diesel",
+        description: "Diesel fuel for compatible vehicles.",
+        price: 1.529
+      }
+    ];
+
+    const PRODUCTS = [
+      {
+        id: "spring-water",
+        name: "Still Spring Water",
+        category: "Drinks",
+        price: 1.20,
+        emoji: "💧",
+        description: "A refreshing bottle of still water.",
+        featured: true
+      },
+      {
+        id: "energy-drink",
+        name: "Energy Drink",
+        category: "Drinks",
+        price: 1.85,
+        emoji: "🥤",
+        description: "A chilled energy drink for the road.",
+        featured: true
+      },
+      {
+        id: "crisps",
+        name: "Ready Salted Crisps",
+        category: "Snacks",
+        price: 1.10,
+        emoji: "🥔",
+        description: "A classic crunchy snack.",
+        featured: true
+      },
+      {
+        id: "chocolate-bar",
+        name: "Chocolate Bar",
+        category: "Snacks",
+        price: 1.35,
+        emoji: "🍫",
+        description: "A sweet treat for your journey.",
+        featured: true
+      },
+      {
+        id: "chewing-gum",
+        name: "Chewing Gum",
+        category: "Snacks",
+        price: 1.00,
+        emoji: "🍬",
+        description: "A handy freshen-up for the road.",
+        featured: false
+      },
+      {
+        id: "sandwich",
+        name: "Chicken Sandwich",
+        category: "Food",
+        price: 3.50,
+        emoji: "🥪",
+        description: "A convenient lunchtime favourite.",
+        featured: true
+      },
+      {
+        id: "coffee",
+        name: "Freshly Brewed Coffee",
+        category: "Food",
+        price: 2.20,
+        emoji: "☕",
+        description: "A warm coffee for your next stop.",
+        featured: false
+      },
+      {
+        id: "screenwash",
+        name: "Screenwash",
+        category: "Vehicle Care",
+        price: 4.50,
+        emoji: "🚗",
+        description: "A useful essential for your vehicle.",
+        featured: false
+      },
+      {
+        id: "microfibre-cloth",
+        name: "Microfibre Cleaning Cloth",
+        category: "Vehicle Care",
+        price: 3.00,
+        emoji: "🧽",
+        description: "A handy cloth for everyday cleaning.",
+        featured: false
+      },
+      {
+        id: "phone-charger",
+        name: "USB Phone Charger",
+        category: "Travel Essentials",
+        price: 8.99,
+        emoji: "🔌",
+        description: "A practical charging accessory for compatible devices.",
+        featured: false
+      },
+      {
+        id: "tissues",
+        name: "Pocket Tissues",
+        category: "Travel Essentials",
+        price: 1.50,
+        emoji: "🧻",
+        description: "A useful travel essential.",
+        featured: false
+      },
+      {
+        id: "batteries",
+        name: "AA Batteries",
+        category: "Travel Essentials",
+        price: 3.99,
+        emoji: "🔋",
+        description: "A pack of everyday batteries.",
+        featured: false
+      }
+    ];
+
+    const SERVICES = [
+      {
+        id: "fuel",
+        name: "Fuel Forecourt",
+        category: "Forecourt",
+        emoji: "⛽",
+        description: "Fuel for your everyday journeys.",
+        details: "Unleaded, premium unleaded and diesel. Prices shown on this website are illustrative and may differ from actual forecourt prices."
+      },
+      {
+        id: "shop",
+        name: "Convenience Store",
+        category: "Shop",
+        emoji: "🛒",
+        description: "Snacks, drinks, groceries and travel essentials.",
+        details: "A convenient stop for everyday essentials, refreshments and useful items for your journey."
+      },
+      {
+        id: "air",
+        name: "Air and Tyre Care",
+        category: "Vehicle Care",
+        emoji: "🛞",
+        description: "Convenient vehicle care facilities.",
+        details: "Air and tyre facilities are listed as an illustrative service. Availability and operating details must be confirmed with the station."
+      },
+      {
+        id: "car-wash",
+        name: "Car Wash",
+        category: "Vehicle Care",
+        emoji: "🚿",
+        description: "Keep your vehicle looking its best.",
+        details: "Car wash availability, options and prices depend on the individual station."
+      },
+      {
+        id: "coffee",
+        name: "Coffee and Refreshments",
+        category: "Food and Drink",
+        emoji: "☕",
+        description: "Take a break and enjoy a refreshment.",
+        details: "A selection of drinks and snacks for customers on the move."
+      },
+      {
+        id: "toilets",
+        name: "Customer Facilities",
+        category: "Facilities",
+        emoji: "🚻",
+        description: "Convenient facilities for customers.",
+        details: "Facility availability and accessibility information should be confirmed with the station."
+      }
+    ];
+
+    class BaseModel {
+      constructor(records = [], storageKey = null) {
+        this.records = records;
+        this.storageKey = storageKey;
+      }
+
+      all() {
+        return [...this.records];
+      }
+
+      find(id) {
+        return this.records.find(record => record.id === id) ?? null;
+      }
+
+      save() {
+        if (!this.storageKey) return false;
+
+        try {
+          localStorage.setItem(
+            this.storageKey,
+            JSON.stringify(this.records)
+          );
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    }
+
+    class ProductModel extends BaseModel {
+      constructor() {
+        super(PRODUCTS);
+      }
+
+      featured() {
+        return this.records.filter(product => product.featured);
+      }
+
+      categories() {
+        return [...new Set(this.records.map(product => product.category))];
+      }
+
+      byCategory(category) {
+        if (!category || category === "All") return this.all();
+
+        return this.records.filter(
+          product => product.category === category
+        );
+      }
+
+      search(query, category = "All") {
+        const normalized = query.trim().toLocaleLowerCase("en-GB");
+
+        return this.byCategory(category).filter(product => {
+          const searchable = [
+            product.name,
+            product.category,
+            product.description
+          ].join(" ").toLocaleLowerCase("en-GB");
+
+          return searchable.includes(normalized);
+        });
+      }
+
+      formatPrice(amount) {
+        return new Intl.NumberFormat("en-GB", {
+          style: "currency",
+          currency: "GBP"
+        }).format(amount);
+      }
+    }
+
+    class FuelModel extends BaseModel {
+      constructor() {
+        super(FUEL_TYPES);
+      }
+
+      pricePerLitre(id) {
+        return this.find(id)?.price ?? 0;
+      }
+
+      calculateCost(id, litres) {
+        const price = this.pricePerLitre(id);
+
+        if (!price || !Number.isFinite(litres) || litres <= 0) {
+          return 0;
+        }
+
+        return Math.round(price * litres * 100) / 100;
+      }
+
+      calculateLitres(id, amount) {
+        const price = this.pricePerLitre(id);
+
+        if (!price || !Number.isFinite(amount) || amount <= 0) {
+          return 0;
+        }
+
+        return amount / price;
+      }
+    }
+
+    class ServiceModel extends BaseModel {
+      constructor() {
+        super(SERVICES);
+      }
+
+      byCategory(category) {
+        if (!category || category === "All") return this.all();
+
+        return this.records.filter(
+          service => service.category === category
+        );
+      }
+
+      categories() {
+        return [...new Set(this.records.map(service => service.category))];
+      }
+    }
+
+    class CartModel extends BaseModel {
+      constructor(products) {
+        super([], STORAGE_KEYS.cart);
+        this.products = products;
+        this.load();
+      }
+
+      load() {
+        try {
+          const stored = localStorage.getItem(this.storageKey);
+
+          if (!stored) {
+            this.records = [];
+            return;
+          }
+
+          const parsed = JSON.parse(stored);
+
+          if (!Array.isArray(parsed)) {
+            throw new Error("Invalid basket format");
+          }
+
+          this.records = parsed
+            .filter(item =>
+              item &&
+              typeof item.id === "string" &&
+              Number.isInteger(item.quantity) &&
+              item.quantity >= 1 &&
+              item.quantity <= MAX_QUANTITY &&
+              this.products.find(item.id)
+            )
+            .map(item => ({
+              id: item.id,
+              quantity: item.quantity
+            }));
+        } catch {
+          this.records = [];
+          this.save();
+        }
+      }
+
+      add(id, quantity = 1) {
+        if (!this.products.find(id)) return false;
+
+        const existing = this.records.find(item => item.id === id);
+
+        if (existing) {
+          existing.quantity = Math.min(
+            MAX_QUANTITY,
+            existing.quantity + quantity
+          );
+        } else {
+          this.records.push({
+            id,
+            quantity: Math.min(
+              MAX_QUANTITY,
+              Math.max(1, quantity)
+            )
+          });
+        }
+
+        this.save();
+        return true;
+      }
+
+      setQuantity(id, quantity) {
+        const item = this.records.find(record => record.id === id);
+
+        if (!item) return false;
+
+        item.quantity = Math.max(
+          1,
+          Math.min(MAX_QUANTITY, Math.floor(quantity))
+        );
+
+        this.save();
+        return true;
+      }
+
+      remove(id) {
+        this.records = this.records.filter(item => item.id !== id);
+        this.save();
+      }
+
+      clear() {
+        this.records = [];
+        this.save();
+      }
+
+      items() {
+        return this.records
+          .map(item => {
+            const product = this.products.find(item.id);
+
+            return product
+              ? {
+                  ...product,
+                  quantity: item.quantity,
+                  subtotal: product.price * item.quantity
+                }
+              : null;
+          })
+          .filter(Boolean);
+      }
+
+      count() {
+        return this.records.reduce(
+          (total, item) => total + item.quantity,
+          0
+        );
+      }
+
+      total() {
+        return this.items().reduce(
+          (total, item) => total + item.subtotal,
+          0
+        );
+      }
+
+      validate() {
+        return this.records.every(item =>
+          this.products.find(item.id) &&
+          Number.isInteger(item.quantity) &&
+          item.quantity >= 1 &&
+          item.quantity <= MAX_QUANTITY
+        );
+      }
+
+      checkoutData() {
+        return this.items().map(item => ({
+          name: item.name,
+          quantity: item.quantity,
+          unitPrice: item.price,
+          subtotal: item.subtotal
+        }));
+      }
+    }
+
+    /* =========================================================
+       VIEWS
+       ========================================================= */
+
+    class BaseView {
+      render(data = {}) {
+        return "";
+      }
+
+      mount(element) {
+        element.innerHTML = this.render();
+      }
+
+      escape(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[character]);
+      }
+
+      money(amount) {
+        return new Intl.NumberFormat("en-GB", {
+          style: "currency",
+          currency: "GBP"
+        }).format(amount);
+      }
+
+      productCard(product) {
+        return `
+          <article class="card">
+            <div class="card-art" aria-hidden="true">
+              ${this.escape(product.emoji)}
+            </div>
+
+            <div class="card-content">
+              <span class="pill">${this.escape(product.category)}</span>
+              <h3>${this.escape(product.name)}</h3>
+              <p>${this.escape(product.description)}</p>
+
+              <div class="card-footer">
+                <span class="price">${this.money(product.price)}</span>
+                <a class="button button-small"
+                   href="#/product/${encodeURIComponent(product.id)}">
+                  View item
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      serviceCard(service) {
+        return `
+          <article class="card">
+            <div class="card-art" aria-hidden="true">
+              ${this.escape(service.emoji)}
+            </div>
+
+            <div class="card-content">
+              <span class="pill">${this.escape(service.category)}</span>
+              <h3>${this.escape(service.name)}</h3>
+              <p>${this.escape(service.description)}</p>
+              <a class="button button-secondary button-small"
+                 href="#/service/${encodeURIComponent(service.id)}">
+                Service details
+              </a>
+            </div>
+          </article>
+        `;
+      }
+
+      bind(element, selector, event, callback) {
+        element.querySelectorAll(selector).forEach(node => {
+          node.addEventListener(event, callback);
+        });
+      }
+    }
+
+    class HomeView extends BaseView {
+      render(data) {
+        return `
+          <section class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow">Your journey starts here</p>
+              <h1>Your local stop.<br>Your everyday essentials.</h1>
+
+              <p>
+                From fuel for the road to a quick coffee and the little
+                things you need along the way, Premier is here to help
+                keep your journey moving.
+              </p>
+
+              <div class="hero-actions">
+                <a class="button button-gold" href="#/fuel">
+                  Explore fuel
+                </a>
+                <a class="button button-secondary" href="#/shop">
+                  Browse the shop
+                </a>
+              </div>
+            </div>
+
+            <div class="hero-art">
+              <svg viewBox="0 0 500 360" role="img"
+                   aria-labelledby="hero-title">
+                <title id="hero-title">
+                  Illustration of a petrol pump and a vehicle
+                </title>
+
+                <rect x="20" y="20" width="460" height="320"
+                      rx="25" fill="#174b35"/>
+
+                <circle cx="405" cy="72" r="36" fill="#f2c94c"/>
+                <path d="M50 285 H450" stroke="#ffffff"
+                      stroke-width="4" opacity=".4"/>
+
+                <g transform="translate(80 60)">
+                  <rect x="0" y="30" width="125" height="205"
+                        rx="12" fill="#ffffff"/>
+                  <rect x="15" y="45" width="95" height="70"
+                        rx="8" fill="#e5f0e8"/>
+                  <rect x="25" y="55" width="75" height="42"
+                        rx="5" fill="#174b35"/>
+                  <text x="62" y="82" font-size="20"
+                        fill="#f2c94c" text-anchor="middle"
+                        font-weight="bold">P</text>
+                  <rect x="25" y="135" width="75" height="75"
+                        rx="8" fill="#f2c94c"/>
+                  <path d="M125 75 H145 V175
+                           C145 195 165 195 165 175 V115"
+                        fill="none" stroke="#ffffff"
+                        stroke-width="12" stroke-linecap="round"/>
+                  <rect x="155" y="105" width="25" height="35"
+                        rx="5" fill="#f2c94c"/>
+                </g>
+
+                <g transform="translate(260 210)">
+                  <path d="M0 50 L25 15 H145 L180 50 V90
+                           H0 Z" fill="#f2c94c"/>
+                  <path d="M45 20 H125 L150 50 H20 Z"
+                        fill="#e5f0e8"/>
+                  <circle cx="40" cy="90" r="22" fill="#103524"/>
+                  <circle cx="140" cy="90" r="22" fill="#103524"/>
+                  <circle cx="40" cy="90" r="9" fill="#ffffff"/>
+                  <circle cx="140" cy="90" r="9" fill="#ffffff"/>
+                </g>
+              </svg>
+            </div>
+          </section>
+
+          <section class="station-summary" aria-label="Station highlights">
+            <div class="summary-item">
+              <span class="summary-icon" aria-hidden="true">⛽</span>
+              Fuel for your journey
+            </div>
+            <div class="summary-item">
+              <span class="summary-icon" aria-hidden="true">🛒</span>
+              Everyday essentials
+            </div>
+            <div class="summary-item">
+              <span class="summary-icon" aria-hidden="true">☕</span>
+              Refreshments on the go
+            </div>
+          </section>
+
+          <section aria-labelledby="featured-heading">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">From our convenience store</p>
+                <h2 id="featured-heading">Popular picks</h2>
+              </div>
+              <a class="button button-secondary" href="#/shop">
+                View the shop
+              </a>
+            </div>
+
+            <div class="card-grid">
+              ${data.products.map(product => this.productCard(product)).join("")}
+            </div>
+          </section>
+
+          <section style="margin-top:3rem">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">More than fuel</p>
+                <h2>Services for the road</h2>
+              </div>
+              <a class="button button-secondary" href="#/services">
+                All services
+              </a>
+            </div>
+
+            <div class="card-grid">
+              ${data.services.map(service => this.serviceCard(service)).join("")}
+            </div>
+          </section>
+        `;
+      }
+    }
+
+    class FuelView extends BaseView {
+      render(data) {
+        return `
+          <section class="page-intro">
+            <p class="eyebrow">Keep moving</p>
+            <h1>Fuel for your journey</h1>
+            <p class="muted">
+              Explore our fuel types and use the calculator to estimate
+              how much your next fill-up could cost.
+            </p>
+          </section>
+
+          <div class="fuel-grid">
+            ${data.fuels.map(fuel => `
+              <article class="fuel-card">
+                <span class="pill">${this.escape(fuel.name)}</span>
+                <div class="fuel-price">
+                  ${fuel.price.toFixed(1)}p
+                  <small>/ litre</small>
+                </div>
+                <p>${this.escape(fuel.description)}</p>
+              </article>
+            `).join("")}
+          </div>
+
+          <p class="muted" style="margin-top:1rem">
+            These are illustrative prices for demonstration purposes,
+            not live forecourt prices.
+          </p>
+
+          <section class="calculator">
+            <h2>Fuel cost calculator</h2>
+            <p>Estimate the cost of a fill-up.</p>
+
+            <div class="field">
+              <label for="fuel-type">Fuel type</label>
+              <select id="fuel-type">
+                ${data.fuels.map(fuel => `
+                  <option value="${this.escape(fuel.id)}">
+                    ${this.escape(fuel.name)}
+                  </option>
+                `).join("")}
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="fuel-litres">Litres</label>
+              <input id="fuel-litres" type="number"
+                     min="0.1" max="200" step="0.1" value="40">
+            </div>
+
+            <div class="calculator-result" id="fuel-result"
+                 aria-live="polite">
+              ${this.money(data.fuels[0].price * 40)}
+            </div>
+            <p class="muted">Estimated fuel cost</p>
+          </section>
+        `;
+      }
+    }
+
+    class ShopView extends BaseView {
+      render(data) {
+        return `
+          <section class="page-intro">
+            <p class="eyebrow">Your journey, sorted</p>
+            <h1>Convenience store</h1>
+            <p class="muted">
+              Snacks, drinks, food and useful essentials for the road.
+            </p>
+          </section>
+
+          <div class="filter-bar">
+            <label for="shop-search">Search products</label>
+            <input id="shop-search" type="search"
+                   placeholder="Search the shop…"
+                   maxlength="100">
+
+            <label for="shop-category">Category</label>
+            <select id="shop-category">
+              <option value="All">Everything</option>
+              ${data.categories.map(category => `
+                <option value="${this.escape(category)}">
+                  ${this.escape(category)}
+                </option>
+              `).join("")}
+            </select>
+          </div>
+
+          <p id="shop-count" class="muted" aria-live="polite"></p>
+
+          <div class="card-grid" id="shop-products">
+            ${data.products.map(product => this.productCard(product)).join("")}
+          </div>
+        `;
+      }
+    }
+
+    class ProductView extends BaseView {
+      render(data) {
+        const product = data.product;
+
+        if (!product) {
+          return `
+            <section class="empty-state">
+              <div class="empty-icon" aria-hidden="true">🛒</div>
+              <h1>We couldn't find that product.</h1>
+              <p>It may no longer be available in our shop.</p>
+              <a class="button" href="#/shop">Back to the shop</a>
+            </section>
+          `;
+        }
+
+        return `
+          <section class="product-detail">
+            <div class="card-art" aria-hidden="true"
+                 style="min-height:300px;font-size:8rem">
+              ${this.escape(product.emoji)}
+            </div>
+
+            <div>
+              <p class="eyebrow">${this.escape(product.category)}</p>
+              <h1>${this.escape(product.name)}</h1>
+              <p class="price">${this.money(product.price)}</p>
+              <p>${this.escape(product.description)}</p>
+
+              <div class="field">
+                <label for="product-quantity">Quantity</label>
+                <select id="product-quantity">
+                  ${Array.from({ length: MAX_QUANTITY }, (_, index) => index + 1)
+                    .map(quantity => `
+                      <option value="${quantity}">${quantity}</option>
+                    `).join("")}
+                </select>
+              </div>
+
+              <button class="button" type="button" id="add-product">
+                Add to basket
+              </button>
+
+              <p id="product-status" class="form-status"
+                 aria-live="polite"></p>
+
+              <a class="button button-secondary" href="#/shop">
+                Back to shop
+              </a>
+            </div>
+          </section>
+        `;
+      }
+    }
+
+    class CartView extends BaseView {
+      render(data) {
+        if (!data.items.length) {
+          return `
+            <section class="empty-state">
+              <div class="empty-icon" aria-hidden="true">🛒</div>
+              <h1>Your basket is empty</h1>
+              <p>There's plenty of useful stuff waiting in our shop.</p>
+              <a class="button" href="#/shop">Browse the shop</a>
+            </section>
+          `;
+        }
+
+        return `
+          <section class="page-intro">
+            <p class="eyebrow">Your shopping basket</p>
+            <h1>Your basket</h1>
+            <p class="muted">
+              Review your items before requesting your order.
+            </p>
+          </section>
+
+          <div class="cart-list">
+            ${data.items.map(item => `
+              <article class="cart-item"
+                       data-product="${this.escape(item.id)}">
+                <div class="cart-item-art" aria-hidden="true">
+                  ${this.escape(item.emoji)}
+                </div>
+
+                <div class="cart-item-main">
+                  <h3>${this.escape(item.name)}</h3>
+                  <p class="muted">${this.money(item.price)} each</p>
+
+                  <div class="cart-item-actions">
+                    <label for="quantity-${this.escape(item.id)}">
+                      Quantity
+                    </label>
+
+                    <select id="quantity-${this.escape(item.id)}"
+                            data-action="quantity">
+                      ${Array.from({ length: MAX_QUANTITY }, (_, index) => index + 1)
+                        .map(quantity => `
+                          <option value="${quantity}"
+                            ${quantity === item.quantity ? "selected" : ""}>
+                            ${quantity}
+                          </option>
+                        `).join("")}
+                    </select>
+
+                    <button type="button"
+                            class="button button-secondary button-small"
+                            data-action="remove">
+                      Remove
+                    </button>
+                  </div>
+                </div>
+
+                <strong class="price">${this.money(item.subtotal)}</strong>
+              </article>
+            `).join("")}
+          </div>
+
+          <section class="cart-summary" aria-label="Basket summary">
+            <div class="cart-total">
+              <span>Total</span>
+              <span>${this.money(data.total)}</span>
+            </div>
+
+            <p class="muted">
+              This is an order request only. No payment is taken online.
+              We'll confirm availability and collection arrangements.
+            </p>
+
+            <a class="button" href="${this.escape(data.checkoutUrl)}">
+              Request your order
+            </a>
+            <a class="button button-secondary" href="#/shop">
+              Continue shopping
+            </a>
+          </section>
+        `;
+      }
+    }
+
+    class ServicesView extends BaseView {
+      render(data) {
+        return `
+          <section class="page-intro">
+            <p class="eyebrow">More than a fuel stop</p>
+            <h1>Station services</h1>
+            <p class="muted">
+              Discover the facilities and services that can make
+              your journey a little easier.
+            </p>
+          </section>
+
+          <div class="filter-bar">
+            <label for="service-category">Filter services</label>
+            <select id="service-category">
+              <option value="All">All services</option>
+              ${data.categories.map(category => `
+                <option value="${this.escape(category)}">
+                  ${this.escape(category)}
+                </option>
+              `).join("")}
+            </select>
+          </div>
+
+          <div class="card-grid" id="service-list">
+            ${data.services.map(service => this.serviceCard(service)).join("")}
+          </div>
+
+          <p class="muted" style="margin-top:1.5rem">
+            Service availability varies by station. Please contact
+            your local Premier station to confirm facilities.
+          </p>
+        `;
+      }
+    }
+
+    class ServiceDetailView extends BaseView {
+      render(data) {
+        const service = data.service;
+
+        if (!service) {
+          return `
+            <section class="empty-state">
+              <h1>Service not found</h1>
+              <p>We couldn't find that service.</p>
+              <a class="button" href="#/services">View all services</a>
+            </section>
+          `;
+        }
+
+        return `
+          <section class="content-panel">
+            <div class="empty-icon" aria-hidden="true">
+              ${this.escape(service.emoji)}
+            </div>
+            <p class="eyebrow">${this.escape(service.category)}</p>
+            <h1>${this.escape(service.name)}</h1>
+            <p>${this.escape(service.details)}</p>
+            <p class="muted">
+              Contact the station to confirm availability and
+              operating arrangements.
+            </p>
+            <a class="button" href="#/contact">Contact Premier</a>
+            <a class="button button-secondary" href="#/services">
+              All services
+            </a>
+          </section>
+        `;
+      }
+    }
+
+    class AboutView extends BaseView {
+      render() {
+        return `
+          <section class="page-intro">
+            <p class="eyebrow">Your local service station</p>
+            <h1>Here for your journey.</h1>
+            <p class="muted">
+              Premier is about making everyday journeys easier,
+              with convenient fuel, useful essentials and friendly service.
+            </p>
+          </section>
+
+          <section class="content-panel">
+            <h2>More than a place to refuel</h2>
+
+            <p>
+              A great service station is about more than fuel.
+              It's a convenient place to stop, take a break and
+              pick up the things you need along the way.
+            </p>
+
+            <p>
+              The Premier platform brings together forecourt fuel,
+              convenience shopping and station services in one
+              straightforward experience.
+            </p>
+
+            <h2>Built around everyday journeys</h2>
+
+            <p>
+              Whether you're commuting, travelling for work or
+              heading out for the weekend, our aim is to make
+              your stop convenient and welcoming.
+            </p>
+
+            <a class="button" href="#/services">Explore our services</a>
+          </section>
+        `;
+      }
+    }
+
+    class ContactView extends BaseView {
+      render() {
+        return `
+          <section class="page-intro">
+            <p class="eyebrow">We're here to help</p>
+            <h1>Contact Premier</h1>
+            <p class="muted">
+              Have a question about fuel, shop products or station
+              services? Send us a message.
+            </p>
+          </section>
+
+          <div class="contact-layout">
+            <section class="content-panel">
+              <h2>Send a message</h2>
+
+              <form id="contact-form" novalidate>
+                <div class="field">
+                  <label for="contact-name">Your name</label>
+                  <input id="contact-name" name="name"
+                         required maxlength="100"
+                         autocomplete="name"
+                         aria-describedby="name-error">
+                  <span id="name-error" class="muted"></span>
+                </div>
+
+                <div class="field">
+                  <label for="contact-email">Email address</label>
+                  <input id="contact-email" name="email"
+                         type="email" required maxlength="254"
+                         autocomplete="email"
+                         aria-describedby="email-error">
+                  <span id="email-error" class="muted"></span>
+                </div>
+
+                <div class="field">
+                  <label for="contact-message">Your message</label>
+                  <textarea id="contact-message" name="message"
+                            required maxlength="3000"
+                            aria-describedby="message-error"></textarea>
+                  <span id="message-error" class="muted"></span>
+                </div>
+
+                <button class="button" type="submit">
+                  Prepare email
+                </button>
+
+                <p id="contact-status" class="form-status"
+                   aria-live="polite"></p>
+              </form>
+            </section>
+
+            <aside class="content-panel">
+              <h2>Station information</h2>
+
+              <p>
+                <strong>Premier Manchester Central</strong>
+              </p>
+
+              <p>
+                This is a demonstration station. Actual address,
+                opening hours, fuel prices and service availability
+                must be confirmed before publishing.
+              </p>
+
+              <p>
+                For urgent assistance, contact the relevant station
+                directly using its verified contact details.
+              </p>
+            </aside>
+          </div>
+        `;
+      }
+    }
+
+    class NotFoundView extends BaseView {
+      render() {
+        return `
+          <section class="empty-state">
+            <div class="empty-icon" aria-hidden="true">🚗</div>
+            <p class="eyebrow">404 — Wrong turn</p>
+            <h1>We couldn't find that page.</h1>
+            <p>Let's get you back on the road.</p>
+            <a class="button" href="#/">Back to home</a>
+          </section>
+        `;
+      }
+    }
+
+    /* =========================================================
+       CONTROLLERS
+       ========================================================= */
+
+    class BaseController {
+      constructor(models, element) {
+        this.products = models.products;
+        this.fuel = models.fuel;
+        this.services = models.services;
+        this.cart = models.cart;
+        this.element = element;
+      }
+
+      render(view, data = {}) {
+        this.element.innerHTML = view.render(data);
+      }
+
+      setTitle(title) {
+        document.title = `${title} | Premier`;
+      }
+
+      focusHeading() {
+        const heading = this.element.querySelector("h1");
+
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    class HomeController extends BaseController {
+      show() {
+        this.setTitle("Your Local Service Station");
+
+        this.render(new HomeView(), {
+          products: this.products.featured(),
+          services: this.services.all().slice(0, 3)
+        });
+
+        this.focusHeading();
+      }
+    }
+
+    class FuelController extends BaseController {
+      show() {
+        this.setTitle("Fuel");
+
+        this.render(new FuelView(), {
+          fuels: this.fuel.all()
+        });
+
+        const type = this.element.querySelector("#fuel-type");
+        const litres = this.element.querySelector("#fuel-litres");
+        const result = this.element.querySelector("#fuel-result");
+
+        const update = () => {
+          const amount = Number(litres.value);
+
+          result.textContent = amount > 0 && amount <= 200
+            ? this.products.formatPrice(
+                this.fuel.calculateCost(type.value, amount)
+              )
+            : "Enter between 0.1 and 200 litres";
+        };
+
+        type.addEventListener("change", update);
+        litres.addEventListener("input", update);
+
+        this.focusHeading();
+      }
+    }
+
+    class ShopController extends BaseController {
+      show() {
+        this.setTitle("Convenience Store");
+
+        const view = new ShopView();
+        const categories = this.products.categories();
+
+        const renderProducts = (query = "", category = "All") => {
+          const products = this.products.search(query, category);
+
+          const grid = this.element.querySelector("#shop-products");
+          const count = this.element.querySelector("#shop-count");
+
+          grid.innerHTML = products.length
+            ? products.map(product => view.productCard(product)).join("")
+            : `<div class="empty-state">
+                 <h2>No products found</h2>
+                 <p>Try another search or category.</p>
+               </div>`;
+
+          count.textContent = `${products.length} products found`;
+        };
+
+        this.render(view, {
+          products: this.products.all(),
+          categories
+        });
+
+        const search = this.element.querySelector("#shop-search");
+        const category = this.element.querySelector("#shop-category");
+
+        const update = () => renderProducts(search.value, category.value);
+
+        search.addEventListener("input", update);
+        category.addEventListener("change", update);
+
+        this.focusHeading();
+      }
+    }
+
+    class ProductController extends BaseController {
+      show(id) {
+        const product = this.products.find(id);
+
+        this.setTitle(product ? product.name : "Product not found");
+
+        this.render(new ProductView(), { product });
+
+        if (!product) {
+          this.focusHeading();
+          return;
+        }
+
+        const quantity = this.element.querySelector("#product-quantity");
+        const status = this.element.querySelector("#product-status");
+
+        this.element.querySelector("#add-product")
+          .addEventListener("click", () => {
+            this.cart.add(product.id, Number(quantity.value));
+
+            status.textContent = `${product.name} added to your basket.`;
+
+            document.dispatchEvent(new CustomEvent("cart:updated"));
+          });
+
+        this.focusHeading();
+      }
+    }
+
+    class CartController extends BaseController {
+      show() {
+        this.setTitle("Your Basket");
+
+        const view = new CartView();
+
+        this.render(view, {
+          items: this.cart.items(),
+          total: this.cart.total(),
+          checkoutUrl: this.checkoutUrl()
+        });
+
+        this.element.querySelectorAll('[data-action="quantity"]')
+          .forEach(select => {
+            select.addEventListener("change", event => {
+              const item = event.target.closest("[data-product]");
+
+              this.cart.setQuantity(
+                item.dataset.product,
+                Number(select.value)
+              );
+
+              this.show();
+              document.dispatchEvent(new CustomEvent("cart:updated"));
+            });
+          });
+
+        this.element.querySelectorAll('[data-action="remove"]')
+          .forEach(button => {
+            button.addEventListener("click", event => {
+              const item = event.target.closest("[data-product]");
+
+              this.cart.remove(item.dataset.product);
+
+              this.show();
+              document.dispatchEvent(new CustomEvent("cart:updated"));
+            });
+          });
+
+        this.focusHeading();
+      }
+
+      checkoutUrl() {
+        const lines = this.cart.checkoutData().map(item =>
+          `${item.quantity} x ${item.name} — ${this.products.formatPrice(item.subtotal)}`
+        );
+
+        lines.push("", `Total: ${this.products.formatPrice(this.cart.total())}`);
+
+        const subject = "Premier shop order request";
+
+        const body = [
+          "Hello Premier,",
+          "",
+          "I would like to request the following shop order:",
+          ...lines,
+          "",
+          "Please confirm availability and collection arrangements.",
+          "",
+          "Thank you."
+        ].join("\n");
+
+        // TODO(scale): Replace this manual email request with a
+        // real order endpoint and payment provider when a backend exists.
+        return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }
+    }
+
+    class ServicesController extends BaseController {
+      show() {
+        this.setTitle("Station Services");
+
+        const view = new ServicesView();
+        const categories = this.services.categories();
+
+        this.render(view, {
+          services: this.services.all(),
+          categories
+        });
+
+        const filter = this.element.querySelector("#service-category");
+
+        filter.addEventListener("change", () => {
+          const services = this.services.byCategory(filter.value);
+
+          this.element.querySelector("#service-list").innerHTML =
+            services.map(service => view.serviceCard(service)).join("");
+        });
+
+        this.focusHeading();
+      }
+    }
+
+    class ServiceDetailController extends BaseController {
+      show(id) {
+        const service = this.services.find(id);
+
+        this.setTitle(service ? service.name : "Service not found");
+
+        this.render(new ServiceDetailView(), { service });
+
+        this.focusHeading();
+      }
+    }
+
+    class AboutController extends BaseController {
+      show() {
+        this.setTitle("About Premier");
+        this.render(new AboutView());
+        this.focusHeading();
+      }
+    }
+
+    class ContactController extends BaseController {
+      show() {
+        this.setTitle("Contact");
+
+        this.render(new ContactView());
+
+        const form = this.element.querySelector("#contact-form");
+        const status = this.element.querySelector("#contact-status");
+
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+
+          const fields = {
+            name: form.elements.name,
+            email: form.elements.email,
+            message: form.elements.message
+          };
+
+          let valid = true;
+
+          Object.entries(fields).forEach(([name, field]) => {
+            const error = this.element.querySelector(`#${name}-error`);
+
+            error.textContent = "";
+
+            if (!field.value.trim()) {
+              error.textContent = "Please complete this field.";
+              valid = false;
+            } else if (!field.checkValidity()) {
+              error.textContent = "Please enter a valid value.";
+              valid = false;
+            }
+          });
+
+          if (!valid) {
+            status.textContent = "Please check the highlighted fields.";
+            status.classList.add("error");
+            return;
+          }
+
+          const subject = "Premier website enquiry";
+
+          const body = [
+            `Name: ${fields.name.value.trim()}`,
+            `Email: ${fields.email.value.trim()}`,
+            "",
+            fields.message.value.trim()
+          ].join("\n");
+
+          // TODO(scale): Replace this manual email handoff with
+          // a validated contact endpoint when a backend exists.
+          const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+          status.classList.remove("error");
+          status.textContent = "Opening your email application…";
+
+          window.location.href = mailto;
+        });
+
+        this.focusHeading();
+      }
+    }
+
+    class NotFoundController extends BaseController {
+      show() {
+        this.setTitle("Page Not Found");
+        this.render(new NotFoundView());
+        this.focusHeading();
+      }
+    }
+
+    /* =========================================================
+       ROUTER
+       ========================================================= */
+
+    class Router {
+      constructor(models, element) {
+        this.models = models;
+        this.element = element;
+
+        this.routes = [
+          { pattern: /^\/$/, controller: HomeController, params: [] },
+          { pattern: /^\/fuel$/, controller: FuelController, params: [] },
+          { pattern: /^\/shop$/, controller: ShopController, params: [] },
+          { pattern: /^\/product\/([^/]+)$/, controller: ProductController, params: ["id"] },
+          { pattern: /^\/cart$/, controller: CartController, params: [] },
+          { pattern: /^\/services$/, controller: ServicesController, params: [] },
+          { pattern: /^\/service\/([^/]+)$/, controller: ServiceDetailController, params: ["id"] },
+          { pattern: /^\/about$/, controller: AboutController, params: [] },
+          { pattern: /^\/contact$/, controller: ContactController, params: [] }
+        ];
+
+        window.addEventListener("hashchange", () => this.navigate());
+      }
+
+      navigate() {
+        const route = window.location.hash.slice(1) || "/";
+        const match = this.routes.find(item => item.pattern.test(route));
+
+        this.updateNavigation(route);
+
+        if (!match) {
+          new NotFoundController(this.models, this.element).show();
+          return;
+        }
+
+        const result = route.match(match.pattern);
+        const params = {};
+
+        match.params.forEach((name, index) => {
+          try {
+            params[name] = decodeURIComponent(result[index + 1]);
+          } catch {
+            params[name] = "";
+          }
+        });
+
+        const controller = new match.controller(this.models, this.element);
+
+        controller.show(...Object.values(params));
+      }
+
+      updateNavigation(route) {
+        let currentRoute = route;
+
+        if (route.startsWith("/product/")) {
+          currentRoute = "/shop";
+        }
+
+        if (route.startsWith("/service/")) {
+          currentRoute = "/services";
+        }
+
+        document.querySelectorAll("[data-nav]").forEach(link => {
+          if (link.dataset.nav === currentRoute) {
+            link.setAttribute("aria-current", "page");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+    }
+
+    /* =========================================================
+       BOOTSTRAP
+       ========================================================= */
+
+    const products = new ProductModel();
+    const fuel = new FuelModel();
+    const services = new ServiceModel();
+    const cart = new CartModel(products);
+
+    const models = {
+      products,
+      fuel,
+      services,
+      cart
+    };
+
+    const app = document.querySelector("#app");
+    const cartCount = document.querySelector("#cart-count");
+
+    function updateCartCount() {
+      cartCount.textContent = cart.count();
+    }
+
+    document.addEventListener("cart:updated", updateCartCount);
+
+    window.addEventListener("storage", event => {
+      if (event.key === STORAGE_KEYS.cart) {
+        cart.load();
+        updateCartCount();
+
+        if (window.location.hash === "#/cart") {
+          router.navigate();
+        }
+      }
+    });
+
+    const router = new Router(models, app);
+
+    updateCartCount();
+    router.navigate();
+  </script>
+
+  <!--
+    MANUAL TEST CHECKLIST
+    1. Open index.html directly from disk and navigate every route.
+    2. Test fuel calculations, shop search, category filters and basket persistence.
+    3. Test unknown routes, invalid products, empty basket, form validation and keyboard navigation.
+  -->
+</body>
+</html>

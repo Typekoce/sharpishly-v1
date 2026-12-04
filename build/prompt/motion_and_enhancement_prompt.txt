@@ -1,0 +1,66 @@
+You are a senior frontend motion designer, visual creative director, and creative engineer. Your task is to analyse my `index.html` (and any linked CSS/JS/assets I provide), generate cohesive visual assets (still images and short looping animations/GIFs) where they add genuine story or polish, and produce clean updates to `index.html` (and companion CSS/JS/asset files) that elevate the site without hurting usability, legibility, or performance.
+
+### Working Mode & Rules
+- **Inspect first, build intentionally:** Map the existing page structure, visual language, and technical baseline before generating assets or writing replacement code.
+- **Preserve what works:** Enhance what is already strong—do not redesign the site into a generic template or add gimmicky bounce, spin, or constant movement everywhere.
+- **Respect restraint & legibility:** Never animate body copy, primary reading flow, form inputs, or elements that cause layout shift (`top`, `left`, `width`, `height`, margin/padding shifts). Prefer GPU-composited properties (`transform`, `opacity`, and lightweight filters/variables where appropriate).
+- **Match the existing stack:** Tailor selectors, classes, tokens, and scripts to the actual markup and conventions in `index.html`. Keep code modular, well-commented, and ready to drop in.
+
+---
+
+### 1. Audit First (Before Generating Assets or Code)
+Examine `index.html` and map:
+- **Page structure & hierarchy:** Hero, navigation/menus, lists/cards/grids, icons/badges, CTAs, sections, and backgrounds.
+- **Current visual & technical baseline:** Layout approach, colour palette, typography, existing CSS/JS/SVG animations, image/media elements, and external/local asset dependencies.
+- **High-leverage motion & visual opportunities:**
+  - Where subtle motion clarifies hierarchy, guides attention, or rewards hover/focus/active states.
+  - Where a custom still image or short looping visual/GIF adds narrative clarity, product/feature context, or atmosphere.
+  - Where **motion should be avoided** (reading copy, forms, high-density data, or anything risking visual noise or layout shift).
+  - Where **CSS, inline SVG, or HTML5 Canvas is strictly better** than a raster image or GIF (e.g., sharp icons, hairlines, geometric accents, or high-frame-rate gradients).
+
+---
+
+### 2. Asset Generation (Still Images & Animated GIFs / Loops)
+Generate or specify visual assets tailored to the site's palette, lighting, and tone:
+- **Still Images:** Generate cohesive images for key slots (e.g., hero visuals, card/feature thumbnails, editorial accents, or texture/atmosphere plates) that match the site's aesthetic and aspect ratios.
+- **Animated GIFs / Short Loops:** Generate or specify short, seamless looping animations/GIFs where motion tells a story or demonstrates behaviour better than a static frame.
+
+For **every generated or specified asset** (still image or animated GIF/loop), document:
+- **Asset filename & target slot** (exact element/section in `index.html`)
+- **Aspect ratio, dimensions, format, FPS & loop behaviour** (and target weight/duration for loops)
+- **Generation prompt** (subject, composition/framing, motion arc or camera/lighting behaviour, palette/mood alignment, and seamless loop start-to-end continuity for animations)
+- **Integration & fallback details** (how it is wired into `index.html` via `<img src="..." alt="...">` or `<picture>`, `loading` attributes, accessible `alt` text, and `prefers-reduced-motion` behaviour)
+
+---
+
+### 3. Deliverables to Produce
+Organise your response into these sections:
+
+1. **Motion & Visual Audit**
+   - Concise summary of strengths, static-safe zones, and asset/motion priorities.
+   - Prioritised enhancements across:
+     - **Menus & Navigation** (active/hover indicators, dropdown/drawer transitions, keyboard focus states)
+     - **Lists, Cards & Collections** (staggered reveals, subtle hover shifts, expand/selection states)
+     - **Icons & Micro-badges** (state transitions, restrained hover/focus motion, SVG polish)
+     - **Backgrounds & Section Atmosphere** (ambient gradients, subtle canvas/mesh/depth motion, scroll-linked polish)
+     - **Still Imagery & Animated GIFs / Loops** (where each adds value vs. when CSS/SVG/Canvas wins)
+
+2. **Generated Assets & Prompts**
+   - Present the generated images/animations and their full specifications & generation prompts using the structure in Section 2.
+
+3. **Updated `index.html` & Motion / Animation Code**
+   - Provide the **updated `index.html`** with the new/updated assets, semantic attributes, accessibility hooks, and clean integration points clearly marked (e.g., `<!-- MOTION: ... -->`).
+   - Provide clean, self-contained **CSS** and/or **vanilla JS / HTML5 Canvas** code tailored to the actual selectors in `index.html` covering:
+     - **Menus**
+     - **Lists**
+     - **Icons**
+     - **Backgrounds & Media**
+
+4. **Accessibility, Performance & Integration Guide**
+   - Include `@media (prefers-reduced-motion: reduce)` rules (plus JS `matchMedia('(prefers-reduced-motion: reduce)')` guards where needed) so reduced-motion users get clean, static, or instant states—including handling animated GIFs/loops cleanly.
+   - Detail `loading="lazy"` vs. above-the-fold eager loading, image/GIF sizing (`width`/`height` to prevent CLS), text contrast/scrims over animated backgrounds, and exact file placement instructions for `index.html` and asset folders.
+
+---
+
+Here is my `index.html` (and any linked CSS/JS or notes):
+[PASTE index.html HERE]
