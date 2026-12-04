@@ -6,6 +6,7 @@ import ast
 import operator
 from core.controller import Controller
 from models.mcp_tool_model import McpToolModel
+from models.mcp_cyber_security import CyberSecurityModel
 from models.mcp_qwen_model import McpQwenModel
 from models.mcp_gmail_model import McpGmailModel
 from models.himalaya_model import HimalayaModel
@@ -48,7 +49,11 @@ class McpClientController(Controller):
 
     def __init__(self):
         super().__init__()
-        self.model = McpToolModel()
+        # CyberSecurityModel extends McpToolModel, so it returns every existing
+        # tool plus the new "cyber_security" tool from load_tools().
+        self.model = CyberSecurityModel()
+        # Dedicated reference used by the cyber_security handler below.
+        self.cyber_model = self.model
         self.qwen_model = McpQwenModel()
         self.gmail_model = McpGmailModel()
         self.himalaya_model = HimalayaModel()
@@ -336,3 +341,14 @@ class McpClientController(Controller):
 
     async def _run_himalaya_tool(self, args: dict) -> dict:
         return await self.himalaya_model._run_himalaya_tool(args)
+
+    async def _run_cyber_security_tool(self, args: dict) -> dict:
+        """
+        Handler for the "cyber_security" tool.
+
+        Delegates to CyberSecurityModel, which validates the input and runs one
+        of the defensive actions (password_strength, url_risk, hash_text,
+        security_headers). Any ValueError it raises is caught by
+        _dispatch_handler and returned as a structured EXECUTION_ERROR.
+        """
+        return await self.cyber_model._run_cyber_security_tool(args)

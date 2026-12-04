@@ -6,6 +6,10 @@ import ast
 import operator
 from core.controller import Controller
 from models.mcp_tool_model import McpToolModel
+from models.mcp_qwen_model import McpQwenModel
+from models.mcp_gmail_model import McpGmailModel
+from models.himalaya_model import HimalayaModel
+
 
 _ALLOWED_BINOPS = {
     ast.Add: operator.add,
@@ -17,10 +21,12 @@ _ALLOWED_BINOPS = {
     ast.Pow: operator.pow,
 }
 
+
 _ALLOWED_UNARYOPS = {
     ast.UAdd: operator.pos,
     ast.USub: operator.neg,
 }
+
 
 def safe_eval(expression: str):
     def _eval(node):
@@ -43,6 +49,9 @@ class McpClientController(Controller):
     def __init__(self):
         super().__init__()
         self.model = McpToolModel()
+        self.qwen_model = McpQwenModel()
+        self.gmail_model = McpGmailModel()
+        self.himalaya_model = HimalayaModel()
         self.tools = {t["name"]: t for t in self.model.load_tools()}
 
     def list_tools(self) -> list:
@@ -77,7 +86,17 @@ class McpClientController(Controller):
             result = await handler(args) if asyncio.iscoroutinefunction(handler) else handler(args)
             return {"status": "success", "tool": tool_def["name"], "output": result}
         except Exception as e:
-            return self._error_response("EXECUTION_ERROR", str(e))
+            import traceback
+            tb = traceback.format_exc()
+
+            log_dir = Path("storage/logs")
+            log_dir.mkdir(parents=True, exist_ok=True)
+
+            log_path = log_dir / "mcp_error.log"
+            with open(log_path, "a", encoding="utf-8") as f:
+                f.write(f"--- [ERROR] Tool: {tool_def['name']} | Args: {args} ---\n{tb}\n")
+
+            return self._error_response("EXECUTION_ERROR", f"{str(e)} (Logged to storage/logs/mcp_error.log)")
 
     def _error_response(self, code: str, message: str) -> dict:
         """Reusable structured error response formatter."""
@@ -125,6 +144,20 @@ class McpClientController(Controller):
         val = safe_eval(expression)
         return {"result": val}
 
+    async def _run_qenl(self, arguments: dict) -> dict:
+        safe_arguments = arguments or {}
+        prompt = str(
+            safe_arguments.get("prompt")
+            or safe_arguments.get("query")
+            or ""
+        ).strip()
+
+        email_args = self.gmail_model.try_parse_email_send(prompt)
+        if email_args:
+            return await self.gmail_model._run_gmail_tool(email_args)
+
+        return await self.qwen_model._run_qenl(safe_arguments)
+
     async def _run_stock_quote_tool(self, args: dict) -> dict:
         safe_args = args or {}
         ticker = str(safe_args.get("ticker", "AAPL")).upper().strip()
@@ -137,107 +170,53 @@ class McpClientController(Controller):
             "as_of": "2026-11-04T14:28:00Z"
         }
 
-    async def _run_himalaya(self, cmd: list[str]) -> str:
-        try:
-            proc = await asyncio.create_subprocess_exec(
-                *cmd,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-            )
-            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=15)
-        except FileNotFoundError:
-            raise RuntimeError("Himalaya CLI client is not installed or available in PATH.")
-        except asyncio.TimeoutError:
-            proc.kill()
-            await proc.wait()
-            raise RuntimeError("Himalaya command timed out.")
-
-        if proc.returncode != 0:
-            detail = stderr.decode(errors="replace").strip() or stdout.decode(errors="replace").strip()
-            raise RuntimeError(f"Himalaya command failed: {detail}")
-
-        return stdout.decode(errors="replace").strip()
-
     async def _run_gmail_tool(self, args: dict) -> dict:
-        safe_args = args or {}
+        safe_args = dict(args or {})
         action = str(safe_args.get("action", "list")).strip().lower()
-        query = str(safe_args.get("query", "")).strip()
 
-        if len(query) > 500:
-            raise ValueError("Query string too long.")
+        if action == "send":
+            return await self._send_gmail_message(safe_args)
 
-        if action in ["contacts_search", "contacts_list"]:
-            return self._handle_contacts_action(action, query)
+        return await self.gmail_model._run_gmail_tool(safe_args)
 
-        if action in ["search", "list"]:
-            cmd = ["himalaya", "envelope", "list"]
-            if query:
-                cmd.extend(query.split())
-            output = await self._run_himalaya(cmd)
-            return {
-                "action": action,
-                "query": query,
-                "raw_output": output
-            }
-        elif action == "read":
-            if not query:
-                raise ValueError("Message ID required for read action.")
-            cmd = ["himalaya", "message", "read", query]
-            output = await self._run_himalaya(cmd)
-            return {
-                "action": action,
-                "message_id": query,
-                "content": output
-            }
-        else:
-            raise ValueError(f"Unsupported Gmail action: {action}")
+    async def _send_gmail_message(self, args: dict) -> dict:
+        recipient = str(args.get("recipient", "")).strip()
+        subject = str(args.get("subject", "")).strip()
+        body = str(args.get("message", ""))
 
-    def _handle_contacts_action(self, action: str, query: str) -> dict:
-        """Loads local address book using pathlib and performs defensive searches/listings."""
-        project_root = Path(__file__).resolve().parents[3]
-        file_path = project_root / "output" / "hotmail_contacts_addressbook.json"
+        sender = os.environ.get("HIMALAYA_FROM_ADDRESS", "").strip()
 
-        if not file_path.exists():
-            return {"query": query, "matches": [], "note": "Address book file not found."}
+        if not sender:
+            raise ValueError(
+                "HIMALAYA_FROM_ADDRESS is not configured; set it to your Gmail address."
+            )
 
-        try:
-            with open(file_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-        except json.JSONDecodeError:
-            return {"query": query, "matches": [], "note": "Invalid address book JSON."}
+        if not recipient or "@" not in recipient or "." not in recipient.split("@")[-1]:
+            raise ValueError("A valid recipient email address is required.")
 
-        contacts = data.get("addressbook", {}).get("contacts", [])
-        if not isinstance(contacts, list):
-            contacts = []
+        if not subject:
+            raise ValueError("A subject is required.")
 
-        if action == "contacts_list" or not query:
-            matches = []
-            for c in contacts:
-                emails = c.get("emails") or []
-                email = emails[0].get("address", "") if emails else ""
-                matches.append({
-                    "id": c.get("id"),
-                    "display_name": c.get("display_name"),
-                    "email": email
-                })
-        else:
-            matches = []
-            q_lower = query.lower()
-            for c in contacts:
-                name = str(c.get("display_name", "")).lower()
-                emails = c.get("emails") or []
-                email = emails[0].get("address", "") if emails else ""
-                if q_lower in name or q_lower in email.lower():
-                    matches.append({
-                        "id": c.get("id"),
-                        "display_name": c.get("display_name"),
-                        "email": email
-                    })
+        raw_message = (
+            f"From: {sender}\r\n"
+            f"To: {recipient}\r\n"
+            f"Subject: {subject}\r\n"
+            "\r\n"
+            f"{body}\r\n"
+        ).encode("utf-8")
+
+        output = await self.himalaya_model._run_cli(
+            ["message", "send"],
+            input_bytes=raw_message,
+            timeout=30,
+        )
 
         return {
-            "action": action,
-            "query": query,
-            "matches": matches
+            "action": "send",
+            "sender": sender,
+            "recipient": recipient,
+            "subject": subject,
+            "output": output,
         }
 
     async def _run_github_tool(self, args: dict) -> dict:
@@ -251,15 +230,15 @@ class McpClientController(Controller):
         try:
             if action == "repo_info":
                 cmd = ["gh", "repo", "view", query, "--json", "name,description,stargazerCount,url,owner"]
-                output = await self._run_cli(cmd)
+                output = await self._run_cli_secure(cmd)
                 return {"action": action, "query": query, "result": json.loads(output) if output.startswith("{") else output}
             elif action == "search_repos":
                 cmd = ["gh", "search", "repos", query, "--limit", "5", "--json", "fullName,description,url,stargazersCount"]
-                output = await self._run_cli(cmd)
+                output = await self._run_cli_secure(cmd)
                 return {"action": action, "query": query, "result": json.loads(output) if output.startswith("[") else output}
             elif action == "issues_list":
                 cmd = ["gh", "issue", "list", "-R", query, "--limit", "5", "--json", "number,title,state,url"]
-                output = await self._run_cli(cmd)
+                output = await self._run_cli_secure(cmd)
                 return {"action": action, "query": query, "result": json.loads(output) if output.startswith("[") else output}
             else:
                 return {"action": action, "query": query, "status": "success", "note": f"GitHub action '{action}' executed."}
@@ -274,7 +253,6 @@ class McpClientController(Controller):
                 "note": f"Connected via GitHub MCP client bridge (Fallback: {str(e)})"
             }
 
-# --- Slack Tool Handler ---
     async def _run_slack_tool(self, args: dict) -> dict:
         safe_args = args or {}
         action = str(safe_args.get("action", "")).strip().lower()
@@ -285,16 +263,14 @@ class McpClientController(Controller):
         if not query or len(query) > 512:
             raise ValueError("Query must be between 1 and 512 characters.")
 
-        # Example execution wrapping curl / slack cli or SDK securely
         cmd = ["curl", "-s", "-X", "POST", "https://slack.com/api/chat.postMessage",
-               "-H", "Authorization: Bearer $SLACK_BOT_TOKEN",
+               "-H", f"Authorization: Bearer {os.environ.get('SLACK_BOT_TOKEN', '')}",
                "-H", "Content-Type: application/json",
                "-d", json.dumps({"channel": "general", "text": query})]
-        
+
         output = await self._run_cli_secure(cmd, timeout=10)
         return {"action": action, "query": query, "status": "success", "result": json.loads(output) if output.startswith("{") else output}
 
-    # --- Notion Tool Handler ---
     async def _run_notion_tool(self, args: dict) -> dict:
         safe_args = args or {}
         action = str(safe_args.get("action", "")).strip().lower()
@@ -314,7 +290,6 @@ class McpClientController(Controller):
         output = await self._run_cli_secure(cmd, timeout=10)
         return {"action": action, "query": query, "status": "success", "result": json.loads(output) if output.startswith("{") else output}
 
-    # --- Firebase Tool Handler ---
     async def _run_firebase_tool(self, args: dict) -> dict:
         safe_args = args or {}
         action = str(safe_args.get("action", "")).strip().lower()
@@ -325,12 +300,10 @@ class McpClientController(Controller):
         if not query or len(query) > 256:
             raise ValueError("Query must be between 1 and 256 characters.")
 
-        # Placeholder executing firebase admin / CLI query securely
         cmd = ["firebase", "firestore:get", query, "--json"]
         output = await self._run_cli_secure(cmd, timeout=15)
         return {"action": action, "query": query, "status": "success", "result": json.loads(output) if output.startswith("{") else output}
 
-    # --- Sentry Tool Handler ---
     async def _run_sentry_tool(self, args: dict) -> dict:
         safe_args = args or {}
         action = str(safe_args.get("action", "")).strip().lower()
@@ -338,8 +311,8 @@ class McpClientController(Controller):
 
         if action not in {"issues_list", "issue_details"}:
             raise ValueError(f"Unsupported Sentry action: {action!r}")
-        if not query or len(query) > 256:
-            raise ValueError("Query must be between 1 and 256 characters.")
+        if not query or len(query) > 512:
+            raise ValueError("Query must be between 1 and 512 characters.")
 
         cmd = ["sentry-cli", "issues", "list", "--project", query, "--format", "json"]
         output = await self._run_cli_secure(cmd, timeout=15)
@@ -360,3 +333,6 @@ class McpClientController(Controller):
             raise ValueError(stderr.decode("utf-8", errors="replace").strip() or f"Command exited with {process.returncode}.")
 
         return stdout.decode("utf-8", errors="replace").strip()
+
+    async def _run_himalaya_tool(self, args: dict) -> dict:
+        return await self.himalaya_model._run_himalaya_tool(args)
