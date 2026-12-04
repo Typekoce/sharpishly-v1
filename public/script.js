@@ -283,7 +283,11 @@ const RenderController = {
             {
                 value: 'php',
                 title: 'PHP'
-            }        
+            },
+            {
+                value: 'portfolio',
+                title: 'PORTFOLIO'
+            }         
         ];
 
        fields.forEach(field => {
@@ -293,6 +297,10 @@ const RenderController = {
         option.setAttribute('value',field.value);
 
         option.innerHTML = field.title;
+
+        option.onclick = function(e){
+            app.dBug('option.onclick',{event:e, obj:this});
+        };
 
         input.appendChild(option);
 
