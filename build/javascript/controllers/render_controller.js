@@ -120,7 +120,11 @@ const RenderController = {
             {
                 value: 'php',
                 title: 'PHP'
-            }        
+            },
+            {
+                value: 'portfolio',
+                title: 'PORTFOLIO'
+            }         
         ];
 
        fields.forEach(field => {
