@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Conkers Natural Detergent Company — British conker saponin cleaners, circular supply, refill subscriptions and batch traceability.">
+<title>The Conkers — Wild British Conkers. Zero Synthetics. Circular by Design.</title>
+<style></style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<header class="utility">
+  <div class="shell">
+    <p class="status"><span class="pulse" aria-hidden="true"></span><span id="seasonStatus">Autumn Conker Intake: OPEN — Paying £1.40/kg Grade A Dried</span></p>
+    <div class="role-pills" role="group" aria-label="Stakeholder mode">
+      <button class="role-pill" data-role="consumer" aria-current="true">Shop Consumer</button>
+      <button class="role-pill" data-role="supplier">Supply Raw Harvest</button>
+      <button class="role-pill" data-role="manufacturer">Manufacturer Hub</button>
+      <button class="role-pill" data-role="trade">Trade / Wholesale</button>
+    </div>
+  </div>
+</header>
+
+<header class="site-head">
+  <div class="shell head-row">
+    <a class="brand" href="#/home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#6E3524"/><path d="M15 27c2-9 8-13 18-13-1 10-7 15-18 13Z" fill="#F7F4EE"/><path d="M18 31c4 3 9 3 13-1" stroke="#4A6B53" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+      <span>The Conkers</span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="#/home">Home</a>
+      <a href="#/store">Storefront</a>
+      <a href="#/supply">Forager Portal</a>
+      <a href="#/manufacturing">Manufacturing</a>
+      <a href="#/trade">Trade</a>
+      <a href="#/cart">Cart</a>
+    </nav>
+    <div class="head-actions">
+      <form class="search" id="batchSearchForm" role="search">
+        <label class="visually-hidden" for="batchSearch">Batch lookup</label>
+        <input id="batchSearch" name="batch" placeholder="Batch e.g. CNK-2026-084" autocomplete="off">
+        <button class="btn btn-sm btn-brass" type="submit">Trace</button>
+      </form>
+      <button class="icon-btn" id="settingsBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Settings and platform capabilities">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn cart-wrap" id="cartBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Open shopping cart">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16l-1.5 11h-13L4 7Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span class="cart-count" id="cartCount" aria-hidden="true">0</span>
+      </button>
+      <button class="icon-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobileNav" class="panel" hidden style="margin:0 auto 1rem">
+    <nav class="stack-sm" aria-label="Mobile">
+      <a class="btn btn-ghost" href="#/home">Home</a>
+      <a class="btn btn-ghost" href="#/store">Storefront</a>
+      <a class="btn btn-ghost" href="#/supply">Forager Portal</a>
+      <a class="btn btn-ghost" href="#/manufacturing">Manufacturing</a>
+      <a class="btn btn-ghost" href="#/trade">Trade</a>
+      <a class="btn btn-ghost" href="#/cart">Cart / Checkout</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div id="app" class="shell" aria-live="polite"></div>
+</main>
+
+<footer class="footer">
+  <div class="shell footer-grid">
+    <section>
+      <h2 style="font-size:1.25rem">The Conkers Natural Detergent Company</h2>
+      <p class="small">Unit 7, Ancoats Works, Manchester M4 6DE, United Kingdom.<br>Company No. 15482910 · VAT GB 482 7731 09</p>
+      <p class="small">hello@theconkers.co.uk · +44 161 555 0184</p>
+    </section>
+    <section>
+      <h3 style="font-size:1rem">Compliance & safety</h3>
+      <button class="btn btn-sm btn-ghost" id="sdsBtn" aria-haspopup="dialog">View COSHH / CLP Safety Data Sheet</button>
+      <p class="small">Biodegradable formulation. Cruelty-free. Conker extracts are for external cleaning use only; keep away from children and pets.</p>
+    </section>
+    <section>
+      <h3 style="font-size:1rem">UK coverage checker</h3>
+      <form id="postcodeForm" class="field" novalidate>
+        <label for="postcode">UK postcode</label>
+        <input id="postcode" name="postcode" required pattern="^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$" placeholder="M4 6DE" autocomplete="postal-code">
+        <p class="error" id="postcodeError" aria-live="polite"></p>
+        <button class="btn btn-sm btn-brass" type="submit">Check refill coverage</button>
+      </form>
+      <p class="small" id="postcodeResult" aria-live="polite"></p>
+    </section>
+  </div>
+  <div class="shell footer-bottom">
+    <p>© <span id="year"></span> The Conkers Natural Detergent Company. Illustrative demonstration platform; prices, batches and operational data are simulated.</p>
+    <p>Made in Britain · Circular by design</p>
+  </div>
+</footer>
+
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <div class="dialog-inner">
+    <div class="dialog-head">
+      <div><p class="eyebrow">Preferences</p><h2 id="settingsTitle">Settings & platform capabilities</h2></div>
+      <button class="icon-btn" data-close aria-label="Close settings">✕</button>
+    </div>
+    <div class="stack">
+      <fieldset class="panel"><legend>Appearance</legend>
+        <div class="row">
+          <button class="chip" data-theme="system" aria-pressed="true">System</button>
+          <button class="chip" data-theme="light" aria-pressed="false">Light</button>
+          <button class="chip" data-theme="dark" aria-pressed="false">Dark</button>
+        </div>
+        <label class="row mt"><input type="checkbox" id="motionToggle"> Reduce motion</label>
+      </fieldset>
+      <section class="panel">
+        <h3>Platform capabilities</h3>
+        <div class="capability" id="capabilityList"></div>
+      </section>
+      <section class="panel">
+        <h3>Data controls</h3>
+        <p class="small">Export or clear locally saved cart, supplier lots and preferences. No personal payment data is stored.</p>
+        <div class="row mt">
+          <button class="btn btn-sm" id="exportBtn">Export JSON</button>
+          <button class="btn btn-sm btn-ghost" id="resetBtn">Clear local data</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="productDialog" aria-labelledby="productTitle"></dialog>
+<dialog id="sdsDialog" aria-labelledby="sdsTitle">
+  <div class="dialog-inner">
+    <div class="dialog-head"><div><p class="eyebrow">Safety</p><h2 id="sdsTitle">COSHH / CLP Safety Data Sheet</h2></div><button class="icon-btn" data-close aria-label="Close safety data sheet">✕</button></div>
+    <div class="stack">
+      <p><strong>Product:</strong> Chestnut Saponin Laundry Concentrate. <strong>Intended use:</strong> domestic and commercial laundry and hard-surface cleaning.</p>
+      <div class="notice danger"><strong>Warning:</strong> Causes serious eye irritation. Keep out of reach of children and pets. Avoid contact with eyes. If in eyes, rinse cautiously with water for several minutes; remove contact lenses if present and easy to do.</div>
+      <p><strong>Composition:</strong> aqueous extract of horse chestnut (<em>Aesculus hippocastanum</em>), English ivy leaf extract, soapwort root extract, plant-derived glycerin, citric acid, sodium benzoate.</p>
+      <p><strong>Handling:</strong> Do not ingest. Do not mix with bleach or acidic descalers. Store closed, upright and away from direct sunlight.</p>
+      <p><strong>Disposal:</strong> Rinse containers before kerbside recycling where accepted; refill pouches can be returned through The Conkers closed-loop collection network.</p>
+      <p class="small">This is an illustrative summary for the demonstration application and is not a substitute for the current product-specific SDS.</p>
+    </div>
+  </div>
+</dialog>
+<dialog id="sampleDialog" aria-labelledby="sampleTitle">
+  <div class="dialog-inner">
+    <div class="dialog-head"><div><p class="eyebrow">Trade</p><h2 id="sampleTitle">Request a wholesale sample pack</h2></div><button class="icon-btn" data-close aria-label="Close sample request">✕</button></div>
+    <form id="sampleForm" class="stack" novalidate>
+      <div class="field"><label for="business">Business name</label><input id="business" required autocomplete="organization"></div>
+      <div class="field"><label for="email">Work email</label><input id="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="venue">Venue type</label><select id="venue"><option>Eco-refill shop</option><option>Launderette</option><option>Hotel / hospitality</option><option>Workplace / facilities</option></select></div>
+      <div class="field"><label for="notes">Requirements</label><textarea id="notes" rows="3" placeholder="Tell us about refill infrastructure, expected monthly volume, or delivery constraints."></textarea></div>
+      <p class="error" id="sampleError" aria-live="assertive"></p>
+      <button class="btn btn-primary" type="submit">Request sample pack</button>
+    </form>
+  </div>
+</dialog>
+
+<!-- MOTION: Completed Cart Drawer & Toast live region -->
+<div class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" hidden>
+  <button class="drawer-backdrop" data-close-drawer aria-label="Close cart"></button>
+  <aside class="drawer-panel" tabindex="-1">
+    <div class="between">
+      <h2 id="cartTitle">Refill Basket</h2>
+      <button class="icon-btn" data-close-drawer aria-label="Close cart">✕</button>
+    </div>
+    <div id="cartDrawerBody" class="stack"></div>
+    <div class="mt-lg between">
+      <a class="btn btn-primary" href="#/cart" data-close-drawer>Proceed to Checkout</a>
+      <button class="btn btn-ghost btn-sm" data-close-drawer>Continue browsing</button>
+    </div>
+  </aside>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script></script>
+</body>
+</html>
