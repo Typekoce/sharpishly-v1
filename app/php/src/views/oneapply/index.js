@@ -247,6 +247,33 @@ const RenderController = {
         });
     },
 
+    createOption(input){
+
+        const fields = [
+            {
+                value: 'phd',
+                title: 'PhD'
+            },
+            {
+                value: 'php',
+                title: 'PHP'
+            }        
+        ];
+
+       fields.forEach(field => {
+
+        let option = app.item('option', 'render-form-input render-option');
+
+        option.setAttribute('value',field.value);
+
+        option.innerHTML = field.title;
+
+        input.appendChild(option);
+
+       });
+
+    },
+
     createForm(container) {
         const form = app.item('div', 'render-form');
 
@@ -263,6 +290,12 @@ const RenderController = {
                 type: 'textarea', 
                 name: 'description',
                 placeholder: 'Enter todo details...' 
+            },
+            { 
+                label: 'Pref', 
+                type: 'select', 
+                name: 'pref',
+                placeholder: 'Pref...' 
             }
         ];
 
@@ -273,7 +306,13 @@ const RenderController = {
             group.appendChild(label);
 
             let input;
-            if (field.type === 'textarea') {
+            if (field.type === 'select') {
+
+                input = app.item('select', 'render-form-input render-select');
+
+                this.createOption(input);
+
+            } else if (field.type === 'textarea') {
                 input = app.item('textarea', 'render-form-input render-textarea');
                 input.rows = 3;
             } else {
