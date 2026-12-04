@@ -131,6 +131,10 @@ const RenderController = {
 
         option.innerHTML = field.title;
 
+        option.onclick = function(e){
+            app.dBug('option.onclick',{event:e, obj:this});
+        };
+
         input.appendChild(option);
 
        });
