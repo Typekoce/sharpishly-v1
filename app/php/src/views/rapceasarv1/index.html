@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0B0D">
+<meta name="description" content="Rap Ceasar: unsigned artist exposure agency, talent incubator and multi-channel rap promotion platform. Rule the Streets. Own the Algorithm.">
+<title>Rap Ceasar | Rule the Streets. Own the Algorithm.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E👑%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@600;800&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Rubik+Spray+Paint&display=swap" rel="stylesheet">
+
+<!-- ======================================================================
+     STYLE: tokens, base, components, views, responsive
+     ====================================================================== -->
+<style>
+:root{
+  --asphalt:#0B0B0D; --charcoal:#16161A; --charcoal-2:#1e1e24; --line:#34343c;
+  --gold1:#FFD700; --gold2:#B8860B; --mag:#FF0055; --lime:#CCFF00; --cyan:#00F0FF;
+  --chrome:#F1F1F6; --muted:#B8B8C4;
+  --gold:linear-gradient(135deg,#FFD700 0%,#B8860B 50%,#FFD700 100%);
+  --f-tag:'Permanent Marker','Rubik Spray Paint',cursive;
+  --f-head:'Bebas Neue',Impact,sans-serif;
+  --f-imp:'Cinzel',Georgia,serif;
+  --f-ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--chrome);font:400 16px/1.55 var(--f-ui);background-color:var(--asphalt);
+  background-image:
+    radial-gradient(circle at 12% 8%,rgba(255,0,85,.10),transparent 35%),
+    radial-gradient(circle at 90% 30%,rgba(0,240,255,.07),transparent 38%),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px);
+  min-height:100vh;overflow-x:hidden;
+}
+body.has-player{padding-bottom:96px}
+a{color:var(--cyan)}
+h1,h2,h3{margin:0;font-family:var(--f-head);letter-spacing:.04em;font-weight:400;line-height:1}
+h2{font-size:clamp(2.2rem,5vw,3.6rem)}
+h3{font-size:1.7rem}
+p{margin:0 0 .8em}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.section{padding:56px 0}
+.gold-text{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.tag{font-family:var(--f-tag);color:var(--mag);transform:rotate(-3deg);display:inline-block;text-shadow:2px 2px 0 #000}
+.eyebrow{font:700 .78rem var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--lime)}
+.lead{color:var(--muted);font-size:1.1rem;max-width:62ch}
+.sec-head{margin-bottom:28px}
+.sec-head .tag{font-size:1.5rem;color:var(--lime)}
+
+/* ---------- Header / nav / ticker ---------- */
+#header{position:sticky;top:0;z-index:50;background:rgba(11,11,13,.94);backdrop-filter:blur(8px);border-bottom:3px solid transparent;border-image:var(--gold) 1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1180px;margin:0 auto;padding:10px 20px}
+.logo{text-decoration:none;display:flex;align-items:baseline;gap:8px;color:var(--chrome)}
+.logo .tag{font-size:1.7rem}
+.logo .ceasar{font-family:var(--f-imp);font-weight:800;font-size:1.5rem;letter-spacing:.12em}
+.links{display:flex;gap:4px}
+.links a{font:400 1.25rem var(--f-head);letter-spacing:.08em;color:var(--chrome);text-decoration:none;padding:6px 14px;border-radius:3px;border:2px solid transparent}
+.links a:hover{border-color:var(--gold2)}
+.links a[aria-current="page"]{background:var(--gold);color:#000}
+.burger{display:none;background:var(--charcoal);color:var(--gold1);border:2px solid var(--gold2);font-size:1.4rem;padding:2px 12px;border-radius:4px;cursor:pointer}
+.ticker{display:flex;align-items:center;background:#000;border-top:1px solid var(--line);font:400 .82rem var(--f-mono)}
+.ticker .live{flex:none;background:var(--mag);color:#fff;font-weight:700;padding:6px 12px;letter-spacing:.1em}
+.tk-window{overflow:hidden;flex:1}
+.tk-track{display:inline-flex;white-space:nowrap;animation:tk 60s linear infinite;will-change:transform}
+.tk-window:hover .tk-track{animation-play-state:paused}
+.tk-track span{padding:6px 28px;color:var(--chrome)}
+.tk-track span b{color:var(--gold1)}
+.tk-track span::before{content:"♛";color:var(--gold2);margin-right:10px}
+@keyframes tk{to{transform:translateX(-50%)}}
+
+/* ---------- Buttons ---------- */
+.btn{position:relative;overflow:hidden;display:inline-block;font:400 1.35rem var(--f-head);letter-spacing:.1em;text-decoration:none;text-align:center;cursor:pointer;
+  background:var(--gold);color:#000;border:0;padding:12px 26px;border-radius:4px;box-shadow:5px 5px 0 var(--mag);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--mag)}
+.btn:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--mag)}
+.btn.ghost{background:transparent;color:var(--gold1);border:2px solid var(--gold1);box-shadow:5px 5px 0 var(--cyan)}
+.btn::after,.badge::after{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:glint 3.6s ease-in-out infinite}
+@keyframes glint{0%,60%{left:-70%}100%{left:140%}}
+.mpc{font:700 .8rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:var(--chrome);padding:10px 12px;border-radius:6px;
+  background:linear-gradient(#2c2c34,#18181d);border:2px solid #44444e;box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.14);transition:transform .08s,box-shadow .08s}
+.mpc:hover{border-color:var(--gold2)}
+.mpc:active,.mpc[aria-pressed="true"],.mpc.on{transform:translateY(3px);box-shadow:0 1px 0 #000,inset 0 2px 6px rgba(0,0,0,.6);color:#000;background:var(--gold);border-color:var(--gold1)}
+.badge{position:relative;overflow:hidden;display:inline-block;background:var(--gold);color:#000;font:700 .72rem var(--f-mono);letter-spacing:.14em;padding:4px 10px;border-radius:2px;text-transform:uppercase}
+.chip{display:inline-block;font:700 .7rem var(--f-mono);text-transform:uppercase;letter-spacing:.1em;padding:3px 8px;border:1px solid var(--lime);color:var(--lime);border-radius:2px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;padding:56px 0 40px}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center}
+.hero h1{font-family:var(--f-imp);font-weight:800;font-size:clamp(2.6rem,7vw,5.4rem);line-height:.98;letter-spacing:.02em;text-transform:uppercase}
+.hero .tagline{font-family:var(--f-tag);font-size:clamp(1.3rem,3vw,2rem);color:var(--lime);transform:rotate(-2deg);display:inline-block;margin:10px 0 18px;text-shadow:3px 3px 0 #000}
+.cta-row{display:flex;flex-wrap:wrap;gap:16px;margin-top:22px}
+.emblem{display:grid;place-items:center;position:relative}
+.emblem svg{width:min(360px,80vw);height:auto;filter:drop-shadow(0 0 22px rgba(255,215,0,.35));animation:float 6s ease-in-out infinite}
+.emblem .splat{position:absolute;inset:0;pointer-events:none}
+@keyframes float{50%{transform:translateY(-8px) rotate(1deg)}}
+.stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--line);border:2px solid var(--gold2);margin-top:36px}
+.stat{background:var(--charcoal);padding:16px;text-align:center}
+.stat b{display:block;font:400 2.4rem var(--f-head);letter-spacing:.04em}
+.stat span{font:400 .75rem var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.pillars,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.pillar{background:var(--charcoal);border:2px solid var(--line);padding:22px;position:relative}
+.pillar::before{content:attr(data-n);position:absolute;top:-16px;right:12px;font:400 4rem var(--f-head);color:rgba(255,0,85,.5)}
+.pillar h3{color:var(--gold1);margin-bottom:8px}
+.pillar p{color:var(--muted);margin:0}
+
+/* ---------- Poster cards (roster) ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:26px}
+.toolbar .spacer{flex:1}
+select,input,textarea{font:inherit;color:var(--chrome);background:#101014;border:2px solid var(--line);border-radius:4px;padding:10px 12px;width:100%}
+.toolbar select{width:auto}
+select:focus,input:focus,textarea:focus{border-color:var(--gold1)}
+.poster{position:relative;background:var(--charcoal);border:2px solid var(--line);border-top:5px solid var(--gold1);padding-bottom:26px;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),95% 100%,90% calc(100% - 9px),84% 100%,78% calc(100% - 12px),71% 100%,64% calc(100% - 8px),57% 100%,50% calc(100% - 12px),43% 100%,36% calc(100% - 9px),29% 100%,22% calc(100% - 13px),14% 100%,7% calc(100% - 8px),0 100%)}
+.poster:nth-child(odd){transform:rotate(-.5deg)}.poster:nth-child(even){transform:rotate(.5deg)}
+.cover{position:relative;height:150px;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(circle at 25% 20%,hsl(var(--hue),90%,55%),transparent 55%),radial-gradient(circle at 80% 90%,hsl(calc(var(--hue) + 140),90%,50%),transparent 55%),#111}
+.cover::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 5px)}
+.cover .ini{position:relative;font:400 5rem var(--f-tag);color:#fff;text-shadow:4px 4px 0 #000,-2px -2px 0 var(--gold2);transform:rotate(-4deg)}
+.cover .vol{position:absolute;top:10px;right:10px;background:#000;color:var(--gold1);font:700 .65rem var(--f-mono);padding:3px 7px;border:1px solid var(--gold2);transform:rotate(4deg)}
+.cover .pa{position:absolute;bottom:8px;left:8px;background:#fff;color:#000;font:700 .55rem var(--f-ui);padding:2px 5px;border:1px solid #000}
+.pbody{padding:16px 18px 0}
+.pbody h3{margin:8px 0 2px;font-size:2rem}
+.meta{font:400 .8rem var(--f-mono);color:var(--muted)}
+.pbody p.bio{font-size:.92rem;color:#d4d4dc}
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;text-align:center}
+.mini-stats div{background:#0e0e12;padding:8px 4px;border:1px solid var(--line)}
+.mini-stats b{display:block;font:400 1.4rem var(--f-head);color:var(--gold1)}
+.mini-stats span{font:400 .65rem var(--f-mono);color:var(--muted);text-transform:uppercase}
+.milestone{font-size:.82rem;color:var(--lime);font-family:var(--f-mono)}
+.actions{display:flex;gap:8px;margin-top:12px}.actions .mpc{flex:1}
+
+/* ---------- Channels / simulator ---------- */
+.chan-layout{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+.chan-list{display:grid;gap:10px}
+.chan{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--charcoal);color:var(--chrome);border:2px solid var(--line);padding:12px;cursor:pointer;font:inherit}
+.chan:hover{border-color:var(--gold2)}
+.chan[aria-selected="true"]{border-color:var(--gold1);background:linear-gradient(90deg,rgba(255,215,0,.16),var(--charcoal));box-shadow:5px 5px 0 var(--mag)}
+.chan .ic{font-size:1.8rem}.chan b{display:block;font:400 1.3rem var(--f-head);letter-spacing:.05em}.chan small{color:var(--muted)}
+.sim{background:var(--charcoal);border:3px solid transparent;border-image:var(--gold) 1;padding:24px}
+.sim h3{font-size:2.4rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.kpi{background:#0e0e12;border-left:4px solid var(--cyan);padding:10px 12px}
+.kpi:nth-child(2){border-color:var(--mag)}.kpi:nth-child(3){border-color:var(--lime)}.kpi:nth-child(4){border-color:var(--gold1)}
+.kpi b{display:block;font:400 2rem var(--f-head);letter-spacing:.03em}
+.kpi span{font:400 .7rem var(--f-mono);color:var(--muted);text-transform:uppercase}
+.level{margin:18px 0}
+.level label{display:flex;justify-content:space-between;font:700 .8rem var(--f-mono);text-transform:uppercase;margin-bottom:6px}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--gold1)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:130px;border-bottom:2px solid var(--line);padding:0 4px;margin:10px 0 4px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font:400 .65rem var(--f-mono);color:var(--muted)}
+.bar i{display:block;width:100%;background:linear-gradient(var(--gold1),var(--gold2));min-height:4px;transition:height .35s}
+.bar-labels{display:flex;gap:8px;font:400 .68rem var(--f-mono);color:var(--muted);text-align:center}.bar-labels span{flex:1}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}
+.sim ol,.sim ul,.tech ul{margin:6px 0 0;padding-left:20px;color:#dcdce4}
+.sim h4,.tech h4{margin:0;font:700 .78rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.tech{margin-top:48px}
+.tech .card{background:var(--charcoal);border:2px dashed var(--line);padding:18px}
+.tech .card h3{color:var(--cyan);font-size:1.5rem;margin-bottom:6px}
+
+/* ---------- Campaign builder ---------- */
+.build{display:grid;grid-template-columns:1.4fr 1fr;gap:26px;align-items:start}
+.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.pad{text-align:left;background:linear-gradient(#25252c,#15151a);color:var(--chrome);border:2px solid #44444e;border-radius:8px;padding:14px;cursor:pointer;font:inherit;box-shadow:0 5px 0 #000;position:relative;transition:transform .08s,box-shadow .08s}
+.pad:hover{border-color:var(--gold2)}
+.pad[aria-pressed="true"]{transform:translateY(4px);box-shadow:0 1px 0 #000,0 0 22px rgba(255,215,0,.3);border-color:var(--gold1);background:linear-gradient(#3a3014,#1d1808)}
+.pad .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pad .ic{font-size:1.5rem}.pad .price{font:400 1.7rem var(--f-head);color:var(--gold1)}
+.pad b{display:block;font-weight:700;margin-bottom:4px}
+.pad small{color:var(--muted);display:block}
+.pad .led{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:#333}
+.pad[aria-pressed="true"] .led{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.receipt-card{position:sticky;top:130px;background:#f1efe6;color:#111;padding:22px;font-family:var(--f-mono);font-size:.85rem;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),96% 100%,92% calc(100% - 8px),88% 100%,84% calc(100% - 8px),80% 100%,76% calc(100% - 8px),72% 100%,68% calc(100% - 8px),64% 100%,60% calc(100% - 8px),56% 100%,52% calc(100% - 8px),48% 100%,44% calc(100% - 8px),40% 100%,36% calc(100% - 8px),32% 100%,28% calc(100% - 8px),24% 100%,20% calc(100% - 8px),16% 100%,12% calc(100% - 8px),8% 100%,4% calc(100% - 8px),0 100%);padding-bottom:30px}
+.receipt-card h3{font-family:var(--f-imp);font-weight:800;font-size:1.3rem;text-align:center;letter-spacing:.1em}
+.receipt-card hr{border:0;border-top:2px dashed #777;margin:12px 0}
+.receipt-card .row{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.receipt-card .total{font-size:1.5rem;font-weight:700;color:#7a5a00}
+.receipt-card ul{margin:4px 0;padding-left:18px}
+.receipt-card .btn{width:100%;margin-top:14px;box-shadow:4px 4px 0 #000}
+.empty{color:#555;text-align:center;padding:16px 0}
+
+/* ---------- Submit form + modal ---------- */
+.form-wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:start}
+form.intake{background:var(--charcoal);border:3px solid transparent;border-image:var(--gold) 1;padding:26px;display:grid;gap:16px}
+.field label{display:block;font:700 .78rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.field .hint{font-size:.78rem;color:var(--muted);margin-top:4px}
+.field .err{color:#ff7a9c;font-size:.82rem;margin-top:4px;min-height:1em}
+.field [aria-invalid="true"]{border-color:var(--mag)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.side-note{background:var(--charcoal-2);border-left:5px solid var(--mag);padding:18px}
+.side-note ul{padding-left:18px;color:#dcdce4}
+.queue li{font:400 .8rem var(--f-mono);color:var(--muted);margin-bottom:4px}
+.modal-back{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal{background:var(--charcoal);border:4px solid transparent;border-image:var(--gold) 1;max-width:520px;width:100%;padding:28px;position:relative;animation:pop .25s}
+@keyframes pop{from{transform:scale(.9) rotate(-2deg);opacity:0}}
+.modal h2{font-family:var(--f-imp);font-weight:800;font-size:1.7rem;text-transform:uppercase;margin:6px 0 12px}
+.tid{font:700 1.7rem var(--f-mono);color:var(--lime);background:#000;padding:10px;text-align:center;letter-spacing:.08em;border:2px dashed var(--lime);margin:12px 0;word-break:break-all}
+.modal dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.9rem;margin:0 0 16px}
+.modal dt{color:var(--muted);font-family:var(--f-mono);font-size:.75rem;text-transform:uppercase}.modal dd{margin:0;word-break:break-word}
+.modal .x{position:absolute;top:8px;right:8px;padding:4px 10px}
+
+/* ---------- Player bar ---------- */
+#player{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#000;border-top:3px solid var(--gold1);transform:translateY(110%);transition:transform .3s}
+#player.show{transform:none}
+.pl-in{display:flex;align-items:center;gap:14px;max-width:1180px;margin:0 auto;padding:10px 20px}
+.pl-info{min-width:0;flex:1}.pl-info strong{display:block;font:400 1.5rem var(--f-head);letter-spacing:.05em;color:var(--gold1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-info span{font:400 .75rem var(--f-mono);color:var(--muted)}
+#viz{width:240px;height:52px;background:#0b0b0d;border:1px solid var(--line);flex:none}
+.pl-vol{display:flex;align-items:center;gap:6px;font:400 .7rem var(--f-mono);color:var(--muted)}.pl-vol input{width:90px}
+
+/* ---------- Footer ---------- */
+#footer{border-top:3px solid transparent;border-image:var(--gold) 1;margin-top:40px;background:#050506;padding:34px 20px;text-align:center;color:var(--muted)}
+#footer .tag{font-size:2rem}#footer small{display:block;margin-top:10px;font-family:var(--f-mono);font-size:.75rem}
+#footer nav{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .hero-grid,.chan-layout,.build,.form-wrap,.two-col{grid-template-columns:1fr}
+  .receipt-card{position:static}
+  .emblem{order:-1}
+}
+@media (max-width:820px){
+  .burger{display:block}
+  .links{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;background:#0b0b0d;border-bottom:3px solid var(--gold2);padding:10px 20px}
+  .links.open{display:flex}
+  #header{position:sticky}
+  .nav{position:relative}
+}
+@media (max-width:560px){
+  .two{grid-template-columns:1fr}
+  #viz{display:none}.pl-vol{display:none}
+  .poster:nth-child(n){transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .tk-window{overflow-x:auto}
+}
+</style>
+</head>
+
+<!-- ======================================================================
+     HTML SHELL: mount points only; all content is rendered by Views
+     ====================================================================== -->
+<body>
+<a class="sr-only" href="#app">Skip to content</a>
+<header id="header"></header>
+<main id="app" tabindex="-1" aria-live="polite"></main>
+<footer id="footer"></footer>
+<div id="player" aria-label="Beat preview player"></div>
+<div id="modal-root"></div>
+<noscript><p style="padding:20px">Rap Ceasar needs JavaScript enabled to run.</p></noscript>
+
+<script>
+'use strict';
+/* ======================================================================
+   0. GLOBAL STATE + UTILITIES
+   ====================================================================== */
+const App = window.App = {
+  data: {
+    artists: [], packages: [], channels: [], submissions: [], ticker: [],
+    route: 'home', filter: 'All', sort: 'score',
+    selectedChannel: 'clips', level: 3, selectedModules: [],
+    playingId: null, playing: false
+  },
+  models: {}, views: {}, controllers: {}
+};
+
+const Util = {
+  esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  fmt: n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0','') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(Math.round(n)),
+  money: n => '£' + Math.round(n).toLocaleString('en-GB'),
+  load(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } },
+  save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* storage blocked: stay in-memory */ } },
+  pick: arr => arr[Math.floor(Math.random() * arr.length)]
+};
+
+/* ======================================================================
+   1. SEED DATA ("do things that don't scale": hand-curated, concierge-led)
+   ====================================================================== */
+const SEED_ARTISTS = [
+  {id:'vex', name:'LIL VEX', city:'Atlanta, GA', genre:'Trap', bpm:140, root:55, hue:330, listeners:182000, followers:41000, engagement:9.4, votes:128, bio:'Hook-first trap with detuned bell melodies. Built for 15-second loops.', milestone:'240K Reels views via Hook-Test #4'},
+  {id:'kofi', name:'KILLA KOFI', city:'London, UK', genre:'UK/NY Drill', bpm:142, root:49, hue:190, listeners:96000, followers:28500, engagement:8.1, votes:97, bio:'Sliding 808s, Peckham storytelling, and a flow that sits perfectly on the pocket.', milestone:'Added to 18 UK/US Drill playlists'},
+  {id:'dusty', name:'DUSTY MERIDIAN', city:'Brooklyn, NY', genre:'Boom Bap', bpm:92, root:73.42, hue:42, listeners:54000, followers:19800, engagement:11.2, votes:76, bio:'Dusty drums, sampled soul, pen game that rewards headphones.', milestone:'Spun on 14 college and pirate radio shows'},
+  {id:'nova', name:'SAINT NOVA', city:'Manchester, UK', genre:'Melodic Rap', bpm:130, root:65.41, hue:280, listeners:71000, followers:33200, engagement:10.3, votes:112, bio:'Sung-rap hybrid with big-room hooks and honest, late-night writing.', milestone:'Featured on 3 underground blog roundups'},
+  {id:'okami', name:'OKAMI OKAFOR', city:'Toronto, CA', genre:'Alt-Hip-Hop', bpm:100, root:82.41, hue:160, listeners:38000, followers:12400, engagement:12.6, votes:61, bio:'Left-field production, spoken-word bridges, cinematic visuals.', milestone:'Sync shortlist for an indie film trailer'},
+  {id:'halo', name:'BRONX HALO', city:'Bronx, NY', genre:'UK/NY Drill', bpm:144, root:46.25, hue:15, listeners:128000, followers:52000, engagement:7.7, votes:143, bio:'Cold delivery, heavy 808 glides, and a street-team that wheatpastes the whole borough.', milestone:'1,200 QR scans from a single block wheatpaste'},
+  {id:'maze', name:'MAZE JONES', city:'Leeds, UK', genre:'Boom Bap', bpm:88, root:61.74, hue:75, listeners:29000, followers:9800, engagement:13.1, votes:49, bio:'Jazz-sampled loops, razor bars, and a live cypher regular.', milestone:'Won 2 community cypher livestream crowns'},
+  {id:'cassius', name:'YUNG CASSIUS', city:'Houston, TX', genre:'Trap', bpm:136, root:58.27, hue:0, listeners:149000, followers:47600, engagement:8.8, votes:104, bio:'Screw-tinged trap, triplet flows, hard-hitting live energy.', milestone:'DJ pool pickup in 31 cities'},
+  {id:'rubix', name:'PRINCESS RUBIX', city:'Chicago, IL', genre:'Melodic Rap', bpm:120, root:87.31, hue:310, listeners:88000, followers:36800, engagement:9.9, votes:119, bio:'Glossy hooks and confessional verses with a crystal-clear topline.', milestone:'Discord vault hit 4,000 members in 6 weeks'},
+  {id:'noir', name:'NOIR TESLA', city:'Detroit, MI', genre:'Alt-Hip-Hop', bpm:96, root:51.91, hue:215, listeners:44000, followers:15100, engagement:11.8, votes:68, bio:'Industrial textures, glitchy drums, and cinematic world-building.', milestone:'Graffiti visualiser clip reposted by 40+ pages'}
+];
+
+const SEED_WIRE = [
+  '<b>LIL VEX</b> hit 240K Reels views via Hook-Test #4',
+  '<b>KILLA KOFI</b> added to 18 UK/US Drill playlists',
+  '<b>BRONX HALO</b> wheatpaste QR wall pulled 1,200 scans in 48 hours',
+  '<b>SAINT NOVA</b> featured on 3 underground blog roundups',
+  '<b>DUSTY MERIDIAN</b> spun on 14 pirate and college radio shows',
+  '<b>PRINCESS RUBIX</b> Discord vault passes 4,000 members',
+  '<b>YUNG CASSIUS</b> DJ pool drop picked up in 31 cities',
+  '<b>MAZE JONES</b> crowned in live cypher stream (2.1K concurrent viewers)',
+  '<b>NOIR TESLA</b> visualiser clip reposted by 40+ pages'
+];
+const WIRE_TEMPLATES = [
+  'cleared 50K plays after a 1-on-1 A&R direct pitch','landed on a curator playlist with 12K followers','got a Reels hook-test winner: +38% retention',
+  'added to a Friday night internet radio rotation','hit 10K Shorts views from micro-influencer seeding','new stem pack licensed for a creator sync library',
+  'wheatpaste QR poster scanned 300 times this weekend','got a reaction channel feature with 85K subscribers'
+];
+
+const SEED_CHANNELS = [
+  {id:'clips', icon:'🎬', name:'Short-Form Video Clips', tag:'TikTok / Reels / Shorts', blurb:'We cut 6-10 hook variants from one master, test them on small audiences, then pour fuel on the winner through micro-influencers.',
+   base:480000, rate:7.8, conv:3.1, streamsPer:5, curve:[.25,.6,1,.8,.55,.4],
+   steps:['Cut 5-10 vertical hooks from the master and stems','Hook-test each on a 2K-view seed budget','Rank by 3-sec hold and share rate','Seed the winner to 50 micro-influencers','Retarget viewers to Spotify pre-save and follow'],
+   tactics:['Sound-page hijacking','Duet and stitch bait','Lyric-card variants'], deliver:['Hook-test report','10 vertical edits','Influencer seeding list']},
+  {id:'playlists', icon:'🎧', name:'Algorithmic & Curator Playlisting', tag:'Spotify / Apple Music', blurb:'Human pitching to independent curators, plus save-rate warming so the algorithm sees a track that deserves a push.',
+   base:310000, rate:5.2, conv:4.4, streamsPer:9, curve:[.15,.35,.6,.85,1,.9],
+   steps:['Genre, mood and BPM fingerprint of the track','Curator matching: 40 hand-picked targets','Personal pitch with a 30-sec story hook','Save-rate warm-up with seeded listeners','Track algorithmic triggers: Release Radar, Discover Weekly'],
+   tactics:['Playlist-fit scoring','Follower-quality filtering','Pre-save loop'], deliver:['Curator target sheet','Pitch copy','Weekly placement log']},
+  {id:'blogs', icon:'📰', name:'Underground Blogs & Reaction Channels', tag:'Press / YouTube / Podcasts', blurb:'Real editors and reaction creators get a tight package: story angle, visuals, and a single-link press kit.',
+   base:140000, rate:6.4, conv:2.2, streamsPer:4, curve:[.1,.3,.55,.8,1,.7],
+   steps:['Angle workshop: what is the story?','Press kit with bio, art, stems and quotes','Pitch to 25 blogs and 15 reaction channels','Follow-up with exclusive premiere offers','Collect embeds and clips for reuse'],
+   tactics:['Premiere exclusives','Reaction-ready cold opens','Quote-able one-liners'], deliver:['Press kit page','25-blog outreach','Coverage recap']},
+  {id:'street', icon:'🧱', name:'Street-Team & QR Guerrilla Drops', tag:'Wheatpaste / Flyers / Events', blurb:'Old-school meets analytics: QR-coded posters in the exact neighbourhoods where your sound lives, tracked by block.',
+   base:60000, rate:14.5, conv:6.8, streamsPer:8, curve:[.5,1,.85,.6,.45,.35],
+   steps:['Map 10 target blocks and venues','Print wheatpaste posters with unique QR codes','Deploy a street team within 72 hours','Log scans by location and time','Double down on the best-performing blocks'],
+   tactics:['Venue flyer runs','Sticker bombing','Cypher meetups'], deliver:['100 QR posters','Scan heatmap','Street-team playbook']},
+  {id:'discord', icon:'💬', name:'Discord / Telegram Community Vaults', tag:'Community / Street Teams', blurb:'A private vault where early fans get unreleased snippets, vote on singles, and become your first promo army.',
+   base:42000, rate:21.0, conv:9.5, streamsPer:14, curve:[.3,.55,.75,.9,1,1],
+   steps:['Spin up the vault with roles and channels','Seed 100 founding members from your socials','Drop weekly exclusives and polls','Reward the top promoters with credits','Convert fans into share-and-stream squads'],
+   tactics:['Listening parties','Fan-vote A/B hooks','Referral roles'], deliver:['Vault setup','Moderation kit','Weekly drop calendar']},
+  {id:'sync', icon:'🎛️', name:'Beat / Stem Sync Licensing', tag:'AI stems / Libraries', blurb:'AI-assisted stem separation produces instrumentals, acapellas and loops that creators and editors can actually license.',
+   base:95000, rate:4.1, conv:1.8, streamsPer:3, curve:[.05,.2,.4,.65,.9,1],
+   steps:['AI stem split: vocals, drums, bass, melody','Clean metadata and key/BPM tagging','Submit to creator and sync libraries','Offer a creator pack with usage terms','Track usage and attribution'],
+   tactics:['Creator packs','Library pitching','Content-ID registration'], deliver:['Stem pack','Metadata sheet','Library submissions']}
+];
+
+const SEED_PACKAGES = [
+  {id:'hooktest', icon:'🧪', name:'TikTok/Reels Hook Testing', price:250, reach:90000, days:7, deliver:['5 hook edits','Retention report','Winner pick']},
+  {id:'clipseed', icon:'📱', name:'50 Micro-Influencer Clip Seeding', price:450, reach:220000, days:14, deliver:['50 creator posts','Tracking links','Wrap report']},
+  {id:'djpool', icon:'📻', name:'DJ Pool & Pirate/Internet Radio Blast', price:180, reach:60000, days:10, deliver:['DJ pool upload','120 radio emails','Spin tracker']},
+  {id:'presskit', icon:'🖼️', name:'Press Kit + Graffiti Visualiser', price:320, reach:35000, days:12, deliver:['One-link press kit','Graffiti visualiser','Blog pitch list']},
+  {id:'arpitch', icon:'🎯', name:'1-on-1 A&R Direct Pitch', price:400, reach:15000, days:21, deliver:['Direct A&R blast','Pitch deck','Follow-up cadence']},
+  {id:'playlist', icon:'🎧', name:'Curator Playlist Pitching (40)', price:280, reach:150000, days:21, deliver:['40 curator pitches','Placement log','Save-rate tracking']},
+  {id:'qr', icon:'🧱', name:'Street-Team QR Wheatpasting', price:350, reach:45000, days:10, deliver:['100 QR posters','Street-team brief','Scan heatmap']},
+  {id:'vault', icon:'💬', name:'Discord/Telegram Vault Launch', price:150, reach:30000, days:5, deliver:['Vault setup','100-member seed plan','Drop calendar']}
+];
+
+/* ======================================================================
+   2. BASE CLASSES
+   ====================================================================== */
+/** BaseModel: slice of App.data + localStorage persistence. Never touches the DOM. */
+class BaseModel {
+  constructor(slice, seed = [], persist = true) {
+    this.slice = slice; this.persistent = persist;
+    const saved = persist ? Util.load('rc:' + slice, null) : null;
+    App.data[slice] = saved ?? seed;
+    if (persist && !saved) this.persist();
+  }
+  get items() { return App.data[this.slice]; }
+  persist() { if (this.persistent) Util.save('rc:' + this.slice, App.data[this.slice]); }
+  find(id) { return this.items.find(i => i.id === id); }
+}
+
+/** BaseView: shared render + delegated event binding. Contains no business logic. */
+class BaseView {
+  constructor(rootId) { this.root = document.getElementById(rootId); }
+  render(html) { this.root.innerHTML = html; }
+  on(evt, action, fn, root = this.root) {
+    root.addEventListener(evt, e => {
+      const el = e.target.closest('[data-action="' + action + '"]');
+      if (el && root.contains(el)) fn(e, el);
+    });
+  }
+  /** bind({'click:play': fn, 'input:level': fn}) */
+  bind(map, root) { Object.entries(map).forEach(([k, fn]) => { const [evt, action] = k.split(':'); this.on(evt, action, fn, root); }); }
+  esc(s) { return Util.esc(s); }
+}
+
+/** BaseController: wires models + views; subclasses override init/show. */
+class BaseController {
+  constructor(models = {}, views = {}) { this.models = models; this.views = views; this.ready = false; }
+  init() { if (!this.ready) { this.ready = true; this.bindEvents(); } return this; }
+  bindEvents() {}
+  show() {}
+}
+
+/* ======================================================================
+   3. MODELS (data, filters, calculators, persistence; zero DOM)
+   ====================================================================== */
+class ArtistModel extends BaseModel {
+  constructor() { super('artists', SEED_ARTISTS, true); App.data.ticker = SEED_WIRE.slice(); }
+  static GENRES = ['Trap', 'Boom Bap', 'UK/NY Drill', 'Melodic Rap', 'Alt-Hip-Hop'];
+  reach(a) { return a.listeners + a.followers; }
+  score(a) { return Math.round(a.engagement * 6 + Math.log10(this.reach(a)) * 8 + a.votes / 6); }
+  list(genre = 'All', sort = 'score') {
+    const sorters = {
+      score: (a, b) => this.score(b) - this.score(a),
+      reach: (a, b) => this.reach(b) - this.reach(a),
+      engagement: (a, b) => b.engagement - a.engagement,
+      votes: (a, b) => b.votes - a.votes
+    };
+    return this.items.filter(a => genre === 'All' || a.genre === genre).sort(sorters[sort] || sorters.score)
+      .map(a => ({...a, total: this.reach(a), score: this.score(a)}));
+  }
+  cosign(id) { const a = this.find(id); if (a) { a.votes++; this.persist(); } return a; }
+  totals() {
+    const reach = this.items.reduce((s, a) => s + this.reach(a), 0);
+    return {artists: this.items.length, reach, cities: new Set(this.items.map(a => a.city)).size, avgEng: (this.items.reduce((s, a) => s + a.engagement, 0) / this.items.length).toFixed(1)};
+  }
+  nextWire() {
+    const a = Util.pick(this.items);
+    App.data.ticker = [`<b>${Util.esc(a.name)}</b> ${Util.pick(WIRE_TEMPLATES)}`, ...App.data.ticker].slice(0, 12);
+    return App.data.ticker;
+  }
+}
+
+class CampaignModel extends BaseModel {
+  static LEVELS = ['Spark', 'Heat', 'Fire', 'Inferno', 'Imperial'];
+  static MULT = [0.4, 0.7, 1, 1.5, 2.2];
+  constructor() {
+    super('packages', SEED_PACKAGES, false);
+    App.data.channels = SEED_CHANNELS;
+    App.data.selectedModules = Util.load('rc:selected', []).filter(id => this.find(id));
+  }
+  channel(id) { return App.data.channels.find(c => c.id === id) || App.data.channels[0]; }
+  toggle(id) {
+    const s = App.data.selectedModules, i = s.indexOf(id);
+    i >= 0 ? s.splice(i, 1) : s.push(id);
+    Util.save('rc:selected', s);
+  }
+  clear() { App.data.selectedModules = []; Util.save('rc:selected', []); }
+  /** Reach & engagement simulator for one master track routed through one channel */
+  simulate(channelId, level) {
+    const c = this.channel(channelId), lv = Math.min(5, Math.max(1, +level || 3));
+    const reach = c.base * CampaignModel.MULT[lv - 1];
+    const engaged = reach * (c.rate / 100) * (1 + lv * 0.04);
+    const followers = engaged * (c.conv / 100) * 10;
+    const streams = followers * c.streamsPer;
+    const peak = Math.max(...c.curve);
+    return {channel: c, level: lv, levelName: CampaignModel.LEVELS[lv - 1], reach, engaged, followers, streams,
+      weeks: c.curve.map((v, i) => ({label: 'W' + (i + 1), pct: Math.round(v / peak * 100), val: reach * v / c.curve.reduce((s, x) => s + x, 0)}))};
+  }
+  quote() {
+    const items = App.data.selectedModules.map(id => this.find(id)), n = items.length;
+    const subtotal = items.reduce((s, p) => s + p.price, 0);
+    const discountPct = n >= 7 ? 20 : n >= 5 ? 15 : n >= 3 ? 10 : 0;
+    const discount = subtotal * discountPct / 100;
+    const overlap = Math.max(0.7, 1 - 0.06 * Math.max(0, n - 1));
+    const reach = Math.round(items.reduce((s, p) => s + p.reach, 0) * overlap);
+    const tier = n === 0 ? 'No moves yet' : n < 3 ? 'Street Level' : n < 5 ? 'Block Boss' : n < 7 ? 'Kingpin' : 'Ceasar';
+    return {items, count: n, subtotal, discountPct, discount, total: subtotal - discount, reach, fans: Math.round(reach * 0.024),
+      days: n ? Math.max(...items.map(p => p.days)) : 0, tier};
+  }
+}
+
+class SubmissionModel extends BaseModel {
+  static GOALS = ['Grow streams', 'Land playlist placements', 'Get A&R eyes on my music', 'Go viral on short-form', 'Build a street team / fanbase', 'Book live shows'];
+  static HOSTS = /(^|\.)(soundcloud\.com|spotify\.com|youtube\.com|youtu\.be|music\.apple\.com)$/i;
+  constructor() { super('submissions', [], true); }
+  normaliseLink(raw) {
+    const t = String(raw || '').trim(); if (!t) return null;
+    try { const u = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t); return SubmissionModel.HOSTS.test(u.hostname) && u.pathname.length > 1 ? u.href : null; } catch (e) { return null; }
+  }
+  validate(v) {
+    const errors = {}, clean = {
+      name: String(v.name || '').trim(), city: String(v.city || '').trim(), genre: v.genre || '',
+      link: this.normaliseLink(v.link), goal: v.goal || '', email: String(v.email || '').trim()
+    };
+    if (clean.name.length < 2 || clean.name.length > 40) errors.name = 'Artist name must be 2 to 40 characters.';
+    if (clean.city.length < 2 || clean.city.length > 40) errors.city = 'Enter your city (2 to 40 characters).';
+    if (!ArtistModel.GENRES.includes(clean.genre)) errors.genre = 'Pick your lane.';
+    if (!clean.link) errors.link = 'Use a SoundCloud, Spotify, Apple Music or YouTube track link.';
+    if (!SubmissionModel.GOALS.includes(clean.goal)) errors.goal = 'Choose your primary goal.';
+    if (clean.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean.email)) errors.email = 'That email does not look right.';
+    return {ok: !Object.keys(errors).length, errors, clean};
+  }
+  trackingId() { return 'RC-' + Date.now().toString(36).toUpperCase().slice(-5) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+  reviewWindow(goal) {
+    const lo = 48 + Math.min(this.items.length, 12) * 2 + (goal === 'Get A&R eyes on my music' ? 12 : 0);
+    return `${lo} to ${lo + 24} hours`;
+  }
+  add(clean) {
+    const rec = {...clean, id: this.trackingId(), createdAt: new Date().toISOString(), position: this.items.length + 1, window: this.reviewWindow(clean.goal)};
+    this.items.unshift(rec); this.persist(); return rec;
+  }
+}
+
+/* ======================================================================
+   4. AUDIO ENGINE (Web Audio procedural 808 / hat / snare / synth loops)
+   ====================================================================== */
+class AudioEngine {
+  static STYLES = {
+    'Trap':        {k:['x..x......x.....','x..x......x..x..'], s:'........x.......', h:'XxxxXxxxXxxxXxXx', lead:'x..x..x...x..x..', wave:'triangle', swing:0},
+    'UK/NY Drill': {k:['x......x..x.....','x......x..x...x.'], s:'........x.......', h:'x.x.xxx.x.x.xxx.', lead:'x.....x...x.....', wave:'sawtooth', swing:0},
+    'Boom Bap':    {k:['x.........x.....','x.......x.x.....'], s:'....x.......x...', h:'x.x.x.x.x.x.x.xo', lead:'x.......x.....x.', wave:'triangle', swing:.12},
+    'Melodic Rap': {k:['x.....x...x.....','x.....x...x...x.'], s:'........x.......', h:'x.x.x.x.x.x.x.xx', lead:'x.x.x.x.x.x.x.x.', wave:'square', swing:0},
+    'Alt-Hip-Hop': {k:['x..x....x.......','x.....x.x..x....'], s:'....x.......x..x', h:'..x...x...x...xo', lead:'x...x...x.x.....', wave:'sawtooth', swing:.06}
+  };
+  static ARP = [0, 3, 7, 10, 12, 10, 7, 3];
+  static BASS = [0, 0, -2, 3, 0, 5, -2, 0];
+  constructor() { this.ctx = null; this.timer = null; this.running = false; this.vol = .8; this.artist = null; }
+  _init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw new Error('Web Audio unsupported');
+    this.ctx = new AC();
+    this.master = this.ctx.createGain(); this.master.gain.value = this.vol;
+    const comp = this.ctx.createDynamicsCompressor();
+    this.an = this.ctx.createAnalyser(); this.an.fftSize = 128; this.an.smoothingTimeConstant = .78;
+    this.master.connect(comp); comp.connect(this.an); this.an.connect(this.ctx.destination);
+    const len = this.ctx.sampleRate; this.noise = this.ctx.createBuffer(1, len, len);
+    const d = this.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.bins = new Uint8Array(this.an.frequencyBinCount);
+  }
+  start(artist) {
+    this._init(); this.ctx.resume(); clearInterval(this.timer);
+    this.artist = artist; this.step = 0; this.hit = 0; this.next = this.ctx.currentTime + .06; this.running = true;
+    this.timer = setInterval(() => this._sched(), 25);
+  }
+  resume() { if (!this.artist) return; this.ctx.resume(); this.next = this.ctx.currentTime + .05; this.running = true; clearInterval(this.timer); this.timer = setInterval(() => this._sched(), 25); }
+  pause() { clearInterval(this.timer); this.running = false; }
+  setVolume(v) { this.vol = v; if (this.master) this.master.gain.value = v; }
+  freq() { this.an.getByteFrequencyData(this.bins); return this.bins; }
+  _sched() {
+    const st = AudioEngine.STYLES[this.artist.genre] || AudioEngine.STYLES.Trap, spb = 60 / this.artist.bpm / 4;
+    while (this.next < this.ctx.currentTime + .15) {
+      this._step(st, this.step, this.next);
+      this.next += spb * (st.swing && this.step % 2 === 0 ? 1 + st.swing : 1 - st.swing);
+      this.step = (this.step + 1) % 32;
+    }
+  }
+  _step(st, step, t) {
+    const i = step % 16, bar = step >> 4, root = this.artist.root;
+    if (st.k[bar][i] === 'x') {
+      const off = AudioEngine.BASS[this.hit++ % AudioEngine.BASS.length];
+      this._kick808(t, root * Math.pow(2, off / 12));
+    }
+    if (st.s[i] === 'x') this._snare(t);
+    const h = st.h[i]; if (h !== '.') this._hat(t, h === 'X' ? .2 : .11, h === 'o' ? .18 : .04);
+    if (st.lead[i] === 'x') this._lead(t, root * 4 * Math.pow(2, AudioEngine.ARP[(step >> 1) % AudioEngine.ARP.length] / 12), st.wave);
+  }
+  _env(t, peak, dur) { const g = this.ctx.createGain(); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); g.connect(this.master); return g; }
+  _kick808(t, f) {
+    const o = this.ctx.createOscillator(), g = this._env(t, 1, .55);
+    o.frequency.setValueAtTime(f * 3.2, t); o.frequency.exponentialRampToValueAtTime(f, t + .07);
+    o.connect(g); o.start(t); o.stop(t + .6);
+  }
+  _noise(t, hp, peak, dur) {
+    const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this._env(t, peak, dur);
+    s.buffer = this.noise; f.type = 'highpass'; f.frequency.value = hp; s.connect(f); f.connect(g); s.start(t, Math.random() * .5, dur + .02);
+  }
+  _snare(t) {
+    this._noise(t, 1500, .5, .16);
+    const o = this.ctx.createOscillator(), g = this._env(t, .35, .1); o.type = 'triangle';
+    o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(130, t + .08); o.connect(g); o.start(t); o.stop(t + .12);
+  }
+  _hat(t, peak, dur) { this._noise(t, 7500, peak, dur); }
+  _lead(t, f, wave) {
+    const o = this.ctx.createOscillator(), lp = this.ctx.createBiquadFilter(), g = this._env(t, .12, .28);
+    o.type = wave; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 2200; o.connect(lp); lp.connect(g); o.start(t); o.stop(t + .3);
+  }
+}
+
+/* ======================================================================
+   5. VIEWS (pure templates + delegated event binding; zero business logic)
+   ====================================================================== */
+class HeaderView extends BaseView {
+  constructor() { super('header'); }
+  static LINKS = [['home', 'Home'], ['channels', 'Channels'], ['roster', 'Roster'], ['campaigns', 'Campaigns'], ['submit', 'Submit']];
+  render(route, ticker) {
+    super.render(`
+      <div class="nav">
+        <a class="logo" href="#home" aria-label="Rap Ceasar home"><span class="tag">Rap</span><span class="ceasar gold-text">CEASAR</span></a>
+        <button class="burger" data-action="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle menu">☰</button>
+        <nav id="links" class="links" aria-label="Main">
+          ${HeaderView.LINKS.map(([r, l]) => `<a href="#${r}" ${r === route ? 'aria-current="page"' : ''}>${l}</a>`).join('')}
+        </nav>
+      </div>
+      <div class="ticker" aria-label="Street Wire: Imperial Decree live artist milestones">
+        <span class="live">● STREET WIRE</span>
+        <div class="tk-window"><div class="tk-track" id="tk">${this.tickerHtml(ticker)}</div></div>
+      </div>`);
+  }
+  tickerHtml(items) { const h = items.map(t => `<span>${t}</span>`).join(''); return h + h; }
+  updateTicker(items) { const t = this.root.querySelector('#tk'); if (t) t.innerHTML = this.tickerHtml(items); }
+  setActive(route) {
+    this.root.querySelectorAll('.links a').forEach(a => a.getAttribute('href') === '#' + route ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    this.setMenu(false);
+  }
+  setMenu(open) {
+    const l = this.root.querySelector('#links'), b = this.root.querySelector('.burger');
+    if (l) l.classList.toggle('open', open); if (b) b.setAttribute('aria-expanded', String(open));
+  }
+  isMenuOpen() { const l = this.root.querySelector('#links'); return !!l && l.classList.contains('open'); }
+}
+
+class HeroView extends BaseView {
+  constructor() { super('app'); }
+  emblem() {
+    const leaf = (a, mirror) => {
+      const r = 78, rad = a * Math.PI / 180, x = 100 + r * Math.cos(rad), y = 115 - r * Math.sin(rad) * -1;
+      const X = mirror ? 200 - x : x, rot = mirror ? -(a + 90) : a + 90;
+      return `<ellipse cx="${X.toFixed(1)}" cy="${y.toFixed(1)}" rx="13" ry="5" transform="rotate(${rot.toFixed(0)} ${X.toFixed(1)} ${y.toFixed(1)})" fill="url(#gold)" stroke="#5a4200" stroke-width=".8"/>`;
+    };
+    const angles = Array.from({length: 9}, (_, i) => 100 + i * 18);
+    return `<svg viewBox="0 0 200 210" role="img" aria-label="Rap Ceasar emblem: gold laurel wreath and crown with spray tag">
+      <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD700"/><stop offset=".5" stop-color="#B8860B"/><stop offset="1" stop-color="#FFE766"/></linearGradient></defs>
+      ${angles.map(a => leaf(a, false) + leaf(a, true)).join('')}
+      <path d="M62 128 L54 70 L82 98 L100 58 L118 98 L146 70 L138 128 Z" fill="url(#gold)" stroke="#5a4200" stroke-width="2"/>
+      <rect x="60" y="128" width="80" height="12" rx="2" fill="url(#gold)" stroke="#5a4200" stroke-width="2"/>
+      <circle cx="54" cy="68" r="5" fill="#00F0FF"/><circle cx="100" cy="55" r="6" fill="#FF0055"/><circle cx="146" cy="68" r="5" fill="#CCFF00"/>
+      <circle cx="80" cy="134" r="3" fill="#fff"/><circle cx="100" cy="134" r="3" fill="#fff"/><circle cx="120" cy="134" r="3" fill="#fff"/>
+      <text x="100" y="188" text-anchor="middle" font-family="Permanent Marker, cursive" font-size="34" fill="#FF0055" stroke="#000" stroke-width="1.5" transform="rotate(-4 100 188)">Rap Ceasar</text>
+    </svg>`;
+  }
+  splat() {
+    return `<svg class="splat" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="30" cy="40" r="14" fill="#FF0055" opacity=".5"/><circle cx="52" cy="22" r="4" fill="#FF0055" opacity=".5"/><circle cx="14" cy="64" r="3" fill="#FF0055" opacity=".5"/>
+      <circle cx="170" cy="150" r="16" fill="#CCFF00" opacity=".4"/><circle cx="186" cy="124" r="4" fill="#CCFF00" opacity=".4"/><circle cx="150" cy="176" r="3" fill="#CCFF00" opacity=".4"/>
+      <circle cx="176" cy="30" r="10" fill="#00F0FF" opacity=".4"/><circle cx="160" cy="14" r="3" fill="#00F0FF" opacity=".4"/></svg>`;
+  }
+  render(vm) {
+    const t = vm.totals;
+    super.render(`
+      <section class="hero"><div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <span class="badge">Unsigned Artist Exposure Agency</span>
+            <h1 style="margin-top:14px"><span class="gold-text">Rap Ceasar</span></h1>
+            <span class="tagline">Rule the Streets. Own the Algorithm.</span>
+            <p class="lead">We scale unsigned hip-hop talent across every channel rap fans actually live in: short-form video, playlists, underground blogs, Discord vaults, live cyphers and street-level QR drops. Concierge hustle, backed by tech.</p>
+            <div class="cta-row">
+              <a class="btn" href="#submit">Submit Your Track</a>
+              <a class="btn ghost" href="#channels">Explore The Tech</a>
+            </div>
+          </div>
+          <div class="emblem">${this.splat()}${this.emblem()}</div>
+        </div>
+        <div class="stats-bar" role="list">
+          <div class="stat" role="listitem"><b class="gold-text">${t.artists}</b><span>Artists on roster</span></div>
+          <div class="stat" role="listitem"><b class="gold-text">${Util.fmt(t.reach)}</b><span>Combined audience</span></div>
+          <div class="stat" role="listitem"><b class="gold-text">${t.cities}</b><span>Cities repped</span></div>
+          <div class="stat" role="listitem"><b class="gold-text">${t.avgEng}%</b><span>Avg engagement</span></div>
+        </div>
+      </div></section>
+
+      <section class="section"><div class="wrap">
+        <div class="sec-head"><span class="tag">how we run it</span><h2>Concierge <span class="gold-text">+ Tech</span></h2></div>
+        <div class="pillars">
+          <div class="pillar" data-n="1"><h3>Hand-Picked Intake</h3><p>A real A&R reviews every submission. No bots, no black-box queue.</p></div>
+          <div class="pillar" data-n="2"><h3>Hook-Test Everything</h3><p>We cut multiple hooks, test small, then scale only what the audience proves.</p></div>
+          <div class="pillar" data-n="3"><h3>Hit Every Channel</h3><p>One master track is routed through clips, playlists, blogs, street teams and communities.</p></div>
+          <div class="pillar" data-n="4"><h3>Transparent Pricing</h3><p>Pick your modules, see price, reach and deliverables before you pay a penny.</p></div>
+        </div>
+      </div></section>
+
+      <section class="section"><div class="wrap">
+        <div class="sec-head"><span class="tag">on the rise</span><h2>Top of the <span class="gold-text">Roster</span></h2></div>
+        <div class="grid">${vm.featured.map((a, i) => `
+          <article class="pillar"><span class="chip">${this.esc(a.genre)}</span><h3 style="margin-top:8px">${this.esc(a.name)}</h3>
+          <p class="meta">${this.esc(a.city)}  ·  ${Util.fmt(a.total)} reach</p><p>${this.esc(a.milestone)}</p>
+          <a href="#roster">Hear the snippet →</a></article>`).join('')}
+        </div>
+      </div></section>`);
+  }
+}
+
+class RosterView extends BaseView {
+  constructor() { super('app'); }
+  card(a, vm, i) {
+    const on = vm.playingId === a.id && vm.playing;
+    const ini = a.name.split(' ').map(w => w[0]).join('').slice(0, 2);
+    return `<article class="poster" style="--hue:${a.hue}">
+      <div class="cover" aria-hidden="true"><span class="ini">${this.esc(ini)}</span><span class="vol">VOL.${i + 1} MIXTAPE</span><span class="pa">UNSIGNED · UNCUT</span></div>
+      <div class="pbody">
+        <span class="chip">${this.esc(a.genre)}</span>
+        <h3>${this.esc(a.name)}</h3>
+        <p class="meta">${this.esc(a.city)}  ·  ${a.bpm} BPM</p>
+        <p class="bio">${this.esc(a.bio)}</p>
+        <div class="mini-stats">
+          <div><b>${Util.fmt(a.listeners)}</b><span>Listeners</span></div>
+          <div><b>${Util.fmt(a.followers)}</b><span>Followers</span></div>
+          <div><b>${a.engagement}%</b><span>Engage</span></div>
+        </div>
+        <p class="milestone">♛ ${this.esc(a.milestone)}</p>
+        <div class="actions">
+          <button class="mpc ${on ? 'on' : ''}" data-action="play" data-id="${a.id}" aria-pressed="${on}">${on ? '❚❚ Playing' : '▶ Play Snippet'}</button>
+          <button class="mpc" data-action="cosign" data-id="${a.id}" aria-label="Co-sign ${this.esc(a.name)}">👑 ${a.votes}</button>
+        </div>
+      </div></article>`;
+  }
+  render(vm) {
+    super.render(`<section class="section"><div class="wrap">
+      <div class="sec-head"><span class="tag">unsigned · unstoppable</span><h2>The <span class="gold-text">Roster</span></h2>
+        <p class="lead">Hit play to hear a procedural beat generated live in your browser, tuned to each artist's BPM and sub-genre.</p></div>
+      <div class="toolbar" role="group" aria-label="Filter by sub-genre">
+        ${['All', ...vm.genres].map(g => `<button class="mpc ${g === vm.filter ? 'on' : ''}" data-action="filter" data-v="${this.esc(g)}" aria-pressed="${g === vm.filter}">${this.esc(g)}</button>`).join('')}
+        <span class="spacer"></span>
+        <label class="sr-only" for="sort">Sort artists</label>
+        <select id="sort" data-action="sort">
+          ${[['score','Ceasar Score'],['reach','Total reach'],['engagement','Engagement'],['votes','Co-signs']].map(([v, l]) => `<option value="${v}" ${v === vm.sort ? 'selected' : ''}>Sort: ${l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="grid">${vm.artists.map((a, i) => this.card(a, vm, i)).join('') || '<p>No artists in this lane yet.</p>'}</div>
+    </div></section>`);
+  }
+}
+
+class PlayerView extends BaseView {
+  constructor() { super('player'); this.canvas = null; }
+  render() {
+    super.render(`<div class="pl-in">
+      <div class="pl-info"><strong id="pl-name">—</strong><span id="pl-sub"></span></div>
+      <button class="mpc" id="pl-btn" data-action="toggle" aria-label="Pause">❚❚</button>
+      <button class="mpc" data-action="stop" aria-label="Close player">✕</button>
+      <canvas id="viz" width="240" height="52" aria-hidden="true"></canvas>
+      <label class="pl-vol">VOL <input type="range" min="0" max="1" step="0.01" value="0.8" data-action="vol" aria-label="Volume"></label>
+    </div>`);
+    this.canvas = this.root.querySelector('#viz');
+  }
+  show(a) {
+    this.root.querySelector('#pl-name').textContent = a.name;
+    this.root.querySelector('#pl-sub').textContent = `${a.genre} · ${a.bpm} BPM · procedural loop`;
+    this.root.classList.add('show'); document.body.classList.add('has-player');
+  }
+  hide() { this.root.classList.remove('show'); document.body.classList.remove('has-player'); }
+  setPlaying(p) { const b = this.root.querySelector('#pl-btn'); b.textContent = p ? '❚❚' : '▶'; b.setAttribute('aria-label', p ? 'Pause' : 'Play'); }
+  draw(bins) {
+    const c = this.canvas, g = c.getContext('2d'), w = c.width, h = c.height; g.clearRect(0, 0, w, h);
+    const n = 32, bw = w / n;
+    for (let i = 0; i < n; i++) {
+      const v = bins ? bins[i] / 255 : 0.03, bh = Math.max(2, v * h);
+      const grad = g.createLinearGradient(0, h, 0, h - bh); grad.addColorStop(0, '#B8860B'); grad.addColorStop(1, v > .75 ? '#FF0055' : v > .5 ? '#FFD700' : '#00F0FF');
+      g.fillStyle = grad; g.fillRect(i * bw + 1, h - bh, bw - 2, bh);
+    }
+  }
+}
+
+class TechStackView extends BaseView {
+  constructor() { super('app'); }
+  render(vm) {
+    super.render(`<section class="section"><div class="wrap">
+      <div class="sec-head"><span class="tag">every touchpoint</span><h2>Omnichannel <span class="gold-text">Exposure Engine</span></h2>
+        <p class="lead">Pick a channel. The simulator shows how Rap Ceasar routes a single master track through it, and what that typically returns.</p></div>
+      <div class="chan-layout">
+        <div class="chan-list" role="tablist" aria-label="Distribution channels">
+          ${vm.channels.map(c => `<button class="chan" role="tab" data-action="channel" data-id="${c.id}" aria-selected="${c.id === vm.selected}">
+            <span class="ic" aria-hidden="true">${c.icon}</span><span><b>${this.esc(c.name)}</b><small>${this.esc(c.tag)}</small></span></button>`).join('')}
+        </div>
+        <div>
+          <div class="level"><label for="lvl"><span>Seed intensity</span><span id="lvl-label"></span></label>
+            <input id="lvl" type="range" min="1" max="5" step="1" value="${vm.level}" data-action="level" aria-describedby="sim"></div>
+          <div class="sim" id="sim" role="tabpanel" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="tech"><div class="sec-head" style="margin-top:50px"><span class="tag">under the hood</span><h2>The <span class="gold-text">Tech Stack</span></h2></div>
+        <div class="grid">${vm.stack.map(s => `<div class="card"><h3>${this.esc(s.name)}</h3><p>${this.esc(s.text)}</p></div>`).join('')}</div></div>
+    </div></section>`);
+    this.renderSim(vm.sim);
+  }
+  renderSim(s) {
+    const c = s.channel, list = a => a.map(x => `<li>${this.esc(x)}</li>`).join('');
+    this.root.querySelector('#lvl-label').textContent = `${s.level}/5 · ${s.levelName}`;
+    this.root.querySelector('#sim').innerHTML = `
+      <span class="chip">${this.esc(c.tag)}</span>
+      <h3>${this.esc(c.name)}</h3><p>${this.esc(c.blurb)}</p>
+      <div class="kpis">
+        <div class="kpi"><b>${Util.fmt(s.reach)}</b><span>Projected reach</span></div>
+        <div class="kpi"><b>${Util.fmt(s.engaged)}</b><span>Engaged (${c.rate}% base)</span></div>
+        <div class="kpi"><b>${Util.fmt(s.followers)}</b><span>New followers</span></div>
+        <div class="kpi"><b>${Util.fmt(s.streams)}</b><span>30-day streams</span></div>
+      </div>
+      <h4>6-week reach curve</h4>
+      <div class="bars" role="img" aria-label="Weekly reach bars">${s.weeks.map(w => `<div class="bar" title="${Util.fmt(w.val)}"><i style="height:${Math.max(4, w.pct)}%"></i></div>`).join('')}</div>
+      <div class="bar-labels">${s.weeks.map(w => `<span>${w.label}</span>`).join('')}</div>
+      <div class="two-col">
+        <div><h4>How we route your master</h4><ol>${list(c.steps)}</ol></div>
+        <div><h4>Tactics</h4><ul>${list(c.tactics)}</ul><h4 style="margin-top:14px">Deliverables</h4><ul>${list(c.deliver)}</ul></div>
+      </div>
+      <p class="meta" style="margin-top:16px">Simulated estimates from past concierge campaigns. Results vary by track quality and audience fit.</p>`;
+    }
+}
+
+class CampaignBuilderView extends BaseView {
+  constructor() { super('app'); }
+  render(vm) {
+    super.render(`<section class="section"><div class="wrap">
+      <div class="sec-head"><span class="tag">pick your weapons</span><h2>Build Your <span class="gold-text">Empire</span></h2>
+        <p class="lead">Tap any MPC exposure pad to stack your campaign. Stack 3+ modules for automatic bundle discounts—full deliverables and transparent pricing update live.</p></div>
+      <div class="build">
+        <div class="pads" role="group" aria-label="Exposure modules">
+          ${vm.packages.map(p => {
+            const on = vm.selected.includes(p.id);
+            return `<button class="pad" data-action="toggle-mod" data-id="${p.id}" aria-pressed="${on}">
+              <span class="led" aria-hidden="true"></span>
+              <div class="top"><span class="ic" aria-hidden="true">${p.icon}</span><span class="price">${Util.money(p.price)}</span></div>
+              <b>${this.esc(p.name)}</b>
+              <small>Est. +${Util.fmt(p.reach)} reach  ·  ${p.days}d rollout</small>
+              <small style="margin-top:6px;color:var(--chrome)">${p.deliver.map(d => this.esc(d)).join(' · ')}</small>
+            </button>`;
+          }).join('')}
+        </div>
+        <aside class="receipt-card" id="quote-box" aria-live="polite"></aside>
+      </div>
+    </div></section>`);
+    this.renderQuote(vm.quote);
+  }
+  renderQuote(q) {
+    const box = this.root.querySelector('#quote-box');
+    if (!box) return;
+    if (!q.count) {
+      box.innerHTML = `<h3>IMPERIAL MANIFEST</h3><hr><div class="empty">No exposure modules armed.<br>Tap any pad on the left to build your rollout.</div><hr>
+        <div class="row"><span>TIER</span><b>${this.esc(q.tier)}</b></div>
+        <div class="row total"><span>TOTAL</span><span>£0</span></div>`;
+      return;
+    }
+    const allDeliverables = [...new Set(q.items.flatMap(i => i.deliver))];
+    box.innerHTML = `<h3>IMPERIAL MANIFEST</h3><hr>
+      ${q.items.map(i => `<div class="row"><span>${this.esc(i.name)}</span><b>${Util.money(i.price)}</b></div>`).join('')}
+      <hr>
+      <div class="row"><span>SUBTOTAL (${q.count} modules)</span><span>${Util.money(q.subtotal)}</span></div>
+      ${q.discountPct ? `<div class="row" style="color:#0b6b28"><span>BUNDLE DISCOUNT (-${q.discountPct}%)</span><span>-${Util.money(q.discount)}</span></div>` : `<div class="row"><span>TIP: Add ${3 - q.count} more for 10% off</span><span>—</span></div>`}
+      <div class="row total"><span>TOTAL</span><span>${Util.money(q.total)}</span></div>
+      <hr>
+      <div class="row"><span>TIER</span><b>${this.esc(q.tier)}</b></div>
+      <div class="row"><span>EST. REACH</span><b>${Util.fmt(q.reach)}</b></div>
+      <div class="row"><span>EST. NEW FANS</span><b>+${Util.fmt(q.fans)}</b></div>
+      <div class="row"><span>ROLLOUT WINDOW</span><b>${q.days} days</b></div>
+      <hr>
+      <b>DELIVERABLES INCLUDED:</b>
+      <ul>${allDeliverables.map(d => `<li>${this.esc(d)}</li>`).join('')}</ul>
+      <a class="btn" href="#submit">Lock In &amp; Submit Track</a>
+      <button type="button" class="mpc" data-action="clear-mods" style="width:100%;margin-top:8px">Clear Pads</button>`;
+  }
+}
+
+class SubmissionView extends BaseView {
+  constructor() { super('app'); }
+  render(vm) {
+    const f = vm.form || {}, e = vm.errors || {};
+    const err = k => e[k] ? `<div class="err" id="err-${k}" role="alert">${this.esc(e[k])}</div>` : `<div class="err" id="err-${k}"></div>`;
+    super.render(`<section class="section"><div class="wrap">
+      <div class="sec-head"><span class="tag">step into the colosseum</span><h2>Submit Your <span class="gold-text">Demo</span></h2>
+        <p class="lead">Every submission goes straight to a human A&amp;R desk. Drop your link, pick your lane, and get an immediate Imperial Intake Receipt.</p></div>
+      <div class="form-wrap">
+        <form class="intake" data-action="submit-demo" novalidate>
+          <div class="two">
+            <div class="field">
+              <label for="f-name">Artist / Crew Name *</label>
+              <input id="f-name" name="name" required maxlength="40" placeholder="e.g. LIL VEX" value="${this.esc(f.name || '')}" ${e.name ? 'aria-invalid="true" aria-describedby="err-name"' : ''}>
+              ${err('name')}
+            </div>
+            <div class="field">
+              <label for="f-city">City / Repping *</label>
+              <input id="f-city" name="city" required maxlength="40" placeholder="e.g. Manchester, UK" value="${this.esc(f.city || '')}" ${e.city ? 'aria-invalid="true" aria-describedby="err-city"' : ''}>
+              ${err('city')}
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="f-genre">Sub-Genre / Lane *</label>
+              <select id="f-genre" name="genre" required ${e.genre ? 'aria-invalid="true" aria-describedby="err-genre"' : ''}>
+                <option value="">Select your sound...</option>
+                ${vm.genres.map(g => `<option value="${this.esc(g)}" ${f.genre === g ? 'selected' : ''}>${this.esc(g)}</option>`).join('')}
+              </select>
+              ${err('genre')}
+            </div>
+            <div class="field">
+              <label for="f-goal">Primary Campaign Goal *</label>
+              <select id="f-goal" name="goal" required ${e.goal ? 'aria-invalid="true" aria-describedby="err-goal"' : ''}>
+                <option value="">Select primary goal...</option>
+                ${vm.goals.map(g => `<option value="${this.esc(g)}" ${f.goal === g ? 'selected' : ''}>${this.esc(g)}</option>`).join('')}
+              </select>
+              ${err('goal')}
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-link">Track Link (SoundCloud, Spotify, Apple Music or YouTube) *</label>
+            <input id="f-link" name="link" type="url" required placeholder="https://soundcloud.com/yourname/track" value="${this.esc(f.link || '')}" ${e.link ? 'aria-invalid="true" aria-describedby="err-link"' : ''}>
+            <div class="hint">Private SoundCloud or unlisted YouTube links are welcome.</div>
+            ${err('link')}
+          </div>
+          <div class="field">
+            <label for="f-email">Contact Email (optional for receipt copy)</label>
+            <input id="f-email" name="email" type="email" placeholder="artist@domain.com" value="${this.esc(f.email || '')}" ${e.email ? 'aria-invalid="true" aria-describedby="err-email"' : ''}>
+            ${err('email')}
+          </div>
+          ${vm.selectedCount ? `<p class="milestone">♛ ${vm.selectedCount} Campaign Builder module(s) will be attached to your intake.</p>` : ''}
+          <button class="btn" type="submit">Issue Imperial Intake Receipt</button>
+        </form>
+        <aside class="side-note">
+          <h3>Intake Rules</h3>
+          <ul>
+            <li>100% independent &amp; unsigned artists only.</li>
+            <li>No bots, no fake streams—real listeners and street teams.</li>
+            <li>Keep your masters and publishing; we run growth campaigns.</li>
+            <li>Human A&amp;R review window: 48–96 hours.</li>
+          </ul>
+          <h4 style="margin:18px 0 8px;font:700 .78rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--lime)">Your Recent Intakes (${vm.submissions.length})</h4>
+          ${vm.submissions.length ? `<ul class="queue">${vm.submissions.slice(0, 5).map(s => `<li><b>${this.esc(s.id)}</b> — ${this.esc(s.name)} (${this.esc(s.genre)})</li>`).join('')}</ul>` : '<p class="meta">No demos logged from this browser yet.</p>'}
+        </aside>
+      </div>
+    </div></section>`);
+  }
+}
+
+class SubmissionModalView extends BaseView {
+  constructor() { super('modal-root'); }
+  render(rec) {
+    if (!rec) { super.render(''); return; }
+    super.render(`<div class="modal-back" data-action="close-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal">
+        <button class="mpc x" data-action="close-modal" aria-label="Close receipt">✕</button>
+        <span class="badge">Imperial Decree · Logged</span>
+        <h2 id="modal-title" class="gold-text">Intake Receipt Issued</h2>
+        <p>Your track is in the A&amp;R listening queue. Save your tracking code below:</p>
+        <div class="tid" id="tid-val">${this.esc(rec.id)}</div>
+        <dl>
+          <dt>Artist</dt><dd>${this.esc(rec.name)} (${this.esc(rec.city)})</dd>
+          <dt>Lane</dt><dd>${this.esc(rec.genre)}</dd>
+          <dt>Goal</dt><dd>${this.esc(rec.goal)}</dd>
+          <dt>Track</dt><dd><a href="${this.esc(rec.link)}" target="_blank" rel="noopener">${this.esc(rec.link)}</a></dd>
+          <dt>Queue Pos</dt><dd>#${rec.position} in current batch</dd>
+          <dt>Est. Review</dt><dd><strong style="color:var(--lime)">${this.esc(rec.window)}</strong></dd>
+        </dl>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" style="flex:1" data-action="copy-id" data-id="${this.esc(rec.id)}">Copy Tracking ID</button>
+          <button class="btn ghost" data-action="close-modal">Done</button>
+        </div>
+      </div>
+    </div>`);
+    const closeBtn = this.root.querySelector('.x');
+    if (closeBtn) closeBtn.focus();
+  }
+}
+
+class FooterView extends BaseView {
+  constructor() { super('footer'); }
+  render() {
+    super.render(`<div class="wrap">
+      <div class="tag">Rap Ceasar</div>
+      <p style="margin:6px 0 0">Rule the Streets. Own the Algorithm. — Unsigned Hip-Hop &amp; Rap Exposure Agency</p>
+      <nav aria-label="Footer">
+        ${HeaderView.LINKS.map(([r, l]) => `<a href="#${r}">${l}</a>`).join('')}
+      </nav>
+      <small>© ${new Date().getFullYear()} RAP CEASAR · ZERO-DEPENDENCY VANILLA MVC · BUILT FOR THE UNDERGROUND</small>
+    </div>`);
+  }
+}
+
+/* ======================================================================
+   6. CONTROLLERS (thin orchestrators coordinating Models & Views)
+   ====================================================================== */
+class RouterController extends BaseController {
+  static ROUTES = ['home', 'channels', 'roster', 'campaigns', 'submit'];
+  bindEvents() {
+    window.addEventListener('hashchange', () => this.sync());
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const target = a.getAttribute('href').slice(1);
+      if (RouterController.ROUTES.includes(target)) {
+        e.preventDefault();
+        this.go(target);
+      }
+    });
+  }
+  current() {
+    const h = location.hash.replace(/^#/, '').toLowerCase();
+    return RouterController.ROUTES.includes(h) ? h : 'home';
+  }
+  go(route) {
+    if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
+    this.sync();
+  }
+  sync() {
+    const route = this.current();
+    App.data.route = route;
+    this.views.header.setActive(route);
+    this.controllers[route].show();
+    window.scrollTo({top: 0, behavior: 'instant'});
+  }
+}
+
+class RosterController extends BaseController {
+  constructor(models, views, audio) {
+    super(models, views);
+    this.audio = audio;
+    this.raf = null;
+  }
+  bindEvents() {
+    this.views.roster.bind({
+      'click:filter': (e, el) => { App.data.filter = el.dataset.v; this.show(); },
+      'change:sort': (e, el) => { App.data.sort = el.value; this.show(); },
+      'click:play': (e, el) => this.togglePlay(el.dataset.id),
+      'click:cosign': (e, el) => {
+        this.models.artists.cosign(el.dataset.id);
+        if (App.data.route === 'roster') this.show();
+      }
+    });
+    this.views.player.bind({
+      'click:toggle': () => this.togglePause(),
+      'click:stop': () => this.stop(),
+      'input:vol': (e, el) => this.audio.setVolume(parseFloat(el.value))
+    });
+  }
+  show() {
+    this.views.roster.render({
+      genres: ArtistModel.GENRES,
+      filter: App.data.filter,
+      sort: App.data.sort,
+      artists: this.models.artists.list(App.data.filter, App.data.sort),
+      playingId: App.data.playingId,
+      playing: App.data.playing
+    });
+  }
+  togglePlay(id) {
+    if (App.data.playingId === id) {
+      this.togglePause();
+      return;
+    }
+    const artist = this.models.artists.find(id);
+    if (!artist) return;
+    try {
+      this.audio.start(artist);
+      App.data.playingId = id;
+      App.data.playing = true;
+      this.views.player.show(artist);
+      this.views.player.setPlaying(true);
+      this._loop();
+      if (App.data.route === 'roster') this.show();
+    } catch (err) {
+      alert('Web Audio could not start in this browser: ' + err.message);
+    }
+  }
+  togglePause() {
+    if (!App.data.playingId) return;
+    if (App.data.playing) {
+      this.audio.pause();
+      App.data.playing = false;
+    } else {
+      this.audio.resume();
+      App.data.playing = true;
+      this._loop();
+    }
+    this.views.player.setPlaying(App.data.playing);
+    if (App.data.route === 'roster') this.show();
+  }
+  stop() {
+    this.audio.pause();
+    cancelAnimationFrame(this.raf);
+    App.data.playingId = null;
+    App.data.playing = false;
+    this.views.player.hide();
+    if (App.data.route === 'roster') this.show();
+  }
+  _loop() {
+    cancelAnimationFrame(this.raf);
+    const tick = () => {
+      if (!App.data.playing) { this.views.player.draw(null); return; }
+      this.views.player.draw(this.audio.freq());
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+}
+
+class ChannelsController extends BaseController {
+  static STACK = [
+    {name:'Hook-Test Router', text:'Splits a master into 15-second vertical cuts and scores 3-second thumb-stop retention before scaling spend.'},
+    {name:'Stem & Sync Indexer', text:'Tags BPM, key, vocal stems and clean edits so creators and sync libraries can license in one click.'},
+    {name:'Street-Team QR Telemetry', text:'Unique block-level QR codes track physical wheatpaste and flyer scans down to the neighbourhood.'},
+    {name:'Curator & A&R Graph', text:'Direct, opt-in pitching pipelines to independent playlist curators, college/pirate DJs and label A&Rs.'}
+  ];
+  bindEvents() {
+    this.views.channels.bind({
+      'click:channel': (e, el) => { App.data.selectedChannel = el.dataset.id; this.show(); },
+      'input:level': (e, el) => {
+        App.data.level = +el.value;
+        this.views.channels.renderSim(this.models.campaigns.simulate(App.data.selectedChannel, App.data.level));
+      }
+    });
+  }
+  show() {
+    this.views.channels.render({
+      channels: App.data.channels,
+      selected: App.data.selectedChannel,
+      level: App.data.level,
+      sim: this.models.campaigns.simulate(App.data.selectedChannel, App.data.level),
+      stack: ChannelsController.STACK
+    });
+  }
+}
+
+class CampaignController extends BaseController {
+  bindEvents() {
+    this.views.campaigns.bind({
+      'click:toggle-mod': (e, el) => { this.models.campaigns.toggle(el.dataset.id); this.show(); },
+      'click:clear-mods': () => { this.models.campaigns.clear(); this.show(); }
+    });
+  }
+  show() {
+    this.views.campaigns.render({
+      packages: this.models.campaigns.items,
+      selected: App.data.selectedModules,
+      quote: this.models.campaigns.quote()
+    });
+  }
+}
+
+class SubmissionController extends BaseController {
+  bindEvents() {
+    this.views.submit.bind({
+      'submit:submit-demo': (e, form) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const raw = Object.fromEntries(fd.entries());
+        const res = this.models.submissions.validate(raw);
+        if (!res.ok) {
+          this.show(raw, res.errors);
+          const firstErr = form.querySelector('[aria-invalid="true"]');
+          if (firstErr) firstErr.focus();
+          return;
+        }
+        const record = this.models.submissions.add(res.clean);
+        this.show({}, {});
+        this.views.modal.render(record);
+      }
+    });
+    this.views.modal.bind({
+      'click:close-modal': (e, el) => {
+        if (e.target === el || el.tagName === 'BUTTON') this.views.modal.render(null);
+      },
+      'click:copy-id': (e, el) => {
+        const id = el.dataset.id;
+        if (navigator.clipboard) navigator.clipboard.writeText(id).catch(() => {});
+        el.textContent = 'Copied ✓';
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.getElementById('modal-root').innerHTML) {
+        this.views.modal.render(null);
+      }
+    });
+  }
+  show(form = {}, errors = {}) {
+    this.views.submit.render({
+      genres: ArtistModel.GENRES,
+      goals: SubmissionModel.GOALS,
+      submissions: this.models.submissions.items,
+      selectedCount: App.data.selectedModules.length,
+      form,
+      errors
+    });
+  }
+}
+
+class AppController extends BaseController {
+  init() {
+    super.init();
+    this.views.header.render(App.data.route, App.data.ticker);
+    this.views.footer.render();
+    this.views.player.render();
+    this.views.header.bind({
+      'click:menu': () => this.views.header.setMenu(!this.views.header.isMenuOpen())
+    });
+    Object.values(this.controllers).forEach(c => c.init());
+    this.controllers.router.sync();
+    setInterval(() => {
+      this.views.header.updateTicker(this.models.artists.nextWire());
+    }, 18000);
+  }
+  show() {
+    this.views.hero.render({
+      totals: this.models.artists.totals(),
+      featured: this.models.artists.list('All', 'score').slice(0, 3)
+    });
+  }
+}
+
+/* ======================================================================
+   7. BOOTSTRAP
+   ====================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  const models = App.models = {
+    artists: new ArtistModel(),
+    campaigns: new CampaignModel(),
+    submissions: new SubmissionModel()
+  };
+  const views = App.views = {
+    header: new HeaderView(),
+    hero: new HeroView(),
+    roster: new RosterView(),
+    player: new PlayerView(),
+    channels: new TechStackView(),
+    campaigns: new CampaignBuilderView(),
+    submit: new SubmissionView(),
+    modal: new SubmissionModalView(),
+    footer: new FooterView()
+  };
+  const audio = new AudioEngine();
+  const app = new AppController(models, views);
+  const controllers = App.controllers = {
+    home: app,
+    channels: new ChannelsController(models, views),
+    roster: new RosterController(models, views, audio),
+    campaigns: new CampaignController(models, views),
+    submit: new SubmissionController(models, views),
+    router: new RouterController(models, views)
+  };
+  app.controllers = controllers;
+  app.init();
+});
+</script>
+</body>
+</html>
