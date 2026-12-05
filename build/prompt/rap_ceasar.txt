@@ -1,0 +1,40 @@
+Build a complete, standalone, zero-dependency single-file Single Page Application (`index.html`) for **Rap Ceasar** — an unsigned artist exposure agency, talent incubator, and multi-channel rap promotion platform.
+
+### 1. Brand, Aesthetic & Visual Identity
+* **Concept:** **Rap Ceasar** ("Rule the Streets. Own the Algorithm.") — an agency and technology platform dedicated to scaling unsigned hip-hop/rap artists across every channel the rap audience engages with (short-form vertical video, Spotify/Apple Music playlisting, underground blogs, Discord/Telegram street teams, live cypher livestreams, and AI-assisted stem/visual distribution).
+* **Visual Style:** A high-impact mashup of **street graffiti**, **heavy metallic gold/diamond bling**, **90s/2000s mixtape cover art**, and **modern dark-mode street culture**.
+  * **Color Palette:** Deep asphalt black (`#0B0B0D`), concrete charcoal (`#16161A`), 24k metallic gold gradients (`#FFD700` to `#B8860B`), neon graffiti spray accents (electric magenta `#FF0055`, acid lime `#CCFF00`, cyan `#00F0FF`), and stark chrome/white typography.
+  * **Typography:** Use Google Fonts (`Permanent Marker` or `Rubik Spray Paint` for graffiti tags/accents, `Cinzel` or `Bebas Neue` for Roman-imperial "Ceasar" headlines, and `Inter` / `JetBrains Mono` for UI controls, metrics, and technical specs).
+  * **UI Flourishes:** CSS-crafted metallic gold borders, subtle spray-paint splatter SVG accents, diamond-glint keyframe animations on badges/CTAs, torn-paper/wheatpaste poster card edges, and tape-deck/MPC-style interactive buttons.
+
+### 2. Strict Architectural & Engineering Rules
+* **Zero External JS Frameworks:** Pure vanilla HTML5, CSS3, and ES6+ JavaScript inside a single `index.html` file. No React, Vue, Tailwind CDN, jQuery, or external UI libraries.
+* **Client-Side MVC Architecture (Strictly Separated in `<script>`):**
+  * **Global State (`App.data`):** Single centralized reactive/inspectable state store holding artists, campaign packages, distribution channels, submission queue, and active route.
+  * **Base Classes & Inheritance:** Implement `BaseModel`, `BaseView`, and `BaseController` classes using ES6 class inheritance so all feature modules reuse shared rendering, event delegation, and localStorage persistence utilities without duplicating code.
+  * **Models (`ArtistModel`, `CampaignModel`, `SubmissionModel`):** Encapsulate all data structures, filtering/sorting logic, reach/engagement calculators, and `localStorage` persistence. Zero DOM manipulation inside Models.
+  * **Views (`HeaderView`, `HeroView`, `RosterView`, `TechStackView`, `CampaignBuilderView`, `SubmissionModalView`, `FooterView`):** Pure template rendering functions returning HTML strings and binding delegated DOM events. Zero business logic inside Views.
+  * **Controllers (`AppController`, `RouterController`, `RosterController`, `CampaignController`, `SubmissionController`):** Thin orchestrators handling hash-based SPA routing (`#home`, `#roster`, `#channels`, `#campaigns`, `#submit`), coordinating Models and Views.
+* **DRY & "Do Things That Don't Scale" Philosophy:**
+  * Keep the codebase lean, readable, and inspectable.
+  * Pre-populate realistic, rich seed data for unsigned artists, channel metrics, and hands-on "concierge + tech" growth campaigns (e.g., direct A&R blast lists, TikTok/Reels hook testing, DJ pool drops, street-team QR wheatpasting) rather than fake enterprise bloat.
+
+### 3. Core SPA Views & Interactive Features
+1. **Navigation & Live Ticker (`#home`):**
+   * Sticky graffiti-tagged navbar with a live scrolling "Street Wire / Imperial Decree" ticker showing real-time unsigned artist milestones (e.g., *"LIL VEX hit 240K Reels views via Hook-Test #4"*, *"KILLA KOFI added to 18 UK/US Drill Playlists"*).
+   * Hero section featuring the Rap Ceasar emblem (laurel wreath + gold crown + spray tag), bold value proposition, and dual CTAs ("Submit Your Track" & "Explore The Tech").
+2. **Omnichannel Exposure Engine (`#channels`):**
+   * Interactive breakdown of every touchpoint where rap fans live: **Short-Form Video Clips (TikTok/Reels/Shorts)**, **Algorithmic & Curator Playlisting**, **Underground Blogs & Reaction Channels**, **Street-Team & QR Guerilla Drops**, **Discord/Community Vaults**, and **Beat/Stem Sync Licensing**.
+   * Clicking any channel dynamically updates a live **Reach & Engagement Simulator** showing how Rap Ceasar routes a single master track across that medium.
+3. **Unsigned Artist Roster & Audio/Beat Previewer (`#roster`):**
+   * Filterable showcase of unsigned artists (by sub-genre: *Trap, Boom Bap, UK/NY Drill, Melodic Rap, Alt-Hip-Hop*).
+   * Built-in **Web Audio API Synthesizer / Beat Preview Bar** at the bottom of the screen so users can click "Play Snippet" on any artist card and hear a real procedural 808/hi-hat/synth loop with a live canvas frequency visualizer (no broken external MP3 links).
+4. **Interactive Campaign & Exposure Builder (`#campaigns`):**
+   * A "Build Your Empire" interactive calculator where unsigned artists toggle exposure modules (e.g., *50 Micro-Influencer Clip Seeding*, *DJ Pool & Pirate/Internet Radio Blast*, *Press Kit + Graffiti Visualiser*, *1-on-1 A&R Direct Pitch*) to see transparent pricing, estimated audience reach, and deliverables in real time.
+5. **Artist Demo Submission Portal (`#submit`):**
+   * Working SPA form allowing unsigned artists to submit their artist name, city, sub-genre, track link (SoundCloud/Spotify/YouTube), and primary goal.
+   * Validates inputs via `SubmissionModel`, persists submissions to `localStorage`, and immediately displays an "Imperial Intake Receipt" with a tracking ID and estimated A&R review window.
+
+### 4. Output Requirements
+* Output **only** the complete, runnable `index.html` code with clean, well-commented sections for `<style>`, HTML shell, and `<script>` (Models, Views, Controllers, and Bootstrap).
+* Ensure full mobile responsiveness, accessible contrast on dark backgrounds, and zero console errors.

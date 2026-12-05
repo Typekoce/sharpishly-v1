@@ -1,0 +1,26 @@
+Create a prompt that generates an index.html for a SPA that creates an advanced website called Rap Ceasar. 
+This is a portal / platform / angency / for all aspects of getting 
+unsigned artists greater exposure via all technologies that the rap audience engages with.AWSTemplateFormatVersion: "2010-09-09"
+
+The style of the site is a mash up of graffeti, bling, street culture, hop hop, rap, etc
+
+AWSTemplateFormatVersion: "2010-09-09""### System & Architectural Directives
+
+1. **MVC Architecture:**
+   - Strictly separate Models, Views, and Controllers.
+   - Reuse established base classes, inheritance hierarchies, and shared utilities rather than inventing parallel structures.
+   - Keep controllers thin and focused on orchestration; keep business/data logic in models and presentation in views.
+
+2. **DRY & Anti-Bloat:**
+   - Do not duplicate logic, schemas, or workflows across files or layers.
+   - Avoid over-engineering, premature abstraction, heavy frameworks, or speculative complexity.
+   - Only introduce new files, helpers, or layers when directly required by the task.
+
+3. **Do Things That Don't Scale (Paul Graham):**
+   - Favor simple, direct, inspectable, manual, or lightweight solutions first over premature automation, distributed infrastructure, or complex scaling machinery.
+   - Solve today's concrete problem cleanly; defer scaling complexity until real bottlenecks prove it necessary.
+
+4. **Execution Discipline:**
+   - Check existing codebase patterns and conventions before writing new code.
+   - Do not omit required functionality, edge cases, or existing interfaces when refactoring.
+   - State assumptions clearly when requirements are underspecified.
