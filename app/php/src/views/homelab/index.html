@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeStack · One-Click Home Networking Solutions</title>
+<style>
+:root{--bg:#0b0f17;--bg2:#121826;--card:rgba(255,255,255,.05);--bd:rgba(255,255,255,.12);--tx:#e8edf7;--mut:#9aa7bd;--ac:#5eead4;--ac2:#818cf8;--ok:#4ade80;--warn:#fbbf24;--rad:16px;--t:.18s}
+[data-theme=light]{--bg:#f4f6fb;--bg2:#fff;--card:rgba(255,255,255,.8);--bd:rgba(20,30,50,.16);--tx:#131a2a;--mut:#4b5870;--ac:#0f766e;--ac2:#4338ca;--ok:#15803d;--warn:#b45309}
+[data-theme=contrast]{--bg:#000;--bg2:#000;--card:#000;--bd:#fff;--tx:#fff;--mut:#fff;--ac:#ffff00;--ac2:#00ffff;--ok:#00ff00;--warn:#ff9900}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:radial-gradient(900px 500px at 10% -10%,color-mix(in srgb,var(--ac2) 25%,transparent),transparent),radial-gradient(800px 500px at 100% 0,color-mix(in srgb,var(--ac) 18%,transparent),transparent),var(--bg);min-height:100dvh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:.5rem 1rem;min-height:40px;transition:transform var(--t),background var(--t),border-color var(--t)}
+button:hover{border-color:var(--ac);transform:translateY(-1px)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button.primary{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#06101a;border:0;font-weight:700}
+button[aria-pressed=true]{background:var(--ac);color:#06101a;border-color:var(--ac)}
+button:disabled{opacity:.6;cursor:default;transform:none}
+header,main{max-width:1200px;margin:auto;padding:1rem}
+header{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 70%,transparent)}
+h1{font-size:clamp(1.2rem,3vw,1.7rem);margin:0}h1 span{color:var(--ac)}
+.tools{display:flex;gap:.5rem;flex-wrap:wrap}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;padding:.65rem 1rem;border-radius:999px;border:1px solid var(--bd);background:var(--bg2)}
+.search kbd{position:absolute;right:.8rem;top:.6rem;color:var(--mut);border:1px solid var(--bd);border-radius:6px;padding:0 .4rem;font-size:.8rem}
+.pills{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--rad);padding:1rem;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:.6rem;transition:transform var(--t),border-color var(--t);animation:in .3s both}
+.card:hover{transform:translateY(-3px);border-color:var(--ac)}
+.card h2{font-size:1.1rem;margin:0}.card p{margin:0;color:var(--mut);flex:1}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tag{font-size:.75rem;padding:.1rem .6rem;border:1px solid var(--bd);border-radius:999px;color:var(--mut)}
+.cat{color:var(--ac);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.st{font-size:.85rem}.st.active{color:var(--ok)}.st.deploying{color:var(--warn)}
+.bar{height:8px;border-radius:99px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .2s}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(100%,440px);background:var(--bg2);border-left:1px solid var(--bd);padding:1rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;gap:.75rem}
+.drawer.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15;opacity:0;pointer-events:none;transition:opacity .25s}.scrim.open{opacity:1;pointer-events:auto}
+pre{background:#05080e;color:#c9f7ee;padding:.75rem;border-radius:10px;overflow:auto;font-size:.8rem;margin:0}
+ul{padding-left:1.2rem;margin:.25rem 0}
+.toasts{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);display:grid;gap:.5rem;z-index:40;width:min(92vw,360px)}
+.toast{background:var(--bg2);border:1px solid var(--ac);border-radius:12px;padding:.6rem 1rem;animation:in .25s both}
+.empty{text-align:center;color:var(--mut);padding:3rem 0}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Home<span>Stack</span> · one-click home networking</h1>
+  <div class="search"><input id="q" type="search" placeholder="Search solutions, tags, protocols…" aria-label="Search solutions" autocomplete="off"><kbd aria-hidden="true">/</kbd></div>
+  <div class="tools">
+    <button id="themeBtn" aria-label="Cycle theme"></button>
+    <button id="stackBtn" class="primary"></button>
+  </div>
+</header>
+<main>
+  <nav class="pills" id="pills" aria-label="Categories"></nav>
+  <p id="count" aria-live="polite" class="tag" style="display:inline-block"></p>
+  <section class="grid" id="grid" aria-label="Solutions"></section>
+</main>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Details"></aside>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const App = { state: {} };
+
+/* =====================================================================
+   MODEL — state, catalog (single source of truth), pure selectors
+   ===================================================================== */
+const Model = (() => {
+  const CATEGORIES = ["All", "Networking", "Storage", "Security", "Media", "Automation"];
+  const S = (id, cat, name, summary, tags, reqs, cmd, metric) => ({ id, cat, name, summary, tags, reqs, cmd, metric });
+  const CATALOG = [
+    S("mesh", "Networking", "Mesh & AP Setup", "Auto-provision access points with a shared SSID, band steering and 802.11r roaming.", ["wifi", "mesh", "roaming"], ["2+ APs with Ethernet or wireless backhaul", "Router admin access"], "ap provision --ssid HomeNet --roam 802.11r --band-steer on", "Roaming handoff 38 ms"),
+    S("vlan", "Networking", "VLAN Segmentation", "Split trusted, IoT, guest and camera traffic into isolated VLANs 10/20/30/40.", ["vlan", "isolation", "802.1q"], ["Managed switch", "VLAN-aware router"], "network vlan add 10 trusted 20 iot 30 guest 40 cams\nfirewall inter-vlan default deny", "4 VLANs, 0 leaks"),
+    S("ddns", "Networking", "DDNS & Port-Forward Presets", "Keep a stable hostname and open only the ports you pick from vetted presets.", ["ddns", "nat", "ports"], ["DDNS account", "Public (non-CGNAT) IP"], "ddns enable --host home.example.net\nnat preset add plex:32400 --proto tcp", "Last IP sync 2 min ago"),
+    S("guest", "Networking", "Guest Wi-Fi Isolation", "Captive-style guest network with client isolation, 4-hour expiry and a bandwidth cap.", ["wifi", "guest", "isolation"], ["Spare SSID slot"], "wifi guest create --isolate --expire 4h --cap 25Mbps", "3 guests connected"),
+    S("qos", "Networking", "Bandwidth / QoS Profiles", "Prioritise video calls and gaming with smart queue management against bufferbloat.", ["qos", "sqm", "latency"], ["Router with SQM/CAKE", "Measured line speed"], "qos sqm enable --down 450Mbps --up 45Mbps --algo cake", "Bufferbloat grade A"),
+    S("nas", "Storage", "NAS / SMB Share Provisioning", "Create family and private SMB shares with per-user quotas and permissions.", ["nas", "smb", "shares"], ["NAS or always-on Linux box", "2+ disks"], "smb share add family --path /tank/family --quota 2T\nsmb user add alex --rw family", "5.2 TB free"),
+    S("photos", "Storage", "Photo & Device Backup", "Nightly encrypted backups from phones and laptops with 30-day versioning.", ["backup", "photos", "restic"], ["NAS share", "Backup client on devices"], "backup target add nas://backups --encrypt --keep-daily 30", "Last run 02:10 OK"),
+    S("raid", "Storage", "RAID & Snapshot Policy", "Mirror or RAIDZ pool with hourly, daily and weekly snapshots plus scrub scheduling.", ["raid", "zfs", "snapshots"], ["2+ matching disks", "ECC RAM recommended"], "pool create tank mirror sda sdb\nsnapshot policy set hourly=24 daily=14 weekly=8", "Pool healthy"),
+    S("cold", "Storage", "Media & Cold-Storage Mounts", "Mount archive disks on demand so they spin down when idle.", ["archive", "mount", "power"], ["USB/SATA archive disk"], "mount archive /dev/sdc1 /mnt/cold --idle-spindown 20m", "Disk spun down"),
+    S("wg", "Security", "WireGuard Remote Access", "Generate server and QR-ready client configs for secure remote access.", ["vpn", "wireguard", "remote"], ["One forwarded UDP port", "DDNS hostname"], "[Interface]\nAddress = 10.8.0.1/24\nListenPort = 51820\n# add peers with: wg-quick gen-peer phone", "2 peers online"),
+    S("dns", "Security", "DNS Ad & Tracker Sinkhole", "Network-wide DNS filtering with curated blocklists and DoH upstream.", ["dns", "adblock", "privacy"], ["Always-on host", "Router DHCP DNS setting"], "dns-sink install --lists oisd,hagezi --upstream doh://1.1.1.1", "18% queries blocked"),
+    S("fw", "Security", "Firewall Baseline Hardening", "Default-deny inbound, disable UPnP and WAN admin, enable logging for drops.", ["firewall", "hardening", "upnp"], ["Router admin access"], "firewall baseline apply --deny-inbound --disable upnp,wan-admin", "Score 92/100"),
+    S("iot", "Security", "Camera & IoT Isolation", "Block cameras and IoT from the internet except approved update domains.", ["cameras", "iot", "egress"], ["IoT VLAN or SSID"], "firewall group iot --egress allow-list vendor-updates --lan deny", "9 devices contained"),
+    S("jelly", "Media", "Local Media Server", "Deploy a Jellyfin-style server with library scanning and per-user profiles.", ["streaming", "library", "server"], ["NAS media share", "Hardware transcoding GPU (optional)"], "container run media-server --mount /tank/media:/media:ro --port 8096", "2 streams active"),
+    S("cast", "Media", "Casting / DLNA / AirPlay Bridge", "Bridge mDNS across VLANs so phones can cast to TVs and speakers.", ["airplay", "dlna", "mdns"], ["mDNS reflector", "Multicast enabled"], "mdns reflect --between trusted,iot --services airplay,googlecast,dlna", "12 targets visible"),
+    S("sync", "Media", "Multi-room Audio/Video Sync", "Group speakers and displays with a shared clock for lip-sync within 20 ms.", ["multiroom", "sync", "audio"], ["Wired or strong Wi-Fi", "Compatible players"], "player group create downstairs --members kitchen,lounge --sync ptp", "Drift 6 ms"),
+    S("xcode", "Media", "Transcoding Profiles", "Presets for remote 1080p/4K to 720p with HEVC and tone-mapping.", ["transcode", "hevc", "remote"], ["Media server", "GPU or fast CPU"], "transcode profile add remote-720p --codec h264 --bitrate 4M --tonemap on", "HW decode enabled"),
+    S("ha", "Automation", "Smart Home Hub", "Local-first automation hub joining Zigbee, Matter and Thread devices.", ["matter", "zigbee", "local"], ["Zigbee/Thread dongle", "Always-on host"], "hub install --radios zigbee,thread --matter on", "34 entities")
+  ];
+  const state = { query: "", cat: "All", theme: "dark", drawer: null, detailId: null, stack: [], deploy: {} };
+  const THEMES = ["dark", "light", "contrast"];
+
+  const status = id => (state.deploy[id] || { status: "idle", progress: 0 });
+  const byId = id => CATALOG.find(s => s.id === id);
+  const filtered = () => {
+    const q = state.query.trim().toLowerCase();
+    return CATALOG.filter(s => (state.cat === "All" || s.cat === state.cat) &&
+      (!q || [s.name, s.summary, s.cat, ...s.tags].join(" ").toLowerCase().includes(q)));
+  };
+  const setQuery = v => { state.query = v; };
+  const setCat = c => { state.cat = CATEGORIES.includes(c) ? c : "All"; };
+  const cycleTheme = () => { state.theme = THEMES[(THEMES.indexOf(state.theme) + 1) % THEMES.length]; };
+  const toggleStack = id => { const i = state.stack.indexOf(id); i < 0 ? state.stack.push(id) : state.stack.splice(i, 1); return i < 0; };
+  const clearStack = () => { state.stack = []; };
+  const setDrawer = (mode, id = null) => { state.drawer = mode; state.detailId = id; };
+  const setDeploy = (id, status, progress) => { state.deploy[id] = { status, progress }; };
+  const toggleActive = id => { const a = status(id).status === "active"; setDeploy(id, a ? "idle" : "active", a ? 0 : 100); return !a; };
+  const stackScript = () => state.stack.map(byId).map(s => "# " + s.name + "\n" + s.cmd).join("\n\n");
+  App.state = state;
+  return { CATEGORIES, CATALOG, state, status, byId, filtered, setQuery, setCat, cycleTheme, toggleStack, clearStack, setDrawer, setDeploy, toggleActive, stackScript };
+})();
+
+/* =====================================================================
+   VIEW — pure DOM rendering from state; no filtering/business logic
+   ===================================================================== */
+const View = (() => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+      else if (k === "dataset") Object.assign(n.dataset, v);
+      else if (v === true) n.setAttribute(k, ""); else if (v !== false && v != null) n.setAttribute(k, v);
+    }
+    n.append(...kids.flat().filter(Boolean));
+    return n;
+  };
+  const statusLabel = st => st.status === "active" ? "● Active" : st.status === "deploying" ? "◌ Deploying " + st.progress + "%" : "○ Not deployed";
+  const progress = st => el("div", { class: "bar", role: "progressbar", "aria-valuenow": st.progress, "aria-valuemin": 0, "aria-valuemax": 100 }, el("i", { style: "width:" + st.progress + "%" }));
+  const copyBtn = text => el("button", { dataset: { act: "copy", text } , text: "Copy config" });
+
+  const pills = () => {
+    $("pills").replaceChildren(...Model.CATEGORIES.map(c =>
+      el("button", { dataset: { act: "cat", cat: c }, "aria-pressed": Model.state.cat === c, text: c })));
+  };
+  const card = s => {
+    const st = Model.status(s.id), inStack = Model.state.stack.includes(s.id);
+    return el("article", { class: "card" },
+      el("span", { class: "cat", text: s.cat }),
+      el("h2", { text: s.name }),
+      el("p", { text: s.summary }),
+      el("div", { class: "row" }, s.tags.map(t => el("span", { class: "tag", text: "#" + t }))),
+      el("div", { class: "row" }, el("span", { class: "st " + st.status, text: statusLabel(st) }), el("span", { class: "tag", text: s.metric })),
+      st.status === "deploying" ? progress(st) : null,
+      el("div", { class: "row" },
+        el("button", { class: "primary", dataset: { act: "deploy", id: s.id }, disabled: st.status === "deploying", text: st.status === "active" ? "Redeploy" : "One-Click Deploy" }),
+        el("button", { dataset: { act: "detail", id: s.id }, text: "Details" }),
+        el("button", { dataset: { act: "stack", id: s.id }, "aria-pressed": inStack, text: inStack ? "In stack ✓" : "+ Stack" })));
+  };
+  const grid = () => {
+    const list = Model.filtered();
+    $("count").textContent = list.length + " solution" + (list.length === 1 ? "" : "s");
+    $("grid").replaceChildren(...(list.length ? list.map(card) : [el("p", { class: "empty", text: "No solutions match your search." })]));
+  };
+  const detail = s => {
+    const st = Model.status(s.id);
+    return [
+      el("div", { class: "row" }, el("h2", { text: s.name, style: "flex:1;margin:0" }), el("button", { dataset: { act: "close" }, "aria-label": "Close", text: "✕" })),
+      el("span", { class: "cat", text: s.cat }), el("p", { text: s.summary }),
+      el("h3", { text: "Requirements" }), el("ul", {}, s.reqs.map(r => el("li", { text: r }))),
+      el("h3", { text: "Config preview" }), el("pre", {}, el("code", { text: s.cmd })),
+      el("div", { class: "row" }, copyBtn(s.cmd)),
+      el("h3", { text: "Status & telemetry" }),
+      el("p", { class: "st " + st.status, text: statusLabel(st) + (st.status === "active" ? " · " + s.metric : "") }),
+      st.status === "deploying" ? progress(st) : null,
+      el("div", { class: "row" },
+        el("button", { class: "primary", dataset: { act: "deploy", id: s.id }, disabled: st.status === "deploying", text: "One-Click Deploy" }),
+        el("button", { dataset: { act: "toggle", id: s.id }, "aria-pressed": st.status === "active", text: st.status === "active" ? "Disable" : "Enable" }))];
+  };
+  const stackPanel = () => {
+    const items = Model.state.stack.map(Model.byId);
+    return [
+      el("div", { class: "row" }, el("h2", { text: "One-Click Stack", style: "flex:1;margin:0" }), el("button", { dataset: { act: "close" }, "aria-label": "Close", text: "✕" })),
+      items.length ? el("ul", {}, items.map(s => el("li", {}, s.name + " ", el("button", { dataset: { act: "stack", id: s.id }, "aria-label": "Remove " + s.name, text: "remove" }))))
+        : el("p", { class: "empty", text: "Add solutions with “+ Stack” to deploy them together." }),
+      items.length ? el("pre", {}, el("code", { text: Model.stackScript() })) : null,
+      items.length ? el("div", { class: "row" },
+        el("button", { class: "primary", dataset: { act: "deployStack" }, text: "Deploy all (" + items.length + ")" }),
+        copyBtn(Model.stackScript()),
+        el("button", { dataset: { act: "clearStack" }, text: "Clear" })) : null];
+  };
+  const drawer = () => {
+    const { drawer: mode, detailId } = Model.state, open = !!mode;
+    $("drawer").classList.toggle("open", open); $("scrim").classList.toggle("open", open);
+    $("drawer").setAttribute("aria-hidden", String(!open));
+    $("drawer").inert = !open;
+    $("drawer").replaceChildren(...(mode === "detail" ? detail(Model.byId(detailId)) : mode === "stack" ? stackPanel() : []));
+  };
+  const chrome = () => {
+    document.documentElement.dataset.theme = Model.state.theme;
+    $("themeBtn").textContent = "Theme: " + Model.state.theme;
+    $("stackBtn").textContent = "Stack (" + Model.state.stack.length + ")";
+  };
+  const toast = msg => {
+    const t = el("div", { class: "toast", text: msg }); $("toasts").append(t);
+    setTimeout(() => t.remove(), 2800);
+  };
+  const render = () => { chrome(); pills(); grid(); drawer(); };
+  return { render, toast, $ };
+})();
+
+/* =====================================================================
+   CONTROLLER — thin event orchestration; mutates Model, then re-renders
+   ===================================================================== */
+const Controller = (() => {
+  const M = Model, V = View;
+  const timers = new Map();
+
+  const deploy = id => {
+    if (M.status(id).status === "deploying") return;
+    let p = 0; M.setDeploy(id, "deploying", 0);
+    const t = setInterval(() => {
+      p = Math.min(100, p + 8 + Math.floor(Math.random() * 12));
+      if (p >= 100) { clearInterval(t); timers.delete(id); M.setDeploy(id, "active", 100); V.toast(M.byId(id).name + " deployed (simulated)"); }
+      else M.setDeploy(id, "deploying", p);
+      V.render();
+    }, 250);
+    timers.set(id, t); V.render();
+  };
+  const copy = async text => {
+    try { await navigator.clipboard.writeText(text); V.toast("Copied to clipboard"); }
+    catch { V.toast("Copy unavailable — select the text manually"); }
+  };
+  const close = () => { M.setDrawer(null); V.render(); };
+
+  const actions = {
+    cat: d => { M.setCat(d.cat); location.hash = d.cat === "All" ? "" : d.cat; },
+    deploy: d => deploy(d.id),
+    detail: d => { M.setDrawer("detail", d.id); V.render(); },
+    stack: d => { const added = M.toggleStack(d.id); V.toast(added ? "Added to stack" : "Removed from stack"); V.render(); },
+    toggle: d => { V.toast(M.toggleActive(d.id) ? "Enabled" : "Disabled"); V.render(); },
+    deployStack: () => { M.state.stack.forEach(deploy); V.toast("Deploying stack…"); },
+    clearStack: () => { M.clearStack(); V.render(); },
+    copy: d => copy(d.text),
+    close
+  };
+
+  const fromHash = () => { M.setCat(decodeURIComponent(location.hash.slice(1)) || "All"); V.render(); };
+
+  const init = () => {
+    document.addEventListener("click", e => {
+      const b = e.target.closest("[data-act]");
+      if (b && actions[b.dataset.act]) actions[b.dataset.act](b.dataset);
+    });
+    V.$("q").addEventListener("input", e => { M.setQuery(e.target.value); V.render(); });
+    V.$("themeBtn").addEventListener("click", () => { M.cycleTheme(); V.render(); });
+    V.$("stackBtn").addEventListener("click", () => { M.setDrawer("stack"); V.render(); });
+    V.$("scrim").addEventListener("click", close);
+    window.addEventListener("hashchange", fromHash);
+    document.addEventListener("keydown", e => {
+      const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+      if (e.key === "/" && !typing) { e.preventDefault(); V.$("q").focus(); }
+      else if (e.key === "Escape") { if (M.state.drawer) close(); else if (typing) V.$("q").blur(); }
+    });
+    if (matchMedia("(prefers-color-scheme: light)").matches) M.state.theme = "light";
+    fromHash();
+  };
+  return { init };
+})();
+
+Controller.init();
+</script>
+</body>
+</html>
