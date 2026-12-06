@@ -1,0 +1,35 @@
+Here is a ready-to-use prompt structured around your architectural principles so the resulting `index.html` stays clean, inspectable, and dependency-light while still delivering modern SPA polish.
+
+---
+
+### Prompt to Copy & Paste
+
+> Build a single-file `index.html` Single Page Application (SPA) for a **"One-Click Home Networking Solutions"** platform covering **Networking**, **Storage**, **Security**, and **Media Players** (plus extensible categories like smart home/automation).
+> **Architectural & Engineering Rules:**
+> * **Zero external framework bloat:** Use pure, modern vanilla HTML5, CSS3, and ES6+ JavaScript inside `index.html` (no React, Vue, Tailwind build steps, or heavy external runtime libraries). Keep everything self-contained, readable, and inspectable.
+> * **Strict Vanilla MVC separation inside the script:**
+> * **Model:** Holds application state (`App.state`), solution catalog data, category/tag filters, active "one-click" deployment/setup queue or preview drawer state, and pure data/filtering/selection methods.
+> * **View:** Pure DOM rendering and UI template/element builders driven by state changes—no business/filtering logic inside view renderers.
+> * **Controller:** Thin event orchestrators handling user interactions (category tabs, search, one-click deploy/apply actions, modal/drawer toggles, theme/view switches) and updating the Model/View cleanly.
+> 
+> 
+> * **DRY & Simplicity:** Reuse shared rendering helpers and a single source of truth for solution definitions (name, category, summary, one-click action/command/config preview, requirements, status/telemetry mock). Avoid over-engineered abstractions or speculative layers.
+> 
+> 
+> **Domain Content ("One-Click" Home Solutions):**
+> * **Networking:** Mesh/AP setup, VLAN segmentation, DDNS/port-forwarding presets, guest Wi-Fi isolation, bandwidth/QoS profiles.
+> * **Storage:** Home NAS/SMB share provisioning, automated photo/device backup targets, RAID/snapshot policies, media/cold-storage mounts.
+> * **Security:** WireGuard/VPN remote access, DNS ad/tracker sinkhole, firewall baseline hardening, camera/IoT network isolation.
+> * **Media Players:** Local media streaming server, casting/DLNA/AirPlay bridge, multi-room audio/video sync, transcoding profiles.
+> * Include realistic **"One-Click"** actions on each card/detail view (e.g., instant simulated deployment progress, copyable CLI/config snippet or setup checklist, and status toggle) so every feature feels functional without backend dependencies.
+> 
+> 
+> **Cutting-Edge UI & UX Polish:**
+> * Sleek dark-first modern aesthetic (with optional light/high-contrast toggle) using CSS custom properties, subtle glassmorphism/layered cards, crisp typography, and responsive CSS Grid/Flexbox layouts.
+> * Instant live search, category filter pills, quick-comparison or "One-Click Stack" batch drawer, keyboard shortcuts (e.g., `/` to focus search, `Esc` to close drawers), smooth micro-transitions (respecting `prefers-reduced-motion`), and toast notifications for one-click actions.
+> 
+> 
+> Output the complete, runnable `index.html` file with clean comments marking the **Model**, **View**, and **Controller** sections.
+
+---
+
