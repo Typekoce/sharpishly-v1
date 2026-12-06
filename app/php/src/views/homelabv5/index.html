@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-motion="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetForge Home — One-Click Home Networking Solutions</title>
+  <style></style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link">Skip to solutions catalog</a>
+
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="6" rx="1.5"/>
+            <rect x="2" y="15" width="20" height="6" rx="1.5"/>
+            <line x1="6" y1="6" x2="6.01" y2="6"/>
+            <line x1="6" y1="18" x2="6.01" y2="18"/>
+            <path d="M12 9v6"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">NetForge Home</span>
+          <span class="brand-sub">Zero-Friction Home Infrastructure Control Plane</span>
+        </div>
+      </div>
+
+      <nav class="nav-actions" aria-label="Workspace controls">
+        <button type="button" class="btn" id="btn-open-stack" aria-haspopup="dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+          <span>One-Click Stack (<strong id="stack-badge-count">0</strong>)</span>
+        </button>
+
+        <button type="button" class="btn" id="btn-open-capabilities" aria-haspopup="dialog">
+          Platform Inspector
+        </button>
+
+        <button type="button" class="btn" id="btn-cycle-theme" title="Switch color theme">
+          Theme: <span id="theme-label">Dark</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <!-- Overview & Live Home Mesh Telemetry -->
+      <section class="hero-grid" aria-labelledby="hero-title">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Gateway Local Bus • 10.0.0.1/24 Ready</span>
+          </div>
+          <h1 id="hero-title" class="hero-heading">One-Click Home Networking, Storage, Security &amp; Media</h1>
+          <p class="hero-desc">
+            Provision VLAN isolation, WireGuard tunnels, SMB/RAID storage shares, DNS ad-sinkholes, and low-latency media bridges in a single click—or assemble a custom batch stack with inspectable CLI configs.
+          </p>
+          <div class="kpi-strip" id="kpi-strip" aria-live="polite"></div>
+        </div>
+
+        <div class="topology-panel">
+          <canvas id="topology-canvas" class="topology-canvas" role="img" aria-label="Animated home network mesh topology connecting gateway, storage, security, media, and automation nodes"></canvas>
+          <div class="topology-caption">
+            <span>WAN → Edge Gateway → VLAN Trunk</span>
+            <span id="topology-status-text">Live Mesh Telemetry</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search & Category Filter Controls -->
+      <section class="controls-bar" aria-label="Filter and search solutions">
+        <div class="category-pills" id="category-pills" role="group" aria-label="Solution categories"></div>
+
+        <div class="search-tools">
+          <div class="search-wrap">
+            <label for="search-input" class="sr-only">Search solutions</label>
+            <input type="search" id="search-input" class="search-input" placeholder="Filter by protocol, port, VLAN, SMB, VPN..." autocomplete="off">
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          </div>
+
+          <label for="sort-select" class="sr-only">Sort solutions</label>
+          <select id="sort-select" class="sort-select">
+            <option value="featured">Sort: Recommended</option>
+            <option value="status">Sort: Active First</option>
+            <option value="name">Sort: A → Z</option>
+            <option value="setupTime">Sort: Fastest Deploy</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Solutions Grid -->
+      <section aria-labelledby="catalog-heading">
+        <h2 id="catalog-heading" class="sr-only">One-Click Solutions Catalog</h2>
+        <div id="results-live-status" class="sr-only" aria-live="polite"></div>
+        <div class="solutions-grid" id="solutions-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Solution Detail & CLI/Checklist Modal -->
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-inner" id="detail-dialog-content"></div>
+  </dialog>
+
+  <!-- One-Click Batch Stack Drawer -->
+  <dialog id="stack-dialog" class="drawer-right" aria-labelledby="stack-title">
+    <div class="dialog-inner" id="stack-dialog-content"></div>
+  </dialog>
+
+  <!-- Browser Platform Capability Inspector Dialog -->
+  <dialog id="capabilities-dialog" aria-labelledby="cap-title">
+    <div class="dialog-inner" id="capabilities-dialog-content"></div>
+  </dialog>
+
+  <!-- Toast Notification Live Region -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script></script>
+</body>
+</html>
