@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="One-Click Home Networking Solutions — deploy mesh, NAS, WireGuard, media stacks and more with simulated one-click actions.">
+  <title>One-Click Home Lab · Networking · Storage · Security · Media</title>
+  <style>
+    /* =========================================================
+       CASCADE LAYERS
+       ========================================================= */
+    @layer reset, tokens, base, layout, components, utilities, motion;
+
+    /* ---------- RESET ---------- */
+    @layer reset {
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { min-height: 100dvh; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+      img, svg, video, canvas { display: block; max-width: 100%; }
+      input, button, textarea, select { font: inherit; color: inherit; }
+      button { cursor: pointer; background: none; border: none; }
+      a { color: inherit; text-decoration: none; }
+      ul, ol { list-style: none; }
+      dialog { border: none; padding: 0; background: transparent; color: inherit; }
+      dialog::backdrop { background: color-mix(in oklch, black 55%, transparent); }
+      :focus { outline: none; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    }
+
+    /* ---------- DESIGN TOKENS ---------- */
+    @layer tokens {
+      :root {
+        /* Palette – deep nocturnal slate + electric cyan / amber */
+        --hue-base: 230;
+        --hue-accent: 195;
+        --hue-warm: 55;
+
+        --bg: oklch(16% 0.02 var(--hue-base));
+        --bg-elevated: oklch(20% 0.025 var(--hue-base));
+        --bg-surface: oklch(22% 0.03 var(--hue-base));
+        --bg-card: oklch(24% 0.028 var(--hue-base));
+        --bg-hover: oklch(28% 0.03 var(--hue-base));
+
+        --text: oklch(94% 0.01 var(--hue-base));
+        --text-muted: oklch(72% 0.02 var(--hue-base));
+        --text-faint: oklch(55% 0.02 var(--hue-base));
+
+        --border: oklch(35% 0.03 var(--hue-base));
+        --border-subtle: oklch(28% 0.025 var(--hue-base));
+
+        --accent: oklch(72% 0.16 var(--hue-accent));
+        --accent-muted: oklch(55% 0.12 var(--hue-accent));
+        --accent-subtle: oklch(30% 0.06 var(--hue-accent));
+        --warm: oklch(78% 0.14 var(--hue-warm));
+        --success: oklch(72% 0.17 145);
+        --warning: oklch(78% 0.15 75);
+        --danger: oklch(65% 0.18 25);
+
+        --radius-sm: 6px;
+        --radius: 10px;
+        --radius-lg: 16px;
+        --radius-xl: 22px;
+
+        --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.25);
+        --shadow: 0 4px 16px oklch(0% 0 0 / 0.35);
+        --shadow-lg: 0 12px 40px oklch(0% 0 0 / 0.45);
+
+        --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.25rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --space-10: 2.5rem;
+        --space-12: 3rem;
+
+        --header-h: 3.5rem;
+        --sidebar-w: 16rem;
+        --drawer-w: min(22rem, 92vw);
+
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --duration: 220ms;
+
+        color-scheme: dark;
+      }
+
+      [data-theme="light"] {
+        --bg: oklch(97% 0.01 var(--hue-base));
+        --bg-elevated: oklch(99% 0.008 var(--hue-base));
+        --bg-surface: oklch(95% 0.012 var(--hue-base));
+        --bg-card: oklch(100% 0.005 var(--hue-base));
+        --bg-hover: oklch(93% 0.015 var(--hue-base));
+
+        --text: oklch(18% 0.02 var(--hue-base));
+        --text-muted: oklch(40% 0.02 var(--hue-base));
+        --text-faint: oklch(55% 0.02 var(--hue-base));
+
+        --border: oklch(82% 0.02 var(--hue-base));
+        --border-subtle: oklch(88% 0.015 var(--hue-base));
+
+        --accent: oklch(52% 0.14 var(--hue-accent));
+        --accent-muted: oklch(45% 0.11 var(--hue-accent));
+        --accent-subtle: oklch(92% 0.04 var(--hue-accent));
+        --warm: oklch(55% 0.13 var(--hue-warm));
+        --success: oklch(48% 0.14 145);
+        --warning: oklch(60% 0.14 75);
+        --danger: oklch(52% 0.17 25);
+
+        --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.06);
+        --shadow: 0 4px 16px oklch(0% 0 0 / 0.08);
+        --shadow-lg: 0 12px 40px oklch(0% 0 0 / 0.12);
+
+        color-scheme: light;
+      }
+
+      [data-theme="high-contrast"] {
+        --bg: oklch(0% 0 0);
+        --bg-elevated: oklch(8% 0 0);
+        --bg-surface: oklch(12% 0 0);
+        --bg-card: oklch(10% 0 0);
+        --bg-hover: oklch(18% 0 0);
+        --text: oklch(100% 0 0);
+        --text-muted: oklch(90% 0 0);
+        --text-faint: oklch(80% 0 0);
+        --border: oklch(70% 0 0);
+        --border-subtle: oklch(50% 0 0);
+        --accent: oklch(85% 0.2 195);
+        --accent-muted: oklch(75% 0.18 195);
+        --accent-subtle: oklch(25% 0.08 195);
+        color-scheme: dark;
+      }
+    }
+
+    /* ---------- BASE ---------- */
+    @layer base {
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        font-size: clamp(0.9rem, 0.85rem + 0.25vw, 1rem);
+      }
+
+      h1, h2, h3, h4 {
+        text-wrap: balance;
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      p { text-wrap: pretty; max-width: 65ch; }
+      code, kbd, pre { font-family: var(--font-mono); font-size: 0.875em; }
+      pre {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius);
+        padding: var(--space-4);
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+
+      ::selection {
+        background: color-mix(in oklch, var(--accent) 35%, transparent);
+        color: var(--text);
+      }
+    }
+
+    /* ---------- LAYOUT ---------- */
+    @layer layout {
+      .app-shell {
+        display: grid;
+        grid-template-rows: var(--header-h) 1fr;
+        min-height: 100dvh;
+      }
+
+      .header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        padding: 0 var(--space-4);
+        background: color-mix(in oklch, var(--bg) 85%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .header__brand {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        font-weight: 700;
+        font-size: 1.05rem;
+        white-space: nowrap;
+      }
+
+      .header__brand svg { width: 1.6rem; height: 1.6rem; flex-shrink: 0; }
+
+      .header__search {
+        flex: 1;
+        max-width: 28rem;
+        position: relative;
+      }
+
+      .header__search input {
+        width: 100%;
+        padding: 0.55rem 0.75rem 0.55rem 2.4rem;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--text);
+        transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+      }
+
+      .header__search input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 25%, transparent);
+      }
+
+      .header__search .search-icon {
+        position: absolute;
+        left: 0.85rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-faint);
+        pointer-events: none;
+      }
+
+      .header__actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-left: auto;
+      }
+
+      .main-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        min-height: 0;
+      }
+
+      @media (min-width: 900px) {
+        .main-layout {
+          grid-template-columns: var(--sidebar-w) 1fr;
+        }
+      }
+
+      .sidebar {
+        display: none;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding: var(--space-4);
+        border-right: 1px solid var(--border-subtle);
+        background: var(--bg-elevated);
+        overflow-y: auto;
+      }
+
+      @media (min-width: 900px) {
+        .sidebar { display: flex; }
+      }
+
+      .content {
+        min-width: 0;
+        overflow-y: auto;
+        padding: var(--space-4);
+        padding-bottom: var(--space-12);
+      }
+
+      @media (min-width: 768px) {
+        .content { padding: var(--space-6); }
+      }
+
+      .mobile-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        display: flex;
+        justify-content: space-around;
+        background: color-mix(in oklch, var(--bg-elevated) 92%, transparent);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-subtle);
+        padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+      }
+
+      @media (min-width: 900px) {
+        .mobile-nav { display: none; }
+      }
+
+      .mobile-nav button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: var(--space-2);
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        border-radius: var(--radius);
+        min-width: 4.2rem;
+      }
+
+      .mobile-nav button[aria-current="page"],
+      .mobile-nav button.active {
+        color: var(--accent);
+        background: var(--accent-subtle);
+      }
+    }
+
+    /* ---------- COMPONENTS ---------- */
+    @layer components {
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        padding: 0.55rem 1rem;
+        font-weight: 550;
+        font-size: 0.9rem;
+        border-radius: var(--radius);
+        border: 1px solid transparent;
+        transition: background var(--duration) var(--ease),
+                    border-color var(--duration) var(--ease),
+                    color var(--duration) var(--ease),
+                    transform 120ms var(--ease);
+        white-space: nowrap;
+      }
+
+      .btn:active { transform: scale(0.97); }
+      .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+      .btn--primary {
+        background: var(--accent);
+        color: oklch(12% 0.02 var(--hue-accent));
+      }
+      .btn--primary:hover:not(:disabled) {
+        background: color-mix(in oklch, var(--accent) 88%, white);
+      }
+
+      .btn--ghost {
+        background: transparent;
+        border-color: var(--border);
+        color: var(--text);
+      }
+      .btn--ghost:hover:not(:disabled) {
+        background: var(--bg-hover);
+        border-color: var(--text-faint);
+      }
+
+      .btn--subtle {
+        background: var(--bg-surface);
+        color: var(--text);
+      }
+      .btn--subtle:hover:not(:disabled) { background: var(--bg-hover); }
+
+      .btn--icon {
+        width: 2.4rem;
+        height: 2.4rem;
+        padding: 0;
+        border-radius: var(--radius);
+      }
+
+      .btn--sm {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.8rem;
+      }
+
+      /* Cards */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: var(--space-5);
+        transition: border-color var(--duration) var(--ease),
+                    box-shadow var(--duration) var(--ease),
+                    transform var(--duration) var(--ease);
+      }
+
+      .card:hover {
+        border-color: var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .card--interactive { cursor: pointer; }
+      .card--interactive:hover { transform: translateY(-2px); }
+
+      .card__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+      }
+
+      .card__title {
+        font-size: 1.05rem;
+        font-weight: 650;
+      }
+
+      .card__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-top: var(--space-3);
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      /* Pills / badges */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.2rem 0.55rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        background: var(--bg-surface);
+        color: var(--text-muted);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .pill--accent {
+        background: var(--accent-subtle);
+        color: var(--accent);
+        border-color: color-mix(in oklch, var(--accent) 30%, transparent);
+      }
+
+      .pill--success {
+        background: color-mix(in oklch, var(--success) 15%, transparent);
+        color: var(--success);
+        border-color: color-mix(in oklch, var(--success) 30%, transparent);
+      }
+
+      .pill--warning {
+        background: color-mix(in oklch, var(--warning) 15%, transparent);
+        color: var(--warning);
+        border-color: color-mix(in oklch, var(--warning) 30%, transparent);
+      }
+
+      /* Category filter chips */
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-bottom: var(--space-5);
+      }
+
+      .filter-chip {
+        padding: 0.4rem 0.85rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        transition: all var(--duration) var(--ease);
+      }
+
+      .filter-chip:hover { border-color: var(--text-faint); color: var(--text); }
+      .filter-chip[aria-pressed="true"] {
+        background: var(--accent-subtle);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* Grid of solution cards */
+      .solution-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-4);
+      }
+
+      @media (min-width: 560px) {
+        .solution-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+
+      @media (min-width: 1100px) {
+        .solution-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+
+      /* Hero / Overview */
+      .hero {
+        display: grid;
+        gap: var(--space-6);
+        margin-bottom: var(--space-8);
+        padding: var(--space-6);
+        background:
+          radial-gradient(ellipse 80% 60% at 70% 20%, color-mix(in oklch, var(--accent) 12%, transparent), transparent),
+          var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        position: relative;
+      }
+
+      @media (min-width: 768px) {
+        .hero {
+          grid-template-columns: 1.2fr 1fr;
+          align-items: center;
+          padding: var(--space-8);
+        }
+      }
+
+      .hero__title {
+        font-size: clamp(1.6rem, 1.3rem + 1.5vw, 2.4rem);
+        margin-bottom: var(--space-3);
+      }
+
+      .hero__lead {
+        color: var(--text-muted);
+        font-size: 1.05rem;
+        margin-bottom: var(--space-5);
+      }
+
+      .hero__stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+      }
+
+      .stat {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .stat__value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+      }
+
+      .stat__label {
+        font-size: 0.8rem;
+        color: var(--text-faint);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .hero__visual {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 180px;
+      }
+
+      /* Detail panel / drawer */
+      .drawer {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: grid;
+        grid-template-columns: 1fr;
+        pointer-events: none;
+      }
+
+      .drawer[open] { pointer-events: auto; }
+
+      .drawer__backdrop {
+        background: color-mix(in oklch, black 50%, transparent);
+        opacity: 0;
+        transition: opacity var(--duration) var(--ease);
+      }
+
+      .drawer[open] .drawer__backdrop { opacity: 1; }
+
+      .drawer__panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: var(--drawer-w);
+        max-width: 100%;
+        background: var(--bg-elevated);
+        border-left: 1px solid var(--border);
+        box-shadow: var(--shadow-lg);
+        transform: translateX(100%);
+        transition: transform var(--duration) var(--ease);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .drawer[open] .drawer__panel { transform: translateX(0); }
+
+      .drawer__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-4);
+        border-bottom: 1px solid var(--border-subtle);
+        flex-shrink: 0;
+      }
+
+      .drawer__body {
+        flex: 1;
+        overflow-y: auto;
+        padding: var(--space-4);
+      }
+
+      .drawer__footer {
+        padding: var(--space-4);
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        flex-shrink: 0;
+      }
+
+      /* Progress / one-click simulation */
+      .progress-bar {
+        height: 6px;
+        background: var(--bg-surface);
+        border-radius: 999px;
+        overflow: hidden;
+        margin: var(--space-3) 0;
+      }
+
+      .progress-bar__fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), color-mix(in oklch, var(--accent) 70%, var(--warm)));
+        border-radius: 999px;
+        width: 0%;
+        transition: width 0.4s var(--ease);
+      }
+
+      /* Toast */
+      .toast-container {
+        position: fixed;
+        bottom: calc(4.5rem + env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        width: min(22rem, calc(100vw - 2rem));
+        pointer-events: none;
+      }
+
+      @media (min-width: 900px) {
+        .toast-container { bottom: var(--space-6); right: var(--space-6); left: auto; transform: none; }
+      }
+
+      .toast {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: var(--space-3) var(--space-4);
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-3);
+        animation: toast-in 280ms var(--ease);
+        pointer-events: auto;
+      }
+
+      .toast--success { border-color: color-mix(in oklch, var(--success) 40%, transparent); }
+      .toast--error { border-color: color-mix(in oklch, var(--danger) 40%, transparent); }
+
+      @keyframes toast-in {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* Capability inspector */
+      .cap-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-2);
+      }
+
+      @media (min-width: 480px) {
+        .cap-grid { grid-template-columns: 1fr 1fr; }
+      }
+
+      .cap-item {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-2);
+        padding: var(--space-3);
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        border: 1px solid var(--border-subtle);
+        font-size: 0.85rem;
+      }
+
+      .cap-dot {
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 50%;
+        margin-top: 0.3rem;
+        flex-shrink: 0;
+      }
+
+      .cap-dot--ok { background: var(--success); }
+      .cap-dot--no { background: var(--text-faint); }
+      .cap-dot--partial { background: var(--warning); }
+
+      /* Stack / comparison bar */
+      .stack-bar {
+        position: fixed;
+        bottom: calc(4rem + env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 35;
+        display: none;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        box-shadow: var(--shadow-lg);
+        max-width: calc(100vw - 2rem);
+      }
+
+      @media (min-width: 900px) {
+        .stack-bar { bottom: var(--space-6); }
+      }
+
+      .stack-bar.visible { display: flex; }
+
+      .stack-bar__count {
+        font-weight: 700;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Empty state */
+      .empty {
+        text-align: center;
+        padding: var(--space-12) var(--space-4);
+        color: var(--text-muted);
+      }
+
+      .empty svg {
+        width: 4rem;
+        height: 4rem;
+        margin: 0 auto var(--space-4);
+        opacity: 0.4;
+      }
+
+      /* Sidebar nav */
+      .nav-section {
+        margin-bottom: var(--space-4);
+      }
+
+      .nav-section__title {
+        font-size: 0.7rem;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-faint);
+        margin-bottom: var(--space-2);
+        padding-left: var(--space-2);
+      }
+
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: 0.55rem var(--space-3);
+        border-radius: var(--radius);
+        color: var(--text-muted);
+        font-weight: 500;
+        transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
+      }
+
+      .nav-link:hover { background: var(--bg-hover); color: var(--text); }
+      .nav-link[aria-current="page"] {
+        background: var(--accent-subtle);
+        color: var(--accent);
+      }
+
+      .nav-link svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0; opacity: 0.85; }
+
+      /* Settings form */
+      .settings-group {
+        margin-bottom: var(--space-6);
+      }
+
+      .settings-group h3 {
+        font-size: 0.95rem;
+        margin-bottom: var(--space-3);
+      }
+
+      .setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .setting-row:last-child { border-bottom: none; }
+
+      .toggle {
+        position: relative;
+        width: 2.6rem;
+        height: 1.45rem;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        transition: background var(--duration) var(--ease);
+      }
+
+      .toggle[aria-checked="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .toggle::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 1.1rem;
+        height: 1.1rem;
+        background: white;
+        border-radius: 50%;
+        transition: transform var(--duration) var(--ease);
+      }
+
+      .toggle[aria-checked="true"]::after {
+        transform: translateX(1.15rem);
+      }
+
+      /* Code snippet */
+      .snippet {
+        position: relative;
+        margin: var(--space-3) 0;
+      }
+
+      .snippet pre {
+        font-size: 0.8rem;
+        max-height: 12rem;
+      }
+
+      .snippet .btn {
+        position: absolute;
+        top: var(--space-2);
+        right: var(--space-2);
+      }
+
+      /* Live region (visually hidden but announced) */
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* Skip link */
+      .skip-link {
+        position: absolute;
+        top: -100%;
+        left: var(--space-4);
+        z-index: 100;
+        background: var(--accent);
+        color: oklch(12% 0.02 var(--hue-accent));
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius);
+        font-weight: 600;
+      }
+
+      .skip-link:focus { top: var(--space-2); }
+    }
+
+    /* ---------- UTILITIES ---------- */
+    @layer utilities {
+      .u-flex { display: flex; }
+      .u-flex-wrap { flex-wrap: wrap; }
+      .u-gap-2 { gap: var(--space-2); }
+      .u-gap-3 { gap: var(--space-3); }
+      .u-gap-4 { gap: var(--space-4); }
+      .u-items-center { align-items: center; }
+      .u-justify-between { justify-content: space-between; }
+      .u-mt-2 { margin-top: var(--space-2); }
+      .u-mt-3 { margin-top: var(--space-3); }
+      .u-mt-4 { margin-top: var(--space-4); }
+      .u-mb-2 { margin-bottom: var(--space-2); }
+      .u-mb-4 { margin-bottom: var(--space-4); }
+      .u-text-muted { color: var(--text-muted); }
+      .u-text-sm { font-size: 0.85rem; }
+      .u-text-xs { font-size: 0.75rem; }
+      .u-font-mono { font-family: var(--font-mono); }
+      .u-hidden { display: none !important; }
+      .u-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    }
+
+    /* ---------- MOTION ---------- */
+    @layer motion {
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      @supports (animation-timeline: scroll()) {
+        .scroll-progress {
+          position: fixed;
+          top: 0;
+          left: 0;
+          height: 3px;
+          background: var(--accent);
+          z-index: 100;
+          width: 100%;
+          transform-origin: 0 50%;
+          animation: scroll-progress linear;
+          animation-timeline: scroll(root);
+        }
+        @keyframes scroll-progress {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+      }
+
+      /* View Transition names */
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: 280ms;
+      }
+
+      .vt-card { view-transition-name: card; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <div class="app-shell" id="app">
+    <!-- Header -->
+    <header class="header" role="banner">
+      <a href="#/" class="header__brand" data-nav>
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="12" height="12" rx="3" fill="var(--accent)" opacity="0.9"/>
+          <rect x="18" y="2" width="12" height="12" rx="3" fill="var(--accent)" opacity="0.55"/>
+          <rect x="2" y="18" width="12" height="12" rx="3" fill="var(--accent)" opacity="0.55"/>
+          <rect x="18" y="18" width="12" height="12" rx="3" fill="var(--warm)" opacity="0.85"/>
+          <path d="M14 8h4M8 14v4M24 14v4M14 24h4" stroke="var(--bg)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>One-Click Home Lab</span>
+      </a>
+
+      <div class="header__search">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input type="search" id="search-input" placeholder="Search solutions…  (/)" autocomplete="off" aria-label="Search solutions">
+      </div>
+
+      <div class="header__actions">
+        <button type="button" class="btn btn--icon btn--ghost" id="btn-stack" aria-label="Open one-click stack" title="Stack (S)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </button>
+        <button type="button" class="btn btn--icon btn--ghost" id="btn-theme" aria-label="Toggle theme" title="Theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button type="button" class="btn btn--icon btn--ghost" id="btn-caps" aria-label="Platform capabilities" title="Capabilities">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 16v-4M12 8h.01"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- Sidebar (desktop) -->
+      <aside class="sidebar" aria-label="Primary">
+        <nav class="nav-section">
+          <div class="nav-section__title">Explore</div>
+          <a href="#/" class="nav-link" data-nav data-route="/">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+            Overview
+          </a>
+          <a href="#/catalog" class="nav-link" data-nav data-route="/catalog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Catalog
+          </a>
+          <a href="#/stack" class="nav-link" data-nav data-route="/stack">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            One-Click Stack
+          </a>
+        </nav>
+        <nav class="nav-section">
+          <div class="nav-section__title">Categories</div>
+          <a href="#/catalog?cat=networking" class="nav-link" data-nav data-cat="networking">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            Networking
+          </a>
+          <a href="#/catalog?cat=storage" class="nav-link" data-nav data-cat="storage">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+            Storage
+          </a>
+          <a href="#/catalog?cat=security" class="nav-link" data-nav data-cat="security">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Security
+          </a>
+          <a href="#/catalog?cat=media" class="nav-link" data-nav data-cat="media">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>
+            Media Players
+          </a>
+        </nav>
+        <nav class="nav-section" style="margin-top:auto">
+          <div class="nav-section__title">System</div>
+          <a href="#/settings" class="nav-link" data-nav data-route="/settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+            Settings & About
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main content -->
+      <main class="content" id="main" tabindex="-1">
+        <!-- Views injected here -->
+      </main>
+    </div>
+
+    <!-- Mobile bottom nav -->
+    <nav class="mobile-nav" aria-label="Mobile">
+      <button type="button" data-mobile-nav="/" aria-label="Overview">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        Home
+      </button>
+      <button type="button" data-mobile-nav="/catalog" aria-label="Catalog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Catalog
+      </button>
+      <button type="button" data-mobile-nav="/stack" aria-label="Stack">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5"/></svg>
+        Stack
+      </button>
+      <button type="button" data-mobile-nav="/settings" aria-label="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2"/></svg>
+        Settings
+      </button>
+    </nav>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div class="drawer" id="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer__backdrop" data-close-drawer></div>
+    <div class="drawer__panel">
+      <div class="drawer__header">
+        <h2 id="drawer-title" class="card__title">Solution</h2>
+        <button type="button" class="btn btn--icon btn--ghost" data-close-drawer aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer__body" id="drawer-body"></div>
+      <div class="drawer__footer" id="drawer-footer"></div>
+    </div>
+  </div>
+
+  <!-- Capabilities Dialog -->
+  <dialog id="caps-dialog" aria-labelledby="caps-title">
+    <div class="card" style="max-width:36rem;margin:auto;max-height:90dvh;overflow:auto">
+      <div class="u-flex u-justify-between u-items-center u-mb-4">
+        <h2 id="caps-title">Platform Capabilities</h2>
+        <button type="button" class="btn btn--icon btn--ghost" id="caps-close" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="u-text-muted u-text-sm u-mb-4">Detected browser features used by this app. Fallbacks keep core functionality working.</p>
+      <div class="cap-grid" id="caps-grid"></div>
+    </div>
+  </dialog>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toasts" aria-live="polite" aria-relevant="additions"></div>
+
+  <!-- Live region for status -->
+  <div class="sr-only" id="live-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module">
+    /* =========================================================
+       MODEL — centralized state, data, pure selectors
+       ========================================================= */
+    const STORAGE_KEY = 'oneclick-homelab-v1';
+
+    const CATEGORIES = [
+      { id: 'networking', label: 'Networking', color: 'oklch(70% 0.14 230)' },
+      { id: 'storage',    label: 'Storage',    color: 'oklch(72% 0.14 160)' },
+      { id: 'security',   label: 'Security',   color: 'oklch(68% 0.16 25)' },
+      { id: 'media',      label: 'Media',      color: 'oklch(75% 0.14 300)' },
+    ];
+
+    const SOLUTIONS = [
+      // Networking
+      {
+        id: 'mesh-wifi',
+        name: 'Whole-Home Mesh Wi-Fi',
+        category: 'networking',
+        tags: ['wifi6', 'mesh', 'seamless-roam'],
+        summary: 'Deploy a three-node Wi-Fi 6 mesh with single SSID, band steering and automatic client handoff.',
+        requirements: ['Router with AP mode or dedicated controller', '2–3 mesh nodes', 'Gigabit backhaul preferred'],
+        difficulty: 'easy',
+        estMinutes: 25,
+        oneClick: {
+          title: 'Apply Mesh Profile',
+          steps: ['Detect existing APs', 'Push unified SSID + WPA3', 'Enable band steering', 'Set preferred channels', 'Verify client roam'],
+          snippet: `# UniFi / OpenWrt style mesh profile
+ssid: HomeMesh
+security: wpa3-sae
+band_steering: prefer_5g
+channel_width_5g: 80
+tx_power: auto
+roam_threshold: -72`
+        },
+        metrics: { coverage: '350 m²', clients: '80+', latency: '< 8 ms roam' }
+      },
+      {
+        id: 'vlan-segments',
+        name: 'VLAN Home Segmentation',
+        category: 'networking',
+        tags: ['vlan', 'isolation', 'iot'],
+        summary: 'Create Trusted, IoT, Cameras and Guest VLANs with inter-VLAN firewall rules.',
+        requirements: ['Managed switch or VLAN-capable router', 'AP that supports multiple SSIDs'],
+        difficulty: 'medium',
+        estMinutes: 40,
+        oneClick: {
+          title: 'Provision VLANs',
+          steps: ['Create VLAN 10/20/30/40', 'Assign ports / SSIDs', 'Apply firewall zone rules', 'Enable mDNS reflector selectively', 'Test isolation'],
+          snippet: `# Example OPNsense / pfSense style
+VLAN 10 Trusted   192.168.10.0/24
+VLAN 20 IoT       192.168.20.0/24  (no internet to Trusted)
+VLAN 30 Cameras   192.168.30.0/24  (isolated)
+VLAN 40 Guest     192.168.40.0/24  (captive + rate limit)`
+        },
+        metrics: { zones: 4, isolation: 'full', rules: 12 }
+      },
+      {
+        id: 'qos-profiles',
+        name: 'Bandwidth & QoS Profiles',
+        category: 'networking',
+        tags: ['qos', 'sqm', 'gaming'],
+        summary: 'Apply SQM/Cake or HFSC profiles so video calls and gaming stay smooth under load.',
+        requirements: ['Router with SQM or advanced QoS', 'Known upstream bandwidth'],
+        difficulty: 'easy',
+        estMinutes: 15,
+        oneClick: {
+          title: 'Enable Smart Queue',
+          steps: ['Measure uplink/downlink', 'Select Cake / fq_codel', 'Set per-host fairness', 'Prioritize DSCP EF/CS5', 'Verify bufferbloat'],
+          snippet: `# OpenWrt SQM example
+option enabled '1'
+option interface 'wan'
+option download '450000'
+option upload '45000'
+option qdisc 'cake'
+option script 'piece_of_cake.qos'`
+        },
+        metrics: { bufferbloat: 'A+', latency: '+12 ms under load' }
+      },
+      {
+        id: 'guest-wifi',
+        name: 'Isolated Guest Wi-Fi',
+        category: 'networking',
+        tags: ['guest', 'isolation', 'captive'],
+        summary: 'Spin up a fully isolated guest network with optional captive portal and bandwidth caps.',
+        requirements: ['AP or router supporting guest SSID'],
+        difficulty: 'easy',
+        estMinutes: 10,
+        oneClick: {
+          title: 'Enable Guest Network',
+          steps: ['Create guest SSID', 'Place on isolated VLAN', 'Apply rate limit', 'Block local LAN access', 'Optional: time-based schedule'],
+          snippet: `ssid: Home-Guest
+vlan: 40
+client_isolation: true
+max_down_mbps: 50
+max_up_mbps: 10
+lan_access: deny`
+        },
+        metrics: { isolation: 'strict', maxClients: 30 }
+      },
+      {
+        id: 'ddns-portfwd',
+        name: 'DDNS + Selective Port Forward',
+        category: 'networking',
+        tags: ['ddns', 'remote', 'port-forward'],
+        summary: 'Keep a stable hostname and only expose the ports you truly need (or better: use VPN instead).',
+        requirements: ['Dynamic public IP', 'DDNS provider account'],
+        difficulty: 'medium',
+        estMinutes: 20,
+        oneClick: {
+          title: 'Configure DDNS',
+          steps: ['Select provider', 'Write credentials securely', 'Schedule update check', 'Add minimal port forwards if required', 'Test resolution'],
+          snippet: `# Recommended: prefer WireGuard over open ports
+# Fallback port-forward example
+ext_port: 443
+int_ip: 192.168.10.50
+int_port: 443
+proto: tcp
+comment: reverse-proxy-only`
+        },
+        metrics: { updateInterval: '5 min', providers: 6 }
+      },
+
+      // Storage
+      {
+        id: 'nas-smb',
+        name: 'Home NAS / SMB Shares',
+        category: 'storage',
+        tags: ['smb', 'nas', 'shares'],
+        summary: 'Provision user homes, media, and backup shares with sensible permissions and Time Machine support.',
+        requirements: ['Linux/TrueNAS/OMV/Unraid host', 'Storage pool'],
+        difficulty: 'medium',
+        estMinutes: 35,
+        oneClick: {
+          title: 'Create Share Layout',
+          steps: ['Create datasets/volumes', 'Set SMB shares', 'Apply ACLs', 'Enable Time Machine', 'Map drive letters on clients'],
+          snippet: `# Example share layout
+/mnt/tank/homes     → SMB homes (private)
+/mnt/tank/media     → SMB media (read for family)
+/mnt/tank/backups   → Time Machine + restic targets
+/mnt/tank/scratch   → temporary high-speed`
+        },
+        metrics: { shares: 4, protocols: 'SMB3 / NFS' }
+      },
+      {
+        id: 'photo-backup',
+        name: 'Automated Photo & Device Backup',
+        category: 'storage',
+        tags: ['backup', 'photos', 'syncthing'],
+        summary: 'Set continuous photo/video backup from phones and laptops into a versioned NAS folder.',
+        requirements: ['NAS or always-on host', 'Syncthing / Nextcloud / Immich'],
+        difficulty: 'easy',
+        estMinutes: 30,
+        oneClick: {
+          title: 'Deploy Backup Target',
+          steps: ['Create photos dataset', 'Install Immich or Syncthing', 'Generate device tokens', 'Enable versioning', 'Verify first sync'],
+          snippet: `# Immich + Syncthing hybrid
+photos_library: /mnt/tank/photos
+versioning: 30 days
+mobile_upload: enabled
+face_recognition: optional`
+        },
+        metrics: { retention: '30 d versions', devices: 'unlimited' }
+      },
+      {
+        id: 'raid-snapshot',
+        name: 'RAID + Snapshot Policy',
+        category: 'storage',
+        tags: ['raid', 'zfs', 'snapshots'],
+        summary: 'Apply a conservative RAID/ZFS layout and automatic snapshot schedule for accidental deletion recovery.',
+        requirements: ['ZFS or Btrfs capable NAS', '≥ 2 drives'],
+        difficulty: 'medium',
+        estMinutes: 45,
+        oneClick: {
+          title: 'Apply Snapshot Policy',
+          steps: ['Confirm pool health', 'Enable auto-snapshots', 'Set retention ladder', 'Test rollback', 'Document recovery steps'],
+          snippet: `# ZFS snapshot ladder
+frequent:  every 15 min  keep 4
+hourly:    every hour    keep 24
+daily:     every day     keep 14
+weekly:    every week    keep 8
+monthly:   every month   keep 12`
+        },
+        metrics: { recovery: 'point-in-time', overhead: '~5–15%' }
+      },
+      {
+        id: 'cold-storage',
+        name: 'Cold / Archive Mounts',
+        category: 'storage',
+        tags: ['archive', 'cold', 'spin-down'],
+        summary: 'Mount infrequently accessed archives on drives that spin down, with clear labeling and access logging.',
+        requirements: ['Extra HDDs', 'Power management support'],
+        difficulty: 'easy',
+        estMinutes: 20,
+        oneClick: {
+          title: 'Configure Cold Tier',
+          steps: ['Label archive pool', 'Set aggressive spin-down', 'Create read-only share', 'Add access audit', 'Document restore path'],
+          snippet: `# hdparm / ZFS power
+spindown_time: 30 min
+share_mode: read-only
+audit: enabled
+label: ARCHIVE-2024`
+        },
+        metrics: { powerSave: 'high', access: 'on-demand' }
+      },
+
+      // Security
+      {
+        id: 'wireguard-vpn',
+        name: 'WireGuard Remote Access',
+        category: 'security',
+        tags: ['vpn', 'wireguard', 'remote'],
+        summary: 'Stand up a lean WireGuard endpoint so phones and laptops reach home services without exposing ports.',
+        requirements: ['Always-on host or router with WG', 'UDP port or hole-punch helper'],
+        difficulty: 'medium',
+        estMinutes: 30,
+        oneClick: {
+          title: 'Generate WG Config',
+          steps: ['Create server keypair', 'Allocate tunnel subnet', 'Add first peer', 'Export QR / conf', 'Test from cellular'],
+          snippet: `[Interface]
+PrivateKey = <server>
+Address = 10.8.0.1/24
+ListenPort = 51820
+
+[Peer]
+PublicKey = <client>
+AllowedIPs = 10.8.0.2/32
+# Optional: PersistentKeepalive = 25`
+        },
+        metrics: { handshake: '< 100 ms', overhead: 'low' }
+      },
+      {
+        id: 'dns-sinkhole',
+        name: 'DNS Ad & Tracker Sinkhole',
+        category: 'security',
+        tags: ['dns', 'pihole', 'adguard'],
+        summary: 'Block ads, trackers and malware domains network-wide with Pi-hole or AdGuard Home.',
+        requirements: ['Always-on host or container', 'Ability to set DNS on router'],
+        difficulty: 'easy',
+        estMinutes: 25,
+        oneClick: {
+          title: 'Deploy Sinkhole',
+          steps: ['Install AdGuard/Pi-hole', 'Import curated lists', 'Point router DNS', 'Enable query logging', 'Add local rewrites'],
+          snippet: `# Recommended lists
+StevenBlack/hosts
+OISD full
+HaGeZi pro
+# Local rewrites for home services
+jellyfin.home → 192.168.10.50`
+        },
+        metrics: { blocked: '~30–40%', latency: '+1–3 ms' }
+      },
+      {
+        id: 'firewall-baseline',
+        name: 'Firewall Baseline Hardening',
+        category: 'security',
+        tags: ['firewall', 'hardening', 'default-deny'],
+        summary: 'Apply a default-deny WAN policy, rate limits, and geo or ASN blocks where appropriate.',
+        requirements: ['Router/firewall with rule engine'],
+        difficulty: 'medium',
+        estMinutes: 35,
+        oneClick: {
+          title: 'Apply Baseline Rules',
+          steps: ['Default deny inbound', 'Allow established/related', 'Rate-limit SSH/WG', 'Optional geo block', 'Enable logging for drops'],
+          snippet: `# Conceptual baseline
+WAN_IN: default deny
+allow established, related
+allow UDP 51820 (WireGuard)
+rate-limit new SSH to 5/min
+log drops → /var/log/filter.log`
+        },
+        metrics: { posture: 'default-deny', exposure: 'minimal' }
+      },
+      {
+        id: 'iot-isolation',
+        name: 'Camera & IoT Isolation',
+        category: 'security',
+        tags: ['iot', 'cameras', 'vlan'],
+        summary: 'Put cameras and smart-home devices on isolated segments that cannot initiate connections to trusted devices.',
+        requirements: ['VLANs or guest network', 'mDNS/SSDP proxy if needed'],
+        difficulty: 'medium',
+        estMinutes: 40,
+        oneClick: {
+          title: 'Isolate IoT Zone',
+          steps: ['Move devices to IoT VLAN', 'Block IoT → Trusted', 'Allow Trusted → IoT selectively', 'Proxy discovery protocols', 'Verify camera apps still work'],
+          snippet: `# Zone matrix
+Trusted → IoT     : allow (management)
+IoT → Trusted     : deny
+IoT → Internet    : allow (or restrict)
+Cameras → Internet: deny (prefer NVR local)`
+        },
+        metrics: { blastRadius: 'contained', discovery: 'proxied' }
+      },
+
+      // Media
+      {
+        id: 'jellyfin-stack',
+        name: 'Local Media Streaming Server',
+        category: 'media',
+        tags: ['jellyfin', 'plex', 'streaming'],
+        summary: 'Deploy Jellyfin (or Plex) with hardware transcoding hints and clean library organization.',
+        requirements: ['NAS or mini-PC', 'Media library paths', 'Optional GPU/iGPU'],
+        difficulty: 'easy',
+        estMinutes: 30,
+        oneClick: {
+          title: 'Launch Media Server',
+          steps: ['Create media datasets', 'Deploy container', 'Map library folders', 'Enable hardware accel if available', 'Invite household users'],
+          snippet: `# Docker-style service sketch
+image: jellyfin/jellyfin
+volumes:
+  - /mnt/tank/media:/media
+  - config:/config
+devices:
+  - /dev/dri:/dev/dri   # VAAPI / QSV
+ports:
+  - 8096:8096`
+        },
+        metrics: { clients: 'many', transcoding: 'optional HW' }
+      },
+      {
+        id: 'dlna-airplay',
+        name: 'Casting / DLNA / AirPlay Bridge',
+        category: 'media',
+        tags: ['dlna', 'airplay', 'casting'],
+        summary: 'Bridge phone casting and DLNA renderers so TVs and speakers appear as first-class targets.',
+        requirements: ['Always-on host on same L2/L3', 'Compatible renderers'],
+        difficulty: 'medium',
+        estMinutes: 25,
+        oneClick: {
+          title: 'Enable Media Bridges',
+          steps: ['Start Owntone / shairport / rygel', 'Advertise services', 'Test from phone', 'Pin to media VLAN if needed', 'Document client tips'],
+          snippet: `# Services often used together
+Owntone (DAAP + AirPlay)
+shairport-sync (AirPlay 2)
+rygel or minidlna (DLNA)
+# Keep on trusted or media VLAN`
+        },
+        metrics: { protocols: 'AirPlay / DLNA / Chromecast*' }
+      },
+      {
+        id: 'multiroom-sync',
+        name: 'Multi-Room Audio Sync',
+        category: 'media',
+        tags: ['multiroom', 'snapcast', 'audio'],
+        summary: 'Synchronize speakers across rooms with Snapcast or equivalent low-latency multi-room stack.',
+        requirements: ['Always-on server', 'Players on each zone'],
+        difficulty: 'medium',
+        estMinutes: 45,
+        oneClick: {
+          title: 'Deploy Snapcast Stack',
+          steps: ['Run Snapserver', 'Connect sources (MPD, Spotify, etc.)', 'Install Snapclients', 'Group zones', 'Calibrate latency'],
+          snippet: `# Snapcast concept
+snapserver → pipe / Spotify / MPD
+snapclients on each zone (Pi, USB DAC, smart speaker bridge)
+groups: Living + Kitchen, Bedroom, Office`
+        },
+        metrics: { syncError: '< 10 ms', zones: 'flexible' }
+      },
+      {
+        id: 'transcode-profiles',
+        name: 'Transcoding Profiles',
+        category: 'media',
+        tags: ['transcode', 'ffmpeg', 'profiles'],
+        summary: 'Define sensible on-the-fly transcoding profiles for remote clients and weaker devices.',
+        requirements: ['Jellyfin/Plex/Emby', 'CPU or GPU headroom'],
+        difficulty: 'easy',
+        estMinutes: 15,
+        oneClick: {
+          title: 'Apply Profiles',
+          steps: ['Detect hardware encoder', 'Create 1080p / 720p / mobile profiles', 'Set bitrate caps', 'Prefer direct play', 'Test remote stream'],
+          snippet: `# Example ladder
+1080p:  H.264  8 Mbps  (or HEVC 5 Mbps)
+720p:   H.264  4 Mbps
+mobile: H.264  2 Mbps  audio 128k
+prefer: direct-play > remux > transcode`
+        },
+        metrics: { remoteBitrate: 'adaptive', hwAccel: 'auto' }
+      },
+      {
+        id: 'request-automation',
+        name: 'Media Request & Automation',
+        category: 'media',
+        tags: ['sonarr', 'radarr', 'requests'],
+        summary: 'Optional *arr stack so family can request shows/movies that land in the library automatically.',
+        requirements: ['Download client', 'Indexer', 'Library paths', 'Legal awareness'],
+        difficulty: 'advanced',
+        estMinutes: 60,
+        oneClick: {
+          title: 'Scaffold *arr Stack',
+          steps: ['Deploy Radarr/Sonarr/Prowlarr', 'Connect download client', 'Map root folders', 'Set quality profiles', 'Add Overseerr/Jellyseerr'],
+          snippet: `# High-level services
+Prowlarr → indexers
+Radarr / Sonarr → library managers
+qBittorrent / SABnzbd → downloaders
+Jellyseerr → request UI
+# Keep download traffic behind VPN if required`
+        },
+        metrics: { automation: 'full', ui: 'family-friendly' }
+      }
+    ];
+
+    // --- State store ---
+    function createStore(initial) {
+      let state = structuredClone(initial);
+      const listeners = new Set();
+
+      return {
+        getState() { return state; },
+        setState(partial) {
+          state = { ...state, ...partial };
+          listeners.forEach(fn => fn(state));
+        },
+        subscribe(fn) {
+          listeners.add(fn);
+          return () => listeners.delete(fn);
+        },
+        // helpers
+        update(fn) {
+          state = fn(state);
+          listeners.forEach(l => l(state));
+        }
+      };
+    }
+
+    function loadPersisted() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function savePersisted(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    const persisted = loadPersisted() || {};
+
+    const store = createStore({
+      route: '/',
+      query: {},
+      search: '',
+      category: 'all',
+      sort: 'name',
+      stack: persisted.stack || [],          // array of solution ids
+      favorites: persisted.favorites || [],
+      deployed: persisted.deployed || {},    // id → { status, progress, at }
+      theme: persisted.theme || 'dark',
+      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      selectedId: null,
+      drawerOpen: false,
+    });
+
+    // Persist subset on change
+    store.subscribe((s) => {
+      savePersisted({
+        stack: s.stack,
+        favorites: s.favorites,
+        deployed: s.deployed,
+        theme: s.theme,
+      });
+    });
+
+    // Selectors
+    const selectors = {
+      filteredSolutions(state) {
+        let list = SOLUTIONS.slice();
+        if (state.category && state.category !== 'all') {
+          list = list.filter(s => s.category === state.category);
+        }
+        if (state.search.trim()) {
+          const q = state.search.toLowerCase().trim();
+          list = list.filter(s =>
+            s.name.toLowerCase().includes(q) ||
+            s.summary.toLowerCase().includes(q) ||
+            s.tags.some(t => t.includes(q)) ||
+            s.category.includes(q)
+          );
+        }
+        if (state.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+        else if (state.sort === 'difficulty') {
+          const order = { easy: 0, medium: 1, advanced: 2 };
+          list.sort((a, b) => (order[a.difficulty] ?? 9) - (order[b.difficulty] ?? 9));
+        } else if (state.sort === 'time') {
+          list.sort((a, b) => a.estMinutes - b.estMinutes);
+        }
+        return list;
+      },
+      solutionById(id) {
+        return SOLUTIONS.find(s => s.id === id) || null;
+      },
+      stackSolutions(state) {
+        return state.stack.map(id => SOLUTIONS.find(s => s.id === id)).filter(Boolean);
+      },
+      stats() {
+        return {
+          total: SOLUTIONS.length,
+          categories: CATEGORIES.length,
+          networking: SOLUTIONS.filter(s => s.category === 'networking').length,
+          storage: SOLUTIONS.filter(s => s.category === 'storage').length,
+          security: SOLUTIONS.filter(s => s.category === 'security').length,
+          media: SOLUTIONS.filter(s => s.category === 'media').length,
+        };
+      }
+    };
+
+    /* =========================================================
+       VIEW — pure DOM builders, no business logic
+       ========================================================= */
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+    function el(tag, attrs = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k === 'html') node.innerHTML = v; // only for trusted static fragments
+        else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (k === 'dataset') Object.assign(node.dataset, v);
+        else if (v === false || v == null) continue;
+        else if (v === true) node.setAttribute(k, '');
+        else node.setAttribute(k, v);
+      }
+      for (const child of [].concat(children)) {
+        if (child == null || child === false) continue;
+        node.append(typeof child === 'string' ? document.createTextNode(child) : child);
+      }
+      return node;
+    }
+
+    function icon(name, size = 18) {
+      // minimal inline icons used in cards
+      const paths = {
+        network: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+        storage: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+        security: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        media: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/>',
+        star: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/>',
+        check: '<path d="M20 6L9 17l-5-5"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>',
+      };
+      return el('svg', {
+        width: size, height: size, viewBox: '0 0 24 24', fill: 'none',
+        stroke: 'currentColor', 'stroke-width': '2', 'aria-hidden': 'true',
+        html: paths[name] || ''
+      });
+    }
+
+    function difficultyPill(d) {
+      const map = { easy: 'pill--success', medium: 'pill--warning', advanced: 'pill' };
+      return el('span', { class: `pill ${map[d] || 'pill'}`, text: d });
+    }
+
+    function categoryPill(catId) {
+      const c = CATEGORIES.find(x => x.id === catId);
+      return el('span', { class: 'pill pill--accent', text: c ? c.label : catId });
+    }
+
+    function renderSolutionCard(sol, state) {
+      const isFav = state.favorites.includes(sol.id);
+      const isInStack = state.stack.includes(sol.id);
+      const dep = state.deployed[sol.id];
+
+      const card = el('article', {
+        class: 'card card--interactive',
+        role: 'button',
+        tabindex: '0',
+        'data-id': sol.id,
+        'aria-label': `Open ${sol.name}`
+      }, [
+        el('div', { class: 'card__header' }, [
+          el('div', {}, [
+            el('h3', { class: 'card__title', text: sol.name }),
+            el('div', { class: 'u-flex u-gap-2 u-mt-2' }, [
+              categoryPill(sol.category),
+              difficultyPill(sol.difficulty),
+              dep?.status === 'done' ? el('span', { class: 'pill pill--success', text: 'Deployed' }) : null
+            ])
+          ]),
+          el('button', {
+            class: 'btn btn--icon btn--ghost',
+            'aria-label': isFav ? 'Remove favorite' : 'Add favorite',
+            'data-fav': sol.id,
+            type: 'button'
+          }, [icon('star')])
+        ]),
+        el('p', { class: 'u-text-muted u-text-sm', text: sol.summary }),
+        el('div', { class: 'card__meta' }, [
+          el('span', { text: `~${sol.estMinutes} min` }),
+          el('span', { text: sol.tags.slice(0, 3).map(t => `#${t}`).join(' ') })
+        ]),
+        el('div', { class: 'u-flex u-gap-2 u-mt-4' }, [
+          el('button', {
+            class: 'btn btn--primary btn--sm',
+            type: 'button',
+            'data-deploy': sol.id
+          }, [dep?.status === 'running' ? 'Deploying…' : 'One-Click']),
+          el('button', {
+            class: `btn btn--ghost btn--sm`,
+            type: 'button',
+            'data-stack-toggle': sol.id
+          }, [isInStack ? 'In Stack' : 'Add to Stack'])
+        ])
+      ]);
+
+      if (isFav) card.querySelector('[data-fav]')?.classList.add('active');
+      return card;
+    }
+
+    function renderOverview(state) {
+      const stats = selectors.stats();
+      const recent = Object.entries(state.deployed)
+        .filter(([, v]) => v.status === 'done')
+        .sort((a, b) => (b[1].at || 0) - (a[1].at || 0))
+        .slice(0, 3)
+        .map(([id]) => selectors.solutionById(id))
+        .filter(Boolean);
+
+      const root = el('div', {});
+
+      // Hero
+      const hero = el('section', { class: 'hero', 'aria-labelledby': 'hero-title' }, [
+        el('div', {}, [
+          el('h1', { id: 'hero-title', class: 'hero__title', text: 'One-Click Home Networking Solutions' }),
+          el('p', { class: 'hero__lead', text: 'Curated, production-minded recipes for mesh Wi-Fi, VLANs, NAS shares, WireGuard, DNS sinkholes, Jellyfin and multi-room audio — each with a simulated one-click deploy path and copyable config.' }),
+          el('div', { class: 'hero__stats' }, [
+            el('div', { class: 'stat' }, [el('span', { class: 'stat__value', text: String(stats.total) }), el('span', { class: 'stat__label', text: 'Solutions' })]),
+            el('div', { class: 'stat' }, [el('span', { class: 'stat__value', text: String(stats.categories) }), el('span', { class: 'stat__label', text: 'Categories' })]),
+            el('div', { class: 'stat' }, [el('span', { class: 'stat__value', text: String(state.stack.length) }), el('span', { class: 'stat__label', text: 'In Stack' })]),
+            el('div', { class: 'stat' }, [el('span', { class: 'stat__value', text: String(Object.values(state.deployed).filter(d => d.status === 'done').length) }), el('span', { class: 'stat__label', text: 'Deployed' })]),
+          ]),
+          el('div', { class: 'u-flex u-gap-3 u-mt-4 u-flex-wrap' }, [
+            el('a', { href: '#/catalog', class: 'btn btn--primary', 'data-nav': true, text: 'Browse Catalog' }),
+            el('a', { href: '#/stack', class: 'btn btn--ghost', 'data-nav': true, text: 'Open Stack' })
+          ])
+        ]),
+        el('div', { class: 'hero__visual', 'aria-hidden': 'true' }, [
+          // Decorative network SVG
+          (() => {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 280 200');
+            svg.setAttribute('width', '280');
+            svg.setAttribute('height', '200');
+            svg.innerHTML = `
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="oklch(70% 0.16 195)"/>
+                  <stop offset="100%" stop-color="oklch(75% 0.14 55)"/>
+                </linearGradient>
+              </defs>
+              <circle cx="140" cy="100" r="28" fill="url(#g1)" opacity="0.9"/>
+              <circle cx="60" cy="50" r="16" fill="oklch(55% 0.1 230)" opacity="0.8"/>
+              <circle cx="230" cy="55" r="14" fill="oklch(60% 0.12 160)" opacity="0.8"/>
+              <circle cx="50" cy="150" r="14" fill="oklch(55% 0.12 25)" opacity="0.8"/>
+              <circle cx="220" cy="150" r="18" fill="oklch(65% 0.12 300)" opacity="0.8"/>
+              <path d="M140 100 L60 50 M140 100 L230 55 M140 100 L50 150 M140 100 L220 150"
+                    stroke="oklch(70% 0.1 200)" stroke-width="2" stroke-dasharray="4 3" opacity="0.6" fill="none"/>
+              <circle cx="140" cy="100" r="6" fill="oklch(95% 0.02 200)"/>
+            `;
+            return svg;
+          })()
+        ])
+      ]);
+      root.append(hero);
+
+      // Category quick links
+      const catSection = el('section', { class: 'u-mb-4', 'aria-labelledby': 'cat-heading' }, [
+        el('h2', { id: 'cat-heading', class: 'u-mb-4', text: 'Categories' }),
+        el('div', { class: 'solution-grid' }, CATEGORIES.map(c => {
+          const count = SOLUTIONS.filter(s => s.category === c.id).length;
+          return el('a', {
+            href: `#/catalog?cat=${c.id}`,
+            class: 'card card--interactive',
+            'data-nav': true
+          }, [
+            el('h3', { class: 'card__title', text: c.label }),
+            el('p', { class: 'u-text-muted u-text-sm u-mt-2', text: `${count} ready-to-deploy solutions` })
+          ]);
+        }))
+      ]);
+      root.append(catSection);
+
+      if (recent.length) {
+        const recentSec = el('section', { 'aria-labelledby': 'recent-heading' }, [
+          el('h2', { id: 'recent-heading', class: 'u-mb-4', text: 'Recently Deployed' }),
+          el('div', { class: 'solution-grid' }, recent.map(s => renderSolutionCard(s, state)))
+        ]);
+        root.append(recentSec);
+      }
+
+      return root;
+    }
+
+    function renderCatalog(state) {
+      const list = selectors.filteredSolutions(state);
+      const root = el('div', {});
+
+      root.append(el('div', { class: 'u-flex u-justify-between u-items-center u-mb-4 u-flex-wrap u-gap-3' }, [
+        el('h1', { text: state.category === 'all' ? 'Solution Catalog' : (CATEGORIES.find(c => c.id === state.category)?.label || 'Catalog') }),
+        el('div', { class: 'u-flex u-gap-2' }, [
+          el('label', { class: 'u-text-sm u-text-muted', text: 'Sort' }),
+          el('select', { id: 'sort-select', class: 'btn btn--ghost btn--sm', 'aria-label': 'Sort solutions' }, [
+            el('option', { value: 'name', text: 'Name', selected: state.sort === 'name' }),
+            el('option', { value: 'difficulty', text: 'Difficulty', selected: state.sort === 'difficulty' }),
+            el('option', { value: 'time', text: 'Time', selected: state.sort === 'time' })
+          ])
+        ])
+      ]));
+
+      // Filters
+      const filters = el('div', { class: 'filters', role: 'group', 'aria-label': 'Category filters' }, [
+        el('button', {
+          type: 'button', class: 'filter-chip',
+          'aria-pressed': state.category === 'all',
+          'data-cat': 'all', text: 'All'
+        }),
+        ...CATEGORIES.map(c => el('button', {
+          type: 'button', class: 'filter-chip',
+          'aria-pressed': state.category === c.id,
+          'data-cat': c.id, text: c.label
+        }))
+      ]);
+      root.append(filters);
+
+      if (!list.length) {
+        root.append(el('div', { class: 'empty' }, [
+          el('p', { text: 'No solutions match your filters.' }),
+          el('button', { type: 'button', class: 'btn btn--ghost u-mt-3', 'data-clear-filters': true, text: 'Clear filters' })
+        ]));
+      } else {
+        const grid = el('div', { class: 'solution-grid', id: 'solution-grid' });
+        list.forEach(s => grid.append(renderSolutionCard(s, state)));
+        root.append(grid);
+        root.append(el('p', { class: 'u-text-muted u-text-sm u-mt-4', text: `${list.length} solution${list.length === 1 ? '' : 's'}` }));
+      }
+
+      return root;
+    }
+
+    function renderStack(state) {
+      const items = selectors.stackSolutions(state);
+      const root = el('div', {});
+
+      root.append(el('h1', { class: 'u-mb-2', text: 'One-Click Stack' }));
+      root.append(el('p', { class: 'u-text-muted u-mb-4', text: 'Queue solutions and deploy them in sequence. Order is preserved. Perfect for building a full home-lab baseline.' }));
+
+      if (!items.length) {
+        root.append(el('div', { class: 'empty' }, [
+          el('p', { text: 'Your stack is empty.' }),
+          el('a', { href: '#/catalog', class: 'btn btn--primary u-mt-3', 'data-nav': true, text: 'Browse Catalog' })
+        ]));
+        return root;
+      }
+
+      const list = el('div', { class: 'u-flex u-gap-3', style: 'flex-direction:column' });
+      items.forEach((sol, idx) => {
+        const dep = state.deployed[sol.id];
+        list.append(el('div', { class: 'card' }, [
+          el('div', { class: 'u-flex u-justify-between u-items-center u-gap-3' }, [
+            el('div', {}, [
+              el('div', { class: 'u-flex u-gap-2 u-items-center' }, [
+                el('span', { class: 'pill', text: String(idx + 1) }),
+                el('h3', { class: 'card__title', text: sol.name })
+              ]),
+              el('div', { class: 'u-flex u-gap-2 u-mt-2' }, [
+                categoryPill(sol.category),
+                difficultyPill(sol.difficulty),
+                dep?.status === 'done' ? el('span', { class: 'pill pill--success', text: 'Done' }) :
+                dep?.status === 'running' ? el('span', { class: 'pill pill--warning', text: 'Running' }) : null
+              ])
+            ]),
+            el('div', { class: 'u-flex u-gap-2' }, [
+              el('button', { type: 'button', class: 'btn btn--primary btn--sm', 'data-deploy': sol.id, text: dep?.status === 'running' ? '…' : 'Deploy' }),
+              el('button', { type: 'button', class: 'btn btn--ghost btn--sm', 'data-stack-remove': sol.id, text: 'Remove' })
+            ])
+          ]),
+          dep?.status === 'running' ? el('div', { class: 'progress-bar' }, [
+            el('div', { class: 'progress-bar__fill', style: `width:${dep.progress || 0}%` })
+          ]) : null
+        ]));
+      });
+      root.append(list);
+
+      root.append(el('div', { class: 'u-flex u-gap-3 u-mt-4 u-flex-wrap' }, [
+        el('button', { type: 'button', class: 'btn btn--primary', id: 'deploy-all', text: 'Deploy Entire Stack' }),
+        el('button', { type: 'button', class: 'btn btn--ghost', id: 'clear-stack', text: 'Clear Stack' })
+      ]));
+
+      return root;
+    }
+
+    function renderSettings(state) {
+      const root = el('div', {});
+      root.append(el('h1', { class: 'u-mb-4', text: 'Settings & About' }));
+
+      // Theme
+      const themeGroup = el('section', { class: 'settings-group card' }, [
+        el('h3', { text: 'Appearance' }),
+        el('div', { class: 'setting-row' }, [
+          el('div', {}, [
+            el('div', { text: 'Color theme' }),
+            el('div', { class: 'u-text-sm u-text-muted', text: 'Dark, light, or high-contrast' })
+          ]),
+          el('select', { id: 'theme-select', 'aria-label': 'Color theme' }, [
+            el('option', { value: 'dark', text: 'Dark', selected: state.theme === 'dark' }),
+            el('option', { value: 'light', text: 'Light', selected: state.theme === 'light' }),
+            el('option', { value: 'high-contrast', text: 'High contrast', selected: state.theme === 'high-contrast' })
+          ])
+        ])
+      ]);
+      root.append(themeGroup);
+
+      // Data
+      const dataGroup = el('section', { class: 'settings-group card u-mt-4' }, [
+        el('h3', { text: 'Local data' }),
+        el('p', { class: 'u-text-sm u-text-muted u-mb-3', text: 'Stack, favorites and deployment status are stored only in this browser via localStorage.' }),
+        el('div', { class: 'u-flex u-gap-2 u-flex-wrap' }, [
+          el('button', { type: 'button', class: 'btn btn--ghost', id: 'export-data', text: 'Export JSON' }),
+          el('label', { class: 'btn btn--ghost', style: 'cursor:pointer' }, [
+            'Import JSON',
+            el('input', { type: 'file', accept: 'application/json', id: 'import-data', class: 'u-visually-hidden' })
+          ]),
+          el('button', { type: 'button', class: 'btn btn--ghost', id: 'reset-data', text: 'Reset all local data' })
+        ])
+      ]);
+      root.append(dataGroup);
+
+      // About
+      const about = el('section', { class: 'settings-group card u-mt-4' }, [
+        el('h3', { text: 'About this app' }),
+        el('p', { class: 'u-text-sm u-text-muted', text: 'One-Click Home Lab is a zero-dependency, fully client-side catalog of practical home-networking, storage, security and media recipes. All “deploy” actions are simulated locally — no real devices are modified. Config snippets are illustrative starting points, not production-ready secrets.' }),
+        el('p', { class: 'u-text-sm u-text-muted u-mt-3', text: 'Built with semantic HTML, modern CSS (cascade layers, oklch, container-friendly layout), and vanilla ES modules. No frameworks, no CDNs, no build step.' })
+      ]);
+      root.append(about);
+
+      // Caps shortcut
+      root.append(el('p', { class: 'u-mt-4' }, [
+        el('button', { type: 'button', class: 'btn btn--subtle', id: 'open-caps-from-settings', text: 'View platform capabilities' })
+      ]));
+
+      return root;
+    }
+
+    function renderDetailBody(sol, state) {
+      const dep = state.deployed[sol.id];
+      const body = el('div', {});
+
+      body.append(el('div', { class: 'u-flex u-gap-2 u-mb-3 u-flex-wrap' }, [
+        categoryPill(sol.category),
+        difficultyPill(sol.difficulty),
+        el('span', { class: 'pill', text: `~${sol.estMinutes} min` })
+      ]));
+
+      body.append(el('p', { class: 'u-mb-4', text: sol.summary }));
+
+      // Metrics
+      if (sol.metrics) {
+        body.append(el('h3', { class: 'u-mb-2 u-text-sm', text: 'Key metrics' }));
+        body.append(el('div', { class: 'u-flex u-gap-2 u-flex-wrap u-mb-4' },
+          Object.entries(sol.metrics).map(([k, v]) =>
+            el('span', { class: 'pill', text: `${k}: ${v}` })
+          )
+        ));
+      }
+
+      // Requirements
+      body.append(el('h3', { class: 'u-mb-2 u-text-sm', text: 'Requirements' }));
+      body.append(el('ul', { class: 'u-mb-4', style: 'padding-left:1.2rem;list-style:disc' },
+        sol.requirements.map(r => el('li', { class: 'u-text-sm u-text-muted', text: r }))
+      ));
+
+      // One-click steps
+      body.append(el('h3', { class: 'u-mb-2 u-text-sm', text: sol.oneClick.title }));
+      body.append(el('ol', { class: 'u-mb-3', style: 'padding-left:1.2rem;list-style:decimal' },
+        sol.oneClick.steps.map(s => el('li', { class: 'u-text-sm', text: s }))
+      ));
+
+      if (dep?.status === 'running') {
+        body.append(el('div', { class: 'progress-bar' }, [
+          el('div', { class: 'progress-bar__fill', style: `width:${dep.progress || 0}%` })
+        ]));
+        body.append(el('p', { class: 'u-text-sm u-text-muted', text: `Deploying… ${dep.progress || 0}%` }));
+      } else if (dep?.status === 'done') {
+        body.append(el('p', { class: 'u-text-sm', style: `color:var(--success)`, text: 'Marked as deployed on this browser.' }));
+      }
+
+      // Snippet
+      body.append(el('h3', { class: 'u-mb-2 u-mt-4 u-text-sm', text: 'Config / CLI sketch' }));
+      const snip = el('div', { class: 'snippet' }, [
+        el('pre', { text: sol.oneClick.snippet }),
+        el('button', { type: 'button', class: 'btn btn--sm btn--subtle', 'data-copy': sol.oneClick.snippet, text: 'Copy' })
+      ]);
+      body.append(snip);
+
+      return body;
+    }
+
+    function renderDetailFooter(sol, state) {
+      const isInStack = state.stack.includes(sol.id);
+      const dep = state.deployed[sol.id];
+      return el('div', { class: 'u-flex u-gap-2 u-flex-wrap' }, [
+        el('button', {
+          type: 'button',
+          class: 'btn btn--primary',
+          'data-deploy': sol.id,
+          disabled: dep?.status === 'running',
+          text: dep?.status === 'running' ? 'Deploying…' : (dep?.status === 'done' ? 'Re-deploy' : 'One-Click Deploy')
+        }),
+        el('button', {
+          type: 'button',
+          class: 'btn btn--ghost',
+          'data-stack-toggle': sol.id,
+          text: isInStack ? 'Remove from Stack' : 'Add to Stack'
+        }),
+        el('button', {
+          type: 'button',
+          class: 'btn btn--ghost',
+          'data-fav': sol.id,
+          text: state.favorites.includes(sol.id) ? 'Unfavorite' : 'Favorite'
+        })
+      ]);
+    }
+
+    function render404() {
+      return el('div', { class: 'empty' }, [
+        el('h1', { text: '404' }),
+        el('p', { text: 'This route does not exist in the home lab.' }),
+        el('a', { href: '#/', class: 'btn btn--primary u-mt-3', 'data-nav': true, text: 'Back to Overview' })
+      ]);
+    }
+
+    /* =========================================================
+       CONTROLLER — events, routing, orchestration
+       ========================================================= */
+    const mainEl = $('#main');
+    const drawer = $('#detail-drawer');
+    const drawerBody = $('#drawer-body');
+    const drawerFooter = $('#drawer-footer');
+    const drawerTitle = $('#drawer-title');
+    const liveRegion = $('#live-region');
+    const toasts = $('#toasts');
+    const searchInput = $('#search-input');
+
+    function announce(msg) {
+      liveRegion.textContent = '';
+      requestAnimationFrame(() => { liveRegion.textContent = msg; });
+    }
+
+    function toast(message, type = 'info') {
+      const t = el('div', { class: `toast toast--${type}`, role: 'status' }, [
+        el('span', { text: message }),
+        el('button', { type: 'button', class: 'btn btn--icon btn--ghost', 'aria-label': 'Dismiss', style: 'margin-left:auto' }, [
+          el('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, html: '<path d="M18 6L6 18M6 6l12 12"/>' })
+        ])
+      ]);
+      t.querySelector('button').addEventListener('click', () => t.remove());
+      toasts.append(t);
+      setTimeout(() => t.remove(), 4200);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme === 'dark' ? '' : theme;
+      if (theme === 'dark') delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = theme;
+    }
+
+    function parseHash() {
+      const hash = location.hash.slice(1) || '/';
+      const [pathPart, queryPart] = hash.split('?');
+      const path = pathPart || '/';
+      const query = {};
+      if (queryPart) {
+        for (const pair of queryPart.split('&')) {
+          const [k, v] = pair.split('=').map(decodeURIComponent);
+          if (k) query[k] = v ?? '';
+        }
+      }
+      return { path, query };
+    }
+
+    function navigate(path, query = {}, replace = false) {
+      let hash = '#' + path;
+      const qs = Object.entries(query).filter(([, v]) => v != null && v !== '').map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
+      if (qs) hash += '?' + qs;
+      if (replace) history.replaceState(null, '', hash);
+      else location.hash = hash;
+    }
+
+    function updateNav(state) {
+      $$('[data-route]').forEach(a => {
+        const r = a.getAttribute('data-route');
+        a.setAttribute('aria-current', r === state.route ? 'page' : 'false');
+      });
+      $$('[data-cat]').forEach(a => {
+        const c = a.getAttribute('data-cat');
+        const active = state.route === '/catalog' && state.category === c;
+        a.setAttribute('aria-current', active ? 'page' : 'false');
+      });
+      $$('[data-mobile-nav]').forEach(btn => {
+        const r = btn.getAttribute('data-mobile-nav');
+        btn.classList.toggle('active', r === state.route);
+        btn.setAttribute('aria-current', r === state.route ? 'page' : 'false');
+      });
+    }
+
+    function openDrawer(sol) {
+      drawerTitle.textContent = sol.name;
+      drawerBody.replaceChildren(renderDetailBody(sol, store.getState()));
+      drawerFooter.replaceChildren(renderDetailFooter(sol, store.getState()));
+      drawer.hidden = false;
+      drawer.setAttribute('open', '');
+      store.setState({ selectedId: sol.id, drawerOpen: true });
+      // focus trap lite
+      drawer.querySelector('[data-close-drawer]')?.focus();
+    }
+
+    function closeDrawer() {
+      drawer.removeAttribute('open');
+      drawer.hidden = true;
+      store.setState({ selectedId: null, drawerOpen: false });
+    }
+
+    function runDeploy(id) {
+      const sol = selectors.solutionById(id);
+      if (!sol) return;
+      const current = store.getState().deployed[id];
+      if (current?.status === 'running') return;
+
+      store.update(s => ({
+        ...s,
+        deployed: {
+          ...s.deployed,
+          [id]: { status: 'running', progress: 0, at: Date.now() }
+        }
+      }));
+      announce(`Starting deployment of ${sol.name}`);
+      toast(`Deploying ${sol.name}…`);
+
+      // Simulated progress
+      let progress = 0;
+      const steps = sol.oneClick.steps.length;
+      const interval = setInterval(() => {
+        progress += Math.round(100 / (steps + 2));
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(interval);
+          store.update(s => ({
+            ...s,
+            deployed: {
+              ...s.deployed,
+              [id]: { status: 'done', progress: 100, at: Date.now() }
+            }
+          }));
+          toast(`${sol.name} marked as deployed`, 'success');
+          announce(`${sol.name} deployment complete`);
+          // refresh drawer if open
+          if (store.getState().selectedId === id) {
+            const s = selectors.solutionById(id);
+            drawerBody.replaceChildren(renderDetailBody(s, store.getState()));
+            drawerFooter.replaceChildren(renderDetailFooter(s, store.getState()));
+          }
+          render(); // refresh cards
+          return;
+        }
+        store.update(s => ({
+          ...s,
+          deployed: {
+            ...s.deployed,
+            [id]: { ...s.deployed[id], progress }
+          }
+        }));
+        if (store.getState().selectedId === id) {
+          const fill = drawerBody.querySelector('.progress-bar__fill');
+          if (fill) fill.style.width = progress + '%';
+        }
+        // also update stack view progress if visible
+        const stackFill = mainEl.querySelector(`[data-deploy="${id}"]`)?.closest('.card')?.querySelector('.progress-bar__fill');
+        if (stackFill) stackFill.style.width = progress + '%';
+      }, 380 + Math.random() * 220);
+    }
+
+    function render() {
+      const state = store.getState();
+      applyTheme(state.theme);
+      updateNav(state);
+
+      let view;
+      switch (state.route) {
+        case '/': view = renderOverview(state); break;
+        case '/catalog': view = renderCatalog(state); break;
+        case '/stack': view = renderStack(state); break;
+        case '/settings': view = renderSettings(state); break;
+        default: view = render404();
+      }
+
+      const doRender = () => {
+        mainEl.replaceChildren(view);
+        // stack bar
+        const bar = $('#stack-bar') || (() => {
+          const b = el('div', { id: 'stack-bar', class: 'stack-bar' }, [
+            el('span', {}, [el('span', { class: 'stack-bar__count', id: 'stack-count' }), ' in stack']),
+            el('a', { href: '#/stack', class: 'btn btn--primary btn--sm', 'data-nav': true, text: 'Open' }),
+            el('button', { type: 'button', class: 'btn btn--ghost btn--sm', id: 'stack-bar-clear', text: 'Clear' })
+          ]);
+          document.body.append(b);
+          return b;
+        })();
+        $('#stack-count').textContent = String(state.stack.length);
+        bar.classList.toggle('visible', state.stack.length > 0 && state.route !== '/stack');
+      };
+
+      if (document.startViewTransition && !state.reducedMotion) {
+        document.startViewTransition(doRender);
+      } else {
+        doRender();
+      }
+
+      document.title = ({
+        '/': 'Overview · One-Click Home Lab',
+        '/catalog': 'Catalog · One-Click Home Lab',
+        '/stack': 'Stack · One-Click Home Lab',
+        '/settings': 'Settings · One-Click Home Lab'
+      })[state.route] || 'One-Click Home Lab';
+    }
+
+    // --- Capability inspector ---
+    function detectCapabilities() {
+      const checks = [
+        { label: 'View Transitions API', ok: typeof document.startViewTransition === 'function', note: 'Smooth route & detail transitions' },
+        { label: 'Scroll-driven animations', ok: CSS.supports?.('animation-timeline: scroll()') ?? false, note: 'Reading progress bar' },
+        { label: 'Container queries', ok: CSS.supports?.('container-type: inline-size') ?? false, note: 'Responsive cards & panels' },
+        { label: 'CSS nesting', ok: CSS.supports?.('selector(&)', '&') ?? false, note: 'Cleaner component styles' },
+        { label: '@scope', ok: CSS.supports?.('@scope') ?? false, note: 'Scoped component styles (progressive)' },
+        { label: 'Anchor positioning', ok: CSS.supports?.('anchor-name: --a') ?? false, note: 'Popover / tooltip placement' },
+        { label: 'Popover API', ok: HTMLElement.prototype.hasOwnProperty('popover'), note: 'Non-modal menus & help' },
+        { label: '<dialog>', ok: typeof HTMLDialogElement === 'function', note: 'Modal capability inspector' },
+        { label: ':has()', ok: CSS.supports?.('selector(:has(*))') ?? false, note: 'Parent-state styling' },
+        { label: 'field-sizing', ok: CSS.supports?.('field-sizing: content') ?? false, note: 'Auto-growing inputs' },
+        { label: 'Trusted Types', ok: typeof window.trustedTypes !== 'undefined', note: 'XSS mitigation hooks' },
+        { label: 'Navigation API', ok: typeof window.navigation !== 'undefined', note: 'Modern SPA routing (fallback used)' },
+        { label: 'Web Animations API', ok: typeof Element.prototype.animate === 'function', note: 'Imperative micro-interactions' },
+        { label: 'Canvas 2D', ok: !!document.createElement('canvas').getContext, note: 'Generative / telemetry visuals' },
+        { label: 'Web Audio', ok: typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined', note: 'Optional sound feedback' },
+        { label: 'Clipboard API', ok: !!navigator.clipboard?.writeText, note: 'Copy config snippets' },
+        { label: 'Web Share API', ok: !!navigator.share, note: 'Share a solution (when supported)' },
+        { label: 'localStorage', ok: (() => { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return true; } catch { return false; } })(), note: 'Persist stack & preferences' },
+      ];
+      return checks;
+    }
+
+    function openCapabilities() {
+      const grid = $('#caps-grid');
+      grid.replaceChildren(...detectCapabilities().map(c =>
+        el('div', { class: 'cap-item' }, [
+          el('span', { class: `cap-dot ${c.ok ? 'cap-dot--ok' : 'cap-dot--no'}`, 'aria-hidden': 'true' }),
+          el('div', {}, [
+            el('div', { style: 'font-weight:600', text: c.label }),
+            el('div', { class: 'u-text-xs u-text-muted', text: c.ok ? c.note : 'Unavailable — fallback in use' })
+          ])
+        ])
+      ));
+      const dlg = $('#caps-dialog');
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      else dlg.setAttribute('open', '');
+    }
+
+    // --- Event wiring ---
+    function onRouteChange() {
+      const { path, query } = parseHash();
+      const category = query.cat || 'all';
+      store.setState({
+        route: path,
+        query,
+        category,
+        search: query.q || store.getState().search
+      });
+      if (query.q && searchInput.value !== query.q) searchInput.value = query.q;
+      render();
+    }
+
+    // Delegated clicks
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-nav], [data-mobile-nav], [data-cat], [data-deploy], [data-stack-toggle], [data-stack-remove], [data-fav], [data-close-drawer], [data-copy], [data-clear-filters], [data-id]');
+
+      if (!t) {
+        // card open by clicking article
+        const card = e.target.closest('.card--interactive[data-id]');
+        if (card && !e.target.closest('button')) {
+          const sol = selectors.solutionById(card.dataset.id);
+          if (sol) openDrawer(sol);
+        }
+        return;
+      }
+
+      if (t.hasAttribute('data-nav') || t.hasAttribute('data-mobile-nav')) {
+        e.preventDefault();
+        const href = t.getAttribute('href') || ('#' + t.getAttribute('data-mobile-nav'));
+        const url = new URL(href, location.origin);
+        location.hash = url.hash || '#/';
+        return;
+      }
+
+      if (t.hasAttribute('data-cat') && t.tagName === 'BUTTON') {
+        const cat = t.getAttribute('data-cat');
+        navigate('/catalog', cat === 'all' ? {} : { cat });
+        return;
+      }
+
+      if (t.hasAttribute('data-deploy')) {
+        e.stopPropagation();
+        runDeploy(t.getAttribute('data-deploy'));
+        return;
+      }
+
+      if (t.hasAttribute('data-stack-toggle')) {
+        e.stopPropagation();
+        const id = t.getAttribute('data-stack-toggle');
+        store.update(s => {
+          const has = s.stack.includes(id);
+          return { ...s, stack: has ? s.stack.filter(x => x !== id) : [...s.stack, id] };
+        });
+        const sol = selectors.solutionById(id);
+        toast(store.getState().stack.includes(id) ? `Added ${sol.name} to stack` : `Removed ${sol.name} from stack`);
+        render();
+        if (store.getState().drawerOpen) {
+          drawerFooter.replaceChildren(renderDetailFooter(sol, store.getState()));
+        }
+        return;
+      }
+
+      if (t.hasAttribute('data-stack-remove')) {
+        const id = t.getAttribute('data-stack-remove');
+        store.update(s => ({ ...s, stack: s.stack.filter(x => x !== id) }));
+        render();
+        return;
+      }
+
+      if (t.hasAttribute('data-fav')) {
+        e.stopPropagation();
+        const id = t.getAttribute('data-fav');
+        store.update(s => {
+          const has = s.favorites.includes(id);
+          return { ...s, favorites: has ? s.favorites.filter(x => x !== id) : [...s.favorites, id] };
+        });
+        render();
+        if (store.getState().drawerOpen) {
+          const sol = selectors.solutionById(id);
+          drawerFooter.replaceChildren(renderDetailFooter(sol, store.getState()));
+        }
+        return;
+      }
+
+      if (t.hasAttribute('data-close-drawer')) {
+        closeDrawer();
+        return;
+      }
+
+      if (t.hasAttribute('data-copy')) {
+        const text = t.getAttribute('data-copy');
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard', 'success'));
+        } else {
+          toast('Clipboard not available', 'error');
+        }
+        return;
+      }
+
+      if (t.hasAttribute('data-clear-filters')) {
+        navigate('/catalog');
+        searchInput.value = '';
+        store.setState({ search: '' });
+        return;
+      }
+
+      if (t.hasAttribute('data-id') && t.classList.contains('card--interactive')) {
+        const sol = selectors.solutionById(t.getAttribute('data-id'));
+        if (sol) openDrawer(sol);
+      }
+    });
+
+    // Keyboard on cards
+    mainEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const card = e.target.closest('.card--interactive[data-id]');
+        if (card) {
+          e.preventDefault();
+          const sol = selectors.solutionById(card.dataset.id);
+          if (sol) openDrawer(sol);
+        }
+      }
+    });
+
+    // Search
+    let searchTimer;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        const q = searchInput.value.trim();
+        store.setState({ search: q });
+        if (store.getState().route !== '/catalog') {
+          navigate('/catalog', q ? { q } : {});
+        } else {
+          const { query } = parseHash();
+          navigate('/catalog', { ...query, q: q || undefined }, true);
+          render();
+        }
+      }, 180);
+    });
+
+    // Sort
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'sort-select') {
+        store.setState({ sort: e.target.value });
+        render();
+      }
+      if (e.target.id === 'theme-select') {
+        store.setState({ theme: e.target.value });
+        render();
+      }
+    });
+
+    // Header buttons
+    $('#btn-theme').addEventListener('click', () => {
+      const order = ['dark', 'light', 'high-contrast'];
+      const cur = store.getState().theme;
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      store.setState({ theme: next });
+      render();
+      toast(`Theme: ${next}`);
+    });
+
+    $('#btn-caps').addEventListener('click', openCapabilities);
+    $('#caps-close').addEventListener('click', () => {
+      const dlg = $('#caps-dialog');
+      if (dlg.close) dlg.close();
+      else dlg.removeAttribute('open');
+    });
+    $('#caps-dialog').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.close?.();
+    });
+
+    $('#btn-stack').addEventListener('click', () => navigate('/stack'));
+
+    // Stack bar clear
+    document.addEventListener('click', (e) => {
+      if (e.target.id === 'stack-bar-clear') {
+        store.setState({ stack: [] });
+        render();
+      }
+      if (e.target.id === 'clear-stack') {
+        store.setState({ stack: [] });
+        render();
+      }
+      if (e.target.id === 'deploy-all') {
+        const ids = store.getState().stack.slice();
+        ids.forEach((id, i) => setTimeout(() => runDeploy(id), i * 600));
+      }
+      if (e.target.id === 'open-caps-from-settings') openCapabilities();
+      if (e.target.id === 'export-data') {
+        const data = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          stack: store.getState().stack,
+          favorites: store.getState().favorites,
+          deployed: store.getState().deployed,
+          theme: store.getState().theme
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = el('a', { href: URL.createObjectURL(blob), download: 'oneclick-homelab-export.json' });
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast('Export downloaded', 'success');
+      }
+      if (e.target.id === 'reset-data') {
+        if (confirm('Reset stack, favorites and deployment status? This cannot be undone.')) {
+          store.setState({ stack: [], favorites: [], deployed: {} });
+          render();
+          toast('Local data cleared');
+        }
+      }
+    });
+
+    $('#import-data')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data || typeof data !== 'object') throw new Error('Invalid file');
+        store.setState({
+          stack: Array.isArray(data.stack) ? data.stack : [],
+          favorites: Array.isArray(data.favorites) ? data.favorites : [],
+          deployed: data.deployed && typeof data.deployed === 'object' ? data.deployed : {},
+          theme: ['dark', 'light', 'high-contrast'].includes(data.theme) ? data.theme : store.getState().theme
+        });
+        render();
+        toast('Import successful', 'success');
+      } catch {
+        toast('Import failed — invalid JSON', 'error');
+      }
+      e.target.value = '';
+    });
+
+    // Escape closes drawer
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (store.getState().drawerOpen) closeDrawer();
+        const dlg = $('#caps-dialog');
+        if (dlg.open) dlg.close?.();
+      }
+      // / focuses search
+      if (e.key === '/' && document.activeElement !== searchInput && !e.ctrlKey && !e.metaKey) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      }
+      // s opens stack
+      if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && document.activeElement?.tagName !== 'INPUT') {
+        navigate('/stack');
+      }
+    });
+
+    // Hash routing
+    window.addEventListener('hashchange', onRouteChange);
+
+    // Reduced motion
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+      store.setState({ reducedMotion: e.matches });
+    });
+
+    // Initial
+    applyTheme(store.getState().theme);
+    onRouteChange();
+  </script>
+</body>
+</html>
