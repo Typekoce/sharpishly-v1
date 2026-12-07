@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="PhD research proposal: Information Persistence Beyond Medium.">
+<title>Information Persistence Beyond Medium — Research Proposal</title>
+<style>
+@layer reset, tokens, base, layout, components, utilities, motion;
+@layer reset {
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body,h1,h2,h3,p,ul,ol,figure{margin:0}
+  button,input{font:inherit}
+  button,a{ -webkit-tap-highlight-color:transparent }
+}
+@layer tokens {
+  :root{
+    color-scheme:dark;
+    --bg:oklch(18% .025 250);--surface:oklch(23% .03 250);
+    --surface-2:oklch(27% .035 250);--text:oklch(94% .018 85);
+    --muted:oklch(72% .025 230);--line:color-mix(in oklab,var(--text) 16%,transparent);
+    --accent:oklch(76% .105 174);--accent-2:oklch(78% .11 78);
+    --danger:oklch(72% .15 25);--radius:1rem;--shadow:0 24px 70px #0003;
+    --measure:72ch;--space:clamp(1rem,2.2vw,2rem);
+    font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  :root[data-theme="light"]{color-scheme:light;--bg:oklch(97% .012 85);--surface:oklch(100% .005 85);--surface-2:oklch(94% .015 180);--text:oklch(22% .025 250);--muted:oklch(46% .03 240);--line:color-mix(in oklab,var(--text) 18%,transparent);--accent:oklch(48% .11 174);--accent-2:oklch(58% .12 78);--shadow:0 24px 70px #15222a14}
+}
+@layer base {
+  body{background:var(--bg);color:var(--text);line-height:1.65;min-height:100vh}
+  a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.2em}
+  button{cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px}
+  p{max-width:var(--measure);color:var(--muted)}
+  h1,h2,h3{line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+  h1{font-size:clamp(2.25rem,6vw,5.25rem);max-width:15ch}
+  h2{font-size:clamp(1.7rem,3vw,2.65rem)}
+  h3{font-size:1.15rem}
+  code,.mono,.eyebrow,.metric-value{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  .eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  ::selection{background:var(--accent);color:var(--bg)}
+}
+@layer layout {
+  .shell{width:min(1240px,calc(100% - 2rem));margin-inline:auto}
+  .topbar{position:sticky;top:0;z-index:10;background:color-mix(in oklab,var(--bg) 90%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.5rem}
+  .brand{font-weight:700;letter-spacing:-.03em;text-decoration:none}
+  .brand small{display:block;color:var(--muted);font-size:.68rem;font-weight:500;letter-spacing:.08em}
+  .nav{display:flex;gap:.35rem;overflow:auto;scrollbar-width:thin;padding:.4rem 0}
+  .nav a{white-space:nowrap;text-decoration:none;font-size:.85rem;color:var(--muted);padding:.55rem .75rem;border-radius:999px}
+  .nav a[aria-current="page"],.nav a:hover{background:var(--surface-2);color:var(--text)}
+  main{padding-block:clamp(2rem,6vw,5rem)}
+  .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:clamp(2rem,6vw,5rem);align-items:center;padding-bottom:4rem}
+  .hero-copy{display:grid;gap:1.4rem}
+  .hero-art{min-height:300px;border:1px solid var(--line);border-radius:50% 50% 45% 45%;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,color-mix(in oklab,var(--accent) 12%,var(--surface)),var(--bg) 70%)}
+  .hero-art svg{width:min(100%,420px);height:auto}
+  .section{padding-block:clamp(2.5rem,6vw,5rem);border-top:1px solid var(--line);scroll-margin-top:6rem}
+  .section-head{display:grid;grid-template-columns:1fr minmax(0,2fr);gap:2rem;margin-bottom:2rem}
+  .content-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1rem}
+  .span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+  .footer{border-top:1px solid var(--line);padding:2rem 0;color:var(--muted);font-size:.85rem}
+  @media(max-width:800px){.hero{grid-template-columns:1fr}.hero-art{min-height:240px}.section-head{grid-template-columns:1fr;gap:.8rem}.span-8,.span-6,.span-4{grid-column:span 12}.topbar-inner{align-items:flex-start;flex-direction:column;padding:.7rem 0}.nav{max-width:100%;width:100%}}
+}
+@layer components {
+  .button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:.7rem 1rem;min-height:44px;text-decoration:none;font-weight:600;font-size:.9rem}
+  .button.primary{background:var(--accent);border-color:transparent;color:oklch(18% .025 250)}
+  .button:hover{transform:translateY(-1px);border-color:var(--accent)}
+  .actions{display:flex;flex-wrap:wrap;gap:.7rem}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1rem,2.4vw,1.5rem);box-shadow:var(--shadow)}
+  .card p{margin-top:.65rem}
+  .card h3{display:flex;gap:.7rem;align-items:baseline}
+  .index{color:var(--accent);font-family:ui-monospace,monospace;font-size:.8rem}
+  .tag{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:.15rem .55rem;font-size:.72rem;color:var(--muted);margin:.5rem .25rem 0 0}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1.5rem}
+  .metric{border-top:1px solid var(--line);padding-top:.8rem}.metric-value{font-size:1.5rem;color:var(--accent)}
+  .metric-label{font-size:.8rem;color:var(--muted)}
+  .questions{display:grid;gap:.7rem}
+  details{border:1px solid var(--line);border-radius:.8rem;background:var(--surface);padding:1rem}
+  summary{cursor:pointer;font-weight:650;display:flex;gap:.8rem;align-items:flex-start}
+  summary::marker{color:var(--accent)}
+  details p{padding:1rem 0 0 1.7rem}
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+  .simulator{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:1rem}
+  .canvas-wrap{min-width:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+  canvas{display:block;width:100%;height:360px}
+  .controls{display:grid;align-content:start;gap:1.2rem}
+  .control label{display:flex;justify-content:space-between;gap:.6rem;font-size:.85rem;font-weight:600}
+  input[type=range]{width:100%;accent-color:var(--accent);margin-top:.7rem}
+  .readout{font-family:ui-monospace,monospace;font-size:.82rem;color:var(--accent)}
+  .note{border-left:3px solid var(--accent-2);padding:.9rem 1rem;background:var(--surface-2);border-radius:0 .6rem .6rem 0}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius)}
+  table{width:100%;border-collapse:collapse;min-width:600px;background:var(--surface);font-size:.9rem}
+  th,td{text-align:left;padding:.9rem 1rem;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--accent);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}
+  .capability-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+  .capability{padding:.7rem;border:1px solid var(--line);border-radius:.65rem;font-size:.8rem}
+  .status{display:block;color:var(--accent);font-weight:700}.status.no{color:var(--accent-2)}
+  .status-text{color:var(--muted);display:block}
+  dialog{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:1rem;padding:1.5rem;max-width:min(600px,calc(100% - 2rem));box-shadow:var(--shadow)}
+  dialog::backdrop{background:#02080dcc;backdrop-filter:blur(5px)}
+  .toast{position:fixed;bottom:1rem;right:1rem;z-index:20;background:var(--accent);color:var(--bg);padding:.8rem 1rem;border-radius:.7rem;font-weight:700}
+  .hidden{display:none!important}
+  @media(max-width:850px){.simulator{grid-template-columns:1fr}.pillars{grid-template-columns:1fr}.capability-list{grid-template-columns:1fr}}
+}
+@layer utilities{.muted{color:var(--muted)}.spaced{margin-top:1rem}.small{font-size:.85rem}.max-copy{max-width:68ch}}
+@layer motion {
+  @media(prefers-reduced-motion:no-preference){
+    .button{transition:transform .18s ease,border-color .18s ease}
+    @supports(animation-timeline:view()){
+      .reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 25%}
+      @keyframes rise{from{opacity:.4;translate:0 18px}to{opacity:1;translate:0 0}}
+    }
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to research</a>
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="#overview">IPBM <small>Research proposal · doctoral portal</small></a>
+    <nav class="nav" aria-label="Research sections" id="navigation">
+      <a href="#overview">Overview</a><a href="#questions">Questions</a><a href="#foundations">Foundations</a><a href="#methodology">Methodology</a><a href="#contributions">Impact</a><a href="#capabilities">Platform</a>
+    </nav>
+  </div>
+</header>
+<main class="shell" id="main">
+  <section class="hero" id="overview" aria-labelledby="title">
+    <div class="hero-copy">
+      <div class="eyebrow">Research proposal · Information ontology</div>
+      <h1 id="title">Information Persistence <em>Beyond Medium</em></h1>
+      <p class="max-copy">Toward a Higher-Dimensional Model of Data Recovery and Informational Ontology</p>
+      <p class="max-copy">This proposal investigates whether the apparent destruction of information may, under a carefully defined model, be understood as the loss of access to a local physical representation rather than the annihilation of informational structure itself.</p>
+      <div class="actions"><a class="button primary" href="#methodology">Explore the simulation ↓</a><a class="button" href="#questions">Read the research questions</a></div>
+      <div class="metrics" aria-label="Proposal at a glance">
+        <div class="metric"><div class="metric-value">05</div><div class="metric-label">Research questions</div></div>
+        <div class="metric"><div class="metric-value">03</div><div class="metric-label">Methodological strands</div></div>
+        <div class="metric"><div class="metric-value">01</div><div class="metric-label">Exploratory simulator</div></div>
+      </div>
+    </div>
+    <figure class="hero-art" aria-label="Abstract projection diagram: a higher-dimensional lattice projects onto a local medium">
+      <svg viewBox="0 0 440 340" role="img" aria-labelledby="art-title art-desc">
+        <title id="art-title">Projection field schematic</title><desc id="art-desc">An abstract lattice of nodes and lines converges through a projection plane into a local patterned medium.</desc>
+        <defs><linearGradient id="field" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#79d9c0" stop-opacity=".7"/><stop offset="1" stop-color="#79d9c0" stop-opacity=".08"/></linearGradient></defs>
+        <g stroke="url(#field)" fill="none" stroke-width="1.2">
+          <path d="M70 70L220 24 370 70 220 116Z M70 70V200L220 250 370 200V70 M220 24V116 M70 70L220 250M370 70L220 250M70 200L370 70M370 200L70 70"/>
+          <path d="M110 58L260 104M150 46L300 92M190 34L340 80M110 188L260 238M150 202L300 224M190 218L340 210"/>
+        </g>
+        <g fill="#79d9c0"><circle cx="70" cy="70" r="4"/><circle cx="220" cy="24" r="4"/><circle cx="370" cy="70" r="4"/><circle cx="220" cy="116" r="4"/><circle cx="70" cy="200" r="4"/><circle cx="220" cy="250" r="4"/><circle cx="370" cy="200" r="4"/></g>
+        <path d="M50 145H390" stroke="#e8b96a" stroke-dasharray="5 6" stroke-width="1.5"/>
+        <text x="220" y="137" text-anchor="middle" fill="#e8b96a" font-size="11" letter-spacing="2">PROJECTION PLANE</text>
+        <g transform="translate(100 266)" stroke="#79d9c0" fill="none"><rect width="240" height="42" rx="4" opacity=".5"/><path d="M0 14H240M0 28H240M40 0V42M80 0V42M120 0V42M160 0V42M200 0V42" opacity=".5"/><path d="M10 8L30 34 50 8 70 34 90 8 110 34 130 8 150 34 170 8 190 34 210 8 230 34"/></g>
+        <text x="220" y="327" text-anchor="middle" fill="currentColor" font-size="10" opacity=".7" letter-spacing="1.5">LOCAL PHYSICAL REPRESENTATION</text>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="section" aria-labelledby="premise">
+    <div class="section-head"><div class="eyebrow">01 / Introduction</div><div><h2 id="premise">The central premise</h2><p class="spaced">Physical media are treated, provisionally, as projective receivers—or “antennas”—for a higher-dimensional informational field. If a medium is damaged or destroyed, the proposal asks whether its local representation can be lost while some more fundamental informational structure remains.</p></div></div>
+    <div class="content-grid">
+      <article class="card span-6"><h3><span class="index">A</span> Substrate-bound account</h3><p>In conventional engineering, information is encoded in physical states: magnetic domains, charge, optical transitions, or other measurable degrees of freedom. Damage to the substrate can destroy the accessible encoding, and recovery depends on surviving physical traces, redundancy, or external copies.</p></article>
+      <article class="card span-6"><h3><span class="index">B</span> Proposed alternative</h3><p>The speculative model distinguishes informational structure from a particular local realization. A medium is modeled as a projection or coupling of that structure. Destruction severs the local coupling; whether any recoverable invariant exists is an open research question, not an established physical result.</p></article>
+      <article class="card span-12"><div class="note"><strong>Scientific framing.</strong> The Black Hole Information Paradox and the Holographic Principle motivate questions about information, observables, and physical descriptions. They do not establish that information survives destruction of ordinary storage media or that a higher-dimensional informational field exists.</div></article>
+    </div>
+  </section>
+
+  <section class="section" id="questions" aria-labelledby="rq-title">
+    <div class="section-head"><div class="eyebrow">02 / Research questions</div><div><h2 id="rq-title">Five questions to investigate</h2><p class="spaced">Each question is framed to distinguish conceptual possibility from formal result and empirical evidence.</p></div></div>
+    <div class="questions" id="question-list"></div>
+  </section>
+
+  <section class="section" id="foundations" aria-labelledby="found-title">
+    <div class="section-head"><div class="eyebrow">03 / Theoretical foundations</div><div><h2 id="found-title">Three intersecting literatures</h2><p class="spaced">The proposal brings together physics, information theory, and philosophy of information while keeping their distinct evidential standards visible.</p></div></div>
+    <div class="pillars" id="pillars"></div>
+    <div class="table-wrap spaced"><table><thead><tr><th>Concept</th><th>Relevance to proposal</th><th>Boundary / caution</th></tr></thead><tbody>
+      <tr><td>Holographic Principle</td><td>Motivates relationships between descriptions in different dimensional settings.</td><td>Not a general data-recovery mechanism for arbitrary media.</td></tr>
+      <tr> <td>Shannon entropy</td><td>Quantifies uncertainty in a defined distribution of symbols or states.</td><td>Does not by itself measure semantic meaning or prove persistence.</td></tr>
+      <tr><td>Landauer’s Principle</td><td>Connects logically irreversible computation with a thermodynamic cost.</td><td>The proposed inversion, “Physics is informational,” is a philosophical thesis, not a consequence of Landauer’s result.</td></tr>
+      <tr><td>Algorithmic information</td><td>Provides language for description length and possible invariants.</td><td>Kolmogorov complexity is generally uncomputable; practical proxies are limited.</td></tr>
+      <tr><td>Informational realism</td><td>Offers an ontological framework for treating information as fundamental.</td><td>Metaphysical interpretation must be separated from operational predictions.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="section" id="methodology" aria-labelledby="method-title">
+    <div class="section-head"><div class="eyebrow">04 / Methodology</div><div><h2 id="method-title">Model, simulate, synthesize</h2><p class="spaced">The research proceeds through conceptual formalization, controlled computational analogies, and philosophical/theoretical synthesis.</p></div></div>
+    <div class="content-grid">
+      <article class="card span-4"><h3><span class="index">(a)</span> Conceptual modeling</h3><p>Define an n-dimensional Hilbert- or phase-space-inspired state space and candidate projection operators mapping abstract states into 3D/4D physical media. Specify assumptions, observables, invariants, and falsifiable consequences.</p></article>
+      <article class="card span-4"><h3><span class="index">(b)</span> Computational simulation</h3><p>Use holographic and fractal-inspired encodings to examine partial projections, occlusion, noise, and reconstruction. Compare correlation-based inference, quantum-inspired methods, and generative reconstruction against known ground truth.</p></article>
+      <article class="card span-4"><h3><span class="index">(c)</span> Theoretical synthesis</h3><p>Analyze the relationship between informational ontology, entropy, persistence, and knowledge recovery. Identify where formal models support claims and where interpretation remains philosophical.</p></article>
+    </div>
+    <div class="spaced">
+      <div class="section-head"><div><div class="eyebrow">Interactive instrument</div><h3>Projection / degradation laboratory</h3></div><p>Adjust the local medium’s degradation and its coupling to the reference field. The left pattern is the intact reference; the right is the locally observed projection. The reconstructed view is a simple correlation-based estimate, not evidence of nonlocal recovery.</p></div>
+      <div class="simulator">
+        <div class="canvas-wrap"><canvas id="sim-canvas" role="img" aria-label="Canvas comparing an intact reference pattern, degraded local projection, and estimated reconstruction."></canvas></div>
+        <div class="card controls">
+          <div class="control"><label for="degradation">Medium degradation <output class="readout" id="degradation-value">35%</output></label><input id="degradation" type="range" min="0" max="95" value="35"></div>
+          <div class="control"><label for="coupling">Projection coupling <output class="readout" id="coupling-value">70%</output></label><input id="coupling" type="range" min="0" max="100" value="70"></div>
+          <div class="control"><label for="seed">Pattern seed <output class="readout" id="seed-value">17</output></label><input id="seed" type="range" min="1" max="99" value="17"></div>
+          <div class="note small" id="sim-summary" aria-live="polite">Adjust parameters to inspect the analogy.</div>
+          <button class="button" id="reset-sim" type="button">Restore defaults</button>
+        </div>
+      </div>
+      <p class="small spaced"><strong>Assumptions &amp; Scope:</strong> This browser simulation uses a deterministic pseudo-random pattern, masking, noise, and local interpolation. “Coupling” is an illustrative control parameter, not a measured physical quantity. Reconstruction uses visible neighboring samples only. The model neither demonstrates a higher-dimensional field nor recovers information from destroyed media.</p>
+    </div>
+  </section>
+
+  <section class="section" id="contributions" aria-labelledby="impact-title">
+    <div class="section-head"><div class="eyebrow">05 / Expected contributions</div><div><h2 id="impact-title">Potential contributions and impact</h2><p class="spaced">The expected outcome is a disciplined framework for evaluating a speculative thesis, including clear conditions under which it should be rejected or narrowed.</p></div></div>
+    <div class="content-grid" id="contribution-list"></div>
+  </section>
+
+  <section class="section" id="capabilities" aria-labelledby="cap-title">
+    <div class="section-head"><div class="eyebrow">System / Compatibility</div><div><h2 id="cap-title">Platform capabilities</h2><p class="spaced">A compact feature report for this browser. Unsupported enhancements do not affect the core research content or simulator.</p></div></div>
+    <div class="capability-list" id="capability-list"></div>
+    <div class="actions spaced"><button class="button" id="theme-toggle" type="button">Switch light / dark theme</button><button class="button" id="copy-link" type="button">Copy current section link</button></div>
+    <p class="small spaced" id="status" aria-live="polite"></p>
+  </section>
+</main>
+<footer class="footer"><div class="shell">Information Persistence Beyond Medium · Research proposal interface · All simulations are illustrative.</div></footer>
+<script type="module">
+/* MVC single-file SPA. App.data is the sole mutable application state. */
+const App = { data: {
+  route: location.hash.slice(1) || "overview",
+  research: {
+    title:"Information Persistence Beyond Medium: Toward a Higher-Dimensional Model of Data Recovery and Informational Ontology",
+    questions:[
+      ["Substrate independence","Under what formal conditions, if any, can informational structure be defined independently of a particular physical substrate, while remaining operationally meaningful and consistent with known physics?"],
+      ["Higher-dimensional projection","Can a mathematically coherent model describe projection from an n-dimensional manifold or state space into observable 3D/4D media, and what properties would such a projection preserve?"],
+      ["Apparent loss and recoverability","How can the model distinguish irreversible loss, inaccessible information, and recoverable structure? What bounds, evidence, or no-go results constrain recovery after medium destruction?"],
+      ["Computational analogues","What can holographic storage, fractal encoding, redundancy, and quantum-entanglement-inspired correlations teach about partial observation and reconstruction—and where do these analogies fail?"],
+      ["Epistemology and technology","What would follow for knowledge, data forensics, AI cognition, and informational ontology if substrate-independent invariants were formally established? What evidence would be required?"]
+    ],
+    pillars:[
+      {name:"Physics",items:["Holographic Principle (’t Hooft, Susskind)","Quantum information conservation and unitary evolution","Black Hole Information Paradox and Hawking-radiation reformulations","Quantum entanglement as correlation; projection/interference as a hypothesis to formalize"],caution:"These topics motivate constraints and analogies; none independently supports the proposed antenna-field ontology."},
+      {name:"Information theory",items:["Shannon information, entropy, and channel capacity","Landauer’s Principle: “Information is physical”","Proposed inversion: “Physics is informational” as an interpretive thesis","Algorithmic information theory (Chaitin, Kolmogorov) and candidate invariants"],caution:"Operational quantities must be defined; entropy and algorithmic complexity are not interchangeable."},
+      {name:"Philosophy of information",items:["Floridi’s Informational Realism","Wheeler’s “It from Bit”","Bekenstein Bound and limits on information in physical systems","Ontology, representation, identity, and persistence"],caution:"Philosophical coherence is not empirical confirmation; distinguish ontology from measurable predictions."}
+    ],
+    contributions:[
+      ["Formal model","A higher-dimensional invariant model with explicit assumptions, operators, observables, and possible no-go conditions."],
+      ["Recovery framework","A comparative framework for local reconstruction, nonlocal hypotheses, and information-theoretic limits."],
+      ["Conceptual clarification","A precise distinction between data loss, inaccessible states, redundancy, and claims of ontological persistence."],
+      ["Application pathways","Potential implications for quantum computing, data forensics, resilient storage, and AI cognition—conditional on validated results."]
+    ],
+    impact:[
+      ["Data recovery","Clarify limits of recovery from damaged media and benchmark inference against known ground truth."],
+      ["Physics","Develop carefully constrained questions at the intersection of quantum information, holography, and observability."],
+      ["Epistemology","Examine what it means for information to persist when its representation is inaccessible."],
+      ["AI & cognition","Explore whether informational invariants offer useful models of representation and memory, without presuming claims about consciousness."]
+    ]
+  },
+  sim:{degradation:35,coupling:70,seed:17},
+  preferences:{theme:"dark"},
+  initialized:false
+}};
+const Model = {
+  set(key,value){App.data[key]=value},
+  setSim(key,value){App.data.sim[key]=Number(value)},
+  pattern(seed,x,y){let n=Math.sin((x+seed)*12.9898+(y-seed)*78.233)*43758.5453;return n-Math.floor(n)},
+  sample(seed,x,y){return (Math.sin((x+seed*.17)*.48)+Math.cos((y-seed*.11)*.37)+Math.sin((x+y+seed)*.21))/3},
+  capabilities(){
+    const css=(q)=>CSS.supports(q);
+    return [
+      ["View Transitions API",!!document.startViewTransition,"Smooth view updates"],
+      ["Scroll-driven animations",css("animation-timeline: scroll()"),"Progressive section reveal"],
+      ["Container queries",css("container-type: inline-size"),"Responsive component layout"],
+      ["Container style queries",css("container-type: style"),"Contextual component styling"],
+      ["CSS nesting",css("& > * { color: inherit; }"),"Scoped stylesheet organization"],
+      ["@scope",css("@scope (.x) { .y { color: red; } }"),"Bounded component styles"],
+      ["Anchor positioning",css("anchor-name: --a"),"Contextual popover placement"],
+      ["Popover API","popover" in HTMLElement.prototype,"Native contextual overlays"],
+      ["dialog",typeof HTMLDialogElement!=="undefined","Accessible modal primitive"],
+      [":has()",css("selector(:has(*))"),"Parent-state styling"],
+      ["field-sizing",css("field-sizing: content"),"Content-sized form fields"],
+      ["Trusted Types","trustedTypes" in window,"DOM injection hardening"],
+      ["Navigation API","navigation" in window,"Enhanced navigation support"],
+      ["Web Animations API",!!Element.prototype.animate,"State-driven motion"],
+      ["Canvas 2D",!!document.createElement("canvas").getContext("2d"),"Projection visualization"],
+      ["Web Audio",!!window.AudioContext,"Optional audio capability"],
+      ["Clipboard API",!!navigator.clipboard,"Copy link action"],
+      ["Web Share API",!!navigator.share,"Native sharing"],
+      ["localStorage",(()=>{try{localStorage.setItem("__test","1");localStorage.removeItem("__test");return true}catch{return false}})(),"Preference persistence"]
+    ];
+  }
+};
+class BaseView { el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n} }
+class ResearchView extends BaseView {
+  render(){
+    const q=document.getElementById("question-list");q.replaceChildren();
+    App.data.research.questions.forEach(([title,body],i)=>{const d=this.el("details");const s=this.el("summary");s.append(this.el("span","index",`RQ${i+1}`),this.el("span","",title));d.append(s,this.el("p","",body));q.append(d)});
+    const p=document.getElementById("pillars");p.replaceChildren();
+    App.data.research.pillars.forEach((item,i)=>{const c=this.el("article","card");c.append(this.el("h3","",item.name));const ul=this.el("ul");item.items.forEach(x=>ul.append(this.el("li","",x)));c.append(ul,this.el("p","small",item.caution));p.append(c)});
+    const out=document.getElementById("contribution-list");out.replaceChildren();
+    App.data.research.contributions.forEach(([h,t],i)=>{const c=this.el("article","card span-6");c.append(this.el("h3","",h),this.el("p","",t));out.append(c)});
+    App.data.research.impact.forEach(([h,t])=>{const c=this.el("article","card span-6");c.append(this.el("h3","",h),this.el("p","",t));out.append(c)});
+    const caps=document.getElementById("capability-list");caps.replaceChildren();
+    Model.capabilities().forEach(([name,ok,desc])=>{const c=this.el("div","capability");c.append(this.el("span",`status ${ok?"":"no"}`,ok?"Supported":"Fallback / unavailable"),this.el("strong","",name),this.el("span","status-text",desc));caps.append(c)});
+  }
+}
+class SimulationModel {
+  draw(canvas){
+    const ctx=canvas.getContext("2d");if(!ctx)return;
+    const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);
+    const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);
+    const state=App.data.sim,cols=24,rows=16,cell=Math.min((w-32)/(cols*3+4), (h-72)/(rows+2));
+    const gridW=cols*cell,gridH=rows*cell,top=(h-gridH)/2+8;
+    const starts=[(w-gridW*3-40)/2,(w-gridW*3-40)/2+gridW+20,(w-gridW*3-40)/2+2*(gridW+20)];
+    const labels=["REFERENCE","LOCAL PROJECTION","ESTIMATE"];
+    labels.forEach((label,i)=>{ctx.fillStyle=getComputedStyle(document.body).getPropertyValue("--muted");ctx.font="10px ui-monospace,monospace";ctx.fillText(label,starts[i],top-12)});
+    const values=[];
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+      const v=Model.sample(state.seed,x,y);const visible=Model.pattern(state.seed+13,x,y)>state.degradation/100;
+      const noise=(Model.pattern(state.seed+41,x,y)-.5)*(1-state.coupling/100)*1.5;
+      values.push({x,y,v,visible,local:visible?v+noise:null});
+    }
+    const drawCell=(x,y,val,xx)=>{
+      const t=Math.max(0,Math.min(1,(val+1)/2));ctx.fillStyle=`oklch(${24+t*48}% ${.04+t*.09} 174)`;ctx.fillRect(xx+ x*cell,top+y*cell,Math.max(1,cell-1),Math.max(1,cell-1));
+    };
+    values.forEach(a=>drawCell(a.x,a.y,a.v,starts[0]));
+    values.forEach(a=>drawCell(a.x,a.y,a.local===null?-.95:a.local,starts[1]));
+    values.forEach(a=>{
+      let val=a.local;
+      if(val===null){let sum=0,n=0;for(const b of values){if(b.local!==null&&Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=3){sum+=b.local;n++}}val=n?sum/n:0}
+      drawCell(a.x,a.y,val,starts[2]);
+    });
+    ctx.strokeStyle="color-mix(in oklab, white 18%, transparent)";ctx.strokeRect(starts[0]-.5,top-.5,gridW,gridH);ctx.strokeRect(starts[1]-.5,top-.5,gridW,gridH);ctx.strokeRect(starts[2]-.5,top-.5,gridW,gridH);
+    const retained=Math.round((1-state.degradation/100)*100),coupling=state.coupling;
+    document.getElementById("sim-summary").textContent=`Approx. ${retained}% of local cells remain visible; coupling parameter ${coupling}%. The estimate interpolates nearby surviving cells only.`;
+  }
+}
+class Controller {
+  constructor(){this.view=new ResearchView();this.sim=new SimulationModel();this.canvas=document.getElementById("sim-canvas");this.resizeObserver=new ResizeObserver(()=>this.sim.draw(this.canvas))}
+  init(){
+    this.view.render();this.bindNavigation();this.bindControls();this.bindPreferences();
+    this.resizeObserver.observe(this.canvas);this.sim.draw(this.canvas);
+    addEventListener("hashchange",()=>this.navigate(location.hash.slice(1)||"overview"));
+    this.navigate(App.data.route);App.data.initialized=true;
+  }
+  navigate(route){
+    const known=["overview","questions","foundations","methodology","contributions","capabilities"];
+    if(!known.includes(route))route="overview";Model.set("route",route);
+    document.querySelectorAll("#navigation a").forEach(a=>a.setAttribute("aria-current",a.hash==="#"+route?"page":"false"));
+    const target=document.getElementById(route);if(target)target.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    document.title=`${route[0].toUpperCase()+route.slice(1)} · Information Persistence Beyond Medium`;
+  }
+  bindNavigation(){
+    document.getElementById("navigation").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const route=a.hash.slice(1);if(!route)return;e.preventDefault();if(location.hash!==a.hash)history.pushState({route}, "",a.hash);this.navigate(route)});
+  }
+  bindControls(){
+    ["degradation","coupling","seed"].forEach(id=>document.getElementById(id).addEventListener("input",e=>{
+      Model.setSim(id==="degradation"?"degradation":id==="coupling"?"coupling":"seed",e.target.value);
+      document.getElementById(id+"-value").textContent=e.target.value+(id==="seed"?"":"%");
+      this.sim.draw(this.canvas);
+    }));
+    document.getElementById("reset-sim").addEventListener("click",()=>{App.data.sim={degradation:35,coupling:70,seed:17};for(const [id,v] of Object.entries(App.data.sim)){document.getElementById(id).value=v;document.getElementById(id+"-value").textContent=v+(id==="seed"?"":"%")}this.sim.draw(this.canvas)});
+  }
+  bindPreferences(){
+    const toggle=document.getElementById("theme-toggle");toggle.addEventListener("click",()=>{const next=App.data.preferences.theme==="dark"?"light":"dark";App.data.preferences.theme=next;document.documentElement.dataset.theme=next;try{localStorage.setItem("ipbm-theme",next)}catch{}});
+    try{const saved=localStorage.getItem("ipbm-theme");if(saved==="light"||saved==="dark"){App.data.preferences.theme=saved;document.documentElement.dataset.theme=saved}}catch{}
+    document.getElementById("copy-link").addEventListener("click",async()=>{const link=location.href;try{await navigator.clipboard.writeText(link);document.getElementById("status").textContent="Section link copied."}catch{document.getElementById("status").textContent="Copy unavailable. Use the address bar to copy this link."}});
+  }
+}
+const controller=new Controller();controller.init();
+</script>
+</body>
+</html>
