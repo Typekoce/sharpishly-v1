@@ -1,0 +1,129 @@
+Create a prompt for an index.html SPA based on the details below:
+
+“Information Persistence Beyond Medium: Toward a Higher-Dimensional Model of Data Recovery and Informational Ontology”
+
+1. Introduction and Background
+Information theory traditionally treats data as patterns encoded on a physical substrate—magnetic domains, photons, neural firing patterns, or bits in silicon. According to this model, when the medium is destroyed, so too is the information.
+Yet both quantum information theory and cosmological physics challenge this assumption. The Black Hole Information Paradox, for instance, implies that information cannot be destroyed, even under extreme physical conditions. Similarly, the Holographic Principle suggests that all information in a region of space can be represented on its boundary surface, implying that what appears as loss in one dimension may persist in another.
+This thesis explores the radical hypothesis that information is not an emergent property of physical media, but rather that media act as projective receivers or “antennas” for information existing in a higher-dimensional informational field. Destroying the medium merely severs local access—it does not annihilate the information itself.
+
+2. Research Questions
+If information is fundamental, what does it mean for it to exist independently of a physical substrate?
+
+
+Can we formulate a mathematical model describing information as a projection from a higher-dimensional informational manifold?
+
+
+How might this projection framework explain apparent data loss and theoretical recoverability?
+
+
+Are there computational analogues (e.g., holographic storage, fractal encoding, or quantum entanglement) that support this concept?
+
+
+What are the epistemological and technological implications of treating information as ontologically prior to matter?
+
+
+
+3. Theoretical Foundations
+Physics:
+
+
+Holographic Principle (’t Hooft, Susskind)
+
+
+Quantum Information Conservation
+
+
+Black Hole Information Paradox and Hawking radiation reformulations
+
+
+Quantum entanglement as a possible projection/interference field
+
+
+Information Theory:
+
+
+Shannon information and entropy
+
+
+Landauer’s Principle: "Information is physical"—to be inverted here: "Physics is informational"
+
+
+Algorithmic information theory (Chaitin, Kolmogorov) for measuring informational invariants
+
+
+Philosophy of Information:
+
+
+Floridi’s Informational Realism
+
+
+Wheeler’s “It from Bit”
+
+
+Bekenstein Bound: limits on information density and physical systems
+
+
+
+4. Methodology
+(a) Conceptual Modeling
+Develop a formalized higher-dimensional information manifold, represented mathematically as an ( n )-dimensional Hilbert or phase space where information states exist independently of material encoding. Explore projection operators that map this space onto 3D/4D physical media.
+(b) Computational Simulation
+Use holographic encoding and fractal compression analogies to simulate the “projection” and “recovery” process:
+Treat destroyed or incomplete data as partial projections.
+
+
+Test whether higher-order correlations can reconstruct “lost” data using inference, quantum-inspired algorithms, or deep generative networks.
+
+
+(c) Philosophical / Theoretical Synthesis
+Develop an ontological framework situating information as the substrate of reality, synthesizing physics, computation, and epistemology. Evaluate implications for entropy, data persistence, and knowledge recovery.
+
+5. Expected Contributions
+A novel theoretical model of information as a higher-dimensional invariant.
+
+
+Conceptual and computational frameworks for nonlocal data recovery.
+
+
+A philosophical reconceptualization of “loss” and “destruction” in the informational domain.
+
+
+Possible applications in quantum computing, data forensics, and AI cognition (if memory is understood as a projection, not storage).
+
+
+
+6. Impact
+This research could fundamentally alter our understanding of:
+Data Recovery: redefining limits of reconstructability.
+
+
+Physics: supporting an informational basis of reality.
+
+
+Epistemology: challenging assumptions about loss, memory, and continuity.
+
+
+Artificial Intelligence and Consciousness: reframing cognition as dynamic access to informational fields rather than static data retention
+
+   
+### System & Architectural Directives
+
+1. **MVC Architecture:**
+   - Strictly separate Models, Views, and Controllers.
+   - Reuse established base classes, inheritance hierarchies, and shared utilities rather than inventing parallel structures.
+   - Keep controllers thin and focused on orchestration; keep business/data logic in models and presentation in views.
+
+2. **DRY & Anti-Bloat:**
+   - Do not duplicate logic, schemas, or workflows across files or layers.
+   - Avoid over-engineering, premature abstraction, heavy frameworks, or speculative complexity.
+   - Only introduce new files, helpers, or layers when directly required by the task.
+
+3. **Do Things That Don't Scale (Paul Graham):**
+   - Favor simple, direct, inspectable, manual, or lightweight solutions first over premature automation, distributed infrastructure, or complex scaling machinery.
+   - Solve today's concrete problem cleanly; defer scaling complexity until real bottlenecks prove it necessary.
+
+4. **Execution Discipline:**
+   - Check existing codebase patterns and conventions before writing new code.
+   - Do not omit required functionality, edge cases, or existing interfaces when refactoring.
+   - State assumptions clearly when requirements are underspecified.

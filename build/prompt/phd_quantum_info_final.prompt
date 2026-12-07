@@ -1,0 +1,32 @@
+Build a complete, self-contained single-file `index.html` Single Page Application (SPA) presenting the PhD research proposal: **“Information Persistence Beyond Medium: Toward a Higher-Dimensional Model of Data Recovery and Informational Ontology.”**
+
+### Architectural & Engineering Rules (Strict)
+1. **Zero External Dependencies & Anti-Bloat:** Do not use external CSS/JS frameworks, CDNs, build tools, node modules, or heavy abstractions. Write pure semantic HTML5, modern CSS3 (using custom properties, grid/flexbox, and clean typography), and vanilla ES6+ JavaScript inside `index.html`.
+2. **MVC Separation in a Single File:** Structure the JavaScript clearly into distinct **Models**, **Views**, and **Controllers** with clean inheritance/shared base helpers and thin controllers that only coordinate state and rendering.
+3. **Central State Store (`App.data`):** Store all application state, navigation state, research data, and interactive simulation parameters inside a single global `App.data` object rather than scattered page registries or hidden DOM state.
+4. **Do Things That Don't Scale:** Keep data in clean, inspectable JS structures embedded directly in `App.data` with deterministic, transparent client-side logic—no backend calls, workers, or over-engineered state machines.
+5. **Explicit Assumptions:** Include a brief, clearly labelled "Assumptions & Scope" note in the app UI/code comments noting where interactive visualizations use simplified mathematical/computational analogies for browser demonstration.
+
+### Content & Sections to Include
+Populate `App.data` with the full thesis content across navigable views/sections (with smooth client-side view switching and keyboard/hash support):
+
+1. **Overview & Introduction:**
+   - Thesis title, core premise (physical media as projective receivers/"antennas" for a higher-dimensional informational field; medium destruction severs local access rather than annihilating information), contrast with traditional substrate-bound information theory, and pointers from the Black Hole Information Paradox and the Holographic Principle.
+2. **Research Questions (1–5):**
+   - Interactive or structured exploration of all five research questions covering substrate independence, mathematical projection from an $n$-dimensional manifold, apparent loss and recoverability, computational analogues (holographic storage, fractal encoding, quantum entanglement), and epistemological/technological implications of informational ontology.
+3. **Theoretical Foundations:**
+   - Organized across the three pillars:
+     - **Physics:** Holographic Principle (’t Hooft, Susskind), Quantum Information Conservation, Black Hole Information Paradox & Hawking radiation reformulations, Quantum entanglement as a projection/interference field.
+     - **Information Theory:** Shannon information and entropy, Landauer’s Principle inverted (*"Information is physical"* $\rightarrow$ *"Physics is informational"*), Algorithmic information theory (Chaitin, Kolmogorov) for informational invariants.
+     - **Philosophy of Information:** Floridi’s Informational Realism, Wheeler’s “It from Bit,” and the Bekenstein Bound.
+4. **Methodology (a, b, c):**
+   - **(a) Conceptual Modeling:** $n$-dimensional Hilbert/phase space manifold and projection operators mapping to 3D/4D physical media.
+   - **(b) Computational Simulation:** Holographic/fractal analogies, partial projections as "lost" data, and reconstruction via higher-order correlations, inference, quantum-inspired methods, or deep generative networks.
+   - **(c) Philosophical / Theoretical Synthesis:** Informational ontology, entropy, persistence, and knowledge recovery.
+   - Include a **lightweight interactive Canvas/SVG simulation** (driven via `App.data` and an MVC controller/model) that lets the user adjust "Medium Degradation / Occlusion %" and "Projection Coupling" to visually inspect how partial/degraded local projections compare against an intact higher-dimensional reference pattern.
+5. **Expected Contributions & Impact:**
+   - Expected contributions (higher-dimensional invariant model, nonlocal data recovery frameworks, reconceptualization of loss/destruction, applications in quantum computing, data forensics, and AI cognition) and broader impact across Data Recovery, Physics, Epistemology, and AI/Consciousness.
+
+### Design & UX Polish
+- Give the interface an understated, scholarly, high-legibility aesthetic suitable for a doctoral research portal (clear hierarchy, generous line length, crisp tables/cards, responsive layout, and accessible contrast).
+- Ensure every view renders cleanly on load and updates `App.data` predictably when navigating or interacting with controls.
