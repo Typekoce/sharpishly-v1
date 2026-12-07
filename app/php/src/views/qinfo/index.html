@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Information Persistence Beyond Medium — PhD Research Proposal</title>
+<style>
+:root{--bg:#f7f5f0;--surface:#fff;--ink:#1d2330;--muted:#4f586b;--rule:#d9d4c7;--accent:#1f4e79;--accent2:#8a3b12;--focus:#c2410c;--radius:8px;--measure:68ch}
+@media (prefers-color-scheme:dark){:root{--bg:#12161f;--surface:#1b212d;--ink:#e8e6df;--muted:#aab2c3;--rule:#323a4b;--accent:#8fb8e8;--accent2:#e5a672;--focus:#ffb072}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 Georgia,"Times New Roman",serif}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--surface);padding:.5rem;z-index:9}
+header.top{border-bottom:1px solid var(--rule);background:var(--surface);position:sticky;top:0;z-index:5}
+.top-in{max-width:1100px;margin:0 auto;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between}
+.brand{font:600 .95rem system-ui,sans-serif;letter-spacing:.02em}
+nav ul{display:flex;flex-wrap:wrap;gap:.25rem;list-style:none;margin:0;padding:0}
+nav a{display:block;padding:.45rem .7rem;border-radius:var(--radius);text-decoration:none;color:var(--ink);font:500 .9rem system-ui,sans-serif;min-height:40px}
+nav a:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:2rem 1rem 4rem}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.2;margin:.2rem 0 1rem;text-wrap:balance}
+h2{font-size:1.5rem;margin:2rem 0 .6rem;border-bottom:1px solid var(--rule);padding-bottom:.3rem}
+h3{font-size:1.15rem;margin:0 0 .4rem}
+p,li{max-width:var(--measure)}
+.eyebrow{font:600 .8rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
+.lead{font-size:1.2rem;color:var(--muted)}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:1rem 1.1rem}
+.card p{margin:.3rem 0}
+.note{border-left:4px solid var(--accent2);background:color-mix(in srgb,var(--accent2) 8%,var(--surface));padding:.7rem 1rem;border-radius:0 var(--radius) var(--radius) 0;font-size:.95rem}
+table{border-collapse:collapse;width:100%;background:var(--surface);font:.92rem/1.45 system-ui,sans-serif}
+th,td{border:1px solid var(--rule);padding:.5rem .65rem;text-align:left;vertical-align:top}
+th{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.tablewrap{overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+button,.btn{font:500 .92rem system-ui,sans-serif;min-height:40px;padding:.4rem .9rem;border:1px solid var(--accent);background:var(--surface);color:var(--ink);border-radius:var(--radius);cursor:pointer}
+button[aria-pressed="true"],button[aria-selected="true"]{background:var(--accent);color:var(--bg)}
+.rq-body{min-height:12rem}
+.sim{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.sim figure{margin:0}
+.sim canvas{width:100%;height:auto;aspect-ratio:1;border:1px solid var(--rule);border-radius:var(--radius);image-rendering:pixelated;background:#000}
+figcaption{font:.85rem system-ui,sans-serif;color:var(--muted);margin-top:.3rem}
+.ctl{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin:1rem 0}
+.ctl label{display:block;font:600 .9rem system-ui,sans-serif}
+.ctl input[type=range]{width:100%;min-height:32px}
+.readout{font:600 1rem system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:600 .75rem system-ui,sans-serif;padding:.1rem .5rem;border-radius:99px;border:1px solid var(--accent);color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.view{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(4px)}}}
+footer{border-top:1px solid var(--rule);text-align:center;font:.85rem system-ui,sans-serif;color:var(--muted);padding:1rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+<header class="top"><div class="top-in">
+<span class="brand">Information Persistence Beyond Medium</span>
+<nav aria-label="Proposal sections"><ul id="nav"></ul></nav>
+</div></header>
+<main id="app" tabindex="-1"></main>
+<div id="status" class="sr" role="status" aria-live="polite" style="position:absolute;left:-999px"></div>
+<footer>Doctoral research proposal portal · Keyboard: <kbd>1</kbd>–<kbd>5</kbd> switch sections, <kbd>←</kbd>/<kbd>→</kbd> step through views.</footer>
+
+<script>
+"use strict";
+/* ASSUMPTIONS & SCOPE (also shown in the Methodology view):
+   The simulation is a browser-scale ANALOGY. The "higher-dimensional reference" is a sum of 2D plane waves
+   (a toy hologram), and "projection coupling" is modelled as redundancy: each component is stored in several
+   medium blocks. It does not simulate physical Hilbert space, black holes, or any real recovery of destroyed data.
+   The proposal's central claim is a hypothesis to be tested, not an established result. */
+
+/* ================= CENTRAL STATE: App.data ================= */
+const App = {};
+App.data = {
+  nav: { view: "overview", rq: 0, order: ["overview","questions","foundations","methodology","contributions"] },
+  views: {
+    overview: "Overview", questions: "Research Questions", foundations: "Foundations",
+    methodology: "Methodology", contributions: "Contributions"
+  },
+  thesis: {
+    title: "Information Persistence Beyond Medium: Toward a Higher-Dimensional Model of Data Recovery and Informational Ontology",
+    premise: "Physical media act as projective receivers (\u201cantennas\u201d) for a higher-dimensional informational field. Destroying a medium severs local access to the information; it does not annihilate the information itself.",
+    contrast: [
+      ["Substrate-bound view","Information is a property of a physical arrangement; destroy the arrangement and the information is gone (practically, or in principle).","Medium and message are inseparable."],
+      ["Proposed projective view","Information is an invariant of an n-dimensional structure; media are lossy 3D/4D projections of it.","Destruction removes a projection, not the invariant."]
+    ],
+    pointers: [
+      ["Black Hole Information Paradox","Unitary quantum mechanics says information is conserved, yet Hawking radiation appears thermal. Proposed resolutions keep the information somewhere \u2014 a precedent for \u201cnot destroyed, but inaccessible.\u201d"],
+      ["Holographic Principle","The information content of a volume can be encoded on its boundary (\u2019t Hooft, Susskind): a lower-dimensional description can fully capture a higher-dimensional one."]
+    ]
+  },
+  questions: [
+    {id:"RQ1",title:"Substrate independence",q:"To what extent is information independent of the physical substrate that carries it?",
+     detail:"Tests whether informational invariants (e.g. algorithmic content) can be defined without reference to a specific medium, and what that implies when a substrate is lost.",
+     lens:"Information theory, philosophy of information"},
+    {id:"RQ2",title:"Projection from an n-dimensional manifold",q:"Can physical media be modelled mathematically as projections of an n-dimensional informational manifold?",
+     detail:"Formalises media as projection operators P: M\u207f \u2192 \u211d\u00b3\u00b7\u00b9 acting on a state space, and characterises the kernel (what a projection cannot see).",
+     lens:"Conceptual modelling, Hilbert/phase-space geometry"},
+    {id:"RQ3",title:"Apparent loss and recoverability",q:"Is apparent information loss a loss of access rather than of existence, and under what conditions is recovery possible?",
+     detail:"Distinguishes erasure from occlusion and identifies when residual correlations make the lost part reconstructable.",
+     lens:"Quantum information, data forensics"},
+    {id:"RQ4",title:"Computational analogues",q:"Which computational analogues (holographic storage, fractal encoding, quantum entanglement) reproduce non-local persistence?",
+     detail:"Builds simulations where information is distributed across a medium so that partial destruction degrades fidelity gracefully; compares reconstruction by inference, quantum-inspired methods and deep generative models.",
+     lens:"Computational simulation"},
+    {id:"RQ5",title:"Epistemological and technological implications",q:"What does an informational ontology imply for knowledge, technology, and our concept of destruction?",
+     detail:"Examines consequences for data recovery, quantum computing, AI cognition and the philosophy of knowledge.",
+     lens:"Philosophical synthesis"}
+  ],
+  foundations: {
+    Physics: [
+      ["Holographic Principle","\u2019t Hooft and Susskind: a region\u2019s maximal information scales with its boundary area, suggesting lower-dimensional encodings of higher-dimensional content."],
+      ["Quantum information conservation","Unitary evolution preserves information globally, even when it becomes inaccessible locally."],
+      ["Black Hole Information Paradox","Hawking radiation seems thermal, challenging unitarity; reformulations aim to show the information is encoded in correlations."],
+      ["Entanglement as projection/interference","Treats entanglement correlations as shadows of a shared higher-order structure (a hypothesis of this project)."]
+    ],
+    "Information theory": [
+      ["Shannon entropy","Quantifies uncertainty and channel capacity; defines what \u201closs\u201d means statistically."],
+      ["Landauer\u2019s Principle, inverted","From \u201cinformation is physical\u201d (erasure costs energy) toward \u201cphysics is informational.\u201d"],
+      ["Algorithmic information theory","Chaitin and Kolmogorov complexity offer substrate-independent invariants: the shortest description of an object."]
+    ],
+    "Philosophy of information": [
+      ["Floridi\u2019s Informational Realism","Reality is fundamentally structural-informational."],
+      ["Wheeler\u2019s \u201cIt from Bit\u201d","Physical things derive their existence from yes/no informational acts."],
+      ["Bekenstein Bound","An upper limit on information in a finite region; constrains any n-dimensional model."]
+    ]
+  },
+  method: [
+    {k:"a",title:"Conceptual modelling",text:"Define an n-dimensional Hilbert/phase-space manifold and projection operators mapping it onto 3D/4D physical media. Analyse kernels, invariants and which structure survives projection."},
+    {k:"b",title:"Computational simulation",text:"Build holographic and fractal analogies in which partial projections are the \u201clost\u201d data, then reconstruct via higher-order correlations, inference, quantum-inspired methods or deep generative networks."},
+    {k:"c",title:"Philosophical / theoretical synthesis",text:"Integrate results into an informational ontology covering entropy, persistence and knowledge recovery."}
+  ],
+  sim: { occlusion: 40, coupling: 3, seed: 7, components: 48, size: 128, blocks: 8, metrics: {fidelity:0, survivingComponents:0, deadBlocks:0}, cache: null },
+  contributions: {
+    items: [
+      ["Higher-dimensional invariant model","A formal account of which informational properties survive projection onto a medium."],
+      ["Non-local data recovery frameworks","Methods that reconstruct content from distributed correlations after partial loss."],
+      ["Reconceptualised loss and destruction","Separating erasure from loss of access."],
+      ["Applications","Quantum computing (error correction analogies), data forensics, AI cognition."]
+    ],
+    impact: {
+      "Data Recovery":"New strategies for correlation-based reconstruction.",
+      "Physics":"A projective framing complementary to holographic and unitary approaches.",
+      "Epistemology":"Rethinks what it means for knowledge to be lost.",
+      "AI / Consciousness":"Explores distributed representation as a model of cognition."
+    }
+  }
+};
+
+/* ================= HELPERS ================= */
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  n.append(...kids.flat().filter(x => x != null));
+  return n;
+};
+const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+/* ================= MODELS ================= */
+class BaseModel {
+  get d() { return App.data; }
+}
+class NavModel extends BaseModel {
+  set(view) {
+    if (!this.d.views[view]) view = "overview";
+    this.d.nav.view = view;
+  }
+  step(delta) {
+    const o = this.d.nav.order, i = o.indexOf(this.d.nav.view);
+    this.set(o[(i + delta + o.length) % o.length]);
+  }
+  setRq(i) { this.d.nav.rq = Math.max(0, Math.min(this.d.questions.length - 1, i)); }
+}
+/* Toy hologram: N plane-wave components; each is stored redundantly in `coupling` random blocks. */
+class SimModel extends BaseModel {
+  build() {
+    const s = this.d.sim, r = rng(s.seed), comps = [];
+    for (let i = 0; i < s.components; i++) {
+      const a = r() * Math.PI * 2, k = 0.08 + r() * 0.35;
+      comps.push({kx: Math.cos(a) * k, ky: Math.sin(a) * k, ph: r() * 6.283, amp: 0.4 + r(), blocks: []});
+    }
+    s.cache = comps;
+  }
+  assign() {
+    const s = this.d.sim, r = rng(s.seed + 99), nb = s.blocks * s.blocks;
+    s.cache.forEach(c => {
+      c.blocks = [];
+      while (c.blocks.length < s.coupling) {
+        const b = Math.floor(r() * nb);
+        if (!c.blocks.includes(b)) c.blocks.push(b);
+      }
+    });
+  }
+  deadSet() {
+    const s = this.d.sim, nb = s.blocks * s.blocks, r = rng(s.seed + 1234);
+    const order = [...Array(nb).keys()].sort(() => r() - 0.5);
+    return new Set(order.slice(0, Math.round(nb * s.occlusion / 100)));
+  }
+  field(comps) {
+    const n = this.d.sim.size, out = new Float32Array(n * n);
+    for (const c of comps) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++)
+      out[y * n + x] += c.amp * Math.cos(c.kx * x + c.ky * y + c.ph);
+    return out;
+  }
+  run() {
+    const s = this.d.sim;
+    if (!s.cache || s.cache.length !== s.components) this.build();
+    this.assign();
+    const dead = this.deadSet();
+    const alive = s.cache.filter(c => c.blocks.some(b => !dead.has(b)));
+    const ref = this.field(s.cache), rec = this.field(alive);
+    const mean = a => a.reduce((p, v) => p + v, 0) / a.length;
+    const ma = mean(ref), mb = mean(rec);
+    let sab = 0, saa = 0, sbb = 0;
+    for (let i = 0; i < ref.length; i++) {
+      const a = ref[i] - ma, b = rec[i] - mb;
+      sab += a * b; saa += a * a; sbb += b * b;
+    }
+    s.metrics = {
+      fidelity: saa && sbb ? Math.max(0, sab / Math.sqrt(saa * sbb)) : 0,
+      survivingComponents: alive.length, deadBlocks: dead.size
+    };
+    return {ref, rec, dead};
+  }
+}
+
+/* ================= VIEWS ================= */
+class BaseView {
+  constructor(root) { this.root = root; }
+  mount(...kids) { this.root.replaceChildren(el("div", {class: "view"}, ...kids)); }
+  head(eyebrow, title, lead) {
+    return [el("div", {class: "eyebrow"}, eyebrow), el("h1", {}, title), lead ? el("p", {class: "lead"}, lead) : null];
+  }
+}
+class NavView extends BaseView {
+  render() {
+    const d = App.data;
+    this.root.replaceChildren(...d.nav.order.map((k, i) =>
+      el("li", {}, el("a", {href: "#" + k, ...(d.nav.view === k ? {"aria-current": "page"} : {})}, `${i + 1}. ${d.views[k]}`))));
+  }
+}
+class OverviewView extends BaseView {
+  render() {
+    const t = App.data.thesis;
+    this.mount(
+      ...this.head("PhD research proposal", t.title, t.premise),
+      el("h2", {}, "Two views of information"),
+      el("div", {class: "tablewrap"}, el("table", {},
+        el("thead", {}, el("tr", {}, ...["View", "Claim", "Consequence of destruction"].map(h => el("th", {scope: "col"}, h)))),
+        el("tbody", {}, ...t.contrast.map(r => el("tr", {}, el("th", {scope: "row"}, r[0]), el("td", {}, r[1]), el("td", {}, r[2])))))),
+      el("h2", {}, "Starting points in physics"),
+      el("div", {class: "grid"}, ...t.pointers.map(p => el("article", {class: "card"}, el("h3", {}, p[0]), el("p", {}, p[1])))),
+      el("p", {class: "note"}, "Assumptions & Scope: this is a research hypothesis. The interactive demo in Methodology is a simplified analogy, not a physical simulation.")
+    );
+  }
+}
+class QuestionsView extends BaseView {
+  constructor(root, ctl) { super(root); this.ctl = ctl; }
+  render() {
+    const d = App.data, cur = d.questions[d.nav.rq];
+    const tabs = el("div", {class: "tabs", role: "tablist", "aria-label": "Research questions"},
+      ...d.questions.map((q, i) => el("button", {
+        role: "tab", id: "tab" + i, "aria-selected": String(i === d.nav.rq), "aria-controls": "rqpanel",
+        tabindex: i === d.nav.rq ? "0" : "-1", onclick: () => this.ctl.selectRq(i),
+        onkeydown: e => { if (e.key === "ArrowRight") { e.stopPropagation(); this.ctl.selectRq(i + 1, true); }
+                          if (e.key === "ArrowLeft") { e.stopPropagation(); this.ctl.selectRq(i - 1, true); } }
+      }, q.id)));
+    this.mount(
+      ...this.head("Research questions", "Five questions", "Select a question to see its scope and the method that addresses it."),
+      tabs,
+      el("section", {class: "card rq-body", id: "rqpanel", role: "tabpanel", "aria-labelledby": "tab" + d.nav.rq},
+        el("span", {class: "pill"}, cur.lens), el("h2", {style: "border:0;margin-top:.5rem"}, `${cur.id}: ${cur.title}`),
+        el("p", {}, el("strong", {}, cur.q)), el("p", {}, cur.detail))
+    );
+  }
+}
+class FoundationsView extends BaseView {
+  render() {
+    const f = App.data.foundations;
+    this.mount(...this.head("Theoretical foundations", "Three pillars", "Physics, information theory and philosophy of information supply the constraints and vocabulary."),
+      ...Object.entries(f).flatMap(([pillar, items]) => [
+        el("h2", {}, pillar),
+        el("div", {class: "grid"}, ...items.map(i => el("article", {class: "card"}, el("h3", {}, i[0]), el("p", {}, i[1]))))
+      ]));
+  }
+}
+class MethodologyView extends BaseView {
+  constructor(root, ctl) { super(root); this.ctl = ctl; }
+  slider(id, label, min, max, val, key) {
+    return el("div", {}, el("label", {for: id}, label, " ", el("span", {class: "readout", id: id + "v"}, String(val))),
+      el("input", {type: "range", id, min, max, value: val, oninput: e => this.ctl.setSim(key, +e.target.value)}));
+  }
+  render() {
+    const d = App.data, s = d.sim;
+    const mk = (id, cap) => el("figure", {}, el("canvas", {id, width: s.size, height: s.size, role: "img", "aria-label": cap}), el("figcaption", {}, cap));
+    this.mount(...this.head("Methodology", "Three methods, one demonstration", null),
+      el("div", {class: "grid"}, ...d.method.map(m => el("article", {class: "card"}, el("h3", {}, `(${m.k}) ${m.title}`), el("p", {}, m.text)))),
+      el("h2", {}, "Projection simulation"),
+      el("p", {}, "The reference pattern stands in for the intact higher-dimensional structure. Each of its components is stored redundantly across blocks of a medium. Occlusion destroys blocks; coupling sets how many blocks carry each component."),
+      el("div", {class: "ctl"},
+        this.slider("occ", "Medium degradation / occlusion (%)", 0, 95, s.occlusion, "occlusion"),
+        this.slider("cpl", "Projection coupling (blocks per component)", 1, 8, s.coupling, "coupling"),
+        el("div", {}, el("button", {onclick: () => this.ctl.reseed()}, "New pattern"), " ",
+          el("button", {onclick: () => this.ctl.resetSim()}, "Reset defaults"))),
+      el("div", {class: "sim"},
+        mk("cRef", "Intact higher-dimensional reference"),
+        mk("cLoc", "Local medium: occluded blocks simply blank"),
+        mk("cRec", "Reconstruction from surviving non-local components")),
+      el("p", {class: "readout", id: "metrics", "aria-live": "polite"}),
+      el("p", {class: "note"}, "Assumptions & Scope: a toy hologram built from plane waves with random redundant storage. Fidelity is Pearson correlation with the reference. It illustrates graceful degradation in distributed encodings only; it is not evidence for a physical higher-dimensional field.")
+    );
+    this.paint();
+  }
+  paint() {
+    const s = App.data.sim;
+    if (!document.getElementById("cRef")) return;
+    const {ref, rec, dead} = this.ctl.sim.run();
+    const n = s.size, bs = n / s.blocks;
+    let lo = Infinity, hi = -Infinity;
+    for (const v of ref) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    const draw = (id, data, mask) => {
+      const ctx = document.getElementById(id).getContext("2d"), img = ctx.createImageData(n, n);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const i = y * n + x, b = Math.floor(y / bs) * s.blocks + Math.floor(x / bs);
+        const t = Math.max(0, Math.min(1, (data[i] - lo) / (hi - lo || 1)));
+        const dark = mask && dead.has(b);
+        img.data.set(dark ? [20, 20, 20, 255] : [30 + 220 * t, 60 + 150 * t, 255 - 190 * t, 255], i * 4);
+      }
+      ctx.putImageData(img, 0, 0);
+    };
+    draw("cRef", ref, false); draw("cLoc", ref, true); draw("cRec", rec, false);
+    const m = s.metrics;
+    document.getElementById("metrics").textContent =
+      `Blocks destroyed: ${m.deadBlocks}/${s.blocks ** 2} · Components surviving: ${m.survivingComponents}/${s.components} · Reconstruction fidelity: ${(m.fidelity * 100).toFixed(1)}%`;
+    document.getElementById("occv").textContent = s.occlusion + "%";
+    document.getElementById("cplv").textContent = s.coupling;
+  }
+}
+class ContributionsView extends BaseView {
+  render() {
+    const c = App.data.contributions;
+    this.mount(...this.head("Expected contributions & impact", "What the project would deliver", null),
+      el("div", {class: "grid"}, ...c.items.map(i => el("article", {class: "card"}, el("h3", {}, i[0]), el("p", {}, i[1])))),
+      el("h2", {}, "Broader impact"),
+      el("div", {class: "tablewrap"}, el("table", {},
+        el("thead", {}, el("tr", {}, el("th", {scope: "col"}, "Field"), el("th", {scope: "col"}, "Potential impact"))),
+        el("tbody", {}, ...Object.entries(c.impact).map(([k, v]) => el("tr", {}, el("th", {scope: "row"}, k), el("td", {}, v)))))));
+  }
+}
+
+/* ================= CONTROLLERS ================= */
+class AppController {
+  constructor() {
+    const root = document.getElementById("app");
+    this.nav = new NavModel(); this.sim = new SimModel();
+    this.navView = new NavView(document.getElementById("nav"));
+    this.views = {
+      overview: new OverviewView(root), questions: new QuestionsView(root, this),
+      foundations: new FoundationsView(root), methodology: new MethodologyView(root, this),
+      contributions: new ContributionsView(root)
+    };
+    window.addEventListener("hashchange", () => this.route());
+    document.addEventListener("keydown", e => this.keys(e));
+    this.route();
+  }
+  route() {
+    this.nav.set(location.hash.slice(1) || "overview");
+    this.render(true);
+  }
+  render(announce) {
+    const v = App.data.nav.view;
+    this.navView.render();
+    this.views[v].render();
+    document.title = `${App.data.views[v]} — PhD Proposal`;
+    if (announce) document.getElementById("status").textContent = `${App.data.views[v]} view`;
+  }
+  go(view) { location.hash = view; }
+  keys(e) {
+    if (e.target.matches("input,textarea,select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    const n = +e.key;
+    if (n >= 1 && n <= 5) this.go(App.data.nav.order[n - 1]);
+    else if (e.key === "ArrowRight") this.go(this.peek(1));
+    else if (e.key === "ArrowLeft") this.go(this.peek(-1));
+  }
+  peek(d) { const o = App.data.nav.order; return o[(o.indexOf(App.data.nav.view) + d + o.length) % o.length]; }
+  selectRq(i, focus) {
+    this.nav.setRq(i); this.render(false);
+    if (focus) document.getElementById("tab" + App.data.nav.rq).focus();
+  }
+  setSim(key, val) { App.data.sim[key] = val; this.views.methodology.paint(); }
+  reseed() { const s = App.data.sim; s.seed = (s.seed * 31 + 5) % 100000; s.cache = null; this.views.methodology.paint(); }
+  resetSim() { Object.assign(App.data.sim, {occlusion: 40, coupling: 3, seed: 7, cache: null}); this.render(false); }
+}
+App.controller = new AppController();
+</script>
+</body>
+</html>
