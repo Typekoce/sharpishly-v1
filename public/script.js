@@ -162,6 +162,15 @@ const pages = {
 };
 
 const RenderController = {
+    editingId: null,
+
+    prefs: [
+        { value: '', label: '-- Select Pref --', badge: 'No Pref' },
+        { value: 'phd', label: 'PhD', badge: 'PhD' },
+        { value: 'php', label: 'PHP', badge: 'PHP' },
+        { value: 'portfolio', label: 'PORTFOLIO', badge: 'PORTFOLIO' }
+    ],
+
     async index(page, url) {
         app.dBug('RenderController', 'index() start', { page, url });
         const container = app.getDom(page);
@@ -170,15 +179,17 @@ const RenderController = {
             return;
         }
 
+        const existing = container.querySelector('.' + page + '-records');
+        if (existing) existing.remove();
+
         const wrapper = app.item('div', page + '-records');
         container.appendChild(wrapper);
 
-        // Show loading spinner while fetching records
         const spinner = app.loadingSpinner('Loading records...');
         wrapper.appendChild(spinner);
 
         const result = await app.get(url);
-        wrapper.innerHTML = ''; // Clear spinner
+        wrapper.innerHTML = '';
 
         const records = result?.records || result?.data || [];
         app.dBug('RenderController', 'index() records fetched', { count: records.length, url });
@@ -196,48 +207,26 @@ const RenderController = {
         container.appendChild(app.item('p', 'text-muted', 'No records found.'));
     },
 
+    formatPref(pref) {
+        const key = String(pref ?? '').trim().toLowerCase();
+        const found = this.prefs.find(p => p.value === key);
+        return found ? found.badge : (key ? key.toUpperCase() : 'No Pref');
+    },
+
     createValueElement(record) {
         const text = String(record.description || JSON.stringify(record)).trim();
-        const label = String(record.link || JSON.stringify(record)).trim();
+        const label = String(record.link || text).trim();
         const isUrl = /^https?:\/\/\S+$/i.test(text);
-
-        app.dBug('RenderController', 'createValueElement()', {
-            id: record?.id,
-            description: record?.description,
-            text,
-            isUrl
-        });
 
         if (isUrl) {
             const link = app.item('a', 'metric-value', label);
             link.href = text;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
-
-            link.addEventListener('click', (event) => {
-                app.dBug('RenderController', 'link clicked', {
-                    href: link.href,
-                    attrHref: link.getAttribute('href'),
-                    defaultPrevented: event.defaultPrevented,
-                    target: event.target?.tagName
-                });
-            });
-
-            app.dBug('RenderController', 'created anchor element', {
-                tagName: link.tagName,
-                href: link.href,
-                attrHref: link.getAttribute('href')
-            });
-
             return link;
         }
 
-        const span = app.item('span', 'metric-value', text);
-        span.addEventListener('click', () => {
-            app.dBug('RenderController', 'span clicked (not treated as URL)', { text });
-        });
-
-        return span;
+        return app.item('span', 'metric-value', text);
     },
 
     renderRecords(container, records) {
@@ -249,103 +238,55 @@ const RenderController = {
             const metricItem = app.item('div', 'metric-item');
 
             const labelSpan = app.item('span', 'metric-label', 'Edit');
-
-            labelSpan.setAttribute('style','cursor:pointer');
-
-            labelSpan.onclick = function() {
+            labelSpan.setAttribute('style', 'cursor:pointer');
+            labelSpan.onclick = () => {
                 app.dBug('RenderController', 'labelSpan clicked', { index, id: record?.id });
-                // TODO: Display details page
+                this.editRecords?.(record);
             };
 
+            const prefSpan = app.item('span', 'metric-pref', this.formatPref(record?.pref));
             const valueEl = this.createValueElement(record);
 
             metricItem.appendChild(labelSpan);
+            metricItem.appendChild(prefSpan);
             metricItem.appendChild(valueEl);
 
             container.appendChild(metricItem);
-
-            app.dBug('RenderController', 'appended metricItem', {
-                index,
-                childCount: metricItem.children.length,
-                valueTag: valueEl.tagName,
-                valueHref: valueEl.href || null
-            });
         });
     },
 
-    createOption(input){
+    createOption(input, selectedValue = '') {
+        input.innerHTML = '';
+        const target = String(selectedValue ?? '').trim().toLowerCase();
 
-        const fields = [
-            {
-                value: 'phd',
-                title: 'PhD'
-            },
-            {
-                value: 'php',
-                title: 'PHP'
-            },
-            {
-                value: 'portfolio',
-                title: 'PORTFOLIO'
-            }         
-        ];
+        this.prefs.forEach(field => {
+            const option = app.item('option', 'render-form-input render-option');
+            option.value = field.value;
+            option.textContent = field.label;
+            option.selected = field.value === target;
+            input.appendChild(option);
+        });
 
-       fields.forEach(field => {
-
-        let option = app.item('option', 'render-form-input render-option');
-
-        option.setAttribute('value',field.value);
-
-        option.innerHTML = field.title;
-
-        option.onclick = function(e){
-            app.dBug('option.onclick',{event:e, obj:this});
-        };
-
-        input.appendChild(option);
-
-       });
-
+        input.value = target;
     },
 
     createForm(container) {
         const form = app.item('div', 'render-form');
 
         const fields = [
-            { 
-                label: 'Title', 
-                type: 'input', 
-                inputType: 'text',
-                name: 'title',
-                placeholder: 'Enter todo title...' 
-            },
-            { 
-                label: 'Description', 
-                type: 'textarea', 
-                name: 'description',
-                placeholder: 'Enter todo details...' 
-            },
-            { 
-                label: 'Pref', 
-                type: 'select', 
-                name: 'pref',
-                placeholder: 'Pref...' 
-            }
+            { label: 'Title', type: 'input', inputType: 'text', name: 'title', placeholder: 'Enter todo title...' },
+            { label: 'Description', type: 'textarea', name: 'description', placeholder: 'Enter todo details...' },
+            { label: 'Pref', type: 'select', name: 'pref', placeholder: 'Pref...' }
         ];
 
         fields.forEach(field => {
             const group = app.item('div', 'render-form-group');
-            
-            const label = app.item('label', 'render-form-label', field.label);
-            group.appendChild(label);
+            group.appendChild(app.item('label', 'render-form-label', field.label));
 
             let input;
             if (field.type === 'select') {
-
                 input = app.item('select', 'render-form-input render-select');
-
                 this.createOption(input);
-
             } else if (field.type === 'textarea') {
                 input = app.item('textarea', 'render-form-input render-textarea');
                 input.rows = 3;
@@ -357,7 +298,6 @@ const RenderController = {
             input.name = field.name;
             input.placeholder = field.placeholder;
             group.appendChild(input);
-
             form.appendChild(group);
         });
 
@@ -391,8 +331,8 @@ const RenderController = {
         return container;
     },
 
-    async create() { 
-        app.dBug('RenderController', 'create()'); 
+    async create() {
+        app.dBug('RenderController', 'create()');
 
         const form = document.querySelector('.render-form');
         if (!form) {
@@ -404,7 +344,8 @@ const RenderController = {
 
         const payload = {
             title: form.querySelector('[name="title"]')?.value.trim() || '',
-            description: form.querySelector('[name="description"]')?.value.trim() || ''
+            description: form.querySelector('[name="description"]')?.value.trim() || '',
+            pref: form.querySelector('[name="pref"]')?.value.trim() || ''
         };
 
         if (!payload.title) {
@@ -414,18 +355,14 @@ const RenderController = {
 
         if (submitBtn) submitBtn.disabled = true;
 
-        // Append loading spinner next to submit button
         const spinner = app.loadingSpinner('Saving...');
         form.appendChild(spinner);
 
         try {
             const result = await app.post('todo/create', payload);
-
             app.dBug('create Todo', result?.success);
 
             if (result?.success) {
-                form.querySelector('[name="title"]').value = '';
-                form.querySelector('[name="description"]').value = '';
                 await this.read();
             } else {
                 alert(result?.error || 'Unable to save record.');
@@ -434,8 +371,8 @@ const RenderController = {
             console.error(error);
             alert('Unable to save record.');
         } finally {
-            spinner.remove();
-            if (submitBtn) submitBtn.disabled = false;
+            if (spinner.isConnected) spinner.remove();
+            if (submitBtn?.isConnected) submitBtn.disabled = false;
         }
     },
 
@@ -464,19 +401,8 @@ const HomeController = Object.assign(Object.create(RenderController), {
         await this.index('home', 'todo/read');
     },
 
-    renderRecords(container, records) {
-        RenderController.renderRecords.call(this, container, records);
-
-        const labels = container.querySelectorAll('.metric-item .metric-label');
-        records.forEach((record, index) => {
-            const labelSpan = labels[index];
-            if (!labelSpan) return;
-
-            labelSpan.onclick = () => {
-                app.dBug('HomeController', 'labelSpan clicked', { index, id: record?.id });
-                this.editRecords(record);
-            };
-        });
+    async update() {
+        return this._submitUpdate(this._ensureForm());
     },
 
     editRecords(record) {
@@ -485,39 +411,62 @@ const HomeController = Object.assign(Object.create(RenderController), {
         const form = this._ensureForm();
         if (!form) return;
 
-        app.data.editingId = record.id;
+        this.editingId = record.id;
         this._populateForm(form, record);
         this._setSubmitAction(form, 'Update Record', () => this._submitUpdate(form));
         this._ensureCancelButton(form);
     },
 
     async _submitUpdate(form) {
-        const payload = this._readFormPayload(form, { id: app.data.editingId });
-        if (!payload.id || !payload.title) {
+        if (!this.editingId) {
+            alert('Please select a record to update first.');
+            return;
+        }
+        if (!form) return;
+
+        const payload = this._readFormPayload(form, { id: this.editingId });
+        if (!payload.title) {
             alert('Title is required.');
             return;
         }
 
-        const res = await app.post('todo/update', payload);
-        app.dBug('todo/update',{res:res});
-        if (res?.success) {
-            await this.records();
-        } else {
-            alert(res?.error || 'Unable to update record.');
+        const btn = form.querySelector('.render-submit-btn');
+        if (btn) btn.disabled = true;
+
+        const spinner = app.loadingSpinner('Updating...');
+        form.appendChild(spinner);
+
+        try {
+            const res = await app.post('todo/update', payload);
+            app.dBug('todo/update', { res });
+            if (res?.success) {
+                await this.records();
+            } else {
+                alert(res?.error || 'Unable to update record.');
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Unable to update record.');
+        } finally {
+            if (spinner.isConnected) spinner.remove();
+            if (btn?.isConnected) btn.disabled = false;
         }
     },
 
     _ensureForm() {
-        const container = app.getDom('home');
-        if (!container) return null;
-        return container.querySelector('.render-form') || this.createForm(container).querySelector('.render-form');
+        const wrapper = app.getDom('home')?.querySelector('.home-records');
+        if (!wrapper) return null;
+        return wrapper.querySelector('.render-form') || this.createForm(wrapper).querySelector('.render-form');
     },
 
     _populateForm(form, record) {
         const title = form.querySelector('[name="title"]');
         const description = form.querySelector('[name="description"]');
+        const pref = form.querySelector('[name="pref"]');
+
         if (title) title.value = record.title ?? '';
         if (description) description.value = record.description ?? '';
+        if (pref) this.createOption(pref, record.pref ?? '');
         title?.focus();
     },
 
@@ -525,7 +474,8 @@ const HomeController = Object.assign(Object.create(RenderController), {
         return {
             ...extra,
             title: form.querySelector('[name="title"]')?.value.trim() || '',
-            description: form.querySelector('[name="description"]')?.value.trim() || ''
+            description: form.querySelector('[name="description"]')?.value.trim() || '',
+            pref: form.querySelector('[name="pref"]')?.value.trim() || ''
         };
     },
 
@@ -547,7 +497,7 @@ const HomeController = Object.assign(Object.create(RenderController), {
     },
 
     _clearEditState() {
-        app.data.editingId = null;
+        this.editingId = null;
     }
 });
 const AiConfig = {
