@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Systems Architect portfolio and interactive workspace — bridging business, engineering and third-party providers in UK fund management.">
+  <meta name="color-scheme" content="light dark">
+  <title>Systems Architect · Portfolio Workspace</title>
+  <style>
+    @layer reset, tokens, base, layout, components, utilities, motion;
+
+    @layer reset {
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { min-height: 100dvh; line-height: 1.5; }
+      img, svg { display: block; max-width: 100%; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; background: none; border: none; }
+      a { color: inherit; text-decoration: none; }
+      ul, ol { list-style: none; }
+      table { border-collapse: collapse; width: 100%; }
+      :focus { outline: none; }
+      :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    }
+
+    @layer tokens {
+      :root {
+        color-scheme: light dark;
+        --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.25rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --space-10: 2.5rem;
+        --space-12: 3rem;
+        --space-16: 4rem;
+
+        --radius-sm: 0.25rem;
+        --radius-md: 0.5rem;
+        --radius-lg: 0.75rem;
+        --radius-xl: 1rem;
+        --radius-full: 9999px;
+
+        --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.8125rem);
+        --text-sm: clamp(0.8125rem, 0.78rem + 0.2vw, 0.875rem);
+        --text-base: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);
+        --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.125rem);
+        --text-xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.375rem);
+        --text-2xl: clamp(1.5rem, 1.35rem + 0.75vw, 1.75rem);
+        --text-3xl: clamp(1.875rem, 1.6rem + 1.2vw, 2.25rem);
+        --text-4xl: clamp(2.25rem, 1.9rem + 1.6vw, 3rem);
+
+        /* Light theme — crisp executive slate / navy */
+        --bg: oklch(0.985 0.005 250);
+        --bg-elevated: oklch(1 0 0);
+        --bg-muted: oklch(0.96 0.008 250);
+        --bg-accent-subtle: oklch(0.94 0.025 250);
+        --surface: oklch(1 0 0);
+        --border: oklch(0.88 0.015 250);
+        --border-strong: oklch(0.78 0.02 250);
+        --text: oklch(0.22 0.02 250);
+        --text-muted: oklch(0.48 0.02 250);
+        --text-faint: oklch(0.62 0.015 250);
+        --accent: oklch(0.42 0.12 255);
+        --accent-hover: oklch(0.36 0.13 255);
+        --accent-text: oklch(0.98 0.01 250);
+        --success: oklch(0.55 0.14 145);
+        --warning: oklch(0.72 0.14 75);
+        --danger: oklch(0.55 0.18 25);
+        --info: oklch(0.55 0.12 230);
+        --focus: oklch(0.5 0.16 255);
+        --shadow-sm: 0 1px 2px oklch(0.3 0.02 250 / 0.06);
+        --shadow-md: 0 4px 12px oklch(0.3 0.02 250 / 0.08);
+        --shadow-lg: 0 12px 32px oklch(0.3 0.02 250 / 0.12);
+        --header-h: 3.5rem;
+        --sidebar-w: 16rem;
+        --motion: 180ms;
+        --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+      }
+
+      [data-theme="dark"] {
+        --bg: oklch(0.16 0.02 250);
+        --bg-elevated: oklch(0.2 0.022 250);
+        --bg-muted: oklch(0.22 0.02 250);
+        --bg-accent-subtle: oklch(0.26 0.04 255);
+        --surface: oklch(0.19 0.022 250);
+        --border: oklch(0.32 0.025 250);
+        --border-strong: oklch(0.42 0.03 250);
+        --text: oklch(0.93 0.01 250);
+        --text-muted: oklch(0.72 0.015 250);
+        --text-faint: oklch(0.58 0.015 250);
+        --accent: oklch(0.68 0.12 250);
+        --accent-hover: oklch(0.74 0.11 250);
+        --accent-text: oklch(0.16 0.02 250);
+        --success: oklch(0.7 0.14 145);
+        --warning: oklch(0.8 0.12 80);
+        --danger: oklch(0.68 0.16 25);
+        --info: oklch(0.7 0.1 230);
+        --focus: oklch(0.7 0.12 250);
+        --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+        --shadow-md: 0 4px 12px oklch(0 0 0 / 0.4);
+        --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.5);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: oklch(0.16 0.02 250);
+          --bg-elevated: oklch(0.2 0.022 250);
+          --bg-muted: oklch(0.22 0.02 250);
+          --bg-accent-subtle: oklch(0.26 0.04 255);
+          --surface: oklch(0.19 0.022 250);
+          --border: oklch(0.32 0.025 250);
+          --border-strong: oklch(0.42 0.03 250);
+          --text: oklch(0.93 0.01 250);
+          --text-muted: oklch(0.72 0.015 250);
+          --text-faint: oklch(0.58 0.015 250);
+          --accent: oklch(0.68 0.12 250);
+          --accent-hover: oklch(0.74 0.11 250);
+          --accent-text: oklch(0.16 0.02 250);
+          --success: oklch(0.7 0.14 145);
+          --warning: oklch(0.8 0.12 80);
+          --danger: oklch(0.68 0.16 25);
+          --info: oklch(0.7 0.1 230);
+          --focus: oklch(0.7 0.12 250);
+          --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+          --shadow-md: 0 4px 12px oklch(0 0 0 / 0.4);
+          --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.5);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        :root { --motion: 0ms; }
+      }
+    }
+
+    @layer base {
+      body {
+        font-family: var(--font-sans);
+        font-size: var(--text-base);
+        color: var(--text);
+        background: var(--bg);
+        transition: background-color var(--motion) var(--ease), color var(--motion) var(--ease);
+      }
+      h1, h2, h3, h4 { text-wrap: balance; line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; }
+      h1 { font-size: var(--text-3xl); }
+      h2 { font-size: var(--text-2xl); }
+      h3 { font-size: var(--text-xl); }
+      h4 { font-size: var(--text-lg); }
+      p { text-wrap: pretty; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+      }
+      .skip-link {
+        position: absolute; top: -100%; left: var(--space-4); z-index: 1000;
+        background: var(--accent); color: var(--accent-text); padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-md); font-weight: 600;
+      }
+      .skip-link:focus { top: var(--space-4); }
+    }
+
+    @layer layout {
+      .app-shell {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: 100dvh;
+      }
+      .site-header {
+        position: sticky; top: 0; z-index: 50;
+        height: var(--header-h);
+        display: flex; align-items: center; gap: var(--space-4);
+        padding: 0 var(--space-4);
+        background: color-mix(in oklch, var(--bg-elevated) 92%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: flex; align-items: center; gap: var(--space-3);
+        font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      .brand-mark {
+        width: 1.75rem; height: 1.75rem; border-radius: var(--radius-md);
+        background: linear-gradient(135deg, var(--accent), color-mix(in oklch, var(--accent) 70%, var(--info)));
+        display: grid; place-items: center; color: var(--accent-text); font-size: 0.75rem; font-weight: 800;
+      }
+      .nav-primary {
+        display: flex; gap: var(--space-1); margin-left: auto; overflow-x: auto;
+        scrollbar-width: none; -ms-overflow-style: none;
+      }
+      .nav-primary::-webkit-scrollbar { display: none; }
+      .nav-link {
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-md);
+        font-size: var(--text-sm); font-weight: 550;
+        color: var(--text-muted);
+        white-space: nowrap;
+        transition: color var(--motion), background var(--motion);
+      }
+      .nav-link:hover { color: var(--text); background: var(--bg-muted); }
+      .nav-link[aria-current="page"] {
+        color: var(--accent); background: var(--bg-accent-subtle);
+      }
+      .header-actions { display: flex; gap: var(--space-2); align-items: center; }
+      .main-content {
+        padding: var(--space-6) var(--space-4);
+        max-width: 72rem; margin-inline: auto; width: 100%;
+      }
+      @media (min-width: 768px) {
+        .main-content { padding: var(--space-8) var(--space-6); }
+      }
+      .site-footer {
+        border-top: 1px solid var(--border);
+        padding: var(--space-4);
+        font-size: var(--text-sm); color: var(--text-muted);
+        text-align: center;
+      }
+      .view { display: none; }
+      .view.is-active { display: block; }
+      .view-header { margin-bottom: var(--space-8); }
+      .view-header p { color: var(--text-muted); max-width: 48rem; margin-top: var(--space-2); }
+    }
+
+    @layer components {
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-md);
+        font-size: var(--text-sm); font-weight: 600;
+        border: 1px solid transparent;
+        transition: background var(--motion), color var(--motion), border-color var(--motion), box-shadow var(--motion);
+        min-height: 2.5rem;
+      }
+      .btn-primary {
+        background: var(--accent); color: var(--accent-text);
+      }
+      .btn-primary:hover { background: var(--accent-hover); }
+      .btn-secondary {
+        background: var(--bg-elevated); color: var(--text);
+        border-color: var(--border); box-shadow: var(--shadow-sm);
+      }
+      .btn-secondary:hover { background: var(--bg-muted); border-color: var(--border-strong); }
+      .btn-ghost {
+        color: var(--text-muted);
+      }
+      .btn-ghost:hover { color: var(--text); background: var(--bg-muted); }
+      .btn-icon {
+        width: 2.5rem; height: 2.5rem; padding: 0; border-radius: var(--radius-md);
+      }
+      .btn-sm { min-height: 2rem; padding: var(--space-1) var(--space-3); font-size: var(--text-xs); }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+      }
+      .card-body { padding: var(--space-5); }
+      .card-header {
+        padding: var(--space-4) var(--space-5);
+        border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+      }
+      .card-title { font-size: var(--text-lg); font-weight: 650; }
+
+      .badge {
+        display: inline-flex; align-items: center; gap: var(--space-1);
+        padding: 0.15em 0.55em;
+        border-radius: var(--radius-full);
+        font-size: var(--text-xs); font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      .badge-neutral { background: var(--bg-muted); color: var(--text-muted); }
+      .badge-accent { background: var(--bg-accent-subtle); color: var(--accent); }
+      .badge-success { background: color-mix(in oklch, var(--success) 18%, transparent); color: var(--success); }
+      .badge-warning { background: color-mix(in oklch, var(--warning) 20%, transparent); color: oklch(0.45 0.12 75); }
+      .badge-danger { background: color-mix(in oklch, var(--danger) 18%, transparent); color: var(--danger); }
+      .badge-info { background: color-mix(in oklch, var(--info) 18%, transparent); color: var(--info); }
+      [data-theme="dark"] .badge-warning { color: var(--warning); }
+
+      .pill-grid {
+        display: grid;
+        gap: var(--space-4);
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 640px) {
+        .pill-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (min-width: 1024px) {
+        .pill-grid { grid-template-columns: repeat(4, 1fr); }
+      }
+
+      .pillar-card {
+        container-type: inline-size;
+        display: flex; flex-direction: column; gap: var(--space-3);
+        padding: var(--space-5);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        transition: border-color var(--motion), box-shadow var(--motion), transform var(--motion);
+        cursor: pointer;
+        text-align: left;
+        height: 100%;
+      }
+      .pillar-card:hover, .pillar-card:focus-visible {
+        border-color: var(--accent);
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+      }
+      .pillar-icon {
+        width: 2.5rem; height: 2.5rem; border-radius: var(--radius-md);
+        background: var(--bg-accent-subtle); color: var(--accent);
+        display: grid; place-items: center;
+      }
+      .pillar-card h3 { font-size: var(--text-base); }
+      .pillar-card p { font-size: var(--text-sm); color: var(--text-muted); flex: 1; }
+
+      .hero {
+        display: grid; gap: var(--space-8);
+        margin-bottom: var(--space-10);
+      }
+      @media (min-width: 900px) {
+        .hero {
+          grid-template-columns: 1.2fr 1fr;
+          align-items: center;
+        }
+      }
+      .hero-copy h1 { margin-bottom: var(--space-4); }
+      .hero-copy .lead {
+        font-size: var(--text-lg); color: var(--text-muted); max-width: 36rem;
+        margin-bottom: var(--space-6);
+      }
+      .hero-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+      .hero-visual {
+        background: var(--bg-muted);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        min-height: 16rem;
+        display: grid; place-items: center;
+        position: relative; overflow: hidden;
+      }
+
+      .matrix-table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+      .matrix-table { font-size: var(--text-sm); min-width: 36rem; }
+      .matrix-table th, .matrix-table td {
+        padding: var(--space-3) var(--space-4);
+        text-align: left; border-bottom: 1px solid var(--border);
+      }
+      .matrix-table th {
+        background: var(--bg-muted); font-weight: 600; color: var(--text-muted);
+        font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em;
+      }
+      .matrix-table tr:last-child td { border-bottom: 0; }
+      .matrix-table tbody tr { transition: background var(--motion); }
+      .matrix-table tbody tr:hover { background: var(--bg-accent-subtle); }
+      .fit-dot {
+        width: 0.65rem; height: 0.65rem; border-radius: 50%; display: inline-block;
+      }
+      .fit-high { background: var(--success); }
+      .fit-med { background: var(--warning); }
+      .fit-low { background: var(--text-faint); }
+
+      /* Architecture diagram */
+      .arch-layout {
+        display: grid; gap: var(--space-6);
+      }
+      @media (min-width: 960px) {
+        .arch-layout {
+          grid-template-columns: 1fr 20rem;
+          align-items: start;
+        }
+      }
+      .diagram-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        overflow: auto;
+      }
+      .diagram-svg {
+        width: 100%; height: auto; min-height: 28rem;
+        font-family: var(--font-sans);
+      }
+      .node-box {
+        cursor: pointer;
+        transition: filter var(--motion);
+      }
+      .node-box:hover, .node-box:focus { filter: brightness(1.08); }
+      .node-box[aria-selected="true"] rect,
+      .node-box[aria-selected="true"] .node-rect {
+        stroke: var(--accent); stroke-width: 2.5;
+      }
+      .inspector {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-5);
+        position: sticky; top: calc(var(--header-h) + var(--space-4));
+      }
+      .inspector h3 { margin-bottom: var(--space-2); }
+      .inspector dl { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+      .inspector dt { font-size: var(--text-xs); font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+      .inspector dd { font-size: var(--text-sm); margin-top: var(--space-1); }
+      .inspector-empty { color: var(--text-muted); font-size: var(--text-sm); }
+
+      /* Artifacts */
+      .artifact-toolbar {
+        display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5);
+        align-items: center;
+      }
+      .search-input {
+        flex: 1; min-width: 12rem;
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--bg-elevated);
+        min-height: 2.5rem;
+      }
+      .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 25%, transparent); }
+      .filter-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+      .chip {
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-full);
+        border: 1px solid var(--border);
+        font-size: var(--text-xs); font-weight: 550;
+        color: var(--text-muted);
+        background: var(--bg-elevated);
+        transition: all var(--motion);
+      }
+      .chip:hover { border-color: var(--border-strong); color: var(--text); }
+      .chip[aria-pressed="true"] {
+        background: var(--bg-accent-subtle); border-color: var(--accent); color: var(--accent);
+      }
+      .artifact-list {
+        display: grid; gap: var(--space-3);
+      }
+      .artifact-item {
+        display: grid; gap: var(--space-2);
+        padding: var(--space-4);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        text-align: left;
+        transition: border-color var(--motion), box-shadow var(--motion);
+        cursor: pointer;
+      }
+      .artifact-item:hover, .artifact-item:focus-visible {
+        border-color: var(--accent); box-shadow: var(--shadow-md);
+      }
+      .artifact-meta {
+        display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center;
+        font-size: var(--text-xs); color: var(--text-muted);
+      }
+      .artifact-item h3 { font-size: var(--text-base); }
+      .artifact-item p { font-size: var(--text-sm); color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+      /* Assessment form */
+      .assessment-grid {
+        display: grid; gap: var(--space-6);
+      }
+      @media (min-width: 860px) {
+        .assessment-grid { grid-template-columns: 1fr 1fr; }
+      }
+      .form-group { margin-bottom: var(--space-4); }
+      .form-group label {
+        display: block; font-size: var(--text-sm); font-weight: 600;
+        margin-bottom: var(--space-2);
+      }
+      .form-group .hint { font-size: var(--text-xs); color: var(--text-muted); margin-top: var(--space-1); }
+      .form-control {
+        width: 100%;
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--bg-elevated);
+        min-height: 2.5rem;
+      }
+      .form-control:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 25%, transparent);
+      }
+      select.form-control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2rem; }
+      .result-panel {
+        background: var(--bg-muted);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-5);
+      }
+      .result-panel h3 { margin-bottom: var(--space-4); }
+      .result-row {
+        display: grid; gap: var(--space-1);
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .result-row:last-child { border-bottom: 0; }
+      .result-label { font-size: var(--text-xs); font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+      .result-value { font-size: var(--text-sm); font-weight: 550; }
+      .result-list { margin-top: var(--space-1); }
+      .result-list li {
+        font-size: var(--text-sm); padding: var(--space-1) 0;
+        padding-left: var(--space-4); position: relative;
+      }
+      .result-list li::before {
+        content: ""; position: absolute; left: 0; top: 0.55em;
+        width: 0.4rem; height: 0.4rem; border-radius: 50%;
+        background: var(--accent);
+      }
+
+      /* Dialog */
+      dialog {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        background: var(--surface);
+        color: var(--text);
+        padding: 0;
+        max-width: min(40rem, calc(100vw - 2rem));
+        max-height: calc(100dvh - 2rem);
+        box-shadow: var(--shadow-lg);
+      }
+      dialog::backdrop {
+        background: oklch(0.2 0.02 250 / 0.5);
+        backdrop-filter: blur(4px);
+      }
+      .dialog-header {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4);
+        padding: var(--space-5);
+        border-bottom: 1px solid var(--border);
+      }
+      .dialog-body {
+        padding: var(--space-5);
+        overflow-y: auto; max-height: min(60dvh, 32rem);
+      }
+      .dialog-footer {
+        padding: var(--space-4) var(--space-5);
+        border-top: 1px solid var(--border);
+        display: flex; justify-content: flex-end; gap: var(--space-3);
+      }
+      .spec-section { margin-bottom: var(--space-5); }
+      .spec-section h4 { margin-bottom: var(--space-2); font-size: var(--text-base); }
+      .spec-section p, .spec-section li { font-size: var(--text-sm); color: var(--text-muted); }
+      .spec-section ul { margin-top: var(--space-2); }
+      .spec-section li { padding: var(--space-1) 0; padding-left: var(--space-4); position: relative; }
+      .spec-section li::before { content: "–"; position: absolute; left: 0; color: var(--accent); }
+
+      /* Capability inspector */
+      .cap-panel {
+        margin-top: var(--space-10);
+        border: 1px dashed var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        background: var(--bg-muted);
+      }
+      .cap-panel summary {
+        font-size: var(--text-sm); font-weight: 600; cursor: pointer;
+        color: var(--text-muted);
+      }
+      .cap-grid {
+        display: grid; gap: var(--space-2);
+        grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+        margin-top: var(--space-4);
+      }
+      .cap-item {
+        font-size: var(--text-xs);
+        padding: var(--space-2);
+        background: var(--surface);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+      }
+      .cap-item strong { display: block; margin-bottom: 0.15em; }
+      .cap-status { font-weight: 600; }
+      .cap-status.ok { color: var(--success); }
+      .cap-status.no { color: var(--text-faint); }
+
+      /* Live region */
+      .status-live {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);
+      }
+
+      /* Progress / metrics */
+      .metrics-row {
+        display: grid; gap: var(--space-3);
+        grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+        margin-top: var(--space-6);
+      }
+      .metric {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        text-align: center;
+      }
+      .metric-value { font-size: var(--text-2xl); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+      .metric-label { font-size: var(--text-xs); color: var(--text-muted); margin-top: var(--space-1); }
+
+      /* Tabs for artifacts detail */
+      .tab-list {
+        display: flex; gap: var(--space-1); border-bottom: 1px solid var(--border);
+        margin-bottom: var(--space-4); overflow-x: auto;
+      }
+      .tab-btn {
+        padding: var(--space-2) var(--space-3);
+        font-size: var(--text-sm); font-weight: 550;
+        color: var(--text-muted);
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        white-space: nowrap;
+      }
+      .tab-btn[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+      .tab-btn:hover { color: var(--text); }
+    }
+
+    @layer utilities {
+      .stack-2 > * + * { margin-top: var(--space-2); }
+      .stack-3 > * + * { margin-top: var(--space-3); }
+      .stack-4 > * + * { margin-top: var(--space-4); }
+      .flex { display: flex; }
+      .flex-wrap { flex-wrap: wrap; }
+      .items-center { align-items: center; }
+      .justify-between { justify-content: space-between; }
+      .gap-2 { gap: var(--space-2); }
+      .gap-3 { gap: var(--space-3); }
+      .mt-4 { margin-top: var(--space-4); }
+      .mt-6 { margin-top: var(--space-6); }
+      .mb-2 { margin-bottom: var(--space-2); }
+      .text-muted { color: var(--text-muted); }
+      .text-sm { font-size: var(--text-sm); }
+      .text-xs { font-size: var(--text-xs); }
+      .font-mono { font-family: var(--font-mono); }
+      .hidden { display: none !important; }
+    }
+
+    @layer motion {
+      @media (prefers-reduced-motion: no-preference) {
+        @supports (view-transition-name: none) {
+          ::view-transition-old(root),
+          ::view-transition-new(root) {
+            animation-duration: 220ms;
+          }
+        }
+        .pillar-card, .artifact-item, .btn, .nav-link {
+          transition: transform var(--motion) var(--ease), box-shadow var(--motion), border-color var(--motion), background var(--motion), color var(--motion);
+        }
+      }
+      @keyframes fade-in {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .view.is-active { animation: fade-in calc(var(--motion) * 1.4) var(--ease); }
+      @media (prefers-reduced-motion: reduce) {
+        .view.is-active { animation: none; }
+      }
+    }
+
+    /* Scroll progress (scroll-driven when supported) */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 100%;
+      background: var(--accent); transform-origin: 0 50%;
+      z-index: 100; pointer-events: none;
+      scale: 0 1;
+    }
+    @supports (animation-timeline: scroll()) {
+      .scroll-progress {
+        animation: progress linear;
+        animation-timeline: scroll(root);
+      }
+      @keyframes progress {
+        from { scale: 0 1; }
+        to { scale: 1 1; }
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="site-header">
+      <a href="#overview" class="brand" data-route="overview">
+        <span class="brand-mark" aria-hidden="true">SA</span>
+        <span>Systems Architect</span>
+      </a>
+      <nav class="nav-primary" aria-label="Primary">
+        <a href="#overview" class="nav-link" data-route="overview">Overview</a>
+        <a href="#architecture" class="nav-link" data-route="architecture">Architecture</a>
+        <a href="#artifacts" class="nav-link" data-route="artifacts">Artifacts</a>
+        <a href="#assessment" class="nav-link" data-route="assessment">Assessment</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-icon" id="theme-toggle" aria-label="Toggle colour theme" title="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="main-content">
+      <!-- Overview -->
+      <section id="view-overview" class="view" data-view="overview" aria-labelledby="overview-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="badge badge-accent mb-2">UK Fund Management · Hybrid (Bolton)</p>
+            <h1 id="overview-title">Bridge between business, engineering &amp; third-party delivery</h1>
+            <p class="lead">Translating stakeholder needs into governed solutions across Salesforce, Microsoft Fabric, Power Platform and the central Fund Database — with clear ownership, audit trails and operational handover.</p>
+            <div class="hero-cta">
+              <a href="#architecture" class="btn btn-primary" data-route="architecture">Explore landscape</a>
+              <a href="#assessment" class="btn btn-secondary" data-route="assessment">Run intake triage</a>
+            </div>
+            <div class="metrics-row">
+              <div class="metric"><div class="metric-value">6</div><div class="metric-label">Core platforms</div></div>
+              <div class="metric"><div class="metric-value">4</div><div class="metric-label">Delivery pillars</div></div>
+              <div class="metric"><div class="metric-value">12+</div><div class="metric-label">Sample artifacts</div></div>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <svg viewBox="0 0 320 220" width="100%" height="auto" role="img" aria-label="Abstract architecture diagram">
+              <defs>
+                <linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="oklch(0.5 0.12 255)" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="oklch(0.55 0.1 230)" stop-opacity="0.7"/>
+                </linearGradient>
+              </defs>
+              <rect x="20" y="20" width="80" height="36" rx="6" fill="url(#hg)" opacity="0.9"/>
+              <text x="60" y="42" text-anchor="middle" fill="white" font-size="10" font-weight="600">Salesforce</text>
+              <rect x="220" y="20" width="80" height="36" rx="6" fill="url(#hg)" opacity="0.85"/>
+              <text x="260" y="42" text-anchor="middle" fill="white" font-size="10" font-weight="600">Fund Feeds</text>
+              <path d="M60 56 L60 90 L160 90 L160 110" fill="none" stroke="oklch(0.55 0.08 250)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <path d="M260 56 L260 90 L160 90" fill="none" stroke="oklch(0.55 0.08 250)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <rect x="110" y="110" width="100" height="42" rx="8" fill="oklch(0.42 0.12 255)" stroke="oklch(0.55 0.1 250)" stroke-width="1.5"/>
+              <text x="160" y="128" text-anchor="middle" fill="white" font-size="11" font-weight="700">Fund Database</text>
+              <text x="160" y="142" text-anchor="middle" fill="oklch(0.9 0.02 250)" font-size="9">CDM · Fabric</text>
+              <path d="M160 152 L160 170 L60 170 L60 185" fill="none" stroke="oklch(0.55 0.08 250)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <path d="M160 152 L160 170 L160 185" fill="none" stroke="oklch(0.55 0.08 250)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <path d="M160 152 L160 170 L260 170 L260 185" fill="none" stroke="oklch(0.55 0.08 250)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <rect x="20" y="185" width="80" height="28" rx="5" fill="oklch(0.55 0.1 145 / 0.85)"/>
+              <text x="60" y="203" text-anchor="middle" fill="white" font-size="9" font-weight="600">Power BI</text>
+              <rect x="120" y="185" width="80" height="28" rx="5" fill="oklch(0.55 0.1 230 / 0.85)"/>
+              <text x="160" y="203" text-anchor="middle" fill="white" font-size="9" font-weight="600">Power Platform</text>
+              <rect x="220" y="185" width="80" height="28" rx="5" fill="oklch(0.55 0.08 80 / 0.9)"/>
+              <text x="260" y="203" text-anchor="middle" fill="white" font-size="9" font-weight="600">Regulatory</text>
+            </svg>
+          </div>
+        </div>
+
+        <h2 class="mb-2">Core delivery pillars</h2>
+        <p class="text-muted text-sm" style="margin-bottom: var(--space-5);">Click a pillar to jump to related artefacts or the intake tool.</p>
+        <div class="pill-grid" id="pillars-grid"></div>
+
+        <h2 class="mt-6 mb-2">Platform ecosystem fit</h2>
+        <p class="text-muted text-sm" style="margin-bottom: var(--space-4);">Indicative fit for typical fund-management capabilities. Filter by capability area.</p>
+        <div class="filter-chips" id="matrix-filters" role="group" aria-label="Filter by capability"></div>
+        <div class="matrix-table-wrap mt-4">
+          <table class="matrix-table" id="ecosystem-matrix">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">Salesforce</th>
+                <th scope="col">Fabric</th>
+                <th scope="col">Power Platform</th>
+                <th scope="col">Power BI</th>
+                <th scope="col">SharePoint</th>
+                <th scope="col">Fund DB</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Architecture -->
+      <section id="view-architecture" class="view" data-view="architecture" aria-labelledby="arch-title">
+        <div class="view-header">
+          <h1 id="arch-title">Landscape &amp; data-flow explorer</h1>
+          <p>Click a system node to inspect ownership, integration pattern, security controls and support model. Flows illustrate the path from source systems through the Common Data Model into reporting and operational consumers.</p>
+        </div>
+        <div class="arch-layout">
+          <div class="diagram-panel">
+            <svg class="diagram-svg" id="arch-diagram" viewBox="0 0 640 420" role="img" aria-label="Interactive system landscape diagram">
+              <!-- defs and nodes injected by JS -->
+            </svg>
+          </div>
+          <aside class="inspector" id="node-inspector" aria-live="polite">
+            <p class="inspector-empty">Select a system node to view data ownership, integration pattern, security &amp; audit controls, and support model.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Artifacts -->
+      <section id="view-artifacts" class="view" data-view="artifacts" aria-labelledby="art-title">
+        <div class="view-header">
+          <h1 id="art-title">Architectural artefacts &amp; specifications</h1>
+          <p>Sample deliverables typical of a Systems Architect engagement in fund management: functional/technical specs, RACI &amp; handover, GRC control matrices, and rationalisation case studies.</p>
+        </div>
+        <div class="artifact-toolbar">
+          <label class="sr-only" for="artifact-search">Search artefacts</label>
+          <input type="search" id="artifact-search" class="search-input" placeholder="Search by title, type or tag…" autocomplete="off">
+          <div class="filter-chips" id="artifact-filters" role="group" aria-label="Filter by type"></div>
+        </div>
+        <div class="artifact-list" id="artifact-list" role="list"></div>
+        <p class="text-muted text-sm mt-4" id="artifact-count" aria-live="polite"></p>
+      </section>
+
+      <!-- Assessment -->
+      <section id="view-assessment" class="view" data-view="assessment" aria-labelledby="assess-title">
+        <div class="view-header">
+          <h1 id="assess-title">Solution triage &amp; intake</h1>
+          <p>Lightweight “do things that don’t scale” simulator. Submit a mock change request; the engine applies deterministic rules to recommend target platform, governance tier, required artefacts and delivery track.</p>
+        </div>
+        <div class="assessment-grid">
+          <form id="assessment-form" class="card card-body" novalidate>
+            <div class="form-group">
+              <label for="bu">Business unit</label>
+              <select id="bu" name="bu" class="form-control" required>
+                <option value="">Select…</option>
+                <option value="investments">Investments / Portfolio Management</option>
+                <option value="operations">Fund Operations</option>
+                <option value="risk">Risk &amp; Compliance</option>
+                <option value="client">Client Services / Distribution</option>
+                <option value="finance">Finance / Product Control</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sensitivity">Data sensitivity</label>
+              <select id="sensitivity" name="sensitivity" class="form-control" required>
+                <option value="">Select…</option>
+                <option value="public">Public / marketing</option>
+                <option value="internal">Internal</option>
+                <option value="confidential">Confidential (client / position)</option>
+                <option value="restricted">Restricted (PII / market-sensitive)</option>
+              </select>
+              <p class="hint">Drives DPIA, access controls and audit requirements.</p>
+            </div>
+            <div class="form-group">
+              <label for="capability">Primary capability needed</label>
+              <select id="capability" name="capability" class="form-control" required>
+                <option value="">Select…</option>
+                <option value="crm">CRM / relationship management</option>
+                <option value="pipeline">Data pipeline / ingestion</option>
+                <option value="reporting">Analytics &amp; reporting</option>
+                <option value="workflow">Workflow / approvals</option>
+                <option value="portal">Document / collaboration portal</option>
+                <option value="integration">System-to-system integration</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="urgency">Delivery urgency</label>
+              <select id="urgency" name="urgency" class="form-control" required>
+                <option value="">Select…</option>
+                <option value="tactical">Tactical (&lt; 6 weeks)</option>
+                <option value="standard">Standard (1–3 months)</option>
+                <option value="strategic">Strategic (programme)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="notes">Additional context (optional)</label>
+              <textarea id="notes" name="notes" class="form-control" rows="3" maxlength="500" placeholder="e.g. regulatory deadline, existing vendor SLA, preferred pattern…"></textarea>
+            </div>
+            <div class="flex gap-3 flex-wrap">
+              <button type="submit" class="btn btn-primary">Evaluate request</button>
+              <button type="reset" class="btn btn-secondary">Reset</button>
+            </div>
+          </form>
+          <div class="result-panel" id="assessment-result" aria-live="polite">
+            <p class="text-muted text-sm">Complete the form and submit to see platform recommendation, governance tier, required artefacts and suggested delivery track.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Capability inspector (shared) -->
+      <details class="cap-panel">
+        <summary>Platform capabilities (feature detection)</summary>
+        <div class="cap-grid" id="cap-grid"></div>
+      </details>
+    </main>
+
+    <footer class="site-footer">
+      <p>Systems Architect workspace · Zero-dependency SPA · Illustrative data for portfolio demonstration · Not live client advice</p>
+    </footer>
+  </div>
+
+  <div class="status-live" id="status-live" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="artifact-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="dialog-title" style="font-size: var(--text-xl);"></h2>
+        <p class="text-sm text-muted" id="dialog-meta"></p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon" id="dialog-close" aria-label="Close dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body" id="dialog-body"></div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" id="dialog-close-btn">Close</button>
+    </div>
+  </dialog>
+
+  <script type="module">
+    /**
+     * Architectural assumptions (Systems Architect SPA)
+     * - Persona: UK fund-management Systems Architect (hybrid Bolton), stack = Salesforce, Fabric, Power Platform, Power BI, SharePoint, Fund DB.
+     * - Routing: hash-based (#overview | #architecture | #artifacts | #assessment). Default #overview.
+     * - State: in-memory JSON + localStorage for theme preference and favourite artifact IDs only.
+     * - MVC: BaseModel / BaseView / BaseController; AppController orchestrates; thin controllers.
+     * - Data: curated illustrative dataset (not live client data). Assessment rules are deterministic and educational.
+     * - No external network, no secrets, no eval.
+     */
+
+    // ─── Utilities ───────────────────────────────────────────────────────────
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+    function announce(msg) {
+      const el = $('#status-live');
+      if (el) el.textContent = msg;
+    }
+
+    function safeStorage(key, value) {
+      try {
+        if (value === undefined) {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        }
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        return value === undefined ? null : false;
+      }
+    }
+
+    function supports(feature) {
+      const map = {
+        viewTransitions: () => 'startViewTransition' in document,
+        scrollTimeline: () => CSS.supports('animation-timeline', 'scroll()'),
+        containerQueries: () => CSS.supports('container-type', 'inline-size'),
+        containerStyleQueries: () => CSS.supports('container-type', 'inline-size') && CSS.supports('style(--x: 1)'),
+        nesting: () => CSS.supports('selector(&)'),
+        scope: () => CSS.supports('@scope'),
+        anchor: () => CSS.supports('anchor-name', '--a'),
+        popover: () => HTMLElement.prototype.hasOwnProperty('popover'),
+        dialog: () => typeof HTMLDialogElement !== 'undefined',
+        has: () => CSS.supports('selector(:has(*))'),
+        fieldSizing: () => CSS.supports('field-sizing', 'content'),
+        trustedTypes: () => typeof window.trustedTypes !== 'undefined',
+        navigation: () => 'navigation' in window,
+        webAnimations: () => typeof Element.prototype.animate === 'function',
+        canvas2d: () => !!document.createElement('canvas').getContext,
+        webAudio: () => typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined',
+        clipboard: () => !!navigator.clipboard?.writeText,
+        webShare: () => !!navigator.share,
+        localStorage: () => {
+          try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return true; } catch { return false; }
+        }
+      };
+      try { return !!map[feature]?.(); } catch { return false; }
+    }
+
+    // ─── Domain data ─────────────────────────────────────────────────────────
+    const SYSTEMS = [
+      {
+        id: 'salesforce',
+        label: 'Salesforce',
+        role: 'Source CRM',
+        x: 40, y: 40, w: 140, h: 48,
+        ownership: 'Business-owned (Client Services & Distribution). Architecture oversight on object model and integration contracts.',
+        integration: 'Event-driven + scheduled batch via middleware / MuleSoft-style connectors into Fund Database staging.',
+        security: 'SSO (Entra ID), field-level security, audit trail on financial fields, data classification tags.',
+        support: 'In-house CRM team + Salesforce partner for platform upgrades; L1/L2 shared with IT Service Desk.'
+      },
+      {
+        id: 'feeds',
+        label: 'External Fund Feeds',
+        role: 'Market & NAV data',
+        x: 460, y: 40, w: 140, h: 48,
+        ownership: 'Operations & Data Engineering jointly; vendor contracts owned by Procurement with SA input on SLAs.',
+        integration: 'SFTP / API ingestion into Fabric lakehouse landing zone; schema contracts versioned.',
+        security: 'Vendor IP allow-lists, encrypted transit, checksum validation, lineage capture on ingest.',
+        support: 'Third-party feed providers (SLA-backed); internal on-call for pipeline health.'
+      },
+      {
+        id: 'funddb',
+        label: 'Fund Database / Fabric',
+        role: 'CDM hub',
+        x: 220, y: 150, w: 200, h: 56,
+        ownership: 'Data Architecture & Platform team. SA accountable for CDM alignment and downstream contracts.',
+        integration: 'Lakehouse + warehouse layers; medallion pattern; published semantic models and APIs.',
+        security: 'Row-level security, column masking for PII, full lineage & retention policies, SOC2-aligned controls.',
+        support: 'In-house Data Platform team; Microsoft support for Fabric capacity; named SA for design changes.'
+      },
+      {
+        id: 'powerbi',
+        label: 'Power BI',
+        role: 'Analytics',
+        x: 40, y: 280, w: 140, h: 48,
+        ownership: 'Business analysts own report content; Platform team owns gateway, capacity and RLS model.',
+        integration: 'DirectQuery / Import from Fabric semantic models; certified datasets only for regulated reporting.',
+        security: 'Workspace roles, RLS, sensitivity labels, export controls for confidential workspaces.',
+        support: 'In-house BI CoE; Microsoft 365 support channel for capacity issues.'
+      },
+      {
+        id: 'powerplat',
+        label: 'Power Platform',
+        role: 'Low-code apps',
+        x: 250, y: 280, w: 140, h: 48,
+        ownership: 'Citizen developers under Centre of Excellence guardrails; SA reviews solutions touching fund data.',
+        integration: 'Dataverse + connectors to Fund DB APIs; ALM via pipelines; environment strategy (dev/test/prod).',
+        security: 'DLP policies, connector classification, environment routing, solution checker gates.',
+        support: 'CoE + citizen-dev model; critical apps escalated to professional engineering.'
+      },
+      {
+        id: 'regulatory',
+        label: 'Regulatory Reporting',
+        role: 'Downstream',
+        x: 460, y: 280, w: 140, h: 48,
+        ownership: 'Risk & Compliance; technical delivery by Data Engineering under SA design authority.',
+        integration: 'Scheduled extracts and validated submissions from Fund DB gold layer; immutable audit copies.',
+        security: 'Segregation of duties, dual control on submissions, retention per regulatory schedule.',
+        support: 'Mixed: internal Ops + specialist vendor for certain regimes; SA owns interface contracts.'
+      },
+      {
+        id: 'sharepoint',
+        label: 'SharePoint / M365',
+        role: 'Collaboration',
+        x: 250, y: 370, w: 140, h: 40,
+        ownership: 'Business units for site content; IT for tenancy & governance policies.',
+        integration: 'Document libraries linked from Power Apps / Teams; metadata aligned to CDM where practical.',
+        security: 'Sensitivity labels, retention labels, external sharing controls, DLP.',
+        support: 'M365 support + internal collaboration team.'
+      }
+    ];
+
+    const PILLARS = [
+      {
+        id: 'requirements',
+        title: 'Stakeholder & Requirements Shaping',
+        desc: 'Translate business intent into functional, non-functional and data requirements; facilitate prioritisation with product and risk.',
+        icon: 'R',
+        route: 'assessment'
+      },
+      {
+        id: 'design',
+        title: 'Solution Design & Data Governance',
+        desc: 'CDM alignment, lineage, access governance and pattern selection across Salesforce, Fabric and Power Platform.',
+        icon: 'D',
+        route: 'architecture'
+      },
+      {
+        id: 'delivery',
+        title: 'Delivery & Supplier Management',
+        desc: 'Pipeline shaping, backlog prioritisation, third-party handover readiness and SLA definition.',
+        icon: 'S',
+        route: 'artifacts'
+      },
+      {
+        id: 'handover',
+        title: 'Documentation & Operational Handover',
+        desc: 'Runbooks, RACI, support models and knowledge transfer so BAU can own the outcome.',
+        icon: 'H',
+        route: 'artifacts'
+      }
+    ];
+
+    const MATRIX_ROWS = [
+      { id: 'crm', capability: 'CRM & client relationship', area: 'front-office', salesforce: 'high', fabric: 'low', powerplat: 'med', powerbi: 'low', sharepoint: 'med', funddb: 'med' },
+      { id: 'nav', capability: 'NAV & position data', area: 'operations', salesforce: 'low', fabric: 'high', powerplat: 'low', powerbi: 'high', sharepoint: 'low', funddb: 'high' },
+      { id: 'risk', capability: 'Risk metrics & limits', area: 'risk', salesforce: 'low', fabric: 'high', powerplat: 'med', powerbi: 'high', sharepoint: 'low', funddb: 'high' },
+      { id: 'workflow', capability: 'Approval workflows', area: 'operations', salesforce: 'med', fabric: 'low', powerplat: 'high', powerbi: 'low', sharepoint: 'med', funddb: 'low' },
+      { id: 'reporting', capability: 'Management reporting', area: 'all', salesforce: 'med', fabric: 'high', powerplat: 'med', powerbi: 'high', sharepoint: 'low', funddb: 'high' },
+      { id: 'docs', capability: 'Document collaboration', area: 'all', salesforce: 'med', fabric: 'low', powerplat: 'med', powerbi: 'low', sharepoint: 'high', funddb: 'low' },
+      { id: 'reg', capability: 'Regulatory submissions', area: 'risk', salesforce: 'low', fabric: 'high', powerplat: 'low', powerbi: 'med', sharepoint: 'med', funddb: 'high' },
+      { id: 'integration', capability: 'Cross-system integration', area: 'platform', salesforce: 'high', fabric: 'high', powerplat: 'med', powerbi: 'med', sharepoint: 'low', funddb: 'high' }
+    ];
+
+    const ARTIFACTS = [
+      {
+        id: 'fts-fund-interface',
+        title: 'Functional & Technical Specification — Fund Data Interface',
+        type: 'specification',
+        tags: ['CDM', 'Fabric', 'integration'],
+        summary: 'Interface contract for inbound NAV and position feeds into the Fund Database gold layer, including schemas, SLAs and error handling.',
+        version: '2.1',
+        date: '2025-09-12',
+        body: {
+          purpose: 'Define the functional and technical requirements for ingesting daily NAV, holdings and cash transactions from external administrators into the central Fund Database, ensuring CDM alignment and auditability.',
+          scope: ['Inbound SFTP and API channels', 'Staging → silver → gold transformation rules', 'Reconciliation tolerances', 'Exception queues and operational runbooks'],
+          nonFunctional: ['RPO ≤ 4h for critical funds', 'End-to-end lineage retained 7 years', 'PII masked in non-prod', 'Change control via CAB for schema breaks'],
+          deliverables: ['OpenAPI / schema registry entry', 'Data lineage diagram', 'Support RACI', 'UAT evidence pack']
+        }
+      },
+      {
+        id: 'raci-handover',
+        title: 'RACI & Third-Party Handover Checklist',
+        type: 'handover',
+        tags: ['RACI', 'vendor', 'BAU'],
+        summary: 'Standard RACI matrix and exit criteria for transitioning a vendor-built integration into internal BAU support.',
+        version: '1.4',
+        date: '2025-06-03',
+        body: {
+          purpose: 'Ensure unambiguous ownership at the point a third-party deliverable is accepted into production support.',
+          scope: ['Roles: Business Owner, SA, Vendor PM, Internal Ops, Security', 'Knowledge-transfer sessions', 'Runbook completeness', 'Monitoring & alerting handover'],
+          nonFunctional: ['All P1/P2 runbooks signed off', 'Access credentials rotated to internal vault', 'Vendor warranty period defined'],
+          deliverables: ['Signed RACI', 'Completed checklist', 'As-built architecture note', 'Support contact matrix']
+        }
+      },
+      {
+        id: 'grc-matrix',
+        title: 'Governance, Risk & Compliance Control Matrix',
+        type: 'governance',
+        tags: ['GRC', 'audit', 'access'],
+        summary: 'Control objectives mapped to Salesforce, Fabric and Power Platform for access, change and data retention in a regulated fund context.',
+        version: '3.0',
+        date: '2025-11-01',
+        body: {
+          purpose: 'Provide a single view of key IT general controls and application controls relevant to fund data platforms for internal audit and risk committees.',
+          scope: ['Access provisioning & recertification', 'Change management', 'Data retention & disposal', 'Segregation of duties on payment and submission paths'],
+          nonFunctional: ['Quarterly access reviews', 'Immutable audit logs', 'DPIA triggers for new personal data processing'],
+          deliverables: ['Control matrix spreadsheet', 'Evidence pointers', 'Exception register process']
+        }
+      },
+      {
+        id: 'rationalisation',
+        title: 'Tool Rationalisation & Process Simplification Case Study',
+        type: 'case-study',
+        tags: ['rationalisation', 'Power Platform', 'cost'],
+        summary: 'How three overlapping spreadsheet-based control processes were consolidated into a governed Power App + Fabric dataset, reducing manual effort and control gaps.',
+        version: '1.0',
+        date: '2025-04-18',
+        body: {
+          purpose: 'Document the problem, options analysis, selected solution and measured outcomes for a process simplification initiative.',
+          scope: ['As-is process mapping', 'Options: stay-as-is, vendor tool, Power Platform', 'Migration of historical controls', 'Training and decommission plan'],
+          nonFunctional: ['No increase in residual risk', 'Compatible with existing SSO', 'Exportable audit trail'],
+          deliverables: ['Case study narrative', 'Before/after metrics', 'Architecture decision record']
+        }
+      },
+      {
+        id: 'cdm-alignment',
+        title: 'Common Data Model Alignment Note — Fund Entities',
+        type: 'specification',
+        tags: ['CDM', 'Fund DB', 'Fabric'],
+        summary: 'Mapping of internal fund, share class and transaction entities to Microsoft CDM concepts and custom extensions.',
+        version: '1.2',
+        date: '2025-08-22',
+        body: {
+          purpose: 'Ensure semantic consistency across Fabric lakehouse, Power BI models and any Dataverse usage.',
+          scope: ['Entity catalogue', 'Attribute definitions and units', 'Reference data ownership', 'Extension points for proprietary fields'],
+          nonFunctional: ['Backward-compatible schema evolution', 'Documented breaking-change policy'],
+          deliverables: ['Entity catalogue', 'Mapping spreadsheet', 'ADR for deviations from pure CDM']
+        }
+      },
+      {
+        id: 'dpiia-template',
+        title: 'DPIA Trigger & Template — New Data Product',
+        type: 'governance',
+        tags: ['DPIA', 'privacy', 'PII'],
+        summary: 'Lightweight decision tree and template for when a new report, app or feed requires a Data Protection Impact Assessment.',
+        version: '2.0',
+        date: '2025-03-10',
+        body: {
+          purpose: 'Give product and engineering teams a clear, low-friction path to privacy review without blocking every change.',
+          scope: ['Trigger questions', 'Roles (DPO, SA, Business Owner)', 'Minimum content of DPIA', 'Sign-off thresholds'],
+          nonFunctional: ['Aligned to UK GDPR expectations', 'Stored in controlled SharePoint library'],
+          deliverables: ['Trigger checklist', 'DPIA template', 'Register entry process']
+        }
+      },
+      {
+        id: 'sla-vendor',
+        title: 'Vendor Interface SLA Schedule',
+        type: 'handover',
+        tags: ['SLA', 'vendor', 'feeds'],
+        summary: 'Standard schedule of service levels for external fund data feeds: availability, latency, completeness and escalation.',
+        version: '1.1',
+        date: '2025-07-15',
+        body: {
+          purpose: 'Attach to vendor contracts so operational and architectural expectations are explicit.',
+          scope: ['Availability targets', 'Data quality metrics', 'Notification windows', 'Penalty / credit mechanics (commercial)'],
+          nonFunctional: ['Measurable via existing monitoring', 'Reviewable annually'],
+          deliverables: ['SLA schedule', 'Monitoring dashboard definition', 'Escalation matrix']
+        }
+      },
+      {
+        id: 'pattern-event',
+        title: 'Integration Pattern — Event-Driven CRM Sync',
+        type: 'specification',
+        tags: ['Salesforce', 'events', 'integration'],
+        summary: 'Preferred pattern for near-real-time synchronisation of selected Salesforce objects into the Fund Database without tight coupling.',
+        version: '1.0',
+        date: '2025-10-05',
+        body: {
+          purpose: 'Standardise how CRM state changes reach downstream analytical and operational stores.',
+          scope: ['Platform events / Change Data Capture', 'Idempotent consumers', 'Dead-letter handling', 'Schema evolution'],
+          nonFunctional: ['Ordered processing where required', 'Replay capability', 'Observability hooks'],
+          deliverables: ['Pattern document', 'Reference implementation notes', 'Failure-mode analysis']
+        }
+      },
+      {
+        id: 'env-strategy',
+        title: 'Power Platform Environment Strategy',
+        type: 'governance',
+        tags: ['Power Platform', 'ALM', 'CoE'],
+        summary: 'Environment topology, DLP posture and ALM gates for low-code solutions that touch fund or client data.',
+        version: '2.3',
+        date: '2025-05-28',
+        body: {
+          purpose: 'Balance citizen development speed with control over production risk.',
+          scope: ['Dev / Test / Prod environments', 'Connector classification', 'Solution checker & pipeline gates', 'Maker onboarding'],
+          nonFunctional: ['No production makers without review for regulated data', 'Automated promotion where tests pass'],
+          deliverables: ['Strategy document', 'DLP policy export', 'Onboarding checklist']
+        }
+      },
+      {
+        id: 'lineage-map',
+        title: 'Data Lineage Map — Regulatory Reporting Path',
+        type: 'specification',
+        tags: ['lineage', 'regulatory', 'Fabric'],
+        summary: 'End-to-end lineage from source feeds through Fund DB transformations to a sample regulatory submission extract.',
+        version: '1.0',
+        date: '2025-09-30',
+        body: {
+          purpose: 'Support audit requests and impact analysis when upstream schemas change.',
+          scope: ['Source systems', 'Transformation steps', 'Business rules applied', 'Output datasets and consumers'],
+          nonFunctional: ['Machine-readable export preferred', 'Retained with each submission package'],
+          deliverables: ['Lineage diagram', 'Column-level notes for key fields', 'Change-impact checklist']
+        }
+      },
+      {
+        id: 'backlog-shape',
+        title: 'Architecture Backlog Shaping Guide',
+        type: 'case-study',
+        tags: ['Agile', 'prioritisation', 'SA'],
+        summary: 'How architecture enablers and technical debt items are shaped into backlog-ready stories alongside feature work.',
+        version: '1.0',
+        date: '2025-02-14',
+        body: {
+          purpose: 'Avoid pure feature-only prioritisation that starves platform health.',
+          scope: ['Definition of an architecture story', 'Sizing heuristics', 'Dependency visualisation', 'Cadence with product owners'],
+          nonFunctional: ['Transparent to business stakeholders', 'Measurable outcomes where possible'],
+          deliverables: ['Guide', 'Example stories', 'Prioritisation workshop format']
+        }
+      },
+      {
+        id: 'access-model',
+        title: 'Fund Database Access & Entitlement Model',
+        type: 'governance',
+        tags: ['access', 'RLS', 'Fund DB'],
+        summary: 'Role taxonomy, row-level security patterns and recertification process for the central fund data platform.',
+        version: '1.5',
+        date: '2025-08-01',
+        body: {
+          purpose: 'Ensure least-privilege access while supporting legitimate analytical and operational use cases.',
+          scope: ['Role definitions', 'RLS predicates', 'Break-glass process', 'Quarterly recertification'],
+          nonFunctional: ['All access logged', 'Segregation for submission roles'],
+          deliverables: ['Access model document', 'RLS implementation notes', 'Recertification runbook']
+        }
+      },
+      {
+        id: 'nfr-catalogue',
+        title: 'Non-Functional Requirements Catalogue (Fund Platforms)',
+        type: 'specification',
+        tags: ['NFR', 'performance', 'resilience'],
+        summary: 'Reusable NFR statements for availability, performance, security and operability applied to new fund-related solutions.',
+        version: '2.0',
+        date: '2025-01-20',
+        body: {
+          purpose: 'Stop reinventing NFR language on every project; provide a baseline that can be tailored.',
+          scope: ['Availability & RTO/RPO', 'Performance budgets', 'Security baselines', 'Observability minimums'],
+          nonFunctional: ['Versioned; deviations require ADR'],
+          deliverables: ['Catalogue', 'Tailoring worksheet', 'Example acceptance criteria']
+        }
+      },
+      {
+        id: 'supplier-scorecard',
+        title: 'Third-Party Technical Due Diligence Scorecard',
+        type: 'handover',
+        tags: ['vendor', 'due-diligence', 'security'],
+        summary: 'Structured scorecard used when evaluating a new data or integration supplier for architectural and operational fit.',
+        version: '1.3',
+        date: '2025-06-20',
+        body: {
+          purpose: 'Give consistent input to commercial and security reviews from an architecture perspective.',
+          scope: ['Integration maturity', 'Security certifications', 'Operational transparency', 'Exit / portability'],
+          nonFunctional: ['Scored dimensions with evidence notes', 'Traffic-light summary for steering group'],
+          deliverables: ['Scorecard template', 'Completed example (anonymised)', 'Recommendation memo format']
+        }
+      }
+    ];
+
+    const ARTIFACT_TYPES = [
+      { id: 'all', label: 'All types' },
+      { id: 'specification', label: 'Specification' },
+      { id: 'governance', label: 'Governance' },
+      { id: 'handover', label: 'Handover' },
+      { id: 'case-study', label: 'Case study' }
+    ];
+
+    // ─── Assessment rules (deterministic) ────────────────────────────────────
+    function evaluateAssessment(input) {
+      const { bu, sensitivity, capability, urgency } = input;
+      let platform = 'Microsoft Fabric + Fund Database';
+      let governance = 'Standard';
+      let track = 'Fabric data pipeline';
+      const artifacts = new Set(['Data Lineage Map', 'Support RACI']);
+
+      if (capability === 'crm') {
+        platform = 'Salesforce (with controlled integration to Fund DB)';
+        track = 'Salesforce configuration + integration pattern';
+        artifacts.add('Integration Pattern — Event-Driven CRM Sync');
+      } else if (capability === 'workflow') {
+        platform = 'Power Platform (Dataverse + governed connectors)';
+        track = 'Power Platform low-code (CoE gated)';
+        artifacts.add('Power Platform Environment Strategy');
+      } else if (capability === 'reporting') {
+        platform = 'Power BI on Fabric semantic models';
+        track = 'Certified dataset + workspace deployment';
+        artifacts.add('Access & Entitlement Model');
+      } else if (capability === 'portal') {
+        platform = 'SharePoint / M365 with sensitivity labels';
+        track = 'M365 site provisioning + metadata design';
+      } else if (capability === 'integration') {
+        platform = 'Fund Database APIs + middleware pattern';
+        track = 'Integration build (internal or vendor)';
+        artifacts.add('Functional & Technical Specification — Fund Data Interface');
+        artifacts.add('Vendor Interface SLA Schedule');
+      } else if (capability === 'pipeline') {
+        platform = 'Microsoft Fabric lakehouse (medallion)';
+        track = 'Fabric data pipeline';
+        artifacts.add('Functional & Technical Specification — Fund Data Interface');
+        artifacts.add('Data Lineage Map');
+      }
+
+      if (sensitivity === 'restricted' || sensitivity === 'confidential') {
+        governance = sensitivity === 'restricted' ? 'Enhanced (Restricted)' : 'Elevated (Confidential)';
+        artifacts.add('DPIA Trigger & Template');
+        artifacts.add('GRC Control Matrix reference');
+        if (sensitivity === 'restricted') artifacts.add('Fund Database Access & Entitlement Model');
+      }
+
+      if (urgency === 'tactical' && (capability === 'workflow' || capability === 'reporting' || capability === 'portal')) {
+        track = track.includes('Power') || track.includes('M365') || track.includes('Certified')
+          ? track + ' — fast-track under CoE guardrails'
+          : 'Tactical overlay on existing platform (time-boxed)';
+      }
+      if (urgency === 'strategic') {
+        artifacts.add('Architecture Backlog Shaping Guide');
+        artifacts.add('Non-Functional Requirements Catalogue');
+        track = 'Strategic programme track with formal design authority';
+      }
+
+      if (bu === 'risk' || capability === 'reporting' && sensitivity !== 'public') {
+        artifacts.add('Governance, Risk & Compliance Control Matrix');
+      }
+
+      return {
+        platform,
+        governance,
+        track,
+        artifacts: [...artifacts],
+        rationale: buildRationale(input, platform, governance, track)
+      };
+    }
+
+    function buildRationale(input, platform, governance, track) {
+      const parts = [];
+      parts.push(`Capability “${input.capability}” maps primarily to ${platform}.`);
+      parts.push(`Data sensitivity “${input.sensitivity}” sets governance to ${governance}.`);
+      parts.push(`Urgency “${input.urgency}” influences delivery track: ${track}.`);
+      return parts.join(' ');
+    }
+
+    // ─── Base MVC ────────────────────────────────────────────────────────────
+    class BaseModel {
+      constructor(initial = {}) {
+        this._state = { ...initial };
+        this._listeners = new Set();
+      }
+      getState() { return { ...this._state }; }
+      setState(partial) {
+        this._state = { ...this._state, ...partial };
+        this._emit();
+      }
+      subscribe(fn) {
+        this._listeners.add(fn);
+        return () => this._listeners.delete(fn);
+      }
+      _emit() {
+        const snapshot = this.getState();
+        this._listeners.forEach(fn => { try { fn(snapshot); } catch (e) { console.error(e); } });
+      }
+    }
+
+    class BaseView {
+      constructor(root) {
+        this.root = typeof root === 'string' ? $(root) : root;
+        this._unsubs = [];
+      }
+      on(el, event, handler, opts) {
+        if (!el) return;
+        el.addEventListener(event, handler, opts);
+        this._unsubs.push(() => el.removeEventListener(event, handler, opts));
+      }
+      destroy() {
+        this._unsubs.forEach(u => u());
+        this._unsubs = [];
+      }
+    }
+
+    class BaseController {
+      constructor(model, view) {
+        this.model = model;
+        this.view = view;
+      }
+      init() {}
+      destroy() {
+        this.view?.destroy?.();
+      }
+    }
+
+    // ─── App state & router ──────────────────────────────────────────────────
+    class AppModel extends BaseModel {
+      constructor() {
+        const savedTheme = safeStorage('sa-theme');
+        const favs = safeStorage('sa-favs') || [];
+        super({
+          route: 'overview',
+          theme: savedTheme || 'system',
+          selectedNode: null,
+          artifactFilter: 'all',
+          artifactQuery: '',
+          favourites: favs,
+          lastAssessment: null
+        });
+      }
+      setRoute(route) {
+        if (this._state.route === route) return;
+        this.setState({ route, selectedNode: route === 'architecture' ? this._state.selectedNode : null });
+      }
+      setTheme(theme) {
+        this.setState({ theme });
+        safeStorage('sa-theme', theme);
+        this.applyTheme();
+      }
+      applyTheme() {
+        const t = this._state.theme;
+        const root = document.documentElement;
+        if (t === 'system') root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', t);
+      }
+      selectNode(id) {
+        this.setState({ selectedNode: id });
+      }
+      setArtifactFilter(f) { this.setState({ artifactFilter: f }); }
+      setArtifactQuery(q) { this.setState({ artifactQuery: q }); }
+      toggleFavourite(id) {
+        const set = new Set(this._state.favourites);
+        if (set.has(id)) set.delete(id); else set.add(id);
+        const favs = [...set];
+        this.setState({ favourites: favs });
+        safeStorage('sa-favs', favs);
+      }
+      setAssessment(result) {
+        this.setState({ lastAssessment: result });
+      }
+    }
+
+    class Router {
+      constructor(appModel) {
+        this.model = appModel;
+        this.valid = new Set(['overview', 'architecture', 'artifacts', 'assessment']);
+      }
+      start() {
+        window.addEventListener('hashchange', () => this.syncFromHash());
+        this.syncFromHash();
+      }
+      syncFromHash() {
+        const hash = (location.hash || '#overview').slice(1).split('?')[0] || 'overview';
+        const route = this.valid.has(hash) ? hash : 'overview';
+        if (route !== hash) {
+          history.replaceState(null, '', `#${route}`);
+        }
+        this.model.setRoute(route);
+        this.updateChrome(route);
+      }
+      navigate(route) {
+        if (!this.valid.has(route)) route = 'overview';
+        if (location.hash.slice(1) === route) {
+          this.model.setRoute(route);
+          this.updateChrome(route);
+          return;
+        }
+        const go = () => { location.hash = route; };
+        if (supports('viewTransitions') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.startViewTransition(() => go());
+        } else {
+          go();
+        }
+      }
+      updateChrome(route) {
+        $$('.nav-link').forEach(a => {
+          const r = a.getAttribute('data-route');
+          if (r === route) a.setAttribute('aria-current', 'page');
+          else a.removeAttribute('aria-current');
+        });
+        const titles = {
+          overview: 'Overview · Systems Architect',
+          architecture: 'Architecture · Systems Architect',
+          artifacts: 'Artifacts · Systems Architect',
+          assessment: 'Assessment · Systems Architect'
+        };
+        document.title = titles[route] || 'Systems Architect';
+        $$('.view').forEach(v => {
+          const active = v.getAttribute('data-view') === route;
+          v.classList.toggle('is-active', active);
+          v.hidden = !active;
+        });
+        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    }
+
+    // ─── Views ───────────────────────────────────────────────────────────────
+    class OverviewView extends BaseView {
+      constructor(model) {
+        super('#view-overview');
+        this.model = model;
+        this.renderPillars();
+        this.renderMatrixFilters();
+        this.renderMatrix('all');
+      }
+      renderPillars() {
+        const grid = $('#pillars-grid');
+        grid.replaceChildren();
+        PILLARS.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pillar-card';
+          btn.setAttribute('data-route', p.route);
+          btn.innerHTML = '';
+          const icon = document.createElement('div');
+          icon.className = 'pillar-icon';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = p.icon;
+          const h = document.createElement('h3');
+          h.textContent = p.title;
+          const desc = document.createElement('p');
+          desc.textContent = p.desc;
+          btn.append(icon, h, desc);
+          this.on(btn, 'click', () => {
+            location.hash = p.route;
+          });
+          grid.append(btn);
+        });
+      }
+      renderMatrixFilters() {
+        const areas = [
+          { id: 'all', label: 'All' },
+          { id: 'front-office', label: 'Front office' },
+          { id: 'operations', label: 'Operations' },
+          { id: 'risk', label: 'Risk' },
+          { id: 'platform', label: 'Platform' }
+        ];
+        const host = $('#matrix-filters');
+        host.replaceChildren();
+        areas.forEach(a => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip';
+          chip.textContent = a.label;
+          chip.setAttribute('aria-pressed', a.id === 'all' ? 'true' : 'false');
+          chip.dataset.area = a.id;
+          this.on(chip, 'click', () => {
+            $$('.chip', host).forEach(c => c.setAttribute('aria-pressed', 'false'));
+            chip.setAttribute('aria-pressed', 'true');
+            this.renderMatrix(a.id);
+            announce(`Matrix filtered to ${a.label}`);
+          });
+          host.append(chip);
+        });
+      }
+      renderMatrix(area) {
+        const body = $('#matrix-body');
+        body.replaceChildren();
+        const rows = area === 'all' ? MATRIX_ROWS : MATRIX_ROWS.filter(r => r.area === area || r.area === 'all');
+        const fitClass = { high: 'fit-high', med: 'fit-med', low: 'fit-low' };
+        const fitLabel = { high: 'High fit', med: 'Medium fit', low: 'Low fit' };
+        rows.forEach(r => {
+          const tr = document.createElement('tr');
+          const cells = ['salesforce', 'fabric', 'powerplat', 'powerbi', 'sharepoint', 'funddb'];
+          const first = document.createElement('th');
+          first.scope = 'row';
+          first.textContent = r.capability;
+          tr.append(first);
+          cells.forEach(c => {
+            const td = document.createElement('td');
+            const span = document.createElement('span');
+            span.className = `fit-dot ${fitClass[r[c]]}`;
+            span.title = fitLabel[r[c]];
+            span.setAttribute('aria-label', fitLabel[r[c]]);
+            td.append(span, document.createTextNode(' ' + fitLabel[r[c]].split(' ')[0]));
+            tr.append(td);
+          });
+          body.append(tr);
+        });
+      }
+    }
+
+    class ArchitectureView extends BaseView {
+      constructor(model) {
+        super('#view-architecture');
+        this.model = model;
+        this.buildDiagram();
+        this.unsub = model.subscribe(s => this.updateInspector(s.selectedNode));
+      }
+      buildDiagram() {
+        const svg = $('#arch-diagram');
+        svg.replaceChildren();
+        const ns = 'http://www.w3.org/2000/svg';
+        const defs = document.createElementNS(ns, 'defs');
+        const grad = document.createElementNS(ns, 'linearGradient');
+        grad.id = 'nodeGrad';
+        grad.setAttribute('x1', '0%'); grad.setAttribute('y1', '0%');
+        grad.setAttribute('x2', '0%'); grad.setAttribute('y2', '100%');
+        const s1 = document.createElementNS(ns, 'stop');
+        s1.setAttribute('offset', '0%'); s1.setAttribute('stop-color', 'oklch(0.48 0.11 255)');
+        const s2 = document.createElementNS(ns, 'stop');
+        s2.setAttribute('offset', '100%'); s2.setAttribute('stop-color', 'oklch(0.38 0.1 255)');
+        grad.append(s1, s2);
+        defs.append(grad);
+        svg.append(defs);
+
+        // Edges
+        const edges = [
+          ['salesforce', 'funddb'],
+          ['feeds', 'funddb'],
+          ['funddb', 'powerbi'],
+          ['funddb', 'powerplat'],
+          ['funddb', 'regulatory'],
+          ['powerplat', 'sharepoint']
+        ];
+        const byId = Object.fromEntries(SYSTEMS.map(s => [s.id, s]));
+        edges.forEach(([a, b]) => {
+          const A = byId[a], B = byId[b];
+          const line = document.createElementNS(ns, 'path');
+          const x1 = A.x + A.w / 2, y1 = A.y + A.h;
+          const x2 = B.x + B.w / 2, y2 = B.y;
+          const midY = (y1 + y2) / 2;
+          line.setAttribute('d', `M${x1} ${y1} C${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`);
+          line.setAttribute('fill', 'none');
+          line.setAttribute('stroke', 'oklch(0.55 0.06 250)');
+          line.setAttribute('stroke-width', '1.75');
+          line.setAttribute('stroke-dasharray', '6 4');
+          line.setAttribute('opacity', '0.85');
+          svg.append(line);
+        });
+
+        SYSTEMS.forEach(sys => {
+          const g = document.createElementNS(ns, 'g');
+          g.classList.add('node-box');
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('role', 'button');
+          g.setAttribute('aria-label', `${sys.label}: ${sys.role}. Activate for details.`);
+          g.dataset.id = sys.id;
+          const rect = document.createElementNS(ns, 'rect');
+          rect.setAttribute('class', 'node-rect');
+          rect.setAttribute('x', sys.x);
+          rect.setAttribute('y', sys.y);
+          rect.setAttribute('width', sys.w);
+          rect.setAttribute('height', sys.h);
+          rect.setAttribute('rx', '8');
+          rect.setAttribute('fill', 'url(#nodeGrad)');
+          rect.setAttribute('stroke', 'oklch(0.55 0.08 250)');
+          rect.setAttribute('stroke-width', '1.5');
+          const t1 = document.createElementNS(ns, 'text');
+          t1.setAttribute('x', sys.x + sys.w / 2);
+          t1.setAttribute('y', sys.y + sys.h / 2 - 4);
+          t1.setAttribute('text-anchor', 'middle');
+          t1.setAttribute('fill', 'white');
+          t1.setAttribute('font-size', '12');
+          t1.setAttribute('font-weight', '700');
+          t1.textContent = sys.label;
+          const t2 = document.createElementNS(ns, 'text');
+          t2.setAttribute('x', sys.x + sys.w / 2);
+          t2.setAttribute('y', sys.y + sys.h / 2 + 12);
+          t2.setAttribute('text-anchor', 'middle');
+          t2.setAttribute('fill', 'oklch(0.9 0.02 250)');
+          t2.setAttribute('font-size', '10');
+          t2.textContent = sys.role;
+          g.append(rect, t1, t2);
+          this.on(g, 'click', () => this.model.selectNode(sys.id));
+          this.on(g, 'keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              this.model.selectNode(sys.id);
+            }
+          });
+          svg.append(g);
+        });
+      }
+      updateInspector(nodeId) {
+        const panel = $('#node-inspector');
+        $$('.node-box').forEach(g => {
+          g.setAttribute('aria-selected', g.dataset.id === nodeId ? 'true' : 'false');
+        });
+        if (!nodeId) {
+          panel.replaceChildren();
+          const p = document.createElement('p');
+          p.className = 'inspector-empty';
+          p.textContent = 'Select a system node to view data ownership, integration pattern, security & audit controls, and support model.';
+          panel.append(p);
+          return;
+        }
+        const sys = SYSTEMS.find(s => s.id === nodeId);
+        if (!sys) return;
+        panel.replaceChildren();
+        const h = document.createElement('h3');
+        h.textContent = sys.label;
+        const role = document.createElement('p');
+        role.className = 'text-sm text-muted';
+        role.textContent = sys.role;
+        const dl = document.createElement('dl');
+        const fields = [
+          ['Data ownership', sys.ownership],
+          ['Integration pattern', sys.integration],
+          ['Security & audit', sys.security],
+          ['Support model', sys.support]
+        ];
+        fields.forEach(([dt, dd]) => {
+          const dtEl = document.createElement('dt');
+          dtEl.textContent = dt;
+          const ddEl = document.createElement('dd');
+          ddEl.textContent = dd;
+          dl.append(dtEl, ddEl);
+        });
+        panel.append(h, role, dl);
+        announce(`Selected ${sys.label}`);
+      }
+      destroy() {
+        this.unsub?.();
+        super.destroy();
+      }
+    }
+
+    class ArtifactsView extends BaseView {
+      constructor(model) {
+        super('#view-artifacts');
+        this.model = model;
+        this.renderFilters();
+        this.unsub = model.subscribe(s => this.renderList(s));
+        const search = $('#artifact-search');
+        this.on(search, 'input', () => {
+          this.model.setArtifactQuery(search.value.trim().toLowerCase());
+        });
+        this.renderList(model.getState());
+      }
+      renderFilters() {
+        const host = $('#artifact-filters');
+        host.replaceChildren();
+        ARTIFACT_TYPES.forEach(t => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip';
+          chip.textContent = t.label;
+          chip.dataset.type = t.id;
+          chip.setAttribute('aria-pressed', t.id === 'all' ? 'true' : 'false');
+          this.on(chip, 'click', () => {
+            $$('.chip', host).forEach(c => c.setAttribute('aria-pressed', 'false'));
+            chip.setAttribute('aria-pressed', 'true');
+            this.model.setArtifactFilter(t.id);
+            announce(`Showing ${t.label}`);
+          });
+          host.append(chip);
+        });
+      }
+      renderList(state) {
+        const list = $('#artifact-list');
+        list.replaceChildren();
+        let items = ARTIFACTS;
+        if (state.artifactFilter !== 'all') {
+          items = items.filter(a => a.type === state.artifactFilter);
+        }
+        if (state.artifactQuery) {
+          const q = state.artifactQuery;
+          items = items.filter(a =>
+            a.title.toLowerCase().includes(q) ||
+            a.summary.toLowerCase().includes(q) ||
+            a.tags.some(t => t.toLowerCase().includes(q)) ||
+            a.type.includes(q)
+          );
+        }
+        const count = $('#artifact-count');
+        count.textContent = `${items.length} artefact${items.length === 1 ? '' : 's'}`;
+        if (!items.length) {
+          const empty = document.createElement('p');
+          empty.className = 'text-muted';
+          empty.textContent = 'No artefacts match the current filters.';
+          list.append(empty);
+          return;
+        }
+        items.forEach(a => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'artifact-item';
+          btn.setAttribute('role', 'listitem');
+          const meta = document.createElement('div');
+          meta.className = 'artifact-meta';
+          const typeBadge = document.createElement('span');
+          typeBadge.className = 'badge badge-accent';
+          typeBadge.textContent = a.type;
+          const ver = document.createElement('span');
+          ver.textContent = `v${a.version}`;
+          const date = document.createElement('span');
+          date.textContent = a.date;
+          meta.append(typeBadge, ver, date);
+          a.tags.slice(0, 3).forEach(t => {
+            const tag = document.createElement('span');
+            tag.className = 'badge badge-neutral';
+            tag.textContent = t;
+            meta.append(tag);
+          });
+          const h = document.createElement('h3');
+          h.textContent = a.title;
+          const p = document.createElement('p');
+          p.textContent = a.summary;
+          btn.append(meta, h, p);
+          this.on(btn, 'click', () => this.openDialog(a));
+          list.append(btn);
+        });
+      }
+      openDialog(artifact) {
+        const dialog = $('#artifact-dialog');
+        $('#dialog-title').textContent = artifact.title;
+        $('#dialog-meta').textContent = `${artifact.type} · v${artifact.version} · ${artifact.date}`;
+        const body = $('#dialog-body');
+        body.replaceChildren();
+        const sections = [
+          ['Purpose', artifact.body.purpose],
+          ['Scope', artifact.body.scope],
+          ['Non-functional constraints', artifact.body.nonFunctional],
+          ['Expected deliverables', artifact.body.deliverables]
+        ];
+        sections.forEach(([title, content]) => {
+          const sec = document.createElement('div');
+          sec.className = 'spec-section';
+          const h = document.createElement('h4');
+          h.textContent = title;
+          sec.append(h);
+          if (Array.isArray(content)) {
+            const ul = document.createElement('ul');
+            content.forEach(item => {
+              const li = document.createElement('li');
+              li.textContent = item;
+              ul.append(li);
+            });
+            sec.append(ul);
+          } else {
+            const p = document.createElement('p');
+            p.textContent = content;
+            sec.append(p);
+          }
+          body.append(sec);
+        });
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+      }
+      destroy() {
+        this.unsub?.();
+        super.destroy();
+      }
+    }
+
+    class AssessmentView extends BaseView {
+      constructor(model) {
+        super('#view-assessment');
+        this.model = model;
+        const form = $('#assessment-form');
+        this.on(form, 'submit', e => {
+          e.preventDefault();
+          const data = {
+            bu: $('#bu').value,
+            sensitivity: $('#sensitivity').value,
+            capability: $('#capability').value,
+            urgency: $('#urgency').value,
+            notes: $('#notes').value.trim()
+          };
+          if (!data.bu || !data.sensitivity || !data.capability || !data.urgency) {
+            announce('Please complete all required fields.');
+            return;
+          }
+          const result = evaluateAssessment(data);
+          this.model.setAssessment({ input: data, result });
+          this.renderResult(result);
+          announce('Assessment complete. Recommendations updated.');
+        });
+        this.on(form, 'reset', () => {
+          setTimeout(() => {
+            this.model.setAssessment(null);
+            this.renderResult(null);
+          }, 0);
+        });
+        const existing = model.getState().lastAssessment;
+        if (existing) this.renderResult(existing.result);
+      }
+      renderResult(result) {
+        const panel = $('#assessment-result');
+        panel.replaceChildren();
+        if (!result) {
+          const p = document.createElement('p');
+          p.className = 'text-muted text-sm';
+          p.textContent = 'Complete the form and submit to see platform recommendation, governance tier, required artefacts and suggested delivery track.';
+          panel.append(p);
+          return;
+        }
+        const h = document.createElement('h3');
+        h.textContent = 'Recommendation';
+        panel.append(h);
+        const rows = [
+          ['Target platform', result.platform],
+          ['Governance tier', result.governance],
+          ['Delivery track', result.track]
+        ];
+        rows.forEach(([label, value]) => {
+          const row = document.createElement('div');
+          row.className = 'result-row';
+          const l = document.createElement('div');
+          l.className = 'result-label';
+          l.textContent = label;
+          const v = document.createElement('div');
+          v.className = 'result-value';
+          v.textContent = value;
+          row.append(l, v);
+          panel.append(row);
+        });
+        const artRow = document.createElement('div');
+        artRow.className = 'result-row';
+        const al = document.createElement('div');
+        al.className = 'result-label';
+        al.textContent = 'Required artefacts';
+        const ul = document.createElement('ul');
+        ul.className = 'result-list';
+        result.artifacts.forEach(a => {
+          const li = document.createElement('li');
+          li.textContent = a;
+          ul.append(li);
+        });
+        artRow.append(al, ul);
+        panel.append(artRow);
+        const rat = document.createElement('div');
+        rat.className = 'result-row';
+        const rl = document.createElement('div');
+        rl.className = 'result-label';
+        rl.textContent = 'Rationale';
+        const rv = document.createElement('div');
+        rv.className = 'result-value text-sm';
+        rv.style.fontWeight = '400';
+        rv.textContent = result.rationale;
+        rat.append(rl, rv);
+        panel.append(rat);
+      }
+    }
+
+    class ShellView extends BaseView {
+      constructor(model, router) {
+        super(document.body);
+        this.model = model;
+        this.router = router;
+        $$('[data-route]').forEach(el => {
+          this.on(el, 'click', e => {
+            if (el.tagName === 'A' && el.getAttribute('href')?.startsWith('#')) {
+              e.preventDefault();
+              router.navigate(el.getAttribute('data-route'));
+            }
+          });
+        });
+        this.on($('#theme-toggle'), 'click', () => {
+          const cur = model.getState().theme;
+          const next = cur === 'light' ? 'dark' : cur === 'dark' ? 'system' : 'light';
+          model.setTheme(next);
+          announce(`Theme: ${next}`);
+        });
+        const dialog = $('#artifact-dialog');
+        this.on($('#dialog-close'), 'click', () => dialog.close());
+        this.on($('#dialog-close-btn'), 'click', () => dialog.close());
+        this.on(dialog, 'cancel', e => { e.preventDefault(); dialog.close(); });
+        model.applyTheme();
+        this.renderCapabilities();
+      }
+      renderCapabilities() {
+        const grid = $('#cap-grid');
+        grid.replaceChildren();
+        const caps = [
+          ['View Transitions API', 'viewTransitions', 'Smooth route and state transitions'],
+          ['Scroll-driven animations', 'scrollTimeline', 'Reading progress and scroll effects'],
+          ['Container queries', 'containerQueries', 'Component-level responsive layout'],
+          ['CSS nesting', 'nesting', 'Organised component styles'],
+          ['@scope', 'scope', 'Scoped style isolation'],
+          ['Anchor positioning', 'anchor', 'Popover and tooltip placement'],
+          ['Popover API', 'popover', 'Non-modal overlays'],
+          ['Dialog element', 'dialog', 'Modal artefact viewer'],
+          [':has()', 'has', 'Parent-state styling'],
+          ['Navigation API', 'navigation', 'Enhanced SPA navigation'],
+          ['Web Animations API', 'webAnimations', 'Programmatic motion'],
+          ['Canvas 2D', 'canvas2d', 'Diagram and generative visuals'],
+          ['Clipboard API', 'clipboard', 'Copy actions'],
+          ['Web Share API', 'webShare', 'Native share sheet'],
+          ['localStorage', 'localStorage', 'Theme and preference persistence']
+        ];
+        caps.forEach(([label, key, desc]) => {
+          const ok = supports(key);
+          const item = document.createElement('div');
+          item.className = 'cap-item';
+          const strong = document.createElement('strong');
+          strong.textContent = label;
+          const status = document.createElement('span');
+          status.className = `cap-status ${ok ? 'ok' : 'no'}`;
+          status.textContent = ok ? 'Available' : 'Unavailable';
+          const d = document.createElement('div');
+          d.className = 'text-muted';
+          d.style.marginTop = '0.25rem';
+          d.textContent = desc;
+          item.append(strong, status, d);
+          grid.append(item);
+        });
+      }
+    }
+
+    // ─── App bootstrap ───────────────────────────────────────────────────────
+    class AppController extends BaseController {
+      constructor() {
+        const model = new AppModel();
+        super(model, null);
+        this.router = new Router(model);
+        this.shell = new ShellView(model, this.router);
+        this.views = {
+          overview: new OverviewView(model),
+          architecture: new ArchitectureView(model),
+          artifacts: new ArtifactsView(model),
+          assessment: new AssessmentView(model)
+        };
+      }
+      init() {
+        this.router.start();
+        // Fallback scroll progress if no scroll-timeline
+        if (!supports('scrollTimeline')) {
+          const bar = $('.scroll-progress');
+          const onScroll = () => {
+            const max = document.documentElement.scrollHeight - innerHeight;
+            const p = max > 0 ? scrollY / max : 0;
+            bar.style.scale = `${p} 1`;
+          };
+          window.addEventListener('scroll', onScroll, { passive: true });
+          onScroll();
+        }
+      }
+    }
+
+    const app = new AppController();
+    app.init();
+  </script>
+</body>
+</html>

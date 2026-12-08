@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Systems Architect Workspace</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1a24'/%3E%3Cpath d='M6 22h6V10h8v12h6' fill='none' stroke='%2358d4d4' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+@layer reset, tokens, base, layout, components, utilities, motion;
+
+/* ───────── reset ───────── */
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, p, dl, dd, figure, ul, ol { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  svg, canvas { display: block; max-width: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  table { border-collapse: collapse; }
+}
+
+/* ───────── tokens: oklch palette, derived with color-mix ───────── */
+@layer tokens {
+  :root {
+    --hue: 195;
+    --bg: oklch(0.18 0.025 250);
+    --surface: oklch(0.23 0.028 250);
+    --elev: oklch(0.28 0.032 250);
+    --text: oklch(0.95 0.01 250);
+    --muted: oklch(0.78 0.02 250);
+    --accent: oklch(0.8 0.13 var(--hue));
+    --on-accent: oklch(0.18 0.03 250);
+    --ok: oklch(0.8 0.15 150);
+    --warn: oklch(0.83 0.14 85);
+    --bad: oklch(0.74 0.16 25);
+    --border: color-mix(in oklch, var(--text) 20%, transparent);
+    --hover: color-mix(in oklch, var(--accent) 16%, var(--surface));
+    --active: color-mix(in oklch, var(--accent) 28%, var(--surface));
+    --focus: color-mix(in oklch, var(--accent) 85%, white);
+    --accent-soft: color-mix(in oklch, var(--accent) 18%, transparent);
+
+    --fs-0: clamp(0.9rem, 0.86rem + 0.2vw, 1rem);
+    --fs-1: clamp(1.05rem, 1rem + 0.35vw, 1.2rem);
+    --fs-2: clamp(1.3rem, 1.1rem + 1vw, 1.8rem);
+    --fs-3: clamp(1.9rem, 1.4rem + 2.6vw, 3.4rem);
+    --fs-meta: clamp(0.78rem, 0.75rem + 0.15vw, 0.86rem);
+    --sp-1: clamp(0.4rem, 0.35rem + 0.2vw, 0.5rem);
+    --sp-2: clamp(0.75rem, 0.65rem + 0.4vw, 1rem);
+    --sp-3: clamp(1.1rem, 0.9rem + 1vw, 1.75rem);
+    --sp-4: clamp(2rem, 1.4rem + 3vw, 4rem);
+    --radius: 0.75rem;
+    --pad: var(--sp-3);
+    --shadow: 0 0.5rem 1.5rem color-mix(in oklch, black 35%, transparent);
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --dur: 0.25s;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: oklch(0.975 0.008 250);
+    --surface: oklch(1 0 0);
+    --elev: oklch(0.955 0.012 250);
+    --text: oklch(0.2 0.025 250);
+    --muted: oklch(0.42 0.025 250);
+    --accent: oklch(0.45 0.13 var(--hue));
+    --on-accent: oklch(0.99 0 0);
+    --ok: oklch(0.45 0.13 150);
+    --warn: oklch(0.5 0.12 70);
+    --bad: oklch(0.5 0.17 25);
+    --shadow: 0 0.5rem 1.5rem color-mix(in oklch, black 12%, transparent);
+    color-scheme: light;
+  }
+  :root[data-density="compact"] { --pad: var(--sp-2); }
+  :root[data-motion="reduce"] { --dur: 0.001s; }
+  @media (prefers-contrast: more) {
+    :root { --border: color-mix(in oklch, var(--text) 60%, transparent); }
+  }
+}
+
+/* ───────── base ───────── */
+@layer base {
+  html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+  body {
+    min-height: 100dvh; font: var(--fs-0)/1.6 var(--font); color: var(--text);
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, var(--accent-soft), transparent 70%),
+      linear-gradient(var(--bg), var(--bg));
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    overflow-wrap: anywhere;
+  }
+  body::before { /* blueprint grid texture */
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5;
+    background-image:
+      linear-gradient(color-mix(in oklch, var(--text) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklch, var(--text) 5%, transparent) 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem;
+  }
+  h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+  h1 { font-size: var(--fs-3); letter-spacing: -0.02em; }
+  h2 { font-size: var(--fs-2); }
+  h3 { font-size: var(--fs-1); }
+  p { text-wrap: pretty; max-width: 68ch; }
+  a { color: var(--accent); text-underline-offset: 0.2em; }
+  code, .mono { font-family: var(--mono); font-size: 0.92em; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  h1:focus { outline: none; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+}
+
+/* ───────── layout ───────── */
+@layer layout {
+  .wrap { width: min(100% - 2rem, 78rem); margin-inline: auto; }
+  .skip { position: absolute; left: 0.5rem; top: -4rem; background: var(--accent); color: var(--on-accent);
+    padding: 0.6rem 1rem; border-radius: 0.5rem; z-index: 100; }
+  .skip:focus { top: 0.5rem; }
+  .site-header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px);
+    background: color-mix(in oklch, var(--bg) 82%, transparent); border-bottom: 1px solid var(--border);
+    padding-top: env(safe-area-inset-top); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); padding-block: 0.5rem; }
+  .brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; text-decoration: none; color: var(--text); min-height: 44px; }
+  .nav { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-inline-start: auto; }
+  main { padding-block: var(--sp-3) var(--sp-4); display: grid; gap: var(--sp-4); min-height: 70dvh; }
+  .site-footer { border-top: 1px solid var(--border); padding-block: var(--sp-3); color: var(--muted); font-size: var(--fs-meta); }
+  .hero { display: grid; gap: var(--sp-3); align-items: center; }
+  @media (min-width: 60rem) { .hero { grid-template-columns: 1.05fr 1fr; } }
+  .grid { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .split { display: grid; gap: var(--sp-3); }
+  @media (min-width: 60rem) { .split { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; } }
+  .stack { display: grid; gap: var(--sp-2); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); align-items: center; }
+  .cards { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  .scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+}
+
+/* ───────── components ───────── */
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; min-width: 44px;
+    padding: 0.5rem 1rem; border-radius: 0.6rem; border: 1px solid var(--border); background: var(--surface);
+    cursor: pointer; text-decoration: none; color: var(--text); transition: background var(--dur), transform var(--dur); }
+  .btn:hover { background: var(--hover); }
+  .btn:active { background: var(--active); transform: translateY(1px); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+  .btn.primary:hover { background: color-mix(in oklch, var(--accent) 88%, var(--text)); }
+  .btn.danger { border-color: var(--bad); color: var(--bad); }
+  .btn[aria-current="page"] { background: var(--active); border-color: var(--accent); }
+  .btn[aria-pressed="true"] { background: var(--active); border-color: var(--accent); }
+  .eyebrow { font: 600 var(--fs-meta)/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .lede { font-size: var(--fs-1); color: var(--muted); }
+  .muted { color: var(--muted); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--pad); box-shadow: var(--shadow); }
+  .chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.1rem 0.6rem; border-radius: 99px;
+    border: 1px solid var(--border); font-size: var(--fs-meta); background: var(--elev); }
+  .chip[data-s="Approved"] { border-color: var(--ok); color: var(--ok); }
+  .chip[data-s="In review"] { border-color: var(--warn); color: var(--warn); }
+  .chip[data-s="Draft"] { border-style: dashed; }
+  .chip[data-s="Superseded"] { border-color: var(--bad); color: var(--bad); text-decoration: line-through; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--sp-2); }
+  .metric { padding: var(--sp-2); border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
+  .metric dd { font: 700 var(--fs-2)/1.1 var(--font); font-variant-numeric: tabular-nums; }
+  .metric dt { color: var(--muted); font-size: var(--fs-meta); }
+
+  details.pillar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-2); }
+  details.pillar summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  details.pillar[open] { border-color: var(--accent); }
+  details.pillar ul { list-style: disc; padding-left: 1.2rem; margin-top: 0.5rem; display: grid; gap: 0.3rem; }
+
+  /* forms */
+  label, legend { font-weight: 600; font-size: var(--fs-meta); }
+  .field { display: grid; gap: 0.3rem; }
+  input, select, textarea { min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 0.6rem; border: 1px solid var(--border); background: var(--bg); width: 100%; }
+  textarea { field-sizing: content; min-height: 5rem; max-height: 16rem; resize: vertical; }
+  input[type="radio"], input[type="checkbox"] { width: 1.25rem; min-height: 1.25rem; accent-color: var(--accent); }
+  :is(input, textarea, select):user-invalid { border-color: var(--bad); }
+  :is(input, textarea, select):user-valid:not(:placeholder-shown) { border-color: var(--ok); }
+  .err { color: var(--bad); font-size: var(--fs-meta); min-height: 1.2em; }
+  .choice { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--border);
+    border-radius: 99px; cursor: pointer; background: var(--surface); font-weight: 500; }
+  .choice:has(input:checked) { background: var(--active); border-color: var(--accent); }
+  .choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.4rem; min-width: 0; }
+
+  /* tables */
+  table { width: 100%; min-width: 34rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+  th[scope="col"] { font-size: var(--fs-meta); color: var(--muted); }
+  .dots { letter-spacing: 0.15em; color: var(--accent); white-space: nowrap; }
+
+  /* catalogue cards with container + style queries and subgrid */
+  .card-slot { container-type: inline-size; container-name: card; display: grid; }
+  .card { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 0.5rem; padding: var(--pad);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .card-slot { grid-row: span 4; display: grid; grid-template-rows: subgrid; }
+  .card h3 { font-size: var(--fs-1); }
+  .card .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-self: end; }
+  .card .summary { color: var(--muted); }
+  @container card (min-width: 26rem) { .card { padding-inline: calc(var(--pad) * 1.3); } .card .summary { font-size: var(--fs-0); } }
+  @container card (max-width: 20rem) { .card .actions .btn span { display: none; } }
+  @container style(--emphasis: high) { .card { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 10%, var(--surface)); } }
+
+  /* architecture explorer */
+  .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-1); }
+  .diagram svg { width: 100%; height: auto; }
+  .node rect { fill: var(--elev); stroke: var(--border); stroke-width: 1.5; transition: fill var(--dur), stroke var(--dur); }
+  .node text { fill: var(--text); font: 600 13px var(--font); pointer-events: none; }
+  .node text.sub { fill: var(--muted); font: 11px var(--font); }
+  .node { cursor: pointer; }
+  .node:hover rect { fill: var(--hover); }
+  .node[aria-pressed="true"] rect { stroke: var(--accent); stroke-width: 3; fill: var(--active); }
+  .node:focus-visible { outline: none; }
+  .node:focus-visible rect { stroke: var(--focus); stroke-width: 4; }
+  .edge { fill: none; stroke: color-mix(in oklch, var(--text) 35%, transparent); stroke-width: 2; }
+  .edge.on { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 6; animation: dash 1.2s linear infinite; }
+  .lane { fill: var(--muted); font: 600 11px var(--mono); letter-spacing: 0.08em; }
+  .inspector dl { display: grid; gap: var(--sp-2); }
+  .inspector dt { font-size: var(--fs-meta); color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .fallback-note { font-size: var(--fs-meta); color: var(--muted); }
+
+  /* assessment result */
+  .result { display: grid; gap: var(--sp-2); }
+  .result ul { list-style: disc; padding-left: 1.2rem; display: grid; gap: 0.25rem; }
+  .risk { font-weight: 700; }
+  .risk[data-r="Low"] { color: var(--ok); } .risk[data-r="Moderate"] { color: var(--warn); } .risk[data-r="High"] { color: var(--bad); }
+
+  /* dialogs and popovers */
+  dialog { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
+    padding: var(--sp-3); width: min(100% - 1.5rem, 42rem); max-height: 88dvh; box-shadow: var(--shadow); overscroll-behavior: contain; }
+  dialog::backdrop { background: color-mix(in oklch, black 55%, transparent); backdrop-filter: blur(3px); }
+  dialog .head { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+  [popover] { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
+    padding: var(--sp-2); width: min(calc(100vw - 1.5rem), 26rem); max-height: 80dvh; overflow: auto; box-shadow: var(--shadow);
+    inset: 4.5rem 0.75rem auto auto; margin: 0; }
+  .caps { display: grid; gap: 0.6rem; }
+  .caps li { display: grid; grid-template-columns: auto 1fr; gap: 0 0.6rem; }
+  .caps .badge { font: 700 var(--fs-meta)/1.6 var(--mono); }
+  .caps [data-st="active"] .badge { color: var(--ok); }
+  .caps [data-st="degraded"] .badge { color: var(--warn); }
+  .caps [data-st="unavailable"] .badge { color: var(--bad); }
+  .caps small { grid-column: 2; color: var(--muted); }
+  .toasts { position: fixed; inset: auto 0 calc(1rem + env(safe-area-inset-bottom)) 0; display: grid; justify-items: center; gap: 0.4rem; pointer-events: none; z-index: 60; padding-inline: 1rem; }
+  .toast { background: var(--text); color: var(--bg); padding: 0.6rem 1rem; border-radius: 99px; box-shadow: var(--shadow); }
+  .hero-canvas { width: 100%; height: clamp(14rem, 40vw, 22rem); border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--accent); }
+  .progress { position: fixed; inset: 0 0 auto 0; height: 3px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); z-index: 30; display: none; }
+  .empty { text-align: center; padding: var(--sp-4) var(--sp-2); border: 2px dashed var(--border); border-radius: var(--radius); display: grid; justify-items: center; gap: 0.5rem; }
+}
+
+/* anchor positioning: progressive; fixed-position fallback above */
+@layer components {
+  @supports (anchor-name: --a) and (position-area: bottom) {
+    #caps-btn { anchor-name: --caps; }
+    #caps { position: fixed; position-anchor: --caps; position-area: bottom span-left; inset: auto; margin: 0.5rem 0;
+      position-try-fallbacks: flip-block, flip-inline; }
+  }
+}
+
+/* @scope: the inspector styles its own links/lists; usability does not depend on it */
+@scope (.inspector) to (.no-scope) {
+  :scope { border-left: 4px solid var(--accent); }
+  ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  li { background: var(--elev); border: 1px solid var(--border); border-radius: 99px; padding: 0 0.7rem; font-size: var(--fs-meta); }
+  li a { text-decoration: none; display: inline-block; min-height: 24px; }
+}
+
+@layer utilities {
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hidden { display: none !important; }
+}
+
+/* ───────── motion ───────── */
+@layer motion {
+  @keyframes dash { to { stroke-dashoffset: -28; } }
+  @keyframes rise { from { opacity: 0.25; translate: 0 1.5rem; } to { opacity: 1; translate: 0 0; } }
+  @keyframes grow { to { transform: scaleX(1); } }
+  @keyframes pop { from { opacity: 0; translate: 0 0.5rem; } }
+  .toast { animation: pop var(--dur) ease-out; }
+  dialog, [popover] { opacity: 0; translate: 0 0.5rem; transition: opacity var(--dur), translate var(--dur), overlay var(--dur) allow-discrete, display var(--dur) allow-discrete; }
+  dialog[open], [popover]:popover-open { opacity: 1; translate: 0 0; }
+  @starting-style { dialog[open], [popover]:popover-open { opacity: 0; translate: 0 0.5rem; } }
+  dialog::backdrop { opacity: 0; transition: opacity var(--dur), display var(--dur) allow-discrete, overlay var(--dur) allow-discrete; }
+  dialog[open]::backdrop { opacity: 1; }
+  @starting-style { dialog[open]::backdrop { opacity: 0; } }
+
+  #view { view-transition-name: main-view; }
+  ::view-transition-old(main-view), ::view-transition-new(main-view) { animation-duration: 0.28s; }
+
+  @supports (animation-timeline: scroll()) {
+    .progress { display: block; animation: grow linear both; animation-timeline: scroll(root); }
+    .site-header { animation: none; }
+  }
+  @supports (animation-timeline: view()) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  }
+  :root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after {
+    animation: none !important; transition-duration: 0.001s !important; scroll-behavior: auto !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: 0.001s !important; scroll-behavior: auto !important; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#overview">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor" opacity=".15"/><path d="M6 22h6V10h8v12h6" fill="none" stroke="currentColor" stroke-width="3" style="color:var(--accent)"/></svg>
+      Systems Architect Workspace
+    </a>
+    <nav class="nav" aria-label="Primary" id="nav"></nav>
+    <button class="btn" id="caps-btn" popovertarget="caps" aria-label="Platform capabilities">Platform ⓘ</button>
+  </div>
+</header>
+
+<div id="caps" popover aria-label="Platform capabilities">
+  <h2 style="font-size:var(--fs-1)">Platform capabilities</h2>
+  <p class="muted" style="font-size:var(--fs-meta)">Detected live in this browser. Each feature degrades gracefully.</p>
+  <ul class="caps" id="caps-list"></ul>
+</div>
+
+<main class="wrap" id="main">
+  <div id="view" tabindex="-1"></div>
+</main>
+
+<footer class="site-footer"><div class="wrap">Illustrative content only. No real firm, client or regulatory data is represented. Workspace data stays in this browser.</div></footer>
+
+<dialog id="detail" aria-labelledby="detail-title"></dialog>
+<dialog id="editor" aria-labelledby="editor-title"></dialog>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog" class="stack">
+    <h2 id="confirm-title" style="font-size:var(--fs-1)">Please confirm</h2>
+    <p id="confirm-msg"></p>
+    <div class="row"><button class="btn danger" value="yes">Confirm</button><button class="btn" value="no" autofocus>Cancel</button></div>
+  </form>
+</dialog>
+<div class="toasts" id="toasts" aria-hidden="true"></div>
+<div class="sr-only" id="live" aria-live="polite" role="status"></div>
+<div class="sr-only" id="alert" aria-live="assertive" role="alert"></div>
+
+<script type="module">
+/* ══════════════════════════════════════════════════════════════════
+   ARCHITECTURAL ASSUMPTIONS
+   - Persona: Systems Architect, UK fund management (Bolton hybrid), bridging business, engineering, data and suppliers.
+   - Data: curated, ILLUSTRATIVE in-memory JSON; user entries persist in localStorage (versioned key).
+   - Routing: hash routes (#overview, #architecture, #artifacts, #assessment, #system) with query params, so deep links work from file://.
+   - MVC: BaseModel → Store / CatalogModel / AssessmentModel; BaseView → views; BaseController → AppController (thin orchestration).
+   - Single source of truth: ROUTES drives nav + router + titles; SYSTEMS drives diagram, matrix and inspector; ARTIFACT_TYPES drives filters and forms.
+   - No external requests, no innerHTML with dynamic content, no eval.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ───────── SECTION: UTILITIES ───────── */
+const $ = (sel, root = document) => root.querySelector(sel);
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const fmtDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
+const fmtNum = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+const fmtList = new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' });
+const collator = new Intl.Collator('en-GB', { sensitivity: 'base', numeric: true });
+
+function applyProps(el, props) {
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.setAttribute('class', v);
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+}
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag); applyProps(el, props);
+  el.append(...kids.flat().filter(k => k != null && k !== false)); return el;
+}
+function s(tag, props = {}, ...kids) {
+  const el = document.createElementNS(SVG_NS, tag); applyProps(el, props);
+  el.append(...kids.flat().filter(Boolean)); return el;
+}
+const sum = arr => (typeof Math.sumPrecise === 'function' ? Math.sumPrecise(arr) : arr.reduce((a, b) => a + b, 0));
+const groupBy = (arr, fn) => (typeof Object.groupBy === 'function' ? Object.groupBy(arr, fn)
+  : arr.reduce((acc, x) => ((acc[fn(x)] ||= []).push(x), acc), {}));
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const uid = () => 'c-' + (crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+const today = () => new Date().toISOString().slice(0, 10);
+const clampStr = (v, n) => String(v ?? '').trim().slice(0, n);
+const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+const storage = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+  remove(k) { try { localStorage.removeItem(k); } catch { /* storage unavailable */ } }
+};
+
+/* ───────── SECTION: ACCESSIBILITY HELPERS ───────── */
+const a11y = {
+  announce(msg) { const el = $('#live'); el.textContent = ''; requestAnimationFrame(() => { el.textContent = msg; }); },
+  alert(msg) { const el = $('#alert'); el.textContent = ''; requestAnimationFrame(() => { el.textContent = msg; }); },
+  toast(msg) {
+    const t = h('div', { class: 'toast', text: msg }); $('#toasts').append(t);
+    setTimeout(() => t.remove(), 3200); a11y.announce(msg);
+  },
+  confirm(message) {
+    const dlg = $('#confirm'); $('#confirm-msg').textContent = message;
+    return new Promise(res => { dlg.addEventListener('close', () => res(dlg.returnValue === 'yes'), { once: true }); dlg.returnValue = 'no'; dlg.showModal(); });
+  }
+};
+
+/* ───────── SECTION: DATA (single source of truth) ───────── */
+const ROUTES = [
+  { name: 'overview', label: 'Overview', title: 'Executive overview' },
+  { name: 'architecture', label: 'Landscape', title: 'Landscape and data flow explorer' },
+  { name: 'artifacts', label: 'Artifacts', title: 'Architecture artifacts library' },
+  { name: 'assessment', label: 'Triage', title: 'Solution triage and intake' },
+  { name: 'system', label: 'System', title: 'Settings and system' }
+];
+
+const CAPABILITIES = [
+  ['capture', 'Capture'], ['transform', 'Transform'], ['report', 'Report'], ['automate', 'Automate'], ['govern', 'Govern']
+];
+
+/* x,y are SVG viewBox centres; fit values 0–3 are illustrative architect judgements */
+const SYSTEMS = [
+  { id: 'sf', name: 'Salesforce', sub: 'CRM · mandates', kind: 'source', x: 115, y: 80,
+    fit: { capture: 3, transform: 1, report: 1, automate: 2, govern: 2 },
+    owner: 'Distribution & Sales (business owner); CRM product owner (data steward).',
+    pattern: 'Scheduled change-data extract to Fabric lakehouse; event-driven updates for mandate status.',
+    controls: 'Field-level security, shield-style event monitoring, quarterly permission-set review, masked sandboxes.',
+    support: 'Hybrid: in-house admin team with a third-party implementation partner under SLA.' },
+  { id: 'feeds', name: 'External fund feeds', sub: 'Admin · data vendors', kind: 'source', x: 115, y: 210,
+    fit: { capture: 2, transform: 0, report: 0, automate: 1, govern: 1 },
+    owner: 'Investment Operations; vendor relationship owner for each feed.',
+    pattern: 'Secure file drop or API pull into staging, schema validated, then loaded to the Fund Database.',
+    controls: 'Checksum and row-count reconciliation, schema contract versioning, exception queue with sign-off.',
+    support: 'Third party: vendor-supported feeds, in-house monitoring and escalation.' },
+  { id: 'sp', name: 'SharePoint / M365', sub: 'Documents · approvals', kind: 'source', x: 115, y: 340,
+    fit: { capture: 2, transform: 0, report: 1, automate: 2, govern: 2 },
+    owner: 'Risk & Compliance for retention; team owners for libraries.',
+    pattern: 'Metadata and approval status surfaced to Fabric via Graph-based connector; documents stay in place.',
+    controls: 'Sensitivity labels, DLP policies, site-owner access reviews, retention schedules.',
+    support: 'In-house M365 team, with Microsoft support for tenant-level issues.' },
+  { id: 'fdb', name: 'Fund Database', sub: 'System of record', kind: 'core', x: 400, y: 120,
+    fit: { capture: 2, transform: 2, report: 1, automate: 0, govern: 3 },
+    owner: 'Head of Investment Operations (data owner); data engineering (custodian).',
+    pattern: 'Authoritative store aligned to the Common Data Model; interfaces versioned and documented.',
+    controls: 'Role-based access, full audit trail, change approval via CAB, reconciliation to administrator records.',
+    support: 'In-house data engineering, with a supplier for database platform maintenance.' },
+  { id: 'fabric', name: 'Microsoft Fabric', sub: 'Lakehouse · CDM', kind: 'core', x: 400, y: 300,
+    fit: { capture: 1, transform: 3, report: 2, automate: 1, govern: 2 },
+    owner: 'Data engineering (platform); domain owners for each data product.',
+    pattern: 'Medallion layers (raw, conformed, curated) with CDM entities and documented lineage.',
+    controls: 'Workspace roles, row-level security, lineage tracking, capacity monitoring, sensitivity label inheritance.',
+    support: 'Hybrid: in-house engineering with a third-party delivery partner on backlog items.' },
+  { id: 'pbi', name: 'Power BI', sub: 'Semantic models', kind: 'consumer', x: 685, y: 80,
+    fit: { capture: 0, transform: 1, report: 3, automate: 1, govern: 2 },
+    owner: 'Report owners per business unit; BI lead for certified datasets.',
+    pattern: 'Certified semantic models on curated Fabric tables; DirectLake or import by volume.',
+    controls: 'Certified versus promoted datasets, RLS roles, workspace app audiences, usage metrics review.',
+    support: 'In-house BI team; supplier for specialist modelling bursts.' },
+  { id: 'pp', name: 'Power Platform', sub: 'Apps · flows', kind: 'consumer', x: 685, y: 210,
+    fit: { capture: 2, transform: 1, report: 1, automate: 3, govern: 1 },
+    owner: 'Citizen-developer sponsors per team; platform lead for environment strategy.',
+    pattern: 'Managed environments; Dataverse or SharePoint for light data, governed connectors to Fabric.',
+    controls: 'DLP connector groups, environment-level security roles, solution-based ALM, maker onboarding.',
+    support: 'In-house platform team; makers support their own apps within guardrails.' },
+  { id: 'reg', name: 'Regulatory reporting', sub: 'Downstream returns', kind: 'consumer', x: 685, y: 340,
+    fit: { capture: 0, transform: 1, report: 2, automate: 0, govern: 3 },
+    owner: 'Head of Compliance Reporting; data owner sign-off on each return.',
+    pattern: 'Scheduled extracts from the Fund Database with reconciliation checks and approval gate.',
+    controls: 'Maker-checker approval, immutable submission archive, reconciliation breaks log, retention per policy.',
+    support: 'Hybrid: in-house reporting team with a third-party filing agent.' }
+];
+const EDGES = [['sf', 'fabric'], ['feeds', 'fdb'], ['sp', 'fabric'], ['fdb', 'fabric'], ['fabric', 'pbi'], ['fabric', 'pp'], ['fdb', 'reg']];
+const sysById = id => SYSTEMS.find(x => x.id === id);
+
+const ARTIFACT_TYPES = { spec: 'Specification', raci: 'RACI & handover', grc: 'Control matrix', case: 'Rationalisation case' };
+const STATUSES = ['Draft', 'In review', 'Approved', 'Superseded'];
+
+const ARTIFACTS = [
+  { id: 'a-fdi-spec', type: 'spec', title: 'Fund Data Interface: functional & technical specification', systems: ['feeds', 'fdb', 'fabric'], status: 'Approved', updated: '2026-09-14', effort: 18,
+    summary: 'Defines the daily NAV, holdings and share-class feed from administrator to Fund Database, then onward to the Fabric CDM.',
+    points: ['Business need: one trusted daily position for sales, risk and reporting.', 'Contract: CSV and JSON schema v2.3, 14 mandatory fields, UTC timestamps.', 'Validation: row-count and NAV tolerance checks before load.', 'Failure path: quarantine to exception queue, operations alert by 07:30.'] },
+  { id: 'a-fdi-lineage', type: 'spec', title: 'Lineage map: share-class pricing to client factsheet', systems: ['fdb', 'fabric', 'pbi'], status: 'In review', updated: '2026-10-02', effort: 9,
+    summary: 'Traces each factsheet figure back to its source feed field, transformations and owner, for audit and change impact analysis.',
+    points: ['Eleven hops documented from feed field to report measure.', 'Each hop names transformation logic and owning team.', 'Change impact view: which reports break if a field is renamed.'] },
+  { id: 'a-cdm-align', type: 'spec', title: 'Common Data Model alignment: Fund, Share Class, Mandate', systems: ['sf', 'fdb', 'fabric'], status: 'Approved', updated: '2026-07-21', effort: 22,
+    summary: 'Reconciles Salesforce account and mandate objects with Fund Database entities under one canonical vocabulary.',
+    points: ['Golden identifiers: Fund ID, Share Class ID, Mandate ID.', 'Survivorship rules decide which system wins per attribute.', 'Mapping table versioned alongside interface specs.'] },
+  { id: 'a-raci-handover', type: 'raci', title: 'Third-party handover checklist: Power BI delivery partner', systems: ['pbi', 'fabric'], status: 'Approved', updated: '2026-08-30', effort: 6,
+    summary: 'Operational readiness gates before the supplier hands a report suite to the in-house BI team.',
+    points: ['Runbook, data dictionary and model diagram accepted.', 'Support hours and severity SLAs agreed and tested.', 'Access transferred; supplier accounts removed on day 30.', 'Two shadow-support incidents resolved by in-house team.'] },
+  { id: 'a-raci-sf', type: 'raci', title: 'RACI: Salesforce change and release management', systems: ['sf'], status: 'In review', updated: '2026-10-19', effort: 4,
+    summary: 'Clarifies who requests, approves, builds, tests and deploys CRM changes across business, admins and the partner.',
+    points: ['Business owner accountable for prioritisation.', 'Architect responsible for design authority sign-off.', 'Partner responsible for build; in-house QA for UAT.', 'Release approval through weekly CAB.'] },
+  { id: 'a-raci-fabric', type: 'raci', title: 'RACI: Fabric workspace and data product ownership', systems: ['fabric', 'fdb'], status: 'Draft', updated: '2026-11-11', effort: 5,
+    summary: 'Assigns owners to each curated data product and workspace, including who approves schema changes.',
+    points: ['Domain owner accountable per data product.', 'Platform team responsible for capacity and security.', 'Architect consulted on all CDM changes.'] },
+  { id: 'a-grc-access', type: 'grc', title: 'Access governance control matrix', systems: ['sf', 'fabric', 'sp', 'pp'], status: 'Approved', updated: '2026-09-02', effort: 12,
+    summary: 'Maps joiner, mover and leaver controls, access reviews and privileged access across the core platforms.',
+    points: ['Quarterly recertification for restricted-client datasets.', 'Leaver access removed within one working day.', 'Privileged roles time-boxed and logged.', 'Evidence stored in a controlled SharePoint library.'] },
+  { id: 'a-grc-reg', type: 'grc', title: 'Regulatory return data quality controls', systems: ['fdb', 'reg'], status: 'In review', updated: '2026-10-27', effort: 14,
+    summary: 'Preventive and detective controls over data feeding regulatory returns, with named control owners and test frequency.',
+    points: ['Maker-checker approval before submission.', 'Reconciliation to administrator records daily.', 'Breaks log reviewed weekly; ageing escalated.', 'Submission archive is immutable.'] },
+  { id: 'a-grc-pp', type: 'grc', title: 'Power Platform DLP and maker guardrails', systems: ['pp', 'sp'], status: 'Approved', updated: '2026-06-18', effort: 8,
+    summary: 'Defines connector groups, environment strategy and onboarding steps so citizen development stays inside controls.',
+    points: ['Business, non-business and blocked connector groups.', 'Production apps only from managed solution pipelines.', 'Annual app recertification by sponsor.'] },
+  { id: 'a-case-reports', type: 'case', title: 'Report rationalisation: 140 reports to 38 certified', systems: ['pbi', 'fabric'], status: 'Approved', updated: '2026-05-12', effort: 30,
+    summary: 'Retired duplicated, unused and conflicting reports by usage analysis, consolidating onto certified semantic models.',
+    points: ['Usage review identified 61 reports with no views in 180 days.', 'Duplicates merged under one definition per metric.', 'Support tickets for “which number is right” fell sharply.'] },
+  { id: 'a-case-forms', type: 'case', title: 'Process simplification: onboarding forms to one Power App', systems: ['pp', 'sp', 'sf'], status: 'In review', updated: '2026-11-03', effort: 20,
+    summary: 'Replaced five spreadsheets and email approvals with a single governed intake flow writing to Salesforce and SharePoint.',
+    points: ['Approval steps reduced from nine to four.', 'Single audit trail for every decision.', 'Handover to operations with a two-page runbook.'] },
+  { id: 'a-case-tools', type: 'case', title: 'Tool rationalisation: overlapping workflow and reporting tools', systems: ['pp', 'pbi', 'sp'], status: 'Draft', updated: '2026-11-24', effort: 16,
+    summary: 'Compares overlapping tools by capability, cost of ownership and control fit, recommending a retire, keep or merge decision.',
+    points: ['Three workflow tools assessed against four criteria.', 'Retire recommendation includes migration and sunset dates.', 'Risks: shadow IT, loss of niche features, change fatigue.'] }
+];
+
+/* ───────── SECTION: MODELS ───────── */
+class BaseModel {
+  #subs = new Set();
+  subscribe(fn) { this.#subs.add(fn); return () => this.#subs.delete(fn); }
+  emit(...args) { this.#subs.forEach(fn => fn(...args)); }
+}
+
+const STORE_KEY = 'sa-workspace';
+const STORE_VERSION = 1;
+const DEFAULT_PREFS = { mode: 'system', hue: 195, density: 'comfortable', motion: 'system' };
+const HUES = { Teal: 195, Amber: 75, Violet: 295, Green: 150 };
+
+/** Normalise any artifact-like object; used by form, import and storage so validation lives once. */
+function normalizeArtifact(raw, forceCustom = true) {
+  if (!raw || typeof raw !== 'object') return null;
+  const title = clampStr(raw.title, 80), summary = clampStr(raw.summary, 400);
+  if (title.length < 4 || !summary) return null;
+  const effort = Math.min(200, Math.max(1, Number(raw.effort) || 1));
+  return {
+    id: typeof raw.id === 'string' && /^c-[\w-]{4,60}$/.test(raw.id) ? raw.id : uid(),
+    type: raw.type in ARTIFACT_TYPES ? raw.type : 'spec', title, summary, effort,
+    status: STATUSES.includes(raw.status) ? raw.status : 'Draft',
+    updated: /^\d{4}-\d{2}-\d{2}$/.test(raw.updated) ? raw.updated : today(),
+    systems: (Array.isArray(raw.systems) ? raw.systems : []).filter(x => sysById(x)).slice(0, 8),
+    points: (Array.isArray(raw.points) ? raw.points : []).map(p => clampStr(p, 160)).filter(Boolean).slice(0, 8),
+    custom: forceCustom
+  };
+}
+
+class Store extends BaseModel {
+  #state;
+  constructor() {
+    super();
+    this.#state = {
+      prefs: { ...DEFAULT_PREFS }, favs: [], custom: [], requests: [],
+      filters: { q: '', type: 'all', sort: 'recent', favOnly: false },
+      route: { name: 'overview', params: {} }, node: null, cap: 'capture', open: null, storageOk: true
+    };
+    this.#load();
+  }
+  getState() { return this.#state; }
+  #load() {
+    const raw = storage.get(STORE_KEY);
+    if (raw === null) { this.#state.storageOk = storage.set(STORE_KEY + '-probe', '1'); storage.remove(STORE_KEY + '-probe'); return; }
+    try {
+      const d = JSON.parse(raw);
+      if (!d || typeof d !== 'object' || d.version !== STORE_VERSION) return;
+      this.#state = { ...this.#state, ...Store.sanitize(d) };
+    } catch { /* corrupt data: fall back to defaults */ }
+  }
+  static sanitize(d) {
+    const p = d.prefs ?? {};
+    return {
+      prefs: {
+        mode: ['system', 'light', 'dark'].includes(p.mode) ? p.mode : DEFAULT_PREFS.mode,
+        hue: Object.values(HUES).includes(p.hue) ? p.hue : DEFAULT_PREFS.hue,
+        density: ['comfortable', 'compact'].includes(p.density) ? p.density : DEFAULT_PREFS.density,
+        motion: ['system', 'reduce'].includes(p.motion) ? p.motion : DEFAULT_PREFS.motion
+      },
+      favs: (Array.isArray(d.favs) ? d.favs : []).filter(x => typeof x === 'string').slice(0, 200),
+      custom: (Array.isArray(d.custom) ? d.custom : []).map(c => normalizeArtifact(c)).filter(Boolean).slice(0, 100),
+      requests: (Array.isArray(d.requests) ? d.requests : []).filter(r => r && typeof r.id === 'string' && r.input && r.output).slice(0, 20)
+    };
+  }
+  #persist() {
+    const { prefs, favs, custom, requests } = this.#state;
+    const ok = storage.set(STORE_KEY, JSON.stringify({ version: STORE_VERSION, prefs, favs, custom, requests }));
+    if (!ok && this.#state.storageOk) { this.#state = { ...this.#state, storageOk: false }; a11y.alert('Browser storage is unavailable. Changes will not survive a reload.'); }
+  }
+  /** Reducer: every state change flows through here, so updates are traceable. */
+  dispatch(action) {
+    const prev = this.#state; let n = { ...prev }; let persist = true;
+    switch (action.type) {
+      case 'ROUTE': {
+        const { name, params: p } = action.route; n.route = action.route; persist = false;
+        if (name === 'artifacts') { n.filters = { q: p.q ?? '', type: p.type in ARTIFACT_TYPES ? p.type : 'all', sort: ['recent', 'title', 'effort'].includes(p.sort) ? p.sort : 'recent', favOnly: p.fav === '1' }; n.open = p.open ?? null; }
+        if (name === 'architecture') n.node = sysById(p.node) ? p.node : null;
+        if (name === 'overview') n.cap = CAPABILITIES.some(c => c[0] === p.cap) ? p.cap : 'capture';
+        break;
+      }
+      case 'FILTERS': n.filters = { ...prev.filters, ...action.patch }; persist = false; break;
+      case 'OPEN': n.open = action.id; persist = false; break;
+      case 'NODE': n.node = action.id; persist = false; break;
+      case 'CAP': n.cap = action.id; persist = false; break;
+      case 'PREFS': n.prefs = { ...prev.prefs, ...action.patch }; break;
+      case 'FAV': n.favs = prev.favs.includes(action.id) ? prev.favs.filter(x => x !== action.id) : [...prev.favs, action.id]; break;
+      case 'SAVE_ARTIFACT': {
+        const i = prev.custom.findIndex(c => c.id === action.item.id);
+        n.custom = i >= 0 ? prev.custom.map((c, j) => (j === i ? action.item : c)) : [action.item, ...prev.custom]; break;
+      }
+      case 'DELETE_ARTIFACT': n.custom = prev.custom.filter(c => c.id !== action.id); n.favs = prev.favs.filter(f => f !== action.id); n.open = null; break;
+      case 'ADD_REQUEST': n.requests = [action.request, ...prev.requests].slice(0, 20); break;
+      case 'DELETE_REQUEST': n.requests = prev.requests.filter(r => r.id !== action.id); break;
+      case 'IMPORT': n = { ...prev, ...action.data }; break;
+      case 'RESET': n = { ...prev, prefs: { ...DEFAULT_PREFS }, favs: [], custom: [], requests: [] }; break;
+      default: return;
+    }
+    this.#state = n; if (persist) this.#persist(); this.emit(n, prev, action);
+  }
+  exportJSON() {
+    const { prefs, favs, custom, requests } = this.#state;
+    return JSON.stringify({ version: STORE_VERSION, exportedAt: new Date().toISOString(), prefs, favs, custom, requests }, null, 2);
+  }
+}
+
+class CatalogModel extends BaseModel {
+  all(state) { return [...state.custom, ...ARTIFACTS]; }
+  find(state, id) { return this.all(state).find(a => a.id === id); }
+  query(state) {
+    const { q, type, sort, favOnly } = state.filters; const needle = q.trim().toLowerCase();
+    const hay = a => [a.title, a.summary, ...a.points, ...a.systems.map(id => sysById(id)?.name ?? '')].join(' ').toLowerCase();
+    const list = this.all(state).filter(a => (type === 'all' || a.type === type) && (!favOnly || state.favs.includes(a.id)) && (!needle || hay(a).includes(needle)));
+    const sorters = { recent: (a, b) => b.updated.localeCompare(a.updated), title: (a, b) => collator.compare(a.title, b.title), effort: (a, b) => a.effort - b.effort };
+    return list.sort(sorters[sort] ?? sorters.recent);
+  }
+}
+
+/** Deterministic, inspectable triage rules; no scoring black box. */
+class AssessmentModel extends BaseModel {
+  static BUS = ['Investment Operations', 'Distribution & Sales', 'Finance', 'Risk & Compliance', 'Client Reporting'];
+  static SENS = [['public', 'Public'], ['internal', 'Internal'], ['confidential', 'Confidential'], ['restricted', 'Restricted client data']];
+  static CAPS = [['report', 'Dashboard or reporting'], ['workflow', 'Workflow or approval app'], ['integration', 'Data integration or feed'], ['crm', 'CRM change'], ['docs', 'Document management']];
+  static URG = [['routine', 'Routine'], ['expedited', 'Expedited'], ['critical', 'Critical']];
+  static RULES = {
+    report: { platform: 'Power BI on a certified Fabric semantic model', base: 8, systems: ['fabric', 'pbi'], handover: ['Data dictionary and metric definitions', 'Report owner and refresh schedule named'] },
+    workflow: { platform: 'Power Platform (app and flow) backed by SharePoint', base: 15, systems: ['pp', 'sp'], handover: ['Solution exported with environment variables', 'Sponsor recertification date set'] },
+    integration: { platform: 'Fabric pipeline into the Fund Database CDM', base: 25, systems: ['feeds', 'fdb', 'fabric'], handover: ['Interface specification and schema contract signed', 'Supplier SLA and escalation path tested', 'Reconciliation and exception runbook'] },
+    crm: { platform: 'Salesforce declarative configuration (flows first)', base: 10, systems: ['sf'], handover: ['Release notes and rollback plan', 'Permission-set changes documented'] },
+    docs: { platform: 'SharePoint library with sensitivity labels and retention', base: 6, systems: ['sp'], handover: ['Library owner and retention schedule confirmed'] }
+  };
+  static MULT = { public: 1, internal: 1, confidential: 1.3, restricted: 1.6 };
+  validate(i) { return AssessmentModel.BUS.includes(i.bu) && AssessmentModel.SENS.some(x => x[0] === i.sens) && i.cap in AssessmentModel.RULES && AssessmentModel.URG.some(x => x[0] === i.urg); }
+  evaluate(i) {
+    const rule = AssessmentModel.RULES[i.cap]; const sensRank = ['public', 'internal', 'confidential', 'restricted'].indexOf(i.sens);
+    const days = Math.round(rule.base * AssessmentModel.MULT[i.sens]); const band = days < 10 ? 'S' : days < 20 ? 'M' : days < 35 ? 'L' : 'XL';
+    const urgRank = ['routine', 'expedited', 'critical'].indexOf(i.urg); const score = sensRank * 2 + urgRank;
+    const risk = score >= 6 ? 'High' : score >= 3 ? 'Moderate' : 'Low';
+    const controls = ['Named data owner and business sponsor', 'Change logged in the delivery backlog'];
+    if (sensRank >= 1) controls.push('Access limited to named security groups');
+    if (sensRank >= 2) controls.push('Row-level security and DLP policy applied', 'Quarterly access review scheduled');
+    if (sensRank >= 3) controls.push('Data protection impact check before build', 'Audit log retention agreed with Compliance');
+    if (i.bu === 'Risk & Compliance' || i.bu === 'Client Reporting') controls.push('Maker-checker approval on outputs');
+    let track = 'Standard sprint intake: refine, estimate, schedule next planning cycle.';
+    if (urgRank === 1) track = 'Expedited track: architect design note within 3 working days, slot into the current sprint.';
+    if (urgRank === 2) track = sensRank >= 2 ? 'Emergency CAB review with compensating controls and a post-implementation review.' : 'Critical track: fast-track build with a lightweight design note and next-day review.';
+    const supplier = ['integration', 'crm'].includes(i.cap);
+    const rationale = `${AssessmentModel.CAPS.find(c => c[0] === i.cap)[1]} for ${i.bu} points to ${rule.platform}. ${AssessmentModel.SENS.find(x => x[0] === i.sens)[1]} data scores ${sensRank} of 3 for sensitivity, and ${i.urg} urgency scores ${urgRank} of 2, giving ${risk.toLowerCase()} delivery risk.`;
+    return { platform: rule.platform, systems: rule.systems, days, band, risk, track, controls, rationale,
+      handover: [...rule.handover, ...(supplier ? ['Third-party handover checklist completed before go-live'] : [])], supplier };
+  }
+  summary(i, o) {
+    return [`Change request triage (illustrative)`, `Business unit: ${i.bu}`, `Data sensitivity: ${i.sens}`, `Capability: ${i.cap}`, `Urgency: ${i.urg}`,
+      `Recommended platform: ${o.platform}`, `Effort: ~${o.days} days (${o.band})`, `Delivery risk: ${o.risk}`, `Track: ${o.track}`, `Controls: ${o.controls.join('; ')}`].join('\n');
+  }
+}
+
+/* ───────── SECTION: CAPABILITY DETECTION ───────── */
+function detectCapabilities() {
+  const sheetRule = css => { try { const sh = new CSSStyleSheet(); sh.replaceSync(css); return sh.cssRules[0]; } catch { return null; } };
+  const cs = (...a) => { try { return CSS.supports(...a); } catch { return false; } };
+  const lsOk = (() => { try { localStorage.setItem('__p', '1'); localStorage.removeItem('__p'); return true; } catch { return false; } })();
+  const nestRule = sheetRule('a{b{color:red}}');
+  const styleQ = sheetRule('@container style(--a:1){a{color:red}}');
+  const yes = v => (v ? 'active' : 'unavailable');
+  return [
+    ['View Transitions', yes('startViewTransition' in document), 'Animates route and filter changes; otherwise views swap instantly.'],
+    ['Scroll-driven animation', yes(cs('animation-timeline: scroll()')), 'Powers the reading-progress bar and section reveals.'],
+    ['Container queries', yes(cs('container-type: inline-size')), 'Cards adapt to the space they are given, not the viewport.'],
+    ['Container style queries', yes(!!styleQ && /style/.test(styleQ.conditionText ?? styleQ.cssText ?? '')), 'Favourited cards switch emphasis via a custom property.'],
+    ['CSS nesting', yes(!!nestRule && (nestRule.cssRules?.length ?? 0) > 0), 'Keeps component rules readable; older browsers ignore nested rules.'],
+    ['@scope', yes(typeof CSSScopeRule !== 'undefined'), 'Scopes the system inspector styling; layout works without it.'],
+    ['Anchor positioning', yes(cs('anchor-name: --a')), 'Anchors this panel to its button; otherwise it docks top-right.'],
+    ['Popover API', yes(Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover')), 'Provides light-dismiss panels without custom JavaScript.'],
+    ['Dialog element', yes(typeof HTMLDialogElement !== 'undefined'), 'Native modals with focus management for details and editing.'],
+    [':has() selector', yes(cs('selector(:has(a))')), 'Highlights selected choices and form states.'],
+    ['field-sizing', yes(cs('field-sizing: content')), 'Text areas grow with content; otherwise they stay scrollable.'],
+    ['Trusted Types', yes('trustedTypes' in window), 'Extra DOM-injection defence; the app avoids innerHTML regardless.'],
+    ['Navigation API', 'navigation' in window ? 'degraded' : 'unavailable', 'Detected only. Routing uses hash links, which work everywhere including file://.'],
+    ['Web Animations API', yes('animate' in Element.prototype), 'Used for the result highlight pulse in triage.'],
+    ['Canvas 2D', yes(!!document.createElement('canvas').getContext), 'Draws the live data-flow visual on the overview.'],
+    ['Web Audio', yes('AudioContext' in window || 'webkitAudioContext' in window), 'Detected only. Sound is not used in this version.'],
+    ['Clipboard API', navigator.clipboard?.writeText ? (isSecureContext ? 'active' : 'degraded') : 'unavailable', 'Copies summaries; falls back to a selection prompt.'],
+    ['Web Share', yes(typeof navigator.share === 'function'), 'Shows a Share button on triage results when available.'],
+    ['localStorage', lsOk ? 'active' : 'unavailable', 'Persists preferences, favourites and your own artifacts.']
+  ];
+}
+
+/* ───────── SECTION: MEDIA (canvas) ───────── */
+class FlowCanvas {
+  constructor(canvas, getReduce) {
+    this.c = canvas; this.ctx = canvas.getContext('2d'); this.getReduce = getReduce;
+    this.visible = true; this.raf = 0; this.parts = []; this.w = 0; this.h = 0; this.last = 0;
+    this.srcs = ['Salesforce', 'Fund feeds', 'SharePoint']; this.cores = ['Fund DB', 'Fabric']; this.sinks = ['Power BI', 'Power Platform', 'Reg. returns'];
+    this.refreshColors();
+    this.ro = new ResizeObserver(debounce(() => this.resize(), 80)); this.ro.observe(canvas);
+    this.io = new IntersectionObserver(e => { this.visible = e[0].isIntersecting; this.sync(); }); this.io.observe(canvas);
+    this.onVis = () => this.sync(); document.addEventListener('visibilitychange', this.onVis);
+    for (let i = 0; i < 26; i++) this.parts.push(this.spawn(Math.random()));
+    this.resize();
+  }
+  refreshColors() { const cs = getComputedStyle(this.c); this.accent = cs.getPropertyValue('--accent').trim(); this.text = cs.getPropertyValue('--text').trim(); this.muted = cs.getPropertyValue('--muted').trim(); this.fill = cs.getPropertyValue('--elev').trim(); this.draw(); }
+  spawn(t = 0) { return { s: Math.floor(Math.random() * 3), m: Math.floor(Math.random() * 2), k: Math.floor(Math.random() * 3), t, v: 0.12 + Math.random() * 0.12 }; }
+  pos(i, n) { return (i + 1) / (n + 1); }
+  point(p) {
+    const A = { x: this.w * 0.14, y: this.h * this.pos(p.s, 3) }, B = { x: this.w * 0.5, y: this.h * this.pos(p.m, 2) }, C = { x: this.w * 0.86, y: this.h * this.pos(p.k, 3) };
+    const u = p.t < 0.5 ? p.t * 2 : (p.t - 0.5) * 2, [from, to] = p.t < 0.5 ? [A, B] : [B, C];
+    const e = u * u * (3 - 2 * u); return { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
+  }
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), r = this.c.getBoundingClientRect(); if (!r.width) return;
+    this.w = r.width; this.h = r.height; this.c.width = Math.round(r.width * dpr); this.c.height = Math.round(r.height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.draw();
+  }
+  draw() {
+    const { ctx, w, h } = this; if (!w) return; ctx.clearRect(0, 0, w, h);
+    const cols = [[this.srcs, 0.14], [this.cores, 0.5], [this.sinks, 0.86]]; ctx.lineWidth = 1; ctx.strokeStyle = this.muted; ctx.globalAlpha = 0.25;
+    cols[0][0].forEach((_, i) => cols[1][0].forEach((__, j) => { ctx.beginPath(); ctx.moveTo(w * 0.14, h * this.pos(i, 3)); ctx.lineTo(w * 0.5, h * this.pos(j, 2)); ctx.stroke(); }));
+    cols[1][0].forEach((_, j) => cols[2][0].forEach((__, k) => { ctx.beginPath(); ctx.moveTo(w * 0.5, h * this.pos(j, 2)); ctx.lineTo(w * 0.86, h * this.pos(k, 3)); ctx.stroke(); }));
+    ctx.globalAlpha = 1; ctx.font = '600 12px system-ui, sans-serif'; ctx.textBaseline = 'middle';
+    for (const [names, fx] of cols) names.forEach((name, i) => {
+      const x = w * fx, y = h * this.pos(i, names.length);
+      ctx.fillStyle = this.fill; ctx.strokeStyle = this.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.283); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = this.text; ctx.textAlign = fx < 0.3 ? 'left' : fx > 0.7 ? 'right' : 'center';
+      ctx.fillText(name, fx < 0.3 ? x + 12 : fx > 0.7 ? x - 12 : x, fx === 0.5 ? y - 18 : y);
+    });
+    ctx.fillStyle = this.accent; for (const p of this.parts) { const q = this.point(p); ctx.beginPath(); ctx.arc(q.x, q.y, 3.2, 0, 6.283); ctx.fill(); }
+  }
+  tick = now => {
+    const dt = Math.min(0.05, (now - this.last) / 1000 || 0.016); this.last = now;
+    this.parts.forEach((p, i) => { p.t += p.v * dt; if (p.t >= 1) this.parts[i] = this.spawn(); });
+    this.draw(); this.raf = requestAnimationFrame(this.tick);
+  };
+  sync() {
+    const run = this.visible && !document.hidden && !this.getReduce();
+    if (run && !this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.tick); }
+    if (!run && this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; this.draw(); }
+  }
+  destroy() { cancelAnimationFrame(this.raf); this.raf = 0; this.ro.disconnect(); this.io.disconnect(); document.removeEventListener('visibilitychange', this.onVis); }
+}
+
+/* ───────── SECTION: VIEWS ───────── */
+class BaseView {
+  constructor(ctx) { this.ctx = ctx; this.ac = new AbortController(); this.title = ROUTES.find(r => r.name === ctx.route)?.title ?? 'Not found'; }
+  get store() { return this.ctx.store; }
+  on(el, type, fn) { el.addEventListener(type, fn, { signal: this.ac.signal }); }
+  heading(eyebrow, text, lede) {
+    return h('header', { class: 'stack' }, h('p', { class: 'eyebrow', text: eyebrow }), h('h1', { text, tabindex: '-1', id: 'page-title' }), lede && h('p', { class: 'lede', text: lede }));
+  }
+  render() { return h('div'); }
+  update() {}
+  destroy() { this.ac.abort(); }
+}
+
+class OverviewView extends BaseView {
+  static PILLARS = [
+    ['Stakeholder & requirements shaping', 'Turn a vague ask into a testable specification.', ['Run discovery workshops with business owners.', 'Write functional and technical specifications.', 'Agree acceptance criteria before build.']],
+    ['Solution design & data governance', 'Design to the Common Data Model, with lineage and controls built in.', ['Align entities and identifiers across systems.', 'Document lineage and data ownership.', 'Embed audit, risk and access controls.']],
+    ['Delivery & supplier management', 'Keep pipelines shaped and suppliers accountable.', ['Prioritise the DevOps and Agile backlog.', 'Manage third-party SLAs and milestones.', 'Challenge estimates against reusable patterns.']],
+    ['Documentation & operational handover', 'Make every release supportable by someone else.', ['Runbooks, RACI and support models.', 'Handover readiness checklists.', 'Retire redundant tools and simplify processes.']]
+  ];
+  render() {
+    const st = this.store.getState(); const root = h('div', { class: 'stack', style: 'gap:var(--sp-4)' });
+    this.canvas = h('canvas', { class: 'hero-canvas', role: 'img', 'aria-label': 'Animated diagram: data moves from Salesforce, fund feeds and SharePoint through the Fund Database and Fabric to Power BI, Power Platform and regulatory returns.' });
+    const hero = h('section', { class: 'hero', 'aria-labelledby': 'page-title' },
+      h('div', { class: 'stack' }, this.heading('Business ⇄ Engineering ⇄ Suppliers', 'Architecture that makes the right data usable, governed and supportable.',
+        'A working portfolio for a Systems Architect in UK fund management: explore the landscape, review deliverables, and triage a change request the way it would really be shaped.'),
+        h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#architecture', text: 'Explore the landscape' }), h('a', { class: 'btn', href: '#assessment', text: 'Triage a request' }))),
+      this.canvas);
+    this.metrics = h('dl', { class: 'metrics', 'aria-label': 'Workspace metrics' });
+    const pillars = h('section', { 'aria-labelledby': 'pillars-h', class: 'stack reveal' }, h('h2', { id: 'pillars-h', text: 'Four pillars of the role' }),
+      h('div', { class: 'grid' }, OverviewView.PILLARS.map(([t, b, pts]) => h('details', { class: 'pillar', name: 'pillar' }, h('summary', { text: t }), h('p', { class: 'muted', text: b }), h('ul', {}, pts.map(p => h('li', { text: p })))))));
+    this.matrixBox = h('div', { class: 'scroll', role: 'region', 'aria-label': 'Platform fit matrix, scrolls horizontally on small screens', tabindex: '0' });
+    this.capChoices = h('fieldset', {}, h('legend', { text: 'Rank platforms by capability' }),
+      h('div', { class: 'row' }, CAPABILITIES.map(([id, label]) => h('label', { class: 'choice' }, h('input', { type: 'radio', name: 'cap', value: id, checked: st.cap === id }), label))));
+    this.on(this.capChoices, 'change', e => this.store.dispatch({ type: 'CAP', id: e.target.value }));
+    const matrix = h('section', { 'aria-labelledby': 'matrix-h', class: 'stack reveal' }, h('h2', { id: 'matrix-h', text: 'Ecosystem fit matrix' }),
+      h('p', { class: 'muted', text: 'Illustrative architect judgement of how strongly each platform fits each capability (0 to 3 dots). Pick a capability to re-rank.' }), this.capChoices, this.matrixBox);
+    root.append(hero, this.metrics, pillars, matrix); this.update(st, null, true);
+    queueMicrotask(() => { this.flow = new FlowCanvas(this.canvas, () => this.ctx.reduceMotion()); this.flow.sync(); });
+    return root;
+  }
+  update(st, prev, first) {
+    if (first || st.cap !== prev?.cap) this.paintMatrix(st.cap);
+    if (first || st.prefs !== prev?.prefs) this.flow?.refreshColors();
+    if (first || st.custom !== prev?.custom || st.requests !== prev?.requests) {
+      const all = this.ctx.catalog.all(st); const items = [[SYSTEMS.length, 'Systems modelled'], [all.length, 'Artifacts in library'], [fmtNum.format(sum(all.map(a => a.effort))), 'Documented effort (days)'], [st.requests.length, 'Requests triaged']];
+      this.metrics.replaceChildren(...items.map(([v, l]) => h('div', { class: 'metric' }, h('dd', { text: String(v) }), h('dt', { text: l }))));
+      this.metrics.querySelectorAll('.metric').forEach(m => m.prepend(m.querySelector('dt')));
+    }
+    if (st.cap !== prev?.cap && prev) a11y.announce(`Matrix ranked by ${CAPABILITIES.find(c => c[0] === st.cap)[1]}.`);
+  }
+  paintMatrix(cap) {
+    const rows = SYSTEMS.filter(x => x.kind !== 'source' || x.fit[cap] > 0).sort((a, b) => b.fit[cap] - a.fit[cap] || collator.compare(a.name, b.name));
+    const dots = n => h('span', { class: 'dots', 'aria-label': `${n} of 3`, text: '●'.repeat(n) + '○'.repeat(3 - n) });
+    const table = h('table', {}, h('caption', { class: 'sr-only', text: 'Platform fit by capability' }),
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col', text: 'System' }), CAPABILITIES.map(([id, l]) => h('th', { scope: 'col', text: l, 'aria-sort': id === cap ? 'descending' : null })))),
+      h('tbody', {}, rows.map(r => h('tr', {}, h('th', { scope: 'row' }, h('a', { href: `#architecture?node=${r.id}`, text: r.name })), CAPABILITIES.map(([id]) => h('td', { style: id === cap ? 'background:var(--accent-soft)' : null }, dots(r.fit[id])))))));
+    this.matrixBox.replaceChildren(table);
+  }
+  destroy() { this.flow?.destroy(); super.destroy(); }
+}
+
+class ArchitectureView extends BaseView {
+  render() {
+    const st = this.store.getState(); const root = h('div', { class: 'stack', style: 'gap:var(--sp-3)' });
+    root.append(this.heading('Landscape explorer', 'From source systems to governed insight', 'Select a system to see its data owner, integration pattern, controls and support model. Highlighted flows show what feeds it and what it feeds.'));
+    const svg = s('svg', { viewBox: '0 0 800 410', role: 'group', 'aria-label': 'Data landscape diagram. Systems are buttons; use Tab and Enter.' });
+    const defs = s('defs', {}, s('marker', { id: 'arr', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' }, s('path', { d: 'M0 0L10 5L0 10z', fill: 'currentColor', style: 'color:var(--muted)' })));
+    svg.append(defs);
+    [['SOURCES', 115], ['CORE DATA', 400], ['CONSUMERS', 685]].forEach(([t, x]) => svg.append(s('text', { class: 'lane', x, y: 22, 'text-anchor': 'middle', text: t })));
+    this.edgeEls = EDGES.map(([a, b]) => {
+      const A = sysById(a), B = sysById(b); let d;
+      if (A.x === B.x) d = `M${A.x} ${A.y + 27}L${B.x} ${B.y - 29}`;
+      else { const x1 = A.x + 78, x2 = B.x - 80, mx = (x1 + x2) / 2; d = `M${x1} ${A.y}C${mx} ${A.y} ${mx} ${B.y} ${x2} ${B.y}`; }
+      const p = s('path', { class: 'edge', d, 'marker-end': 'url(#arr)' }); svg.append(p); return [a, b, p];
+    });
+    this.nodeEls = new Map(SYSTEMS.map(sy => {
+      const g = s('g', { class: 'node', role: 'button', tabindex: '0', 'data-id': sy.id, 'aria-pressed': 'false', 'aria-label': `${sy.name}, ${sy.sub}` },
+        s('rect', { x: sy.x - 78, y: sy.y - 27, width: 156, height: 54, rx: 10 }), s('text', { x: sy.x, y: sy.y - 3, 'text-anchor': 'middle', text: sy.name }), s('text', { class: 'sub', x: sy.x, y: sy.y + 14, 'text-anchor': 'middle', text: sy.sub }));
+      svg.append(g); return [sy.id, g];
+    }));
+    this.on(svg, 'click', e => { const g = e.target.closest('.node'); if (g) this.pick(g.dataset.id); });
+    this.on(svg, 'keydown', e => { const g = e.target.closest?.('.node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.pick(g.dataset.id); } });
+    this.inspector = h('aside', { class: 'panel inspector', 'aria-label': 'System inspector', 'aria-live': 'polite' });
+    root.append(h('div', { class: 'split' }, h('div', { class: 'diagram' }, svg), this.inspector)); this.update(st, null, true); return root;
+  }
+  pick(id) { this.store.dispatch({ type: 'NODE', id: this.store.getState().node === id ? null : id }); }
+  update(st, prev, first) {
+    if (!first && st.node === prev?.node) return;
+    this.nodeEls.forEach((g, id) => g.setAttribute('aria-pressed', String(id === st.node)));
+    this.edgeEls.forEach(([a, b, p]) => p.classList.toggle('on', st.node === a || st.node === b));
+    const sy = sysById(st.node);
+    if (!sy) { this.inspector.replaceChildren(h('div', { class: 'empty' }, h('h2', { style: 'font-size:var(--fs-1)', text: 'No system selected' }), h('p', { class: 'muted', text: 'Choose a node in the diagram to inspect ownership, patterns and controls.' }))); return; }
+    const feeds = EDGES.filter(e => e[1] === sy.id).map(e => sysById(e[0])), to = EDGES.filter(e => e[0] === sy.id).map(e => sysById(e[1]));
+    const links = (label, arr) => h('div', {}, h('dt', { text: label }), arr.length ? h('dd', {}, h('ul', {}, arr.map(x => h('li', {}, h('a', { href: `#architecture?node=${x.id}`, text: x.name }))))) : h('dd', { class: 'muted', text: 'None in this view' }));
+    this.inspector.replaceChildren(h('h2', { style: 'font-size:var(--fs-2)', text: sy.name }), h('p', { class: 'muted', text: sy.sub }),
+      h('dl', {}, [['Data ownership', sy.owner], ['Integration pattern', sy.pattern], ['Security & audit controls', sy.controls], ['Support model (in-house vs 3rd party)', sy.support]].map(([t, d]) => h('div', {}, h('dt', { text: t }), h('dd', { text: d }))), links('Fed by', feeds), links('Feeds', to)),
+      h('p', { class: 'fallback-note', text: 'Illustrative patterns, not a description of any specific firm.' }));
+    if (!first) a11y.announce(`${sy.name} selected.`);
+  }
+}
+
+class ArtifactsView extends BaseView {
+  render() {
+    const st = this.store.getState(); const root = h('div', { class: 'stack', style: 'gap:var(--sp-3)' });
+    root.append(this.heading('Deliverables library', 'Architecture artifacts', 'Specifications, RACI and handover checklists, control matrices and rationalisation cases. Search, filter, favourite, and add your own.'));
+    this.q = h('input', { id: 'f-q', type: 'search', placeholder: 'Search titles, points, systems', autocomplete: 'off', value: st.filters.q });
+    this.type = h('select', { id: 'f-type' }, h('option', { value: 'all', text: 'All types' }), Object.entries(ARTIFACT_TYPES).map(([v, t]) => h('option', { value: v, text: t })));
+    this.sort = h('select', { id: 'f-sort' }, [['recent', 'Recently updated'], ['title', 'Title A–Z'], ['effort', 'Effort (low to high)']].map(([v, t]) => h('option', { value: v, text: t })));
+    this.fav = h('input', { id: 'f-fav', type: 'checkbox', checked: st.filters.favOnly });
+    const add = h('button', { class: 'btn primary', text: '＋ Add artifact' });
+    const controls = h('section', { class: 'panel stack' },
+      h('div', { class: 'grid' },
+        h('label', { class: 'field' }, 'Search', this.q),
+        h('label', { class: 'field' }, 'Type', this.type),
+        h('label', { class: 'field' }, 'Sort', this.sort),
+        h('label', { class: 'choice' }, this.fav, 'Favourites only')),
+      h('div', { class: 'row' }, add));
+    this.list = h('div', { class: 'cards' });
+    root.append(controls, this.list);
+    this.on(this.q, 'input', debounce(() => this.changeFilters(), 120));
+    this.on(this.type, 'change', () => this.changeFilters());
+    this.on(this.sort, 'change', () => this.changeFilters());
+    this.on(this.fav, 'change', () => this.changeFilters());
+    this.on(add, 'click', () => this.ctx.openEditor());
+    this.paint(st);
+    return root;
+  }
+  changeFilters() {
+    const patch = { q: this.q.value, type: this.type.value, sort: this.sort.value, favOnly: this.fav.checked };
+    this.store.dispatch({ type: 'FILTERS', patch });
+    this.ctx.router.updateQuery(patch);
+  }
+  paint(st) {
+    this.type.value = st.filters.type; this.sort.value = st.filters.sort; this.fav.checked = st.filters.favOnly;
+    const items = this.ctx.catalog.query(st);
+    this.list.replaceChildren(...(items.length ? items.map(a => this.card(a, st)) : [h('div', { class: 'empty' }, h('h3', { text: 'No matching artifacts' }), h('p', { class: 'muted', text: 'Try a different search or filter.' }))]));
+  }
+  card(a, st) {
+    const slot = h('article', { class: 'card-slot', style: st.favs.includes(a.id) ? '--emphasis:high' : '' });
+    const card = h('div', { class: 'card' },
+      h('p', { class: 'eyebrow', text: ARTIFACT_TYPES[a.type] || 'Artifact' }),
+      h('h3', { text: a.title }),
+      h('p', { class: 'summary', text: a.summary }),
+      h('div', { class: 'row' }, h('span', { class: 'chip', 'data-s': a.status, text: a.status }), h('span', { class: 'chip', text: `${a.effort} days` }), h('span', { class: 'chip', text: fmtDate.format(new Date(`${a.updated}T12:00:00`)) })),
+      h('div', { class: 'actions' },
+        h('button', { class: 'btn', text: 'Details', onclick: () => this.ctx.openDetail(a.id) }),
+        h('button', { class: 'btn', 'aria-pressed': String(st.favs.includes(a.id)), text: st.favs.includes(a.id) ? '★ Saved' : '☆ Save', onclick: () => this.store.dispatch({ type: 'FAV', id: a.id }) }),
+        a.custom ? h('button', { class: 'btn', text: 'Edit', onclick: () => this.ctx.openEditor(a.id) }) : null,
+        a.custom ? h('button', { class: 'btn danger', text: 'Delete', onclick: async () => { if (await a11y.confirm(`Delete “${a.title}”?`)) this.store.dispatch({ type: 'DELETE_ARTIFACT', id: a.id }); } }) : null));
+    slot.append(card); return slot;
+  }
+  update(st) { this.paint(st); }
+}
+
+class AssessmentView extends BaseView {
+  render() {
+    const root = h('div', { class: 'stack', style: 'gap:var(--sp-3)' });
+    root.append(this.heading('Change intake', 'Solution triage', 'A transparent rules-based starting point. The result is illustrative and should be reviewed by the relevant architect, data owner and control functions.'));
+    this.form = h('form', { class: 'panel stack' });
+    const selectField = (label, name, choices) => h('label', { class: 'field' }, label, h('select', { name }, choices.map(([v, t]) => h('option', { value: v, text: t }))));
+    this.form.append(selectField('Business unit', 'bu', AssessmentModel.BUS.map(x => [x,x])),
+      selectField('Data sensitivity', 'sens', AssessmentModel.SENS),
+      selectField('Requested capability', 'cap', AssessmentModel.CAPS),
+      selectField('Urgency', 'urg', AssessmentModel.URG),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit', text: 'Assess request' })));
+    this.result = h('section', { class: 'panel result', 'aria-live': 'polite' }, h('p', { class: 'muted', text: 'Complete the fields and assess the request to see a recommendation.' }));
+    this.form.addEventListener('submit', e => { e.preventDefault(); const i = Object.fromEntries(new FormData(this.form)); if (!this.ctx.assessment.validate(i)) return; const o = this.ctx.assessment.evaluate(i); this.store.dispatch({ type: 'ADD_REQUEST', request: { id: uid(), input: i, output: o, created: today() } }); this.show(i,o); });
+    root.append(this.form, this.result); return root;
+  }
+  show(i,o) {
+    const summary = this.ctx.assessment.summary(i,o);
+    this.result.replaceChildren(h('h2', { text: 'Recommendation' }), h('p', { text: o.platform }), h('div', { class: 'metrics' }, ...[[`~${o.days} days`,'Effort'],[o.band,'Size'],[o.risk,'Risk']].map(([v,l])=>h('div',{class:'metric'},h('dt',{text:l}),h('dd',{text:v})))),
+      h('p', { text: o.rationale }), h('p', { text: o.track }), h('h3', { text: 'Controls' }), h('ul', {}, o.controls.map(x=>h('li',{text:x}))),
+      h('h3', { text: 'Handover checklist' }), h('ul', {}, o.handover.map(x=>h('li',{text:x}))),
+      h('div', { class: 'row' }, h('button', { class: 'btn', text: 'Copy summary', onclick: async () => { try { await navigator.clipboard.writeText(summary); a11y.toast('Summary copied'); } catch { window.prompt('Copy this summary', summary); } } }),
+      h('button', { class: 'btn', text: 'Save as text', onclick: () => this.ctx.download('triage-summary.txt', summary, 'text/plain') }),
+      typeof navigator.share === 'function' ? h('button', { class: 'btn', text: 'Share', onclick: () => navigator.share({ title: 'Solution triage', text: summary }).catch(()=>{}) }) : null));
+  }
+}
+
+class SystemView extends BaseView {
+  render() {
+    const st = this.store.getState(), root = h('div',{class:'stack'});
+    root.append(this.heading('Workspace preferences','Settings & system','Manage appearance, local data and portability. No information is sent to a server.'));
+    const mode = h('select',{},[['system','System'],['dark','Dark'],['light','Light']].map(([v,t])=>h('option',{value:v,text:t}))); mode.value=st.prefs.mode;
+    const hue = h('select',{},Object.entries(HUES).map(([v,n])=>h('option',{value:n,text:v}))); hue.value=st.prefs.hue;
+    const density = h('select',{},[['comfortable','Comfortable'],['compact','Compact']].map(([v,t])=>h('option',{value:v,text:t}))); density.value=st.prefs.density;
+    const motion = h('select',{},[['system','Follow system'],['reduce','Reduce motion']].map(([v,t])=>h('option',{value:v,text:t}))); motion.value=st.prefs.motion;
+    const field=(label,el)=>h('label',{class:'field'},label,el);
+    const exportBtn=h('button',{class:'btn',text:'Export workspace JSON',onclick:()=>this.ctx.download('systems-architect-workspace.json',this.store.exportJSON(),'application/json')});
+    const importInput=h('input',{type:'file',accept:'application/json'});
+    const importBtn=h('button',{class:'btn',text:'Import JSON',onclick:()=>importInput.click()});
+    importInput.addEventListener('change',async()=>{const f=importInput.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());const clean=Store.sanitize(d);this.store.dispatch({type:'IMPORT',data:clean});a11y.toast('Workspace imported');}catch{a11y.alert('Could not import that JSON file.');}});
+    const reset=h('button',{class:'btn danger',text:'Reset local workspace',onclick:async()=>{if(await a11y.confirm('Reset preferences, favourites, custom artifacts and triage history?'))this.store.dispatch({type:'RESET'});}});
+    for(const [el,key] of [[mode,'mode'],[hue,'hue'],[density,'density'],[motion,'motion']])el.addEventListener('change',()=>this.store.dispatch({type:'PREFS',patch:{[key]:key==='hue'?Number(el.value):el.value}}));
+    root.append(h('section',{class:'panel stack'},field('Theme',mode),field('Accent',hue),field('Density',density),field('Motion',motion),h('p',{class:'muted',text:`Local storage: ${st.storageOk?'available':'unavailable'}.`}),h('div',{class:'row'},exportBtn,importBtn,reset),importInput));
+    return root;
+  }
+}
+
+class DetailView {
+  constructor(ctx) { this.ctx=ctx; }
+  render(id) {
+    const a=this.ctx.catalog.find(this.ctx.store.getState(),id); if(!a)return;
+    const d=$('#detail'); d.replaceChildren(h('div',{class:'head'},h('h2',{id:'detail-title',text:a.title}),h('button',{class:'btn',text:'Close',onclick:()=>d.close()})),
+      h('p',{class:'muted',text:a.summary}),h('p',{text:`${ARTIFACT_TYPES[a.type]} · ${a.status} · ${a.effort} days · Updated ${a.updated}`}),
+      h('h3',{text:'Systems'}),h('p',{text:a.systems.map(x=>sysById(x)?.name).join(', ')||'Not specified'}),
+      h('h3',{text:'Details'}),h('ul',{},a.points.map(x=>h('li',{text:x}))));
+    d.showModal();
+  }
+}
+
+class EditorView {
+  constructor(ctx){this.ctx=ctx;}
+  render(id) {
+    const old=id?this.ctx.catalog.find(this.ctx.store.getState(),id):null, d=$('#editor');
+    const input=(label,name,value='',type='text')=>h('label',{class:'field'},label,h('input',{name,value,type,required:true,maxlength:name==='title'?80:400}));
+    const title=input('Title','title',old?.title||''), summary=h('label',{class:'field'},'Summary',h('textarea',{name:'summary',required:true,maxlength:400},old?.summary||''));
+    const type=h('label',{class:'field'},'Type',h('select',{name:'type'},Object.entries(ARTIFACT_TYPES).map(([v,t])=>h('option',{value:v,text:t}))));
+    const status=h('label',{class:'field'},'Status',h('select',{name:'status'},STATUSES.map(v=>h('option',{value:v,text:v}))));
+    const effort=input('Effort (days)','effort',old?.effort||1,'number'); effort.querySelector('input').min=1;effort.querySelector('input').max=200;
+    const points=h('label',{class:'field'},'Details (one per line)',h('textarea',{name:'points'},(old?.points||[]).join('\n')));
+    const dsystems=h('fieldset',{},h('legend',{text:'Related systems'}),h('div',{class:'grid'},SYSTEMS.map(sy=>h('label',{class:'choice'},h('input',{type:'checkbox',name:'systems',value:sy.id,checked:old?.systems.includes(sy.id)}),sy.name))));
+    const form=h('form',{class:'stack'},title,summary,type,status,effort,points,dsystems,h('div',{class:'row'},h('button',{class:'btn primary',type:'submit',text:'Save artifact'}),h('button',{class:'btn',type:'button',text:'Cancel',onclick:()=>d.close()})));
+    if(old){type.querySelector('select').value=old.type;status.querySelector('select').value=old.status;}
+    form.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(form);const raw={id:old?.id,title:fd.get('title'),summary:fd.get('summary'),type:fd.get('type'),status:fd.get('status'),effort:Number(fd.get('effort')),updated:today(),systems:fd.getAll('systems'),points:String(fd.get('points')).split('\n')};const item=normalizeArtifact(raw);if(!item){a11y.alert('Please provide a title of at least four characters and a summary.');return;}this.ctx.store.dispatch({type:'SAVE_ARTIFACT',item});d.close();a11y.toast('Artifact saved');});
+    d.replaceChildren(h('div',{class:'head'},h('h2',{id:'editor-title',text:old?'Edit artifact':'New artifact'}),h('button',{class:'btn',type:'button',text:'Close',onclick:()=>d.close()})),form);d.showModal();
+  }
+}
+
+/* ───────── SECTION: ROUTER + APP ───────── */
+class Router {
+  constructor(app){this.app=app;window.addEventListener('hashchange',()=>this.go());}
+  parse(){const raw=location.hash.slice(1)||'overview';const [name,query='']=raw.split('?');return {name:ROUTES.some(r=>r.name===name)?name:'overview',params:Object.fromEntries(new URLSearchParams(query))};}
+  go(){const route=this.parse();this.app.store.dispatch({type:'ROUTE',route});this.app.render();}
+  updateQuery(patch){const route=this.parse(),q=new URLSearchParams(route.params);for(const [k,v] of Object.entries(patch)){const key={favOnly:'fav'}[k]||k;if(v===false||v===''||v==='all'||v==null)q.delete(key);else q.set(key,v===true?'1':String(v));}const hash=`#${route.name}${q.size?'?'+q.toString():''}`;history.replaceState(null,'',hash);}
+}
+class AppController {
+  constructor(){
+    this.store=new Store();this.catalog=new CatalogModel();this.assessment=new AssessmentModel();
+    this.router=new Router(this);this.current=null;this.detail=new DetailView(this);this.editor=new EditorView(this);
+    this.store.subscribe((st,prev)=>{this.applyPrefs(st);this.current?.update(st,prev);});
+    this.applyPrefs(this.store.getState());this.renderCaps();this.router.go();
+  }
+  reduceMotion(){return this.store.getState().prefs.motion==='reduce'||(this.store.getState().prefs.motion==='system'&&mqReduce.matches);}
+  applyPrefs(st){const root=document.documentElement;root.dataset.theme=st.prefs.mode==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):st.prefs.mode;root.style.setProperty('--hue',st.prefs.hue);root.dataset.density=st.prefs.density;root.dataset.motion=this.reduceMotion()?'reduce':'full';}
+  renderCaps(){const list=$('#caps-list');list.replaceChildren(...detectCapabilities().map(([name,status,desc])=>h('li',{ 'data-st':status},h('span',{class:'badge',text:status==='active'?'✓':status==='degraded'?'~':'—'}),h('span',{text:name}),h('small',{text:desc}))));}
+  render(){const route=this.store.getState().route;const cls={overview:OverviewView,architecture:ArchitectureView,artifacts:ArtifactsView,assessment:AssessmentView,system:SystemView}[route.name]||OverviewView;
+    const view=new cls(this);const mount=()=>{$('#view').replaceChildren(view.render());$('#view').focus({preventScroll:true});};
+    if(this.current)this.current.destroy();this.current=view;
+    if(document.startViewTransition&&!this.reduceMotion())document.startViewTransition(mount);else mount();
+    document.title=`${ROUTES.find(r=>r.name===route.name)?.title||'Workspace'} · Systems Architect`;
+    $('#nav').replaceChildren(...ROUTES.map(r=>h('a',{class:'btn',href:`#${r.name}`,'aria-current':r.name===route.name?'page':null,text:r.label})));
+  }
+  openDetail(id){this.detail.render(id);}
+  openEditor(id){this.editor.render(id);}
+  download(name,text,mime){const blob=new Blob([text],{type:mime});const url=URL.createObjectURL(blob);const a=h('a',{href:url,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+}
+new AppController();
+</script>
+</body>
+</html>
