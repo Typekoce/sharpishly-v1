@@ -21,7 +21,7 @@ class TodoModel extends BaseModel {
 
             return $records;
             
-        } catch (Throwable $e) {
+        } catch (\Throwable $e) {
 
             return [
                 'error'   => true,
@@ -36,7 +36,7 @@ class TodoModel extends BaseModel {
         try {
             return $this->db->save('todo',$save);
             
-        } catch (Throwable $e) {
+        } catch (\Throwable $e) {
 
             return [
                 'error'   => true,
@@ -48,19 +48,21 @@ class TodoModel extends BaseModel {
 
     public function setUrl($records){
 
-        $rs;
+        $rs = [];
 
         foreach($records as $record){
 
-                $string = $record['description'];
+                $string = $record['description'] ?? '';
 
                 $record['link'] = '';
 
-                $title = $this->word_count($record['title'], 5);
+                $title = $this->word_count($record['title'] ?? '', 5);
 
-                if (preg_match('/https?/', $string)) {
+                if (preg_match('/^https?:\/\//i', $string)) {
                     $arr = explode('/',$string);
-                    $record['link'] = $title . ": " . $arr[5] . "/" . $arr[6];
+                    if (isset($arr[5], $arr[6])) {
+                        $record['link'] = $title . ": " . $arr[5] . "/" . $arr[6];
+                    }
                 }
 
                 $rs[] = $record;
@@ -90,45 +92,47 @@ class TodoModel extends BaseModel {
         return implode(' ', array_slice($words, 0, $limit));
     }
 
-public function updateTodo(array $data)
-{
-    try {
-        if (empty($data['id'])) {
+    public function updateTodo(array $data)
+    {
+        try {
+            if (empty($data['id'])) {
+                return [
+                    'error'   => true,
+                    'message' => 'Missing record ID for update.'
+                ];
+            }
+
+            $existing = $this->db->find([
+                'tbl'   => 'todo',
+                'where' => ['id' => (int) $data['id']],
+                'limit' => 1
+            ]);
+
+            if (empty($existing)) {
+                return [
+                    'error'   => true,
+                    'message' => 'Record not found.'
+                ];
+            }
+
+            $current = $existing[0];
+
+            $save = [
+                'id'          => (int) $data['id'],
+                'title'       => $data['title'] ?? ($current['title'] ?? ''),
+                'description' => $data['description'] ?? ($current['description'] ?? ''),
+                'source_id'   => $data['source_id'] ?? ($current['source_id'] ?? 1),
+                'pref'        => $data['pref'] ?? ($current['pref'] ?? '')
+            ];
+
+            return $this->db->save('todo', $save);
+        } catch (\Throwable $e) {
             return [
                 'error'   => true,
-                'message' => 'Missing record ID for update.'
+                'message' => $e->getMessage()
             ];
         }
-
-        $existing = $this->db->find([
-            'tbl'   => 'todo',
-            'where' => ['id' => (int) $data['id']],
-            'limit' => 1
-        ]);
-
-        if (empty($existing)) {
-            return [
-                'error'   => true,
-                'message' => 'Record not found.'
-            ];
-        }
-
-        $current = $existing[0];
-
-        $save = [
-            'id'          => (int) $data['id'],
-            'title'       => $data['title'],
-            'description' => $data['description'],
-            'source_id'   => $data['source_id'] ?? ($current['source_id'] ?? 1)
-        ];
-
-        return $this->db->save('todo', $save);
-    } catch (\Throwable $e) {
-        return [
-            'error'   => true,
-            'message' => $e->getMessage()
-        ];
     }
-}
 
 }
+// ```[cite: 16]
