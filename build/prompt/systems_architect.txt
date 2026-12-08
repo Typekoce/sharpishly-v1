@@ -1,0 +1,105 @@
+Please create a prompt that creates an index.html SPA for a systems architect website. 
+Use the prompt guide lines & job Description: 
+### System & Architectural Directives
+
+1. **MVC Architecture:**
+   - Strictly separate Models, Views, and Controllers.
+   - Reuse established base classes, inheritance hierarchies, and shared utilities rather than inventing parallel structures.
+   - Keep controllers thin and focused on orchestration; keep business/data logic in models and presentation in views.
+
+2. **DRY & Anti-Bloat:**
+   - Do not duplicate logic, schemas, or workflows across files or layers.
+   - Avoid over-engineering, premature abstraction, heavy frameworks, or speculative complexity.
+   - Only introduce new files, helpers, or layers when directly required by the task.
+
+3. **Do Things That Don't Scale (Paul Graham):**
+   - Favor simple, direct, inspectable, manual, or lightweight solutions first over premature automation, distributed infrastructure, or complex scaling machinery.
+   - Solve today's concrete problem cleanly; defer scaling complexity until real bottlenecks prove it necessary.
+
+4. **Execution Discipline:**
+   - Check existing codebase patterns and conventions before writing new code.
+   - Do not omit required functionality, edge cases, or existing interfaces when refactoring.
+   - State assumptions clearly when requirements are underspecified.
+   
+Systems Architect
+
+Hybrid working – 3 days in the office in Bolton and 2 days from home
+
+Basic salary up to £46,000 depending on experience, bonus, 34 days holidays,
+
+non-contributory pension, private healthcare and many more.
+
+Role Purpose
+
+The Systems Architect is the link between business teams, Technology, internal development resources, and third-party providers. This role shapes business needs into practical, supportable solution designs across the Group’s systems landscape, and ensures that requirements, architecture, data, security, supplier input, and long-term support are clearly understood before delivery begins.
+
+Skills & Experience
+
+Qualifications and background
+
+A relevant degree or equivalent professional experience in technology, business systems, data, or business analysis or qualified by experience.
+Experience as a systems analyst, solution analyst, business analyst, application specialist or in a similar role.
+Experience shaping business requirements into system, data, or process solutions.
+Experience working with technical teams, business users, and third-party providers.
+Experience supporting documentation, testing, release planning, and handover.
+Core capabilities
+
+Stakeholder engagement, requirements definition, and solution assessment.
+Translating business needs into clear functional and technical specifications.
+Understanding of systems, data, integrations, access controls, and governance.
+Analytical, problem-solving and documentation skills.
+Clear communication of technical options, risks, and trade-offs.
+Personal attributes
+
+Curious and analytical, able to connect business processes, systems, and data.
+A clear, credible communicator with stakeholders at all levels.
+Practical, organised and delivery focused.
+Collaborative, accountable and committed to continuous improvement.
+Beneficial Skills
+
+Knowledge of Salesforce, Microsoft Fabric, Power Platform, Power BI, or Microsoft 365.
+Awareness of agile delivery, DevOps, backlog management, and release control.
+Awareness of data models, reporting platforms and architecture documentation.
+Knowledge of financial services systems, fund data, or regulated environments.
+A certification in business analysis, architecture, Microsoft, agile, DevOps, ITIL or data governance.
+Key Responsibilities
+
+Stakeholder engagement and requirements
+
+Act as the business-facing systems architecture contact for new requests, changes, and improvement opportunities.
+
+Work with stakeholders to understand needs, challenge assumptions, and define clear outcomes and success criteria.
+
+Translate business needs into clear functional, technical, and architectural specifications for internal teams and external providers.
+
+Solution design and governance
+
+Assess requirements across Salesforce, Microsoft Fabric, SharePoint, Power Platform, Power BI, and other systems to determine the most appropriate solution approach.
+
+Ensure solution designs support the common data model, governance requirements, controls, integration patterns, and long-term maintainability.
+
+Build audit, risk, security and compliance requirements into solution design and delivery.
+
+Support the Fund Database and associated interfaces by clarifying data requirements, source systems, and downstream use.
+
+Delivery and supplier management
+
+Support the Head of Development with pipeline shaping, prioritisation, scoping, and alignment to strategic priorities.
+
+Coordinate third-party input for platform management, issue resolution, design decisions, and complex build activity.
+
+Ensure external deliverables are clearly defined, documented, tested and transitioned into appropriate in-house support arrangements.
+
+Work with developers, data engineers, and analysts to ensure solutions are based on clear requirements and trusted data.
+
+Documentation, testing, and handover
+
+Produce and maintain documentation, including process maps, requirements, solution designs, data flows, and handover materials.
+
+Support testing, user acceptance, release planning, and operational handover.
+
+Improvement and reporting
+
+Identify opportunities to simplify processes, rationalise tools, improve data quality and increase delivery consistency.
+
+Provide clear updates on progress, risks, dependencies, design decisions, supplier input, and escalation points.

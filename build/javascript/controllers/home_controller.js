@@ -30,8 +30,10 @@ const HomeController = Object.assign(Object.create(RenderController), {
             return;
         }
         if (!form) return;
-
+        
         const payload = this._readFormPayload(form, { id: this.editingId });
+                app.dBug('_submitUpdate()',{payload:payload});
+
         if (!payload.title) {
             alert('Title is required.');
             return;
@@ -73,7 +75,8 @@ const HomeController = Object.assign(Object.create(RenderController), {
 
         if (title) title.value = record.title ?? '';
         if (description) description.value = record.description ?? '';
-        if (pref) this.createOption(pref, record.pref ?? '');
+        // if (pref) this.createOption(pref, record.pref ?? '');
+        if (pref) this.createPref(record.pref ?? '', pref);
         title?.focus();
     },
 

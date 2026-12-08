@@ -1,6 +1,4 @@
 const RenderController = {
-    editingId: null,
-
     prefs: [
         { value: '', label: '-- Select Pref --', badge: 'No Pref' },
         { value: 'phd', label: 'PhD', badge: 'PhD' },
@@ -46,8 +44,27 @@ const RenderController = {
 
     formatPref(pref) {
         const key = String(pref ?? '').trim().toLowerCase();
-        const found = this.prefs.find(p => p.value === key);
+        const found = this.prefs.find(item => item.value === key);
         return found ? found.badge : (key ? key.toUpperCase() : 'No Pref');
+    },
+
+    createPref(selectedValue = '', select = app.el('pref')) {
+        if (!select) {
+            console.warn('RenderController.createPref: pref select element not found.');
+            return;
+        }
+
+        const target = String(selectedValue ?? '').trim().toLowerCase();
+        select.innerHTML = '';
+
+        this.prefs.forEach(item => {
+            const option = app.item('option', 'render-form-input render-option', item.label);
+            option.value = item.value;
+            option.selected = item.value === target;
+            select.appendChild(option);
+        });
+
+        select.value = target;
     },
 
     createValueElement(record) {
@@ -92,28 +109,13 @@ const RenderController = {
         });
     },
 
-    createOption(input, selectedValue = '') {
-        input.innerHTML = '';
-        const target = String(selectedValue ?? '').trim().toLowerCase();
-
-        this.prefs.forEach(field => {
-            const option = app.item('option', 'render-form-input render-option');
-            option.value = field.value;
-            option.textContent = field.label;
-            option.selected = field.value === target;
-            input.appendChild(option);
-        });
-
-        input.value = target;
-    },
-
     createForm(container) {
         const form = app.item('div', 'render-form');
 
         const fields = [
             { label: 'Title', type: 'input', inputType: 'text', name: 'title', placeholder: 'Enter todo title...' },
             { label: 'Description', type: 'textarea', name: 'description', placeholder: 'Enter todo details...' },
-            { label: 'Pref', type: 'select', name: 'pref', placeholder: 'Pref...' }
+            { label: 'Pref', type: 'select', id: 'pref', name: 'pref', placeholder: 'Pref...' }
         ];
 
         fields.forEach(field => {
@@ -123,7 +125,6 @@ const RenderController = {
             let input;
             if (field.type === 'select') {
                 input = app.item('select', 'render-form-input render-select');
-                this.createOption(input);
             } else if (field.type === 'textarea') {
                 input = app.item('textarea', 'render-form-input render-textarea');
                 input.rows = 3;
@@ -132,6 +133,7 @@ const RenderController = {
                 input.type = field.inputType || 'text';
             }
 
+            if (field.id) input.id = field.id;
             input.name = field.name;
             input.placeholder = field.placeholder;
             group.appendChild(input);
@@ -144,6 +146,7 @@ const RenderController = {
         form.appendChild(submitBtn);
 
         container.appendChild(form);
+        this.createPref('', form.querySelector('[name="pref"]'));
         return container;
     },
 
@@ -172,13 +175,9 @@ const RenderController = {
         app.dBug('RenderController', 'create()');
 
         const form = document.querySelector('.render-form');
-        if (!form) {
-            app.dBug('RenderController', 'Form not found');
-            return;
-        }
+        if (!form) return;
 
         const submitBtn = form.querySelector('.render-submit-btn');
-
         const payload = {
             title: form.querySelector('[name="title"]')?.value.trim() || '',
             description: form.querySelector('[name="description"]')?.value.trim() || '',
@@ -191,14 +190,11 @@ const RenderController = {
         }
 
         if (submitBtn) submitBtn.disabled = true;
-
         const spinner = app.loadingSpinner('Saving...');
         form.appendChild(spinner);
 
         try {
             const result = await app.post('todo/create', payload);
-            app.dBug('create Todo', result?.success);
-
             if (result?.success) {
                 await this.read();
             } else {

@@ -1,0 +1,84 @@
+Build a complete, self-contained single-page application (`index.html`) for a **Systems Architect** portfolio and interactive architectural workspace, tailored to the domain, tech stack, and responsibilities outlined below.
+
+---
+
+### 1. System & Architectural Directives (Strict Enforcement)
+
+1. **MVC Architecture:**
+* Strictly separate **Models**, **Views**, and **Controllers** within modular ES6 classes or cleanly namespaced blocks inside `index.html`.
+* Reuse established base classes (`BaseModel`, `BaseView`, `BaseController`) and shared utilities rather than inventing parallel structures.
+* Keep controllers thin and focused on orchestration; keep business/data logic and state in models; keep DOM rendering and event binding strictly in views.
+
+
+2. **DRY & Anti-Bloat:**
+* Single source of truth for data schemas, navigation routes, and UI templates—never duplicate data structures or rendering logic.
+* Use **vanilla HTML5, CSS3 (Custom Properties, Grid/Flexbox), and ES6+ JavaScript** only. Zero external JS frameworks, build steps, or bloated CSS libraries.
+
+
+3. **Do Things That Don't Scale (Paul Graham):**
+* Favor simple, direct, inspectable, in-memory JSON state and hash-based routing (`window.location.hash`) over complex state machines, local databases, or premature abstractions.
+* Solve today's concrete UI and interactive tooling problems cleanly without speculative enterprise boilerplate.
+
+
+4. **Execution Discipline:**
+* Output the entire application in a single, runnable `index.html` file.
+* Before writing the code, include a brief comment block at the top of `<script>` stating architectural assumptions (e.g., mock dataset structure, routing defaults, and target persona).
+* Ensure zero broken links, dead buttons, or unimplemented views.
+
+
+
+---
+
+### 2. Domain Context & Persona Alignment
+
+Design the application for a **Systems Architect** operating at the intersection of business teams, internal developers, data engineers, and third-party providers (specifically within a UK financial services / fund management context, hybrid based in Bolton):
+
+* **Core Tech Stack & Ecosystem:** Salesforce, Microsoft Fabric, Power Platform, Power BI, Microsoft 365 / SharePoint, and a central **Fund Database** with upstream/downstream interfaces.
+* **Core Competencies to Showcase:**
+* Translating business needs into functional, technical, and architectural specifications.
+* Common Data Model (CDM) alignment, data lineage, audit/risk/compliance controls, and access governance.
+* Delivery & Supplier Management (pipeline shaping, DevOps/Agile backlog prioritization, third-party handover & SLA readiness).
+* Process simplification, tool rationalization, and continuous improvement.
+
+
+
+---
+
+### 3. Functional Requirements & SPA Views
+
+Implement hash-based SPA navigation (`#overview`, `#architecture`, `#artifacts`, `#assessment`) managed by a central `AppController`:
+
+1. **View 1: Executive Overview (`#overview`)**
+* **Hero & Value Proposition:** Clear positioning as the bridge between Business Stakeholders, Internal Engineering, and Third-Party Vendors.
+* **Core Pillars Grid:** Interactive cards covering *Stakeholder & Requirements Shaping*, *Solution Design & Data Governance*, *Delivery & Supplier Management*, and *Documentation & Operational Handover*.
+* **Ecosystem Matrix:** Filterable or interactive overview of platform fit across **Salesforce**, **Microsoft Fabric**, **Power Platform**, **Power BI**, **SharePoint**, and **Fund Database**.
+
+
+2. **View 2: Interactive Landscape & Data Flow Explorer (`#architecture`)**
+* A clean, lightweight visual diagram (HTML/CSS/SVG) illustrating data flows from source systems (CRM/Salesforce, External Fund Feeds) into the **Fund Database / Microsoft Fabric** common data model, and out to **Power BI**, **Power Platform**, and downstream regulatory reporting.
+* Clicking any system node updates a detail inspector panel showing: *Data Ownership*, *Integration Pattern*, *Security & Audit Controls*, and *Support Model (In-House vs. 3rd Party)*.
+
+
+3. **View 3: Architectural Artifacts & Spec Showcase (`#artifacts`)**
+* Interactive tabbed/filtered viewer displaying realistic, structured samples of a Systems Architect's deliverables:
+* *Functional & Technical Specification (Fund Data Interface)*
+* *RACI & Third-Party Handover Checklist*
+* *Governance, Risk & Compliance (GRC) Control Matrix*
+* *Tool Rationalization & Process Simplification Case Study*
+
+
+
+
+4. **View 4: Interactive Solution Triage & Intake Tool (`#assessment`)**
+* A practical "Do Things That Don't Scale" intake simulator where a business stakeholder can submit a mock change request (selecting *Business Unit*, *Data Sensitivity*, *Primary Capability Needed*, and *Delivery Urgency*).
+* The `AssessmentModel` evaluates the inputs using deterministic rules and outputs a recommended **Target Platform**, **Governance Tier**, **Required Artifacts** (e.g., DPIA, Data Lineage Map, Vendor SLA), and **Suggested Delivery Track** (e.g., Power Platform Low-Code vs. Fabric Data Pipeline vs. Third-Party Vendor Build).
+
+
+
+---
+
+### 4. Visual & UX Standards
+
+* **Aesthetic:** Executive, crisp, authoritative enterprise architecture aesthetic—clean slate/navy palette, high-contrast typography, subtle borders, and purposeful status badges.
+* **Responsive:** Fully functional across desktop and mobile viewports.
+* **Zero Console Errors:** All event listeners must cleanly bind/unbind or delegate through the View layer without memory leaks or duplicate handlers.
