@@ -8,19 +8,8 @@ const HomeController = Object.assign(Object.create(RenderController), {
         await this.index('home', 'todo/read');
     },
 
-    renderRecords(container, records) {
-        RenderController.renderRecords.call(this, container, records);
-
-        const labels = container.querySelectorAll('.metric-item .metric-label');
-        records.forEach((record, index) => {
-            const labelSpan = labels[index];
-            if (!labelSpan) return;
-
-            labelSpan.onclick = () => {
-                app.dBug('HomeController', 'labelSpan clicked', { index, id: record?.id });
-                this.editRecords(record);
-            };
-        });
+    async update() {
+        return this._submitUpdate(this._ensureForm());
     },
 
     editRecords(record) {
@@ -29,39 +18,62 @@ const HomeController = Object.assign(Object.create(RenderController), {
         const form = this._ensureForm();
         if (!form) return;
 
-        app.data.editingId = record.id;
+        this.editingId = record.id;
         this._populateForm(form, record);
         this._setSubmitAction(form, 'Update Record', () => this._submitUpdate(form));
         this._ensureCancelButton(form);
     },
 
     async _submitUpdate(form) {
-        const payload = this._readFormPayload(form, { id: app.data.editingId });
-        if (!payload.id || !payload.title) {
+        if (!this.editingId) {
+            alert('Please select a record to update first.');
+            return;
+        }
+        if (!form) return;
+
+        const payload = this._readFormPayload(form, { id: this.editingId });
+        if (!payload.title) {
             alert('Title is required.');
             return;
         }
 
-        const res = await app.post('todo/update', payload);
-        app.dBug('todo/update',{res:res});
-        if (res?.success) {
-            await this.records();
-        } else {
-            alert(res?.error || 'Unable to update record.');
+        const btn = form.querySelector('.render-submit-btn');
+        if (btn) btn.disabled = true;
+
+        const spinner = app.loadingSpinner('Updating...');
+        form.appendChild(spinner);
+
+        try {
+            const res = await app.post('todo/update', payload);
+            app.dBug('todo/update', { res });
+            if (res?.success) {
+                await this.records();
+            } else {
+                alert(res?.error || 'Unable to update record.');
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Unable to update record.');
+        } finally {
+            if (spinner.isConnected) spinner.remove();
+            if (btn?.isConnected) btn.disabled = false;
         }
     },
 
     _ensureForm() {
-        const container = app.getDom('home');
-        if (!container) return null;
-        return container.querySelector('.render-form') || this.createForm(container).querySelector('.render-form');
+        const wrapper = app.getDom('home')?.querySelector('.home-records');
+        if (!wrapper) return null;
+        return wrapper.querySelector('.render-form') || this.createForm(wrapper).querySelector('.render-form');
     },
 
     _populateForm(form, record) {
         const title = form.querySelector('[name="title"]');
         const description = form.querySelector('[name="description"]');
+        const pref = form.querySelector('[name="pref"]');
+
         if (title) title.value = record.title ?? '';
         if (description) description.value = record.description ?? '';
+        if (pref) this.createOption(pref, record.pref ?? '');
         title?.focus();
     },
 
@@ -69,7 +81,8 @@ const HomeController = Object.assign(Object.create(RenderController), {
         return {
             ...extra,
             title: form.querySelector('[name="title"]')?.value.trim() || '',
-            description: form.querySelector('[name="description"]')?.value.trim() || ''
+            description: form.querySelector('[name="description"]')?.value.trim() || '',
+            pref: form.querySelector('[name="pref"]')?.value.trim() || ''
         };
     },
 
@@ -91,6 +104,6 @@ const HomeController = Object.assign(Object.create(RenderController), {
     },
 
     _clearEditState() {
-        app.data.editingId = null;
+        this.editingId = null;
     }
 });
