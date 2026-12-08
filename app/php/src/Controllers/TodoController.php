@@ -21,6 +21,7 @@ class TodoController extends BaseController {
 
         $title = trim((string) ($data['title'] ?? ''));
         $description = trim((string) ($data['description'] ?? ''));
+        $pref = trim((string) ($data['pref'] ?? ''));
 
         if ($title === '') {
             $this->json([
@@ -42,7 +43,8 @@ class TodoController extends BaseController {
             $save = [
                 'title' => $title,
                 'description' => $description,
-                'source_id' => 1
+                'source_id' => 1,
+                'pref'  => $pref
             ];
 
             $record = $model->createTodo($save);
@@ -81,6 +83,7 @@ class TodoController extends BaseController {
         $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $title = trim((string) ($data['title'] ?? ''));
         $description = trim((string) ($data['description'] ?? ''));
+        $pref = trim((string) ($data['pref'] ?? ''));
 
         if ($id === false || $id === null) {
             $this->json([
@@ -109,7 +112,8 @@ class TodoController extends BaseController {
             $updateData = [
                 'id'          => $id,
                 'title'       => $title,
-                'description' => $description
+                'description' => $description,
+                'pref'        => $pref
             ];
 
             $record = $model->updateTodo($updateData);
