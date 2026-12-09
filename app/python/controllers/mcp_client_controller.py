@@ -10,6 +10,7 @@ from models.mcp_cyber_security import CyberSecurityModel
 from models.mcp_qwen_model import McpQwenModel
 from models.mcp_gmail_model import McpGmailModel
 from models.himalaya_model import HimalayaModel
+from models.mcp_hcm_model import HcmToolModel
 
 
 _ALLOWED_BINOPS = {
@@ -58,6 +59,20 @@ class McpClientController(Controller):
         self.gmail_model = McpGmailModel()
         self.himalaya_model = HimalayaModel()
         self.tools = {t["name"]: t for t in self.model.load_tools()}
+
+
+        # In McpClientController.__init__():
+        # self.cyber_model = CyberSecurityModel()
+        self.hcm_model = HcmToolModel()
+        self.tools = {
+            **{t["name"]: t for t in self.model.load_tools()},
+            **{t["name"]: t for t in self.hcm_model.load_tools()},
+        }
+
+        # Delegator method on McpClientController:
+        async def _run_hcm_tool(self, args: dict) -> dict:
+            return await self.hcm_model._run_hcm_tool(args)
+
 
     def list_tools(self) -> list:
         """Reusable discovery method for available tools."""
