@@ -12,7 +12,8 @@ const pages = {
         chat: () => ChatController.index(),
         phd: () => PhdController.init(),
         jobs: () =>JobApplyController.index(),
-        audio: () =>AudioController.index()
+        audio: () =>AudioController.index(),
+        hcm: () =>HcmController.index()
     };
 
     for (const page in pages) {

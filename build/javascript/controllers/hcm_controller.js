@@ -11,6 +11,10 @@ const HcmController = Object.assign(Object.create(RenderController), {
         'inc-idm-03': 'ROOT CAUSE: Mid-cycle transfer effectiveDate misaligned with pay period.\nFIX: Enforce 1st-of-month effectiveDate.'
     },
 
+    index() {
+        return this.init();
+    },
+
     async init() {
         if (!app.el('hcm')) return;
         app.data.hcm = app.data.hcm || { records: [], auditLogs: [], departments: {}, lastTriage: null };
