@@ -19,6 +19,7 @@ CSS_FILES=(
     build/css/phd.css
     build/css/jobs.css
     build/css/audio.css
+    build/css/hcm.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
