@@ -44,6 +44,7 @@ JS_FILES=(
     build/javascript/controllers/job_apply_controller.js
     build/javascript/controllers/audio_controller.js
     build/javascript/controllers/himalaya_controller.js
+    build/javascript/controllers/hcm_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
