@@ -1,0 +1,3430 @@
+<!doctype html>
+<html lang="en" data-theme="system" data-variant="slate-amber" data-motion="system">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>HCM-Assist & Release Radar — Enterprise HCM Operations Workbench</title>
+  <style>
+    @layer reset, tokens, base, layout, components, utilities, motion;
+
+    @layer reset {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        overflow-x: clip;
+      }
+
+      h1, h2, h3, h4, p, figure, blockquote, ul, ol, dl, dd {
+        margin: 0;
+      }
+
+      ul, ol {
+        padding: 0;
+        list-style: none;
+      }
+
+      img, svg, canvas, video {
+        display: block;
+        max-width: 100%;
+      }
+
+      button, input, select, textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      table {
+        border-collapse: collapse;
+      }
+    }
+
+    @layer tokens {
+      :root {
+        /* Fluid typography & spacing */
+        --fs-xs: clamp(0.75rem, 0.72rem + 0.14vw, 0.8125rem);
+        --fs-sm: clamp(0.8125rem, 0.78rem + 0.18vw, 0.875rem);
+        --fs-md: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);
+        --fs-lg: clamp(1.125rem, 1.04rem + 0.42vw, 1.3125rem);
+        --fs-xl: clamp(1.4rem, 1.22rem + 0.85vw, 1.85rem);
+        --fs-2xl: clamp(1.75rem, 1.42rem + 1.5vw, 2.5rem);
+
+        --sp-1: clamp(0.25rem, 0.22rem + 0.12vw, 0.375rem);
+        --sp-2: clamp(0.5rem, 0.44rem + 0.25vw, 0.625rem);
+        --sp-3: clamp(0.75rem, 0.66rem + 0.38vw, 0.9375rem);
+        --sp-4: clamp(1rem, 0.88rem + 0.5vw, 1.25rem);
+        --sp-5: clamp(1.35rem, 1.15rem + 0.8vw, 1.75rem);
+        --sp-6: clamp(1.8rem, 1.5rem + 1.2vw, 2.4rem);
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-pill: 999px;
+
+        --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+        /* Core OKLCH palette - Dark default (Slate + Amber) */
+        --hue-primary: 68;     /* Warm amber */
+        --hue-neutral: 252;    /* Nocturnal slate */
+        --bg-canvas: oklch(15% 0.018 var(--hue-neutral));
+        --bg-surface: oklch(19% 0.02 var(--hue-neutral));
+        --bg-elevated: oklch(23% 0.022 var(--hue-neutral));
+        --bg-subtle: color-mix(in oklch, var(--bg-surface) 72%, var(--bg-canvas));
+
+        --fg-primary: oklch(95% 0.012 var(--hue-neutral));
+        --fg-secondary: oklch(76% 0.016 var(--hue-neutral));
+        --fg-muted: oklch(62% 0.015 var(--hue-neutral));
+
+        --accent: oklch(77% 0.155 var(--hue-primary));
+        --accent-ink: oklch(17% 0.03 var(--hue-primary));
+        --accent-soft: color-mix(in oklch, var(--accent) 16%, transparent);
+        --accent-border: color-mix(in oklch, var(--accent) 42%, transparent);
+
+        --success: oklch(74% 0.15 152);
+        --warning: oklch(79% 0.15 76);
+        --danger: oklch(68% 0.19 24);
+        --info: oklch(73% 0.13 232);
+
+        --border-subtle: oklch(31% 0.02 var(--hue-neutral));
+        --border-strong: oklch(42% 0.024 var(--hue-neutral));
+        --focus-ring: var(--accent);
+
+        --shadow-sm: 0 1px 2px oklch(6% 0.01 var(--hue-neutral) / 0.35);
+        --shadow-md: 0 8px 24px oklch(5% 0.015 var(--hue-neutral) / 0.45);
+        --shadow-lg: 0 18px 44px oklch(4% 0.02 var(--hue-neutral) / 0.6);
+
+        --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+        --dur-fast: 140ms;
+        --dur-med: 240ms;
+        --dur-slow: 380ms;
+
+        --density: 1;
+        --container-max: 86rem;
+      }
+
+      /* Theme variant: Teal + Cobalt */
+      :root[data-variant="teal-cobalt"] {
+        --hue-primary: 215;
+        --hue-neutral: 235;
+      }
+
+      /* Light mode via explicit preference or system */
+      :root[data-theme="light"] {
+        --bg-canvas: oklch(97% 0.008 var(--hue-neutral));
+        --bg-surface: oklch(100% 0.003 var(--hue-neutral));
+        --bg-elevated: oklch(95% 0.01 var(--hue-neutral));
+        --bg-subtle: oklch(93% 0.012 var(--hue-neutral));
+
+        --fg-primary: oklch(18% 0.018 var(--hue-neutral));
+        --fg-secondary: oklch(38% 0.02 var(--hue-neutral));
+        --fg-muted: oklch(50% 0.016 var(--hue-neutral));
+
+        --accent: oklch(55% 0.16 var(--hue-primary));
+        --accent-ink: oklch(99% 0.004 var(--hue-primary));
+        --accent-soft: color-mix(in oklch, var(--accent) 12%, transparent);
+        --accent-border: color-mix(in oklch, var(--accent) 36%, transparent);
+
+        --success: oklch(48% 0.14 152);
+        --warning: oklch(56% 0.15 72);
+        --danger: oklch(52% 0.19 24);
+        --info: oklch(50% 0.14 235);
+
+        --border-subtle: oklch(86% 0.012 var(--hue-neutral));
+        --border-strong: oklch(74% 0.016 var(--hue-neutral));
+
+        --shadow-sm: 0 1px 2px oklch(20% 0.01 var(--hue-neutral) / 0.08);
+        --shadow-md: 0 8px 22px oklch(20% 0.015 var(--hue-neutral) / 0.12);
+        --shadow-lg: 0 18px 40px oklch(15% 0.02 var(--hue-neutral) / 0.18);
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root[data-theme="system"] {
+          --bg-canvas: oklch(97% 0.008 var(--hue-neutral));
+          --bg-surface: oklch(100% 0.003 var(--hue-neutral));
+          --bg-elevated: oklch(95% 0.01 var(--hue-neutral));
+          --bg-subtle: oklch(93% 0.012 var(--hue-neutral));
+
+          --fg-primary: oklch(18% 0.018 var(--hue-neutral));
+          --fg-secondary: oklch(38% 0.02 var(--hue-neutral));
+          --fg-muted: oklch(50% 0.016 var(--hue-neutral));
+
+          --accent: oklch(55% 0.16 var(--hue-primary));
+          --accent-ink: oklch(99% 0.004 var(--hue-primary));
+          --accent-soft: color-mix(in oklch, var(--accent) 12%, transparent);
+          --accent-border: color-mix(in oklch, var(--accent) 36%, transparent);
+
+          --success: oklch(48% 0.14 152);
+          --warning: oklch(56% 0.15 72);
+          --danger: oklch(52% 0.19 24);
+          --info: oklch(50% 0.14 235);
+
+          --border-subtle: oklch(86% 0.012 var(--hue-neutral));
+          --border-strong: oklch(74% 0.016 var(--hue-neutral));
+
+          --shadow-sm: 0 1px 2px oklch(20% 0.01 var(--hue-neutral) / 0.08);
+          --shadow-md: 0 8px 22px oklch(20% 0.015 var(--hue-neutral) / 0.12);
+          --shadow-lg: 0 18px 40px oklch(15% 0.02 var(--hue-neutral) / 0.18);
+        }
+      }
+
+      :root[data-motion="reduced"] {
+        --dur-fast: 0ms;
+        --dur-med: 0ms;
+        --dur-slow: 0ms;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        :root[data-motion="system"] {
+          --dur-fast: 0ms;
+          --dur-med: 0ms;
+          --dur-slow: 0ms;
+        }
+      }
+    }
+
+    @layer base {
+      body {
+        font-family: var(--font-sans);
+        font-size: var(--fs-md);
+        line-height: 1.55;
+        color: var(--fg-primary);
+        background-color: var(--bg-canvas);
+        background-image:
+          radial-gradient(circle at 12% 0%, color-mix(in oklch, var(--accent) 9%, transparent), transparent 42%),
+          linear-gradient(to right, color-mix(in oklch, var(--border-subtle) 35%, transparent) 1px, transparent 1px),
+          linear-gradient(to bottom, color-mix(in oklch, var(--border-subtle) 35%, transparent) 1px, transparent 1px);
+        background-size: auto, 32px 32px, 32px 32px;
+        background-position: 0 0, -1px -1px, -1px -1px;
+      }
+
+      h1, h2, h3, h4 {
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+      }
+
+      h1 { font-size: var(--fs-2xl); }
+      h2 { font-size: var(--fs-xl); }
+      h3 { font-size: var(--fs-lg); }
+
+      p, li {
+        text-wrap: pretty;
+      }
+
+      code, pre, .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      :focus-visible {
+        outline: 2.5px solid var(--focus-ring);
+        outline-offset: 2px;
+        border-radius: var(--radius-sm);
+      }
+
+      .skip-link {
+        position: fixed;
+        top: -100px;
+        left: var(--sp-3);
+        z-index: 100;
+        padding: var(--sp-2) var(--sp-4);
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 600;
+        border-radius: var(--radius-md);
+        text-decoration: none;
+      }
+
+      .skip-link:focus {
+        top: var(--sp-3);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+    }
+
+    @layer layout {
+      .scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        z-index: 60;
+        background: transparent;
+        pointer-events: none;
+      }
+
+      .scroll-progress__bar {
+        height: 100%;
+        width: 100%;
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+        background: linear-gradient(90deg, var(--accent), var(--info));
+      }
+
+      @supports (animation-timeline: scroll()) {
+        .scroll-progress__bar {
+          animation: scroll-meter linear both;
+          animation-timeline: scroll(root);
+        }
+
+        @keyframes scroll-meter {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: color-mix(in oklch, var(--bg-surface) 88%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .site-header__inner {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding: var(--sp-2) var(--sp-4);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--sp-2);
+        text-decoration: none;
+        min-height: 44px;
+      }
+
+      .brand__name {
+        font-weight: 700;
+        font-size: var(--fs-md);
+      }
+
+      .brand__tag {
+        font-size: var(--fs-xs);
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        padding: 2px 8px;
+        border-radius: var(--radius-pill);
+        font-weight: 600;
+      }
+
+      .primary-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sp-1);
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: var(--sp-1) var(--sp-3);
+        border-radius: var(--radius-md);
+        font-size: var(--fs-sm);
+        font-weight: 500;
+        color: var(--fg-secondary);
+        text-decoration: none;
+        transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+      }
+
+      .nav-link:hover {
+        color: var(--fg-primary);
+        background: var(--bg-elevated);
+      }
+
+      .nav-link[aria-current="page"] {
+        color: var(--accent-ink);
+        background: var(--accent);
+        font-weight: 600;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-2);
+      }
+
+      .main-shell {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding: var(--sp-5) var(--sp-4) var(--sp-6);
+        display: grid;
+        gap: var(--sp-6);
+      }
+
+      .view-section {
+        display: none;
+      }
+
+      .view-section.is-active {
+        display: grid;
+        gap: var(--sp-5);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        gap: var(--sp-4);
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+        gap: var(--sp-4);
+      }
+
+      .grid-kpi {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+        gap: var(--sp-3);
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        padding: var(--sp-4);
+        margin-top: var(--sp-6);
+      }
+
+      .site-footer__inner {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        font-size: var(--fs-xs);
+        color: var(--fg-muted);
+      }
+    }
+
+    @layer components {
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sp-2);
+        min-height: 44px;
+        padding: var(--sp-2) var(--sp-4);
+        border-radius: var(--radius-md);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        transition:
+          transform var(--dur-fast) var(--ease-standard),
+          background-color var(--dur-fast) var(--ease-standard),
+          border-color var(--dur-fast) var(--ease-standard);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn--primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      .btn--primary:hover {
+        background: color-mix(in oklch, var(--accent) 88%, var(--fg-primary));
+      }
+
+      .btn--secondary {
+        background: var(--bg-elevated);
+        color: var(--fg-primary);
+        border-color: var(--border-strong);
+      }
+
+      .btn--secondary:hover {
+        border-color: var(--accent-border);
+        background: color-mix(in oklch, var(--bg-elevated) 80%, var(--accent-soft));
+      }
+
+      .btn--ghost {
+        color: var(--fg-secondary);
+        border-color: var(--border-subtle);
+        background: transparent;
+      }
+
+      .btn--ghost:hover {
+        color: var(--fg-primary);
+        background: var(--bg-elevated);
+      }
+
+      .btn--sm {
+        min-height: 36px;
+        padding: var(--sp-1) var(--sp-3);
+        font-size: var(--fs-xs);
+      }
+
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: calc(var(--sp-4) * var(--density));
+        box-shadow: var(--shadow-sm);
+        container-type: inline-size;
+        display: grid;
+        gap: var(--sp-3);
+        align-content: start;
+      }
+
+      .card__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--sp-2);
+      }
+
+      .card__meta {
+        font-size: var(--fs-xs);
+        color: var(--fg-muted);
+      }
+
+      @container (min-width: 440px) {
+        .card--horizontal {
+          grid-template-columns: 1fr auto;
+          align-items: center;
+        }
+      }
+
+      /* Container style query example */
+      @container style(--emphasis: high) {
+        .card {
+          border-color: var(--accent-border);
+          background: linear-gradient(180deg, color-mix(in oklch, var(--accent-soft) 55%, var(--bg-surface)), var(--bg-surface));
+        }
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+        gap: var(--sp-5);
+        align-items: center;
+        background: linear-gradient(135deg, var(--bg-surface), var(--bg-elevated));
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        padding: var(--sp-5);
+        box-shadow: var(--shadow-md);
+      }
+
+      .hero__content {
+        display: grid;
+        gap: var(--sp-3);
+      }
+
+      .hero__eyebrow {
+        font-size: var(--fs-xs);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .hero__lead {
+        color: var(--fg-secondary);
+        max-width: 62ch;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sp-2);
+        padding-top: var(--sp-1);
+      }
+
+      .kpi {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: var(--sp-3) var(--sp-4);
+        display: grid;
+        gap: 4px;
+      }
+
+      .kpi__label {
+        font-size: var(--fs-xs);
+        color: var(--fg-muted);
+      }
+
+      .kpi__value {
+        font-size: var(--fs-xl);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .kpi__delta {
+        font-size: var(--fs-xs);
+        color: var(--fg-secondary);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: var(--radius-pill);
+        font-size: var(--fs-xs);
+        font-weight: 600;
+        border: 1px solid transparent;
+        white-space: nowrap;
+      }
+
+      .badge--ok {
+        color: var(--success);
+        background: color-mix(in oklch, var(--success) 14%, transparent);
+        border-color: color-mix(in oklch, var(--success) 35%, transparent);
+      }
+
+      .badge--warn {
+        color: var(--warning);
+        background: color-mix(in oklch, var(--warning) 15%, transparent);
+        border-color: color-mix(in oklch, var(--warning) 38%, transparent);
+      }
+
+      .badge--err {
+        color: var(--danger);
+        background: color-mix(in oklch, var(--danger) 15%, transparent);
+        border-color: color-mix(in oklch, var(--danger) 38%, transparent);
+      }
+
+      .badge--info {
+        color: var(--info);
+        background: color-mix(in oklch, var(--info) 14%, transparent);
+        border-color: color-mix(in oklch, var(--info) 35%, transparent);
+      }
+
+      .field {
+        display: grid;
+        gap: var(--sp-1);
+      }
+
+      .field label, .field .field-label {
+        font-size: var(--fs-xs);
+        font-weight: 600;
+        color: var(--fg-secondary);
+      }
+
+      .field__hint {
+        font-size: var(--fs-xs);
+        color: var(--fg-muted);
+      }
+
+      .field__error {
+        font-size: var(--fs-xs);
+        color: var(--danger);
+        min-height: 1.1em;
+      }
+
+      .input, .select, .textarea {
+        width: 100%;
+        min-height: 44px;
+        padding: var(--sp-2) var(--sp-3);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-canvas);
+        color: var(--fg-primary);
+      }
+
+      .textarea {
+        min-height: 104px;
+        resize: vertical;
+        font-family: var(--font-mono);
+        font-size: var(--fs-xs);
+        line-height: 1.45;
+      }
+
+      @supports (field-sizing: content) {
+        .textarea--auto {
+          field-sizing: content;
+          min-height: 88px;
+          max-height: 260px;
+        }
+      }
+
+      .input:user-invalid, .select:user-invalid, .textarea:user-invalid {
+        border-color: var(--danger);
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--sp-3);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: var(--sp-3) var(--sp-4);
+      }
+
+      .toolbar > .field {
+        flex: 1 1 180px;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        background: var(--bg-surface);
+      }
+
+      .data-table {
+        width: 100%;
+        text-align: left;
+        border-collapse: collapse;
+        font-size: var(--fs-sm);
+      }
+
+      .data-table th,
+      .data-table td {
+        padding: var(--sp-2) var(--sp-3);
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: top;
+      }
+
+      .data-table th {
+        font-size: var(--fs-xs);
+        color: var(--fg-muted);
+        font-weight: 700;
+        background: var(--bg-elevated);
+        white-space: nowrap;
+      }
+
+      .data-table tbody tr:hover {
+        background: color-mix(in oklch, var(--bg-elevated) 65%, transparent);
+      }
+
+      .code-box {
+        background: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: var(--sp-3);
+        font-family: var(--font-mono);
+        font-size: var(--fs-xs);
+        line-height: 1.5;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .canvas-frame {
+        position: relative;
+        width: 100%;
+        min-height: 240px;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        background: var(--bg-canvas);
+        overflow: hidden;
+      }
+
+      .canvas-frame canvas {
+        width: 100%;
+        height: 240px;
+      }
+
+      /* Anchor positioning & popover styling */
+      .anchor-trigger {
+        anchor-name: --help-anchor;
+      }
+
+      .info-popover {
+        position-anchor: --help-anchor;
+        position-area: bottom span-left;
+        position-try-fallbacks: flip-block, flip-inline, top span-right;
+        margin: var(--sp-2);
+        max-width: min(360px, 90vw);
+        padding: var(--sp-3) var(--sp-4);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-elevated);
+        color: var(--fg-primary);
+        box-shadow: var(--shadow-lg);
+        font-size: var(--fs-xs);
+      }
+
+      .info-popover:popover-open {
+        display: grid;
+        gap: var(--sp-2);
+        @starting-style {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+          opacity var(--dur-fast) var(--ease-standard),
+          transform var(--dur-fast) var(--ease-standard),
+          display var(--dur-fast) allow-discrete,
+          overlay var(--dur-fast) allow-discrete;
+      }
+
+      .info-popover::backdrop {
+        background: oklch(5% 0.01 var(--hue-neutral) / 0.35);
+      }
+
+      dialog.modal-dialog {
+        margin: auto;
+        width: min(640px, calc(100vw - 2 * var(--sp-4)));
+        max-height: 88dvh;
+        overflow-y: auto;
+        padding: var(--sp-5);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-surface);
+        color: var(--fg-primary);
+        box-shadow: var(--shadow-lg);
+      }
+
+      dialog.modal-dialog::backdrop {
+        background: oklch(5% 0.015 var(--hue-neutral) / 0.62);
+        backdrop-filter: blur(3px);
+      }
+
+      .dialog-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        padding-bottom: var(--sp-3);
+        border-bottom: 1px solid var(--border-subtle);
+        margin-bottom: var(--sp-4);
+      }
+
+      .dialog-body {
+        display: grid;
+        gap: var(--sp-3);
+      }
+
+      .dialog-foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--sp-2);
+        margin-top: var(--sp-4);
+        padding-top: var(--sp-3);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .cap-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: var(--sp-2);
+      }
+
+      .cap-item {
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: var(--sp-2) var(--sp-3);
+        background: var(--bg-canvas);
+        display: grid;
+        gap: 3px;
+      }
+
+      .cap-item__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+        font-size: var(--fs-xs);
+        font-weight: 600;
+      }
+
+      .cap-item__desc {
+        font-size: var(--fs-xs);
+        color: var(--fg-muted);
+      }
+    }
+
+    @layer utilities {
+      .stack-sm { display: grid; gap: var(--sp-2); }
+      .stack-md { display: grid; gap: var(--sp-3); }
+      .stack-lg { display: grid; gap: var(--sp-4); }
+      .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+      .muted { color: var(--fg-muted); }
+      .secondary { color: var(--fg-secondary); }
+      .empty-state {
+        padding: var(--sp-5);
+        text-align: center;
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius-lg);
+        color: var(--fg-secondary);
+        display: grid;
+        gap: var(--sp-2);
+        justify-items: center;
+      }
+    }
+
+    @layer motion {
+      @keyframes panel-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .view-section.is-active {
+        animation: panel-in var(--dur-med) var(--ease-standard);
+      }
+    }
+
+    /* Bounded component scope for synthetic telemetry badge highlights */
+    @scope (.diag-scope) {
+      .root-cause-highlight {
+        border-left: 3px solid var(--accent);
+        padding-left: var(--sp-3);
+        background: var(--accent-soft);
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress__bar"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="#/overview" data-route="/overview">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="6" fill="currentColor" style="color: var(--accent-soft)" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="9" cy="14" r="3" fill="currentColor" style="color: var(--accent)"/>
+          <circle cx="19" cy="9" r="2.5" fill="currentColor" style="color: var(--info)"/>
+          <circle cx="19" cy="19" r="2.5" fill="currentColor" style="color: var(--success)"/>
+          <path d="M11.8 12.6L16.7 10.2M11.8 15.4L16.7 17.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="brand__name">HCM-Assist & Release Radar</span>
+        <span class="brand__tag">Synthetic Mode</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary workbench views">
+        <a class="nav-link" href="#/overview" data-route="/overview">Overview</a>
+        <a class="nav-link" href="#/lab" data-route="/lab">Integration & AI Lab</a>
+        <a class="nav-link" href="#/catalog" data-route="/catalog">HCM & Release Catalog</a>
+        <a class="nav-link" href="#/diagnostics" data-route="/diagnostics">Reporting & Diagnostics</a>
+        <a class="nav-link" href="#/settings" data-route="/settings">Settings & System</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm anchor-trigger"
+          popovertarget="scope-popover"
+          aria-controls="scope-popover"
+        >
+          Data & Scope
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="scope-popover" class="info-popover" popover="auto">
+    <strong>Synthetic Simulation Notice</strong>
+    <p class="secondary">All workers, assignments, payroll/absence events, integration payloads, and quarterly release items are synthetic mock data modeled on enterprise HCM / Oracle HCM Cloud workflows.</p>
+    <p class="muted">No external APIs, trackers, or live production HR systems are contacted.</p>
+  </div>
+
+  <main id="main-content" class="main-shell" tabindex="-1">
+    <div id="live-status" class="sr-only" aria-live="polite"></div>
+    <div id="live-alert" class="sr-only" aria-live="assertive"></div>
+
+    <!-- 1. OVERVIEW / STAGE -->
+    <section id="view-overview" class="view-section" aria-labelledby="overview-heading">
+      <div class="hero">
+        <div class="hero__content">
+          <span class="hero__eyebrow">Oracle-Inspired HCM Concepts · Self-Contained Workbench</span>
+          <h1 id="overview-heading">Simulate HR/HCM Integrations, Colleague AI Triage & Quarterly Release Impact</h1>
+          <p class="hero__lead">
+            A practical engineering portfolio workbench modeling core enterprise HCM entities—workers, assignments, departments, absence requests, compensation events, policy citations, and release changes—with deterministic validation, root-cause diagnostics, and local JSON persistence.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#/lab" data-route="/lab">Open Integration & AI Lab</a>
+            <a class="btn btn--secondary" href="#/catalog" data-route="/catalog">Explore HCM & Release Catalog</a>
+            <a class="btn btn--ghost" href="#/diagnostics" data-route="/diagnostics">Inspect Diagnostics</a>
+          </div>
+        </div>
+
+        <figure class="card" style="padding: var(--sp-3);">
+          <figcaption class="card__meta">HCM Data Flow & Release Governance Schematic (Synthetic)</figcaption>
+          <svg viewBox="0 0 520 230" width="100%" height="auto" role="img" aria-label="Diagram showing Inbound Payroll and Identity payloads validating into Core HCM Entities, feeding Colleague AI Triage, Workforce Telemetry, and Quarterly Release Change Scoring.">
+            <rect x="8" y="24" width="142" height="76" rx="10" fill="currentColor" style="color: var(--bg-elevated)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="20" y="48" fill="currentColor" style="color: var(--fg-primary)" font-size="12" font-weight="700">Inbound Pay & IDM</text>
+            <text x="20" y="66" fill="currentColor" style="color: var(--fg-secondary)" font-size="10.5">CSV / JSON Payloads</text>
+            <text x="20" y="83" fill="currentColor" style="color: var(--accent)" font-size="10.5">Schema & Rule Gate</text>
+
+            <rect x="8" y="130" width="142" height="76" rx="10" fill="currentColor" style="color: var(--bg-elevated)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="20" y="154" fill="currentColor" style="color: var(--fg-primary)" font-size="12" font-weight="700">Core HCM Store</text>
+            <text x="20" y="172" fill="currentColor" style="color: var(--fg-secondary)" font-size="10.5">Workers · Assignments</text>
+            <text x="20" y="189" fill="currentColor" style="color: var(--info)" font-size="10.5">Absence · Comp · Policy</text>
+
+            <rect x="192" y="68" width="142" height="96" rx="10" fill="currentColor" style="color: var(--bg-elevated)" stroke="currentColor" stroke-width="1.75"/>
+            <text x="204" y="94" fill="currentColor" style="color: var(--accent)" font-size="12" font-weight="700">Colleague AI Triage</text>
+            <text x="204" y="113" fill="currentColor" style="color: var(--fg-secondary)" font-size="10.5">Policy + Citation Engine</text>
+            <text x="204" y="130" fill="currentColor" style="color: var(--fg-secondary)" font-size="10.5">Structured Request Draft</text>
+            <text x="204" y="147" fill="currentColor" style="color: var(--success)" font-size="10.5">Confidence & Escalation</text>
+
+            <rect x="374" y="24" width="138" height="82" rx="10" fill="currentColor" style="color: var(--bg-elevated)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="386" y="48" fill="currentColor" style="color: var(--fg-primary)" font-size="12" font-weight="700">Reporting & RCA</text>
+            <text x="386" y="66" fill="currentColor" style="color: var(--fg-secondary)" font-size="10.5">Headcount · Absence</text>
+            <text x="386" y="83" fill="currentColor" style="color: var(--warning)" font-size="10.5">Sync Root-Cause Trace</text>
+
+            <rect x="374" y="124" width="138" height="82" rx="10" fill="currentColor" style="color: var(--bg-elevated)" stroke="currentColor" stroke-width="1.5"/>
+            <text x="386" y="148" fill="currentColor" style="color: var(--fg-primary)" font-size="12" font-weight="700">Release Radar</text>
+            <text x="386" y="166" fill="currentColor" style="color: var(--fg-secondary)" font-size="10.5">Quarterly Change Risk</text>
+            <text x="386" y="183" fill="currentColor" style="color: var(--info)" font-size="10.5">Regression & Sign-off</text>
+
+            <path d="M150 62 L171 62 L171 104 L192 104" fill="none" stroke="currentColor" style="color: var(--fg-muted)" stroke-width="1.5"/>
+            <path d="M150 168 L171 168 L171 128 L192 128" fill="none" stroke="currentColor" style="color: var(--fg-muted)" stroke-width="1.5"/>
+            <path d="M334 102 L354 102 L354 65 L374 65" fill="none" stroke="currentColor" style="color: var(--fg-muted)" stroke-width="1.5"/>
+            <path d="M334 130 L354 130 L354 165 L374 165" fill="none" stroke="currentColor" style="color: var(--fg-muted)" stroke-width="1.5"/>
+          </svg>
+        </figure>
+      </div>
+
+      <div id="overview-kpis" class="grid-kpi" aria-label="Key synthetic HCM metrics"></div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card__header">
+            <h3>Core HCM & Integration Layer</h3>
+            <span class="badge badge--info">Synthetic Data</span>
+          </div>
+          <p class="secondary">
+            Models workers, primary/secondary assignments, departments, absence balances, payroll/compensation events, and HR policy documents[cite: 1]. Inbound JSON/CSV payloads run through deterministic validation rules with full audit logs[cite: 1].
+          </p>
+          <div class="row-wrap">
+            <a class="btn btn--secondary btn--sm" href="#/lab" data-route="/lab">Test Payload Validator</a>
+            <a class="btn btn--ghost btn--sm" href="#/catalog" data-route="/catalog">Browse HCM Records</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card__header">
+            <h3>Colleague AI & Release Governance</h3>
+            <span class="badge badge--ok">Deterministic + AI Ready</span>
+          </div>
+          <p class="secondary">
+            Answers policy questions with cited policy clauses, drafts structured HR/payroll change requests, flags sensitive/ambiguous cases for human routing, and scores quarterly release changes by risk and regression scope[cite: 1].
+          </p>
+          <div class="row-wrap">
+            <a class="btn btn--secondary btn--sm" href="#/lab" data-route="/lab">Run AI Triage</a>
+            <a class="btn btn--ghost btn--sm" href="#/catalog" data-route="/catalog">Filter Release Changes</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE LAB / EXPLORER -->
+    <section id="view-lab" class="view-section" aria-labelledby="lab-heading">
+      <div class="card">
+        <div class="card__header">
+          <div>
+            <h1 id="lab-heading">Integration Sync & Colleague AI Triage Lab</h1>
+            <p class="card__meta">Validate inbound JSON/CSV HR/Payroll payloads or triage colleague requests with policy citations and structured ticket payloads[cite: 1].</p>
+          </div>
+          <button type="button" id="btn-reset-lab" class="btn btn--ghost btn--sm">Restore Sample Defaults</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Interactive Feature 1: Integration Sync & Validation Simulator -->
+        <article class="card">
+          <div class="card__header">
+            <h2>1. Inbound Payload & Sync Validator</h2>
+            <span class="badge badge--info">JSON / CSV</span>
+          </div>
+
+          <form id="sync-form" class="stack-md" novalidate>
+            <div class="row-wrap">
+              <div class="field" style="flex: 1 1 170px;">
+                <label for="sync-preset">Sample Payload Preset</label>
+                <select id="sync-preset" class="select">
+                  <option value="valid-assignment">Valid Assignment Transfer (JSON)</option>
+                  <option value="bad-comp">Bad Compensation Event — Missing Currency & Negative Delta (JSON)</option>
+                  <option value="bad-worker">Orphan Department & Invalid Effective Date (JSON)</option>
+                  <option value="csv-absence">Inbound Absence Batch (CSV)</option>
+                </select>
+              </div>
+              <div class="field" style="flex: 1 1 150px;">
+                <label for="sync-system">Source System</label>
+                <select id="sync-system" class="select">
+                  <option value="ADP-GlobalPay-Mock">ADP GlobalPay (Mock)</option>
+                  <option value="Okta-IDM-Mock">Okta Identity Sync (Mock)</option>
+                  <option value="Workforce-Time-Mock">Workforce Time & Absence (Mock)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="sync-payload">Inbound Payload (JSON array/object or CSV rows)</label>
+              <textarea id="sync-payload" class="textarea textarea--auto" aria-describedby="sync-payload-hint sync-payload-err" required></textarea>
+              <span id="sync-payload-hint" class="field__hint">Validates worker/department references, ISO dates, numeric amounts, currency codes, and absence day bounds.</span>
+              <span id="sync-payload-err" class="field__error" role="alert"></span>
+            </div>
+
+            <div class="row-wrap">
+              <button type="submit" class="btn btn--primary">Validate & Sync Payload</button>
+              <button type="button" id="btn-copy-audit" class="btn btn--secondary btn--sm">Copy Audit Summary</button>
+            </div>
+          </form>
+
+          <div id="sync-result" class="stack-sm" aria-live="polite"></div>
+        </article>
+
+        <!-- Interactive Feature 2: Colleague AI Assistant & Request Triage -->
+        <article class="card">
+          <div class="card__header">
+            <h2>2. Colleague AI Assistant & Request Triage</h2>
+            <span class="badge badge--ok">Cited + Triage</span>
+          </div>
+
+          <form id="triage-form" class="stack-md" novalidate>
+            <div class="field">
+              <label for="triage-worker">Colleague Context (Synthetic Worker)</label>
+              <select id="triage-worker" class="select"></select>
+            </div>
+
+            <div class="field">
+              <label for="triage-prompt">Colleague or Manager Request / Policy Question</label>
+              <textarea id="triage-prompt" class="textarea textarea--auto" aria-describedby="triage-prompt-err" required placeholder="Example: Can I carry over 6 annual leave days into Q1, and how do I submit a cost-center transfer?"></textarea>
+              <span id="triage-prompt-err" class="field__error" role="alert"></span>
+            </div>
+
+            <div class="row-wrap">
+              <button type="button" class="btn btn--ghost btn--sm" data-sample-prompt="carryover">Sample: Leave Carryover</button>
+              <button type="button" class="btn btn--ghost btn--sm" data-sample-prompt="transfer">Sample: Cost-Center Transfer</button>
+              <button type="button" class="btn btn--ghost btn--sm" data-sample-prompt="sensitive">Sample: Sensitive Pay Dispute</button>
+            </div>
+
+            <div class="row-wrap">
+              <button type="submit" class="btn btn--primary">Triage & Draft Request</button>
+              <button type="button" id="btn-save-triage-record" class="btn btn--secondary btn--sm">Log Ticket to Catalog</button>
+            </div>
+          </form>
+
+          <div id="triage-result" class="stack-sm" aria-live="polite"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card__header">
+          <h3>Integration Sync Audit Log</h3>
+          <span class="card__meta" id="audit-count">0 events</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Source</th>
+                <th>Entity</th>
+                <th>Status</th>
+                <th>Summary / Error Code</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. COLLECTION / ARCHIVE / CATALOG -->
+    <section id="view-catalog" class="view-section" aria-labelledby="catalog-heading">
+      <div class="card">
+        <div class="card__header">
+          <div>
+            <h1 id="catalog-heading">HCM Records & Quarterly Release Catalog</h1>
+            <p class="card__meta">Search, filter, sort, bookmark, create, edit, or inspect synthetic HCM entities, policy docs, and quarterly release items[cite: 1, 2].</p>
+          </div>
+          <div class="row-wrap">
+            <button type="button" id="btn-new-release-item" class="btn btn--primary btn--sm">+ Add Release Change</button>
+          </div>
+        </div>
+
+        <div class="toolbar" role="region" aria-label="Catalog filters">
+          <div class="field">
+            <label for="cat-search">Search records</label>
+            <input id="cat-search" type="search" class="input" placeholder="Name, ID, department, risk, policy..." />
+          </div>
+
+          <div class="field">
+            <label for="cat-domain">Record Type</label>
+            <select id="cat-domain" class="select">
+              <option value="all">All Domains</option>
+              <option value="worker">Workers & Assignments</option>
+              <option value="absence">Absence Requests</option>
+              <option value="comp">Compensation Events</option>
+              <option value="policy">HR Policy Docs</option>
+              <option value="release">Quarterly Release Items</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cat-dept">Department / Area</label>
+            <select id="cat-dept" class="select">
+              <option value="all">All Departments & Areas</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cat-sort">Sort By</label>
+            <select id="cat-sort" class="select">
+              <option value="title-asc">Title (A–Z)</option>
+              <option value="risk-desc">Release Risk / Priority (High → Low)</option>
+              <option value="date-desc">Effective / Target Date (Newest)</option>
+              <option value="saved-first">Bookmarked First</option>
+            </select>
+          </div>
+
+          <div class="field" style="flex: 0 0 auto;">
+            <span class="field-label" aria-hidden="true"> </span>
+            <button type="button" id="btn-reset-filters" class="btn btn--ghost btn--sm">Reset Filters</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="catalog-count" class="card__meta" aria-live="polite"></div>
+      <div id="catalog-grid" class="grid-3"></div>
+    </section>
+
+    <!-- 4. REPORTING & DIAGNOSTICS -->
+    <section id="view-diagnostics" class="view-section diag-scope" aria-labelledby="diag-heading">
+      <div class="card">
+        <div class="card__header">
+          <div>
+            <h1 id="diag-heading">Workforce Reporting & Root-Cause Diagnostics</h1>
+            <p class="card__meta">Inspect departmental headcount, absence/triage metrics, and trace sync anomalies or metric spikes to underlying records and rules[cite: 1].</p>
+          </div>
+          <div class="field" style="min-width: 220px;">
+            <label for="diag-dept-filter">Department Lens</label>
+            <select id="diag-dept-filter" class="select">
+              <option value="all">All Departments</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card__header">
+            <h2>Departmental Headcount & Leave Days</h2>
+            <span class="badge badge--info">Canvas 2D · HiDPI</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="metrics-canvas" role="img" aria-label="Bar visualization comparing headcount and absence days across departments"></canvas>
+          </div>
+          <p class="card__meta">Automatically scales to <code>devicePixelRatio</code> and pauses animation loops when off-screen or reduced-motion is active.</p>
+        </article>
+
+        <article class="card">
+          <div class="card__header">
+            <h2>Root-Cause Trace Inspector</h2>
+            <span class="badge badge--warn">RCA Diagnostics</span>
+          </div>
+          <div class="field">
+            <label for="rca-incident-select">Select Anomaly / Spike Scenario</label>
+            <select id="rca-incident-select" class="select">
+              <option value="inc-comp-01">RCA-101: Compensation Batch Rejections in EMEA Payroll</option>
+              <option value="inc-abs-02">RCA-102: Q4 Absence Carryover Spike in Product Engineering</option>
+              <option value="inc-idm-03">RCA-103: Assignment Manager Mismatch After Cost-Center Move</option>
+            </select>
+          </div>
+          <div id="rca-detail" class="stack-sm root-cause-highlight" aria-live="polite"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <h3>Release Risk & Regression Readiness Matrix</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Release ID</th>
+                <th>Change Item</th>
+                <th>HCM Area</th>
+                <th>Risk Score</th>
+                <th>Regression Suite</th>
+                <th>Sign-Off</th>
+              </tr>
+            </thead>
+            <tbody id="release-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 5. SETTINGS, CAPABILITIES & SYSTEM -->
+    <section id="view-settings" class="view-section" aria-labelledby="settings-heading">
+      <div class="grid-2">
+        <article class="card">
+          <div class="card__header">
+            <h1 id="settings-heading">Appearance, Motion & Local State</h1>
+            <span class="badge badge--ok">localStorage</span>
+          </div>
+
+          <div class="field">
+            <label for="pref-theme">Color Scheme</label>
+            <select id="pref-theme" class="select">
+              <option value="system">System Preference</option>
+              <option value="dark">Dark Mode</option>
+              <option value="light">Light Mode</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="pref-variant">Palette Accent Variant</label>
+            <select id="pref-variant" class="select">
+              <option value="slate-amber">Nocturnal Slate + Warm Amber</option>
+              <option value="teal-cobalt">Deep Slate + Cobalt Accent</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="pref-motion">Motion Preference</label>
+            <select id="pref-motion" class="select">
+              <option value="system">Follow OS (prefers-reduced-motion)</option>
+              <option value="full">Full Motion</option>
+              <option value="reduced">Reduced Motion</option>
+            </select>
+          </div>
+
+          <div class="row-wrap">
+            <button type="button" id="btn-export-json" class="btn btn--secondary btn--sm">Export State JSON</button>
+            <label class="btn btn--ghost btn--sm" for="import-json-input">Import State JSON</label>
+            <input id="import-json-input" type="file" accept="application/json,.json" class="sr-only" />
+            <button type="button" id="btn-reset-all" class="btn btn--ghost btn--sm">Reset All Synthetic Data</button>
+          </div>
+          <div id="settings-feedback" class="card__meta" aria-live="polite"></div>
+        </article>
+
+        <article class="card">
+          <div class="card__header">
+            <h2>Platform Capabilities Inspector</h2>
+            <span class="badge badge--info">Live Feature Check</span>
+          </div>
+          <p class="card__meta">Detects modern browser platform APIs and CSS capabilities in this runtime.</p>
+          <div id="capability-list" class="cap-grid"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <h2>Architecture, Oracle HCM Mapping & Assumptions</h2>
+        <div class="grid-3">
+          <div class="stack-sm">
+            <h3>1. Domain & Oracle HCM Mapping</h3>
+            <p class="secondary">
+              Synthetic <strong>Workers & Assignments</strong> map to person/work-relationship and employment assignment concepts; <strong>Compensation Events</strong> and <strong>Absence Requests</strong> mirror payroll/time-off feeds; <strong>Quarterly Release Items</strong> model scheduled cloud update impact, regression testing, and sign-offs[cite: 1].
+            </p>
+          </div>
+          <div class="stack-sm">
+            <h3>2. Architectural Trade-Offs</h3>
+            <p class="secondary">
+              Built as a zero-dependency vanilla ES-module SPA inside a single file for instant local execution without build tooling. AI triage uses deterministic policy retrieval + structured payload drafting so it works offline with zero external model keys, while remaining easy to wire to a local Ollama endpoint[cite: 1].
+            </p>
+          </div>
+          <div class="stack-sm">
+            <h3>3. Live Cloud Learning Approach</h3>
+            <p class="secondary">
+              On a live Oracle HCM Cloud team, pairing functional sandbox exploration with BI/OTBI subject-area verification, HDL/REST payload validation, and quarterly release test plans ensures safe configuration changes without regressions[cite: 1].
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>HCM-Assist & Release Radar · 100% Synthetic Mock Data · Zero External Dependencies[cite: 1, 2]</span>
+      <span id="footer-stats" class="tabular"></span>
+    </div>
+  </footer>
+
+  <!-- Detail & Create/Edit Modal Dialog -->
+  <dialog id="detail-dialog" class="modal-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h2 id="dialog-title">Record Details</h2>
+      <button type="button" id="btn-close-dialog" class="btn btn--ghost btn--sm" aria-label="Close dialog">Close</button>
+    </div>
+    <div id="dialog-body" class="dialog-body"></div>
+    <div id="dialog-foot" class="dialog-foot"></div>
+  </dialog>
+
+  <script type="module">
+    /* =========================================================================
+       HCM-Assist & Release Radar — Vanilla ES Module SPA
+       Modules: Utils, Domain Data & Rules, Store, Router, Media, A11y, Render, App
+       ========================================================================= */
+
+    // --- 1. UTILITIES ---
+    const Utils = (() => {
+      const uid = (prefix = "id") => `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
+
+      const formatDate = (iso) => {
+        if (!iso) return "N/A";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return new Intl.DateTimeFormat("en-GB", {
+          year: "numeric",
+          month: "short",
+          day: "2-digit"
+        }).format(d);
+      };
+
+      const formatDateTime = (iso) => {
+        const d = iso ? new Date(iso) : new Date();
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return new Intl.DateTimeFormat("en-GB", {
+          dateStyle: "short",
+          timeStyle: "medium"
+        }).format(d);
+      };
+
+      const sumPrecise = (nums) => {
+        if (typeof Math.sumPrecise === "function") {
+          return Math.sumPrecise(nums);
+        }
+        return nums.reduce((acc, n) => acc + (Number.isFinite(n) ? n : 0), 0);
+      };
+
+      const safeStorage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        },
+        set(key, value) {
+          try {
+            window.localStorage.setItem(key, value);
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        remove(key) {
+          try {
+            window.localStorage.removeItem(key);
+          } catch {
+            // Ignore storage errors in restricted contexts
+          }
+        }
+      };
+
+      const copyText = async (text) => {
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {
+          // Fallback below
+        }
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.append(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          return ok;
+        } catch {
+          return false;
+        }
+      };
+
+      return { uid, formatDate, formatDateTime, sumPrecise, safeStorage, copyText };
+    })();
+
+    // --- 2. SYNTHETIC HCM DOMAIN DATA & RULES ---
+    const HcmDomain = (() => {
+      const DEPARTMENTS = [
+        { id: "DEPT-ENG", name: "Product Engineering", region: "UK / EMEA", manager: "Nadia Al-Mansoor" },
+        { id: "DEPT-PAY", name: "Global Payroll & Comp", region: "Global", manager: "Tariq Haddad" },
+        { id: "DEPT-OPS", name: "People Operations", region: "UK / US", manager: "Hannah Gallagher" },
+        { id: "DEPT-COM", name: "Commercial & GTM", region: "EMEA", manager: "David Okafor" }
+      ];
+
+      const SEED_RECORDS = [
+        {
+          id: "WRK-1001",
+          domain: "worker",
+          title: "Priya Nair — Principal Platform Engineer",
+          departmentId: "DEPT-ENG",
+          departmentName: "Product Engineering",
+          status: "Active",
+          date: "2024-03-11",
+          riskScore: 2,
+          meta: {
+            assignmentNumber: "ASG-88412",
+            location: "Manchester, UK",
+            employmentType: "Full-Time Regular",
+            manager: "Nadia Al-Mansoor",
+            grade: "P5"
+          }
+        },
+        {
+          id: "WRK-1002",
+          domain: "worker",
+          title: "Mateusz Kowalski — Senior Payroll Specialist",
+          departmentId: "DEPT-PAY",
+          departmentName: "Global Payroll & Comp",
+          status: "Active",
+          date: "2023-09-01",
+          riskScore: 3,
+          meta: {
+            assignmentNumber: "ASG-88109",
+            location: "London, UK",
+            employmentType: "Full-Time Regular",
+            manager: "Tariq Haddad",
+            grade: "P4"
+          }
+        },
+        {
+          id: "WRK-1003",
+          domain: "worker",
+          title: "Claire Beaumont — HRIS & People Partner",
+          departmentId: "DEPT-OPS",
+          departmentName: "People Operations",
+          status: "Active",
+          date: "2025-01-20",
+          riskScore: 2,
+          meta: {
+            assignmentNumber: "ASG-89004",
+            location: "Dublin, IE",
+            employmentType: "Full-Time Regular",
+            manager: "Hannah Gallagher",
+            grade: "P4"
+          }
+        },
+        {
+          id: "WRK-1004",
+          domain: "worker",
+          title: "Samir Patel — Enterprise Solutions Lead",
+          departmentId: "DEPT-COM",
+          departmentName: "Commercial & GTM",
+          status: "Leave",
+          date: "2022-06-15",
+          riskScore: 2,
+          meta: {
+            assignmentNumber: "ASG-87450",
+            location: "Manchester, UK",
+            employmentType: "Full-Time Regular",
+            manager: "David Okafor",
+            grade: "M2"
+          }
+        },
+        {
+          id: "ABS-301",
+          domain: "absence",
+          title: "Annual Leave — Samir Patel (8 days)",
+          departmentId: "DEPT-COM",
+          departmentName: "Commercial & GTM",
+          status: "Approved",
+          date: "2026-12-14",
+          riskScore: 2,
+          meta: {
+            workerId: "WRK-1004",
+            absenceType: "Annual Leave",
+            days: 8,
+            remainingBalance: 9
+          }
+        },
+        {
+          id: "ABS-302",
+          domain: "absence",
+          title: "Carryover Exception — Priya Nair (5 days)",
+          departmentId: "DEPT-ENG",
+          departmentName: "Product Engineering",
+          status: "Pending Approval",
+          date: "2026-12-21",
+          riskScore: 4,
+          meta: {
+            workerId: "WRK-1001",
+            absenceType: "Annual Carryover",
+            days: 5,
+            remainingBalance: 7
+          }
+        },
+        {
+          id: "ABS-303",
+          domain: "absence",
+          title: "Parental / Care Leave — Mateusz Kowalski (6 days)",
+          departmentId: "DEPT-PAY",
+          departmentName: "Global Payroll & Comp",
+          status: "Approved",
+          date: "2026-12-07",
+          riskScore: 3,
+          meta: {
+            workerId: "WRK-1002",
+            absenceType: "Family Leave",
+            days: 6,
+            remainingBalance: 14
+          }
+        },
+        {
+          id: "CMP-501",
+          domain: "comp",
+          title: "Merit & Spot Bonus Adjustment — DEPT-ENG",
+          departmentId: "DEPT-ENG",
+          departmentName: "Product Engineering",
+          status: "Validated",
+          date: "2026-12-01",
+          riskScore: 4,
+          meta: {
+            workerId: "WRK-1001",
+            deltaAmount: 3500,
+            currency: "GBP",
+            payGroup: "UK-MONTHLY"
+          }
+        },
+        {
+          id: "CMP-502",
+          domain: "comp",
+          title: "Cost-Center Allowance Sync — DEPT-PAY",
+          departmentId: "DEPT-PAY",
+          departmentName: "Global Payroll & Comp",
+          status: "Rejected (Validation)",
+          date: "2026-12-05",
+          riskScore: 5,
+          meta: {
+            workerId: "WRK-1002",
+            deltaAmount: -450,
+            currency: "",
+            payGroup: "EMEA-PAY"
+          }
+        },
+        {
+          id: "POL-701",
+          domain: "policy",
+          title: "POL-LEAVE-04: Annual Leave & Q1 Carryover Policy",
+          departmentId: "DEPT-OPS",
+          departmentName: "People Operations",
+          status: "Published",
+          date: "2026-04-01",
+          riskScore: 2,
+          meta: {
+            clause: "Section 4.2 — Up to 5 unused days may carry over into Q1 with manager sign-off by Dec 15.",
+            owner: "People Operations"
+          }
+        },
+        {
+          id: "POL-702",
+          domain: "policy",
+          title: "POL-ASG-09: Assignment & Cost-Center Transfer SLA",
+          departmentId: "DEPT-OPS",
+          departmentName: "People Operations",
+          status: "Published",
+          date: "2026-07-10",
+          riskScore: 3,
+          meta: {
+            clause: "Section 2.1 — Cost-center and line-manager transfers require effective date on the 1st of a pay period and valid department code.",
+            owner: "HRIS & Payroll Ops"
+          }
+        },
+        {
+          id: "POL-703",
+          domain: "policy",
+          title: "POL-COMP-02: Compensation & Pay Discrepancy Escalation",
+          departmentId: "DEPT-PAY",
+          departmentName: "Global Payroll & Comp",
+          status: "Published",
+          date: "2026-02-18",
+          riskScore: 5,
+          meta: {
+            clause: "Section 6.0 — Any pay discrepancy, negative adjustment, or disciplinary/sensitive matter routes directly to Payroll & HR Case Specialist.",
+            owner: "Global Payroll & Comp"
+          }
+        },
+        {
+          id: "REL-26Q1-01",
+          domain: "release",
+          title: "26Q1 · Guided Journeys for Cost-Center Transfers",
+          departmentId: "DEPT-OPS",
+          departmentName: "People Operations",
+          status: "Regression Ready",
+          date: "2026-02-14",
+          riskScore: 3,
+          meta: {
+            releaseWindow: "26Q1",
+            changeType: "UI / Workflow",
+            regressionSuite: "REG-ASG-TRANSFER-01",
+            signOff: "Approved"
+          }
+        },
+        {
+          id: "REL-26Q1-02",
+          domain: "release",
+          title: "26Q1 · Payroll Element & Currency Strict Schema Guard",
+          departmentId: "DEPT-PAY",
+          departmentName: "Global Payroll & Comp",
+          status: "High Risk · In Review",
+          date: "2026-02-14",
+          riskScore: 5,
+          meta: {
+            releaseWindow: "26Q1",
+            changeType: "Payroll / API Schema",
+            regressionSuite: "REG-PAY-ELEMENT-09",
+            signOff: "Pending Payroll Lead"
+          }
+        },
+        {
+          id: "REL-26Q1-03",
+          domain: "release",
+          title: "26Q1 · Policy Citation Guardrails in Colleague Assistant",
+          departmentId: "DEPT-ENG",
+          departmentName: "Product Engineering",
+          status: "Validated",
+          date: "2026-02-14",
+          riskScore: 2,
+          meta: {
+            releaseWindow: "26Q1",
+            changeType: "AI Assistant",
+            regressionSuite: "REG-AI-CITATIONS-04",
+            signOff: "Approved"
+          }
+        },
+        {
+          id: "REL-26Q1-04",
+          domain: "release",
+          title: "26Q1 · Absence Accrual Batch & Carryover Cutoff Rule",
+          departmentId: "DEPT-ENG",
+          departmentName: "Product Engineering",
+          status: "Conditional",
+          date: "2026-02-14",
+          riskScore: 4,
+          meta: {
+            releaseWindow: "26Q1",
+            changeType: "Absence / Batch",
+            regressionSuite: "REG-ABS-ACCRUAL-07",
+            signOff: "Needs Dry-Run"
+          }
+        }
+      ];
+
+      const PAYLOAD_PRESETS = {
+        "valid-assignment": JSON.stringify({
+          eventType: "ASSIGNMENT_TRANSFER",
+          workerId: "WRK-1001",
+          departmentId: "DEPT-ENG",
+          effectiveDate: "2027-01-01",
+          location: "Manchester, UK"
+        }, null, 2),
+        "bad-comp": JSON.stringify({
+          eventType: "COMPENSATION_CHANGE",
+          workerId: "WRK-1002",
+          departmentId: "DEPT-PAY",
+          effectiveDate: "2026-12-10",
+          deltaAmount: -450,
+          currency: ""
+        }, null, 2),
+        "bad-worker": JSON.stringify({
+          eventType: "WORKER_UPSERT",
+          workerId: "WRK-9999",
+          departmentId: "DEPT-UNKNOWN",
+          effectiveDate: "not-a-date"
+        }, null, 2),
+        "csv-absence": [
+          "workerId,departmentId,absenceType,days,effectiveDate",
+          "WRK-1001,DEPT-ENG,Annual Leave,3,2026-12-18",
+          "WRK-1003,DEPT-OPS,Annual Leave,19,2026-12-22"
+        ].join("\n")
+      };
+
+      const RCA_SCENARIOS = {
+        "inc-comp-01": {
+          title: "RCA-101: Compensation Batch Rejections in EMEA Payroll",
+          severity: "High",
+          rootCause: "Inbound compensation event CMP-502 contained a negative delta (-450) with an empty currency code, triggering schema rejection before payroll element staging.",
+          affectedEntity: "CMP-502 · WRK-1002 (Global Payroll & Comp)",
+          remediation: "Enforce non-empty ISO-4217 currency + explicit adjustment reason code in inbound gateway; route negative adjustments to POL-COMP-02 review queue."
+        },
+        "inc-abs-02": {
+          title: "RCA-102: Q4 Absence Carryover Spike in Product Engineering",
+          severity: "Medium",
+          rootCause: "Year-end leave scheduling clusters in December alongside pending carryover exceptions (ABS-302) before the POL-LEAVE-04 cutoff.",
+          affectedEntity: "ABS-302 · DEPT-ENG (Product Engineering)",
+          remediation: "Surface carryover cap reminders 30 days ahead of cutoff and verify absence accrual batch REG-ABS-ACCRUAL-07."
+        },
+        "inc-idm-03": {
+          title: "RCA-103: Assignment Manager Mismatch After Cost-Center Move",
+          severity: "Medium",
+          rootCause: "Mid-cycle assignment attribute updates without aligned effectiveDate caused downstream directory and manager hierarchy lag.",
+          affectedEntity: "ASG-88412 · WRK-1001",
+          remediation: "Require effectiveDate alignment with pay-period start and run post-sync assignment hierarchy reconciliation check."
+        }
+      };
+
+      const validDeptIds = new Set(DEPARTMENTS.map((d) => d.id));
+
+      function validateSingleRecord(rec, existingWorkerIds) {
+        const errors = [];
+        if (!rec || typeof rec !== "object") {
+          return ["Payload item must be an object."];
+        }
+        if (!rec.workerId || typeof rec.workerId !== "string") {
+          errors.push("Missing required field: workerId.");
+        } else if (existingWorkerIds && !existingWorkerIds.has(rec.workerId)) {
+          errors.push(`Unknown workerId '${rec.workerId}' (not found in core worker roster).`);
+        }
+        if (!rec.departmentId || !validDeptIds.has(rec.departmentId)) {
+          errors.push(`Invalid or unknown departmentId '${rec.departmentId ?? ""}'.`);
+        }
+        if (rec.effectiveDate !== undefined) {
+          const d = new Date(rec.effectiveDate);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(String(rec.effectiveDate)) || Number.isNaN(d.getTime())) {
+            errors.push(`Invalid effectiveDate '${rec.effectiveDate}' (expected YYYY-MM-DD).`);
+          }
+        }
+        if (rec.deltaAmount !== undefined) {
+          const amt = Number(rec.deltaAmount);
+          if (!Number.isFinite(amt)) {
+            errors.push("deltaAmount must be a finite number.");
+          } else if (amt < 0 && (!rec.currency || String(rec.currency).trim().length !== 3)) {
+            errors.push("Negative compensation delta requires a valid 3-letter currency code.");
+          }
+        }
+        if (rec.currency !== undefined && rec.currency !== "" && !/^[A-Z]{3}$/.test(String(rec.currency).trim())) {
+          errors.push(`Invalid currency code '${rec.currency}' (expected 3 uppercase letters).`);
+        }
+        if (rec.days !== undefined) {
+          const days = Number(rec.days);
+          if (!Number.isFinite(days) || days <= 0 || days > 15) {
+            errors.push(`Absence days '${rec.days}' outside single-request policy bound (1–15 days).`);
+          }
+        }
+        return errors;
+      }
+
+      function parseAndValidatePayload(rawText, existingWorkerIds) {
+        const trimmed = String(rawText ?? "").trim();
+        if (!trimmed) {
+          return { valid: false, records: [], errors: ["Payload is empty. Provide JSON or CSV rows."] };
+        }
+
+        // Try CSV if not starting with { or [
+        if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) {
+          const lines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          if (lines.length < 2) {
+            return { valid: false, records: [], errors: ["CSV must include a header row and at least one data row."] };
+          }
+          const headers = lines[0].split(",").map((h) => h.trim());
+          const rows = lines.slice(1).map((line, idx) => {
+            const vals = line.split(",").map((v) => v.trim());
+            const obj = { _row: idx + 2 };
+            headers.forEach((h, i) => {
+              const rawVal = vals[i] ?? "";
+              obj[h] = /^\d+(\.\d+)?$/.test(rawVal) ? Number(rawVal) : rawVal;
+            });
+            return obj;
+          });
+
+          const allErrors = [];
+          rows.forEach((r) => {
+            const errs = validateSingleRecord(r, existingWorkerIds);
+            errs.forEach((e) => allErrors.push(`Row ${r._row}: ${e}`));
+          });
+          return {
+            valid: allErrors.length === 0,
+            records: rows,
+            errors: allErrors
+          };
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(trimmed);
+        } catch (err) {
+          return { valid: false, records: [], errors: [`Malformed JSON: ${err.message}`] };
+        }
+
+        const list = Array.isArray(parsed) ? parsed : [parsed];
+        const allErrors = [];
+        list.forEach((item, idx) => {
+          const errs = validateSingleRecord(item, existingWorkerIds);
+          errs.forEach((e) => allErrors.push(`Item #${idx + 1}: ${e}`));
+        });
+
+        return {
+          valid: allErrors.length === 0,
+          records: list,
+          errors: allErrors
+        };
+      }
+
+      function triageColleagueRequest(promptText, worker, policies) {
+        const text = String(promptText ?? "").trim();
+        const lower = text.toLowerCase();
+
+        const sensitiveKeywords = ["harassment", "dispute", "pay cut", "salary error", "disciplinary", "grievance", "complaint", "whistleblow", "confidential"];
+        const isSensitive = sensitiveKeywords.some((k) => lower.includes(k));
+
+        let category = "General HR Inquiry";
+        let ticketType = "HR_SERVICE_REQUEST";
+        let citedPolicy = policies[0] || { id: "POL-LEAVE-04", title: "HR Policy Standard" };
+        let confidence = 0.86;
+        let escalation = "Auto-Triage Eligible (Standard SLA)";
+
+        if (isSensitive) {
+          category = "Sensitive / Escalated HR & Payroll Case";
+          ticketType = "HUMAN_SPECIALIST_ESCALATION";
+          citedPolicy = policies.find((p) => p.id === "POL-COMP-02") || citedPolicy;
+          confidence = 0.94;
+          escalation = "Route to Human HR / Payroll Specialist (Confidential Queue)";
+        } else if (lower.includes("leave") || lower.includes("carry") || lower.includes("absence") || lower.includes("holiday")) {
+          category = "Absence & Leave Carryover";
+          ticketType = "ABSENCE_CARRYOVER_REQUEST";
+          citedPolicy = policies.find((p) => p.id === "POL-LEAVE-04") || citedPolicy;
+          confidence = 0.91;
+          escalation = "Manager Approval Required";
+        } else if (lower.includes("transfer") || lower.includes("cost") || lower.includes("assignment") || lower.includes("manager")) {
+          category = "Assignment & Cost-Center Transfer";
+          ticketType = "ASSIGNMENT_TRANSFER_PAYLOAD";
+          citedPolicy = policies.find((p) => p.id === "POL-ASG-09") || citedPolicy;
+          confidence = 0.89;
+          escalation = "Manager + Payroll Sync Validation Required";
+        } else if (lower.includes("pay") || lower.includes("bonus") || lower.includes("comp")) {
+          category = "Compensation & Pay Inquiry";
+          ticketType = "COMP_REVIEW_REQUEST";
+          citedPolicy = policies.find((p) => p.id === "POL-COMP-02") || citedPolicy;
+          confidence = 0.78;
+          escalation = "Payroll Operations Verification";
+        } else {
+          confidence = 0.64;
+          escalation = "Low-Confidence Ambiguous Query — Suggest Human HR Clarify";
+        }
+
+        const draftPayload = {
+          requestId: Utils.uid("REQ"),
+          ticketType,
+          category,
+          requesterWorkerId: worker ? worker.id : "WRK-1001",
+          requesterName: worker ? worker.title.split("—")[0].trim() : "Priya Nair",
+          departmentId: worker ? worker.departmentId : "DEPT-ENG",
+          policyCitation: citedPolicy.id,
+          summary: text.slice(0, 140),
+          routing: escalation
+        };
+
+        return {
+          category,
+          confidence,
+          escalation,
+          citedPolicy,
+          draftPayload
+        };
+      }
+
+      return {
+        DEPARTMENTS,
+        SEED_RECORDS,
+        PAYLOAD_PRESETS,
+        RCA_SCENARIOS,
+        parseAndValidatePayload,
+        triageColleagueRequest
+      };
+    })();
+
+    // --- 3. CENTRALIZED REACTIVE STATE STORE ---
+    const STORAGE_KEY = "hcm_assist_radar_state_v1";
+
+    const AppState = (() => {
+      const listeners = new Set();
+
+      const createDefaultState = () => ({
+        version: 1,
+        route: "/overview",
+        preferences: {
+          theme: "system",
+          variant: "slate-amber",
+          motion: "system"
+        },
+        filters: {
+          search: "",
+          domain: "all",
+          dept: "all",
+          sort: "title-asc",
+          diagDept: "all",
+          rcaId: "inc-comp-01"
+        },
+        bookmarks: ["WRK-1001", "REL-26Q1-02", "POL-LEAVE-04"],
+        records: structuredClone(HcmDomain.SEED_RECORDS),
+        auditLogs: [
+          {
+            id: "AUD-9001",
+            timestamp: "2026-12-09T09:15:00.000Z",
+            source: "ADP-GlobalPay-Mock",
+            entity: "CMP-502",
+            status: "Error",
+            message: "Missing 3-letter currency code on negative adjustment (-450)."
+          },
+          {
+            id: "AUD-9002",
+            timestamp: "2026-12-09T10:02:00.000Z",
+            source: "Workforce-Time-Mock",
+            entity: "ABS-301",
+            status: "Success",
+            message: "Validated 8-day annual leave request for WRK-1004."
+          }
+        ],
+        lastTriage: null
+      });
+
+      function loadInitialState() {
+        const raw = Utils.safeStorage.get(STORAGE_KEY);
+        const base = createDefaultState();
+        if (!raw) return base;
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return base;
+          return {
+            ...base,
+            preferences: { ...base.preferences, ...(parsed.preferences || {}) },
+            filters: { ...base.filters, ...(parsed.filters || {}) },
+            bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks.filter((x) => typeof x === "string") : base.bookmarks,
+            records: Array.isArray(parsed.records) && parsed.records.length > 0 ? parsed.records : base.records,
+            auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs.slice(0, 50) : base.auditLogs,
+            lastTriage: parsed.lastTriage || null
+          };
+        } catch {
+          return base;
+        }
+      }
+
+      let state = loadInitialState();
+
+      function persist() {
+        Utils.safeStorage.set(STORAGE_KEY, JSON.stringify({
+          version: 1,
+          preferences: state.preferences,
+          filters: state.filters,
+          bookmarks: state.bookmarks,
+          records: state.records,
+          auditLogs: state.auditLogs,
+          lastTriage: state.lastTriage
+        }));
+      }
+
+      function emit(actionType) {
+        listeners.forEach((fn) => fn(state, actionType));
+      }
+
+      function dispatch(action) {
+        if (!action || typeof action.type !== "string") return;
+
+        switch (action.type) {
+          case "SET_ROUTE": {
+            state = { ...state, route: action.route || "/overview" };
+            emit(action.type);
+            break;
+          }
+          case "SET_PREFERENCE": {
+            state = {
+              ...state,
+              preferences: { ...state.preferences, [action.key]: action.value }
+            };
+            persist();
+            emit(action.type);
+            break;
+          }
+          case "SET_FILTER": {
+            state = {
+              ...state,
+              filters: { ...state.filters, [action.key]: action.value }
+            };
+            persist();
+            emit(action.type);
+            break;
+          }
+          case "RESET_FILTERS": {
+            state = {
+              ...state,
+              filters: {
+                ...state.filters,
+                search: "",
+                domain: "all",
+                dept: "all",
+                sort: "title-asc"
+              }
+            };
+            persist();
+            emit(action.type);
+            break;
+          }
+          case "TOGGLE_BOOKMARK": {
+            const exists = state.bookmarks.includes(action.id);
+            const nextBookmarks = exists
+              ? state.bookmarks.filter((id) => id !== action.id)
+              : [...state.bookmarks, action.id];
+            state = { ...state, bookmarks: nextBookmarks };
+            persist();
+            emit(action.type);
+            break;
+          }
+          case "ADD_AUDIT": {
+            const entry = {
+              id: Utils.uid("AUD"),
+              timestamp: new Date().toISOString(),
+              source: action.source || "HCM-Sync",
+              entity: action.entity || "PAYLOAD",
+              status: action.status || "Info",
+              message: action.message || ""
+            };
+            state = { ...state, auditLogs: [entry, ...state.auditLogs].slice(0, 50) };
+            persist();
+            emit(action.type);
+            break;
+          }
+          case "UPSERT_RECORD": {
+            const idx = state.records.findIndex((r) => r.id === action.record.id);
+            const nextRecords = idx >= 0
+              ? state.records.map((r, i) => (i === idx ? action.record : r))
+              : [action.record, ...state.records];
+            state = { ...state, records: nextRecords };
+            persist();
+            emit(action.type);
+            break;
+          }
+          case "DELETE_RECORD": {
+            state = {
+              ...state,
+              records: state.records.filter((r) => r.id !== action.id),
+              bookmarks: state.bookmarks.filter((id) => id !== action.id)
+            };
+            persist();
+            emit(action.type);
+            break;
+          }
+          case "SET_TRIAGE": {
+            state = { ...state, lastTriage: action.payload };
+            persist();
+            emit(action.type);
+            break;
+          }
+          case "IMPORT_STATE": {
+            if (action.data && typeof action.data === "object") {
+              const def = createDefaultState();
+              state = {
+                ...def,
+                preferences: { ...def.preferences, ...(action.data.preferences || {}) },
+                bookmarks: Array.isArray(action.data.bookmarks) ? action.data.bookmarks : def.bookmarks,
+                records: Array.isArray(action.data.records) && action.data.records.length > 0 ? action.data.records : def.records,
+                auditLogs: Array.isArray(action.data.auditLogs) ? action.data.auditLogs : def.auditLogs
+              };
+              persist();
+              emit(action.type);
+            }
+            break;
+          }
+          case "RESET_ALL": {
+            const currentRoute = state.route;
+            state = { ...createDefaultState(), route: currentRoute };
+            persist();
+            emit(action.type);
+            break;
+          }
+        }
+      }
+
+      function getState() {
+        return state;
+      }
+
+      function subscribe(fn) {
+        listeners.add(fn);
+        return () => listeners.delete(fn);
+      }
+
+      return { getState, dispatch, subscribe };
+    })();
+
+    // --- 4. ROUTER (Navigation API + History API hash/path sync) ---
+    const Router = (() => {
+      const VALID_ROUTES = new Set(["/overview", "/lab", "/catalog", "/diagnostics", "/settings"]);
+
+      function parseRouteFromLocation() {
+        const hash = window.location.hash || "";
+        if (hash.startsWith("#/")) {
+          const clean = hash.slice(1).split("?")[0];
+          return VALID_ROUTES.has(clean) ? clean : "/not-found";
+        }
+        if (hash === "" || hash === "#") {
+          return "/overview";
+        }
+        return "/not-found";
+      }
+
+      function navigate(route, { replace = false } = {}) {
+        const target = VALID_ROUTES.has(route) ? route : "/overview";
+        const hashUrl = `#${target}`;
+        if (window.location.hash !== hashUrl) {
+          if (replace) {
+            window.history.replaceState({ route: target }, "", hashUrl);
+          } else {
+            window.history.pushState({ route: target }, "", hashUrl);
+          }
+        }
+        AppState.dispatch({ type: "SET_ROUTE", route: target });
+      }
+
+      function init() {
+        const initial = parseRouteFromLocation();
+        if (initial === "/overview" && !window.location.hash) {
+          window.history.replaceState({ route: "/overview" }, "", "#/overview");
+        }
+        AppState.dispatch({ type: "SET_ROUTE", route: initial === "/not-found" ? "/overview" : initial });
+
+        window.addEventListener("popstate", () => {
+          const next = parseRouteFromLocation();
+          AppState.dispatch({ type: "SET_ROUTE", route: next === "/not-found" ? "/overview" : next });
+        });
+
+        window.addEventListener("hashchange", () => {
+          const next = parseRouteFromLocation();
+          AppState.dispatch({ type: "SET_ROUTE", route: next === "/not-found" ? "/overview" : next });
+        });
+
+        if ("navigation" in window && typeof window.navigation?.addEventListener === "function") {
+          window.navigation.addEventListener("navigate", (event) => {
+            if (!event.canIntercept || event.hashChange || event.downloadRequest) return;
+            try {
+              const url = new URL(event.destination.url);
+              if (url.hash && url.hash.startsWith("#/")) {
+                const route = url.hash.slice(1);
+                if (VALID_ROUTES.has(route)) {
+                  event.intercept({
+                    handler: async () => {
+                      AppState.dispatch({ type: "SET_ROUTE", route });
+                    }
+                  });
+                }
+              }
+            } catch {
+              // Ignore malformed destination URLs
+            }
+          });
+        }
+      }
+
+      return { init, navigate, VALID_ROUTES };
+    })();
+
+    // --- 5. MEDIA (HiDPI Canvas Chart with ResizeObserver & IntersectionObserver) ---
+    const MetricsCanvas = (() => {
+      let canvasEl = null;
+      let resizeObserver = null;
+      let intersectionObserver = null;
+      let isVisible = true;
+      let rafId = null;
+      let animProgress = 1;
+      let latestData = [];
+
+      function shouldAnimate() {
+        const pref = AppState.getState().preferences.motion;
+        if (pref === "reduced") return false;
+        if (pref === "full") return true;
+        return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
+      function draw() {
+        if (!canvasEl) return;
+        const rect = canvasEl.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const w = Math.round(rect.width * dpr);
+        const h = Math.round(rect.height * dpr);
+        if (canvasEl.width !== w || canvasEl.height !== h) {
+          canvasEl.width = w;
+          canvasEl.height = h;
+        }
+
+        const ctx = canvasEl.getContext("2d");
+        if (!ctx) return;
+
+        const styles = getComputedStyle(document.documentElement);
+        const fgPrimary = styles.getPropertyValue("--fg-primary").trim() || "#e6edf3";
+        const fgMuted = styles.getPropertyValue("--fg-muted").trim() || "#8b949e";
+        const accent = styles.getPropertyValue("--accent").trim() || "#e5a93c";
+        const info = styles.getPropertyValue("--info").trim() || "#58a6ff";
+        const gridColor = styles.getPropertyValue("--border-subtle").trim() || "#30363d";
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padTop = 28 * dpr;
+        const padBottom = 38 * dpr;
+        const padLeft = 36 * dpr;
+        const padRight = 16 * dpr;
+        const plotW = Math.max(40 * dpr, w - padLeft - padRight);
+        const plotH = Math.max(40 * dpr, h - padTop - padBottom);
+
+        // Baseline & subtle grid
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1 * dpr;
+        for (let i = 0; i <= 3; i++) {
+          const y = padTop + (plotH * i) / 3;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + plotW, y);
+          ctx.stroke();
+        }
+
+        const items = latestData.length > 0 ? latestData : [];
+        if (items.length === 0) return;
+
+        const maxVal = Math.max(10, ...items.flatMap((d) => [d.headcount, d.absenceDays]));
+        const slotW = plotW / items.length;
+        const barW = Math.min(24 * dpr, slotW * 0.28);
+        const gap = 5 * dpr;
+
+        // Legend
+        ctx.font = `${11 * dpr}px ${styles.getPropertyValue("--font-sans")}`;
+        ctx.fillStyle = accent;
+        ctx.fillRect(padLeft, 8 * dpr, 10 * dpr, 10 * dpr);
+        ctx.fillStyle = fgPrimary;
+        ctx.fillText("Headcount", padLeft + 15 * dpr, 17 * dpr);
+
+        ctx.fillStyle = info;
+        ctx.fillRect(padLeft + 92 * dpr, 8 * dpr, 10 * dpr, 10 * dpr);
+        ctx.fillStyle = fgPrimary;
+        ctx.fillText("Absence Days", padLeft + 107 * dpr, 17 * dpr);
+
+        items.forEach((item, idx) => {
+          const centerX = padLeft + slotW * (idx + 0.5);
+          const h1 = (item.headcount / maxVal) * plotH * animProgress;
+          const h2 = (item.absenceDays / maxVal) * plotH * animProgress;
+
+          ctx.fillStyle = accent;
+          ctx.fillRect(centerX - barW - gap / 2, padTop + plotH - h1, barW, h1);
+
+          ctx.fillStyle = info;
+          ctx.fillRect(centerX + gap / 2, padTop + plotH - h2, barW, h2);
+
+          ctx.fillStyle = fgMuted;
+          ctx.font = `${10 * dpr}px ${styles.getPropertyValue("--font-sans")}`;
+          ctx.textAlign = "center";
+          const shortLabel = item.label.split(" ")[0];
+          ctx.fillText(shortLabel, centerX, h - 12 * dpr);
+
+          ctx.fillStyle = fgPrimary;
+          ctx.fillText(`${item.headcount}/${item.absenceDays}`, centerX, padTop + plotH - Math.max(h1, h2) - 6 * dpr);
+          ctx.textAlign = "start";
+        });
+      }
+
+      function startEntrance() {
+        if (rafId) cancelAnimationFrame(rafId);
+        if (!shouldAnimate()) {
+          animProgress = 1;
+          draw();
+          return;
+        }
+        animProgress = 0;
+        const start = performance.now();
+        const duration = 420;
+        const step = (now) => {
+          if (!isVisible) {
+            animProgress = 1;
+            draw();
+            rafId = null;
+            return;
+          }
+          const t = Math.min(1, (now - start) / duration);
+          animProgress = 1 - Math.pow(1 - t, 3);
+          draw();
+          if (t < 1) {
+            rafId = requestAnimationFrame(step);
+          } else {
+            rafId = null;
+          }
+        };
+        rafId = requestAnimationFrame(step);
+      }
+
+      function updateData(deptMetrics, animate = true) {
+        latestData = deptMetrics;
+        if (animate && isVisible) {
+          startEntrance();
+        } else {
+          animProgress = 1;
+          draw();
+        }
+      }
+
+      function mount(canvas) {
+        canvasEl = canvas;
+        if (!canvasEl) return;
+
+        resizeObserver = new ResizeObserver(() => {
+          if (isVisible) draw();
+        });
+        resizeObserver.observe(canvasEl);
+
+        intersectionObserver = new IntersectionObserver((entries) => {
+          isVisible = entries.some((e) => e.isIntersecting);
+          if (isVisible) {
+            draw();
+          } else if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        }, { threshold: 0.05 });
+        intersectionObserver.observe(canvasEl);
+      }
+
+      function destroy() {
+        if (rafId) cancelAnimationFrame(rafId);
+        resizeObserver?.disconnect();
+        intersectionObserver?.disconnect();
+      }
+
+      return { mount, updateData, draw, destroy };
+    })();
+
+    // --- 6. ACCESSIBILITY & CAPABILITY INSPECTOR ---
+    const A11yAndCaps = (() => {
+      function announce(msg, urgent = false) {
+        const el = document.getElementById(urgent ? "live-alert" : "live-status");
+        if (!el) return;
+        el.textContent = "";
+        requestAnimationFrame(() => {
+          el.textContent = msg;
+        });
+      }
+
+      function detectCapabilities() {
+        const hasSupports = typeof CSS !== "undefined" && typeof CSS.supports === "function";
+        const checks = [
+          {
+            label: "View Transitions API",
+            ok: typeof document.startViewTransition === "function",
+            note: "Smoothly transitions view switches when motion is allowed."
+          },
+          {
+            label: "Scroll-Driven Animations",
+            ok: hasSupports && CSS.supports("animation-timeline: scroll()"),
+            note: "Drives the top progress bar from scroll position without JS scroll listeners."
+          },
+          {
+            label: "Container Size Queries",
+            ok: hasSupports && CSS.supports("container-type: inline-size"),
+            note: "Adapts card layouts cleanly inside narrow or wide panels."
+          },
+          {
+            label: "Container Style Queries",
+            ok: hasSupports && CSS.supports("style(--emphasis: high)"),
+            note: "Allows custom-property driven card styling."
+          },
+          {
+            label: "CSS Nesting",
+            ok: hasSupports && CSS.supports("selector(&)"),
+            note: "Supports native nested style rules in stylesheets."
+          },
+          {
+            label: "@scope Rules",
+            ok: hasSupports && CSS.supports("@scope (.diag-scope) { .a { color: red; } }"),
+            note: "Bounds diagnostic highlight styles to the diagnostics section."
+          },
+          {
+            label: "CSS Anchor Positioning",
+            ok: hasSupports && CSS.supports("position-area: bottom"),
+            note: "Anchors contextual popovers near their trigger controls."
+          },
+          {
+            label: "Popover API",
+            ok: typeof HTMLElement.prototype.showPopover === "function",
+            note: "Provides native light-dismiss contextual info popovers."
+          },
+          {
+            label: "HTML <dialog>",
+            ok: typeof HTMLDialogElement !== "undefined",
+            note: "Renders accessible modal detail and edit workflows."
+          },
+          {
+            label: ":has() Relational Selector",
+            ok: hasSupports && CSS.supports("selector(:has(*))"),
+            note: "Enables parent-aware state styling."
+          },
+          {
+            label: "field-sizing: content",
+            ok: hasSupports && CSS.supports("field-sizing: content"),
+            note: "Lets payload and prompt textareas expand with content."
+          },
+          {
+            label: "Trusted Types API",
+            ok: typeof window.trustedTypes !== "undefined",
+            note: "Supports policy-guarded DOM injection when enforced."
+          },
+          {
+            label: "Navigation API",
+            ok: "navigation" in window,
+            note: "Intercepts SPA route transitions cleanly when available."
+          },
+          {
+            label: "Web Animations API",
+            ok: typeof Element.prototype.animate === "function",
+            note: "Supports programmatic element animations."
+          },
+          {
+            label: "Canvas 2D",
+            ok: (() => {
+              try {
+                return Boolean(document.createElement("canvas").getContext("2d"));
+              } catch {
+                return false;
+              }
+            })(),
+            note: "Renders HiDPI departmental headcount and absence charts."
+          },
+          {
+            label: "Web Audio API",
+            ok: typeof (window.AudioContext || window.webkitAudioContext) === "function",
+            note: "Available for optional muted-by-default sound cues."
+          },
+          {
+            label: "Clipboard API",
+            ok: Boolean(navigator.clipboard && typeof navigator.clipboard.writeText === "function"),
+            note: "Copies audit summaries and JSON payloads with fallback."
+          },
+          {
+            label: "Web Share API",
+            ok: typeof navigator.share === "function",
+            note: "Enables native sharing where supported by the browser."
+          },
+          {
+            label: "localStorage",
+            ok: (() => {
+              try {
+                const k = "__cap_test__";
+                window.localStorage.setItem(k, "1");
+                window.localStorage.removeItem(k);
+                return true;
+              } catch {
+                return false;
+              }
+            })(),
+            note: "Persists synthetic records, bookmarks, audit logs, and preferences."
+          }
+        ];
+        return checks;
+      }
+
+      return { announce, detectCapabilities };
+    })();
+
+    // --- 7. RENDERER (Safe DOM construction, no raw HTML from user data) ---
+    const Renderer = (() => {
+      const VIEW_MAP = {
+        "/overview": { id: "view-overview", title: "Overview — HCM-Assist & Release Radar" },
+        "/lab": { id: "view-lab", title: "Integration & AI Lab — HCM-Assist & Release Radar" },
+        "/catalog": { id: "view-catalog", title: "Catalog — HCM-Assist & Release Radar" },
+        "/diagnostics": { id: "view-diagnostics", title: "Reporting & Diagnostics — HCM-Assist & Release Radar" },
+        "/settings": { id: "view-settings", title: "Settings & System — HCM-Assist & Release Radar" }
+      };
+
+      function el(tag, attrs = {}, children = []) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v === undefined || v === null || v === false) continue;
+          if (k === "class") node.className = v;
+          else if (k === "text") node.textContent = v;
+          else if (k.startsWith("data-")) node.setAttribute(k, v);
+          else if (k === "type" && tag === "button") node.type = v;
+          else node.setAttribute(k, String(v));
+        }
+        for (const child of children) {
+          if (child === null || child === undefined) continue;
+          if (typeof child === "string" || typeof child === "number") {
+            node.append(document.createTextNode(String(child)));
+          } else {
+            node.append(child);
+          }
+        }
+        return node;
+      }
+
+      function statusBadge(status) {
+        const s = String(status || "");
+        let cls = "badge badge--info";
+        if (/approved|active|validated|published|ready/i.test(s)) cls = "badge badge--ok";
+        else if (/pending|leave|conditional|review|medium/i.test(s)) cls = "badge badge--warn";
+        else if (/rejected|error|high/i.test(s)) cls = "badge badge--err";
+        return el("span", { class: cls }, [s]);
+      }
+
+      function renderRoute(state) {
+        const activeInfo = VIEW_MAP[state.route] || VIEW_MAP["/overview"];
+        document.title = activeInfo.title;
+
+        document.querySelectorAll(".view-section").forEach((sec) => {
+          sec.classList.toggle("is-active", sec.id === activeInfo.id);
+        });
+
+        document.querySelectorAll(".primary-nav .nav-link").forEach((link) => {
+          const isCurrent = link.getAttribute("data-route") === state.route;
+          if (isCurrent) {
+            link.setAttribute("aria-current", "page");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function renderPreferences(state) {
+        const root = document.documentElement;
+        root.dataset.theme = state.preferences.theme;
+        root.dataset.variant = state.preferences.variant;
+        root.dataset.motion = state.preferences.motion;
+
+        const themeSel = document.getElementById("pref-theme");
+        const varSel = document.getElementById("pref-variant");
+        const motSel = document.getElementById("pref-motion");
+        if (themeSel) themeSel.value = state.preferences.theme;
+        if (varSel) varSel.value = state.preferences.variant;
+        if (motSel) motSel.value = state.preferences.motion;
+      }
+
+      function renderOverview(state) {
+        const kpiWrap = document.getElementById("overview-kpis");
+        if (!kpiWrap) return;
+
+        const workers = state.records.filter((r) => r.domain === "worker");
+        const releases = state.records.filter((r) => r.domain === "release");
+        const errors = state.auditLogs.filter((a) => a.status === "Error").length;
+        const highRiskReleases = releases.filter((r) => (r.riskScore || 0) >= 4).length;
+
+        const kpis = [
+          { label: "Active & Rostered Workers", value: String(workers.length), delta: "4 HCM departments modeled" },
+          { label: "Quarterly Release Items", value: String(releases.length), delta: `${highRiskReleases} high-risk / conditional` },
+          { label: "Integration Audit Errors", value: String(errors), delta: `${state.auditLogs.length} total logged sync events` },
+          { label: "Bookmarked Records", value: String(state.bookmarks.length), delta: "Persisted locally in browser" }
+        ];
+
+        kpiWrap.replaceChildren(...kpis.map((k) =>
+          el("div", { class: "kpi" }, [
+            el("span", { class: "kpi__label" }, [k.label]),
+            el("span", { class: "kpi__value" }, [k.value]),
+            el("span", { class: "kpi__delta" }, [k.delta])
+          ])
+        ));
+      }
+
+      function renderLabSelectors(state) {
+        const select = document.getElementById("triage-worker");
+        if (!select) return;
+        const currentVal = select.value;
+        const workers = state.records.filter((r) => r.domain === "worker");
+        select.replaceChildren(...workers.map((w) =>
+          el("option", { value: w.id }, [`${w.id} · ${w.title}`])
+        ));
+        if (currentVal && workers.some((w) => w.id === currentVal)) {
+          select.value = currentVal;
+        }
+      }
+
+      function renderAuditLog(state) {
+        const tbody = document.getElementById("audit-tbody");
+        const countEl = document.getElementById("audit-count");
+        if (!tbody) return;
+
+        if (countEl) countEl.textContent = `${state.auditLogs.length} events`;
+
+        if (state.auditLogs.length === 0) {
+          tbody.replaceChildren(
+            el("tr", {}, [
+              el("td", { colspan: "5", class: "muted" }, ["No integration sync events recorded yet."])
+            ])
+          );
+          return;
+        }
+
+        tbody.replaceChildren(...state.auditLogs.map((item) =>
+          el("tr", {}, [
+            el("td", { class: "mono" }, [Utils.formatDateTime(item.timestamp)]),
+            el("td", { class: "mono" }, [item.source]),
+            el("td", { class: "mono" }, [item.entity]),
+            el("td", {}, [statusBadge(item.status)]),
+            el("td", {}, [item.message])
+          ])
+        ));
+      }
+
+      function renderTriageResult(triage) {
+        const box = document.getElementById("triage-result");
+        if (!box) return;
+        if (!triage) {
+          box.replaceChildren();
+          return;
+        }
+
+        const pct = Math.round((triage.confidence || 0.8) * 100);
+        box.replaceChildren(
+          el("div", { class: "card", style: "padding: var(--sp-3); background: var(--bg-elevated);" }, [
+            el("div", { class: "row-wrap" }, [
+              el("strong", {}, [triage.category]),
+              el("span", { class: "badge badge--info tabular" }, [`Confidence: ${pct}%`]),
+              el("span", { class: "badge badge--ok" }, [`Citation: ${triage.citedPolicy.id}`])
+            ]),
+            el("p", { class: "secondary" }, [
+              el("strong", {}, ["Policy Reference: "]),
+              `${triage.citedPolicy.title} — ${triage.citedPolicy.meta?.clause || ""}`
+            ]),
+            el("p", { class: "card__meta" }, [
+              el("strong", {}, ["Routing / SLA: "]),
+              triage.escalation
+            ]),
+            el("pre", { class: "code-box" }, [JSON.stringify(triage.draftPayload, null, 2)])
+          ])
+        );
+      }
+
+      function getFilteredCatalog(state) {
+        const q = state.filters.search.trim().toLowerCase();
+        const domain = state.filters.domain;
+        const dept = state.filters.dept;
+        const sort = state.filters.sort;
+
+        let list = state.records.filter((rec) => {
+          if (domain !== "all" && rec.domain !== domain) return false;
+          if (dept !== "all" && rec.departmentId !== dept) return false;
+          if (!q) return true;
+          const hay = `${rec.id} ${rec.title} ${rec.departmentName} ${rec.status} ${JSON.stringify(rec.meta || {})}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        const savedSet = new Set(state.bookmarks);
+        list = [...list].sort((a, b) => {
+          if (sort === "saved-first") {
+            const sa = savedSet.has(a.id) ? 0 : 1;
+            const sb = savedSet.has(b.id) ? 0 : 1;
+            if (sa !== sb) return sa - sb;
+          }
+          if (sort === "risk-desc") {
+            return (b.riskScore || 0) - (a.riskScore || 0);
+          }
+          if (sort === "date-desc") {
+            return String(b.date || "").localeCompare(String(a.date || ""));
+          }
+          return new Intl.Collator("en").compare(a.title, b.title);
+        });
+
+        return list;
+      }
+
+      function renderCatalog(state) {
+        const deptSelect = document.getElementById("cat-dept");
+        if (deptSelect) {
+          const prev = state.filters.dept;
+          deptSelect.replaceChildren(
+            el("option", { value: "all" }, ["All Departments & Areas"]),
+            ...HcmDomain.DEPARTMENTS.map((d) => el("option", { value: d.id }, [`${d.name} (${d.region})`]))
+          );
+          deptSelect.value = prev;
+        }
+
+        const searchInput = document.getElementById("cat-search");
+        if (searchInput && searchInput.value !== state.filters.search) {
+          searchInput.value = state.filters.search;
+        }
+        const domSel = document.getElementById("cat-domain");
+        if (domSel) domSel.value = state.filters.domain;
+        const sortSel = document.getElementById("cat-sort");
+        if (sortSel) sortSel.value = state.filters.sort;
+
+        const filtered = getFilteredCatalog(state);
+        const countEl = document.getElementById("catalog-count");
+        if (countEl) {
+          countEl.textContent = `Showing ${filtered.length} of ${state.records.length} synthetic HCM & release records.`;
+        }
+
+        const grid = document.getElementById("catalog-grid");
+        if (!grid) return;
+
+        if (filtered.length === 0) {
+          grid.replaceChildren(
+            el("div", { class: "empty-state", style: "grid-column: 1 / -1;" }, [
+              el("strong", {}, ["No matching records found"]),
+              el("p", { class: "secondary" }, ["Try clearing your search query or resetting domain/department filters."]),
+              el("button", { type: "button", class: "btn btn--secondary btn--sm", id: "empty-reset-btn" }, ["Reset Filters"])
+            ])
+          );
+          return;
+        }
+
+        const bookmarked = new Set(state.bookmarks);
+        grid.replaceChildren(...filtered.map((rec) => {
+          const isSaved = bookmarked.has(rec.id);
+          const summaryLine = rec.meta?.clause
+            || (rec.meta?.regressionSuite ? `Regression: ${rec.meta.regressionSuite} · ${rec.meta.signOff || ""}` : "")
+            || (rec.meta?.location ? `Location: ${rec.meta.location} · ${rec.meta.assignmentNumber || ""}` : "")
+            || `Department: ${rec.departmentName}`;
+
+          return el("article", { class: "card", "data-id": rec.id }, [
+            el("div", { class: "card__header" }, [
+              el("span", { class: "badge badge--info mono" }, [`${rec.domain.toUpperCase()} · ${rec.id}`]),
+              statusBadge(rec.status)
+            ]),
+            el("h3", {}, [rec.title]),
+            el("p", { class: "secondary" }, [summaryLine]),
+            el("div", { class: "card__meta tabular" }, [
+              `${rec.departmentName} · Date: ${Utils.formatDate(rec.date)} · Risk: ${rec.riskScore || 1}/5`
+            ]),
+            el("div", { class: "row-wrap", style: "margin-top: auto;" }, [
+              el("button", {
+                type: "button",
+                class: "btn btn--secondary btn--sm",
+                "data-action": "inspect",
+                "data-id": rec.id
+              }, ["Details"]),
+              el("button", {
+                type: "button",
+                class: "btn btn--ghost btn--sm",
+                "data-action": "bookmark",
+                "data-id": rec.id,
+                "aria-pressed": isSaved ? "true" : "false"
+              }, [isSaved ? "Saved" : "Bookmark"])
+            ])
+          ]);
+        }));
+      }
+
+      function renderDiagnostics(state) {
+        const deptSel = document.getElementById("diag-dept-filter");
+        if (deptSel) {
+          const prev = state.filters.diagDept;
+          deptSel.replaceChildren(
+            el("option", { value: "all" }, ["All Departments"]),
+            ...HcmDomain.DEPARTMENTS.map((d) => el("option", { value: d.id }, [d.name]))
+          );
+          deptSel.value = prev;
+        }
+
+        const rcaSel = document.getElementById("rca-incident-select");
+        if (rcaSel) rcaSel.value = state.filters.rcaId;
+
+        const targetDepts = state.filters.diagDept === "all"
+          ? HcmDomain.DEPARTMENTS
+          : HcmDomain.DEPARTMENTS.filter((d) => d.id === state.filters.diagDept);
+
+        const metrics = targetDepts.map((dept) => {
+          const headcount = state.records.filter((r) => r.domain === "worker" && r.departmentId === dept.id).length;
+          const absenceDays = Utils.sumPrecise(
+            state.records
+              .filter((r) => r.domain === "absence" && r.departmentId === dept.id)
+              .map((r) => Number(r.meta?.days) || 0)
+          );
+          return {
+            id: dept.id,
+            label: dept.name,
+            headcount: headcount || 1,
+            absenceDays
+          };
+        });
+
+        MetricsCanvas.updateData(metrics, true);
+
+        const rcaBox = document.getElementById("rca-detail");
+        const inc = HcmDomain.RCA_SCENARIOS[state.filters.rcaId] || HcmDomain.RCA_SCENARIOS["inc-comp-01"];
+        if (rcaBox) {
+          rcaBox.replaceChildren(
+            el("div", { class: "row-wrap" }, [
+              el("strong", {}, [inc.title]),
+              statusBadge(inc.severity)
+            ]),
+            el("p", { class: "secondary" }, [el("strong", {}, ["Root Cause: "]), inc.rootCause]),
+            el("p", { class: "card__meta mono" }, [`Impacted Scope: ${inc.affectedEntity}`]),
+            el("p", { class: "secondary" }, [el("strong", {}, ["Actionable Fix: "]), inc.remediation])
+          );
+        }
+
+        const matrixBody = document.getElementById("release-matrix-tbody");
+        if (matrixBody) {
+          const releases = state.records.filter((r) => r.domain === "release");
+          matrixBody.replaceChildren(...releases.map((rel) =>
+            el("tr", {}, [
+              el("td", { class: "mono" }, [rel.id]),
+              el("td", {}, [el("strong", {}, [rel.title])]),
+              el("td", {}, [rel.departmentName]),
+              el("td", { class: "tabular" }, [`${rel.riskScore || 1} / 5`]),
+              el("td", { class: "mono" }, [rel.meta?.regressionSuite || "REG-CORE-01"]),
+              el("td", {}, [statusBadge(rel.meta?.signOff || rel.status)])
+            ])
+          ));
+        }
+      }
+
+      function renderCapabilities() {
+        const list = document.getElementById("capability-list");
+        if (!list) return;
+        const caps = A11yAndCaps.detectCapabilities();
+        list.replaceChildren(...caps.map((c) =>
+          el("div", { class: "cap-item" }, [
+            el("div", { class: "cap-item__top" }, [
+              el("span", {}, [c.label]),
+              el("span", { class: c.ok ? "badge badge--ok" : "badge badge--warn" }, [c.ok ? "Supported" : "Fallback"])
+            ]),
+            el("span", { class: "cap-item__desc" }, [c.note])
+          ])
+        ));
+      }
+
+      function renderFooter(state) {
+        const elFooter = document.getElementById("footer-stats");
+        if (!elFooter) return;
+        elFooter.textContent = `${state.records.length} Records · ${state.auditLogs.length} Audit Entries · View: ${state.route}`;
+      }
+
+      function renderAll(state) {
+        renderRoute(state);
+        renderPreferences(state);
+        renderOverview(state);
+        renderLabSelectors(state);
+        renderAuditLog(state);
+        renderTriageResult(state.lastTriage);
+        renderCatalog(state);
+        renderDiagnostics(state);
+        renderCapabilities();
+        renderFooter(state);
+      }
+
+      return { el, statusBadge, renderAll, renderTriageResult };
+    })();
+
+    // --- 8. APPLICATION CONTROLLER & INTERACTIONS ---
+    const App = (() => {
+      const dialog = document.getElementById("detail-dialog");
+      const dialogTitle = document.getElementById("dialog-title");
+      const dialogBody = document.getElementById("dialog-body");
+      const dialogFoot = document.getElementById("dialog-foot");
+
+      function openRecordDialog(record) {
+        if (!dialog || !record) return;
+        dialogTitle.textContent = `${record.id} · ${record.title}`;
+        const rows = Object.entries(record.meta || {}).map(([k, v]) =>
+          Renderer.el("div", { class: "row-wrap" }, [
+            Renderer.el("strong", { class: "mono" }, [`${k}:`]),
+            Renderer.el("span", { class: "secondary" }, [String(v)])
+          ])
+        );
+
+        dialogBody.replaceChildren(
+          Renderer.el("div", { class: "row-wrap" }, [
+            Renderer.el("span", { class: "badge badge--info" }, [record.domain.toUpperCase()]),
+            Renderer.statusBadge(record.status),
+            Renderer.el("span", { class: "card__meta tabular" }, [`Effective/Date: ${Utils.formatDate(record.date)}`])
+          ]),
+          Renderer.el("p", { class: "secondary" }, [`Department / Area: ${record.departmentName} (${record.departmentId})`]),
+          Renderer.el("div", { class: "stack-sm" }, rows),
+          Renderer.el("pre", { class: "code-box" }, [JSON.stringify(record, null, 2)])
+        );
+
+        const isUserCreated = record.id.startsWith("REL-USR-") || record.id.startsWith("WRK-") || record.id.startsWith("ABS-") || record.id.startsWith("CMP-");
+        const footButtons = [
+          Renderer.el("button", {
+            type: "button",
+            class: "btn btn--secondary btn--sm",
+            id: "dlg-copy-btn"
+          }, ["Copy JSON"])
+        ];
+
+        if (record.domain === "release") {
+          footButtons.push(
+            Renderer.el("button", {
+              type: "button",
+              class: "btn btn--ghost btn--sm",
+              id: "dlg-edit-btn"
+            }, ["Edit Change"])
+          );
+        }
+
+        if (isUserCreated && record.domain === "release" && record.id.startsWith("REL-USR-")) {
+          footButtons.push(
+            Renderer.el("button", {
+              type: "button",
+              class: "btn btn--ghost btn--sm",
+              id: "dlg-delete-btn"
+            }, ["Delete"])
+          );
+        }
+
+        footButtons.push(
+          Renderer.el("button", {
+            type: "button",
+            class: "btn btn--primary btn--sm",
+            id: "dlg-done-btn"
+          }, ["Done"])
+        );
+
+        dialogFoot.replaceChildren(...footButtons);
+
+        document.getElementById("dlg-copy-btn")?.addEventListener("click", async () => {
+          const ok = await Utils.copyText(JSON.stringify(record, null, 2));
+          A11yAndCaps.announce(ok ? "Copied record JSON to clipboard." : "Could not copy JSON.");
+        });
+
+        document.getElementById("dlg-edit-btn")?.addEventListener("click", () => {
+          dialog.close();
+          openReleaseFormDialog(record);
+        });
+
+        document.getElementById("dlg-delete-btn")?.addEventListener("click", () => {
+          AppState.dispatch({ type: "DELETE_RECORD", id: record.id });
+          A11yAndCaps.announce(`Deleted release item ${record.id}.`);
+          dialog.close();
+        });
+
+        document.getElementById("dlg-done-btn")?.addEventListener("click", () => dialog.close());
+
+        if (typeof dialog.showModal === "function") {
+          dialog.showModal();
+        }
+      }
+
+      function openReleaseFormDialog(existing = null) {
+        if (!dialog) return;
+        const isEdit = Boolean(existing);
+        dialogTitle.textContent = isEdit ? `Edit Release Item (${existing.id})` : "Add Quarterly Release Change";
+
+        const titleInput = Renderer.el("input", {
+          id: "rel-title-inp",
+          type: "text",
+          class: "input",
+          value: existing?.title || "",
+          required: "true",
+          placeholder: "e.g., 26Q2 · Automated Absence Balance Audit"
+        });
+
+        const deptSelect = Renderer.el("select", { id: "rel-dept-inp", class: "select" },
+          HcmDomain.DEPARTMENTS.map((d) =>
+            Renderer.el("option", { value: d.id, selected: existing?.departmentId === d.id ? "true" : null }, [d.name])
+          )
+        );
+
+        const riskInput = Renderer.el("input", {
+          id: "rel-risk-inp",
+          type: "number",
+          min: "1",
+          max: "5",
+          class: "input",
+          value: String(existing?.riskScore ?? 3)
+        });
+
+        const suiteInput = Renderer.el("input", {
+          id: "rel-suite-inp",
+          type: "text",
+          class: "input",
+          value: existing?.meta?.regressionSuite || "REG-REL-CUSTOM-01"
+        });
+
+        const signOffSelect = Renderer.el("select", { id: "rel-signoff-inp", class: "select" },
+          ["Pending Review", "Needs Dry-Run", "Approved"].map((st) =>
+            Renderer.el("option", { value: st, selected: existing?.meta?.signOff === st ? "true" : null }, [st])
+          )
+        );
+
+        const form = Renderer.el("form", { class: "stack-md", id: "rel-form" }, [
+          Renderer.el("div", { class: "field" }, [Renderer.el("label", { for: "rel-title-inp" }, ["Change Title"]), titleInput]),
+          Renderer.el("div", { class: "field" }, [Renderer.el("label", { for: "rel-dept-inp" }, ["Target HCM Department"]), deptSelect]),
+          Renderer.el("div", { class: "field" }, [Renderer.el("label", { for: "rel-risk-inp" }, ["Risk Score (1–5)"]), riskInput]),
+          Renderer.el("div", { class: "field" }, [Renderer.el("label", { for: "rel-suite-inp" }, ["Required Regression Suite"]), suiteInput]),
+          Renderer.el("div", { class: "field" }, [Renderer.el("label", { for: "rel-signoff-inp" }, ["Stakeholder Sign-Off Status"]), signOffSelect])
+        ]);
+
+        dialogBody.replaceChildren(form);
+        dialogFoot.replaceChildren(
+          Renderer.el("button", { type: "button", class: "btn btn--ghost btn--sm", id: "dlg-cancel-btn" }, ["Cancel"]),
+          Renderer.el("button", { type: "submit", form: "rel-form", class: "btn btn--primary btn--sm" }, [isEdit ? "Save Changes" : "Create Item"])
+        );
+
+        document.getElementById("dlg-cancel-btn")?.addEventListener("click", () => dialog.close());
+
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = titleInput.value.trim();
+          if (!title) return;
+          const deptObj = HcmDomain.DEPARTMENTS.find((d) => d.id === deptSelect.value) || HcmDomain.DEPARTMENTS[0];
+          const risk = Math.max(1, Math.min(5, Number(riskInput.value) || 3));
+          const record = {
+            id: existing?.id || Utils.uid("REL-USR").toUpperCase(),
+            domain: "release",
+            title,
+            departmentId: deptObj.id,
+            departmentName: deptObj.name,
+            status: signOffSelect.value === "Approved" ? "Validated" : "Conditional",
+            date: existing?.date || "2026-05-15",
+            riskScore: risk,
+            meta: {
+              releaseWindow: "26Q2",
+              changeType: "Configured Change",
+              regressionSuite: suiteInput.value.trim() || "REG-REL-01",
+              signOff: signOffSelect.value
+            }
+          };
+          AppState.dispatch({ type: "UPSERT_RECORD", record });
+          A11yAndCaps.announce(`${isEdit ? "Updated" : "Created"} release item ${record.id}.`);
+          dialog.close();
+        });
+
+        if (typeof dialog.showModal === "function") {
+          dialog.showModal();
+        }
+      }
+
+      function bindEvents() {
+        // Navigation links
+        document.addEventListener("click", (e) => {
+          const link = e.target.closest("a[data-route]");
+          if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+            e.preventDefault();
+            const route = link.getAttribute("data-route");
+            if (typeof document.startViewTransition === "function") {
+              document.startViewTransition(() => Router.navigate(route));
+            } else {
+              Router.navigate(route);
+            }
+          }
+        });
+
+        // Payload preset selector & validator
+        const presetSel = document.getElementById("sync-preset");
+        const payloadTa = document.getElementById("sync-payload");
+        const payloadErr = document.getElementById("sync-payload-err");
+        const syncResult = document.getElementById("sync-result");
+
+        if (presetSel && payloadTa) {
+          payloadTa.value = HcmDomain.PAYLOAD_PRESETS[presetSel.value] || "";
+          presetSel.addEventListener("change", () => {
+            payloadTa.value = HcmDomain.PAYLOAD_PRESETS[presetSel.value] || "";
+            if (payloadErr) payloadErr.textContent = "";
+            if (syncResult) syncResult.replaceChildren();
+          });
+        }
+
+        document.getElementById("sync-form")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const source = document.getElementById("sync-system")?.value || "HCM-Sync";
+          const raw = payloadTa?.value || "";
+          const workerIds = new Set(
+            AppState.getState().records.filter((r) => r.domain === "worker").map((r) => r.id)
+          );
+          const res = HcmDomain.parseAndValidatePayload(raw, workerIds);
+          const firstEntity = res.records[0]?.workerId || res.records[0]?.eventType || "BATCH";
+
+          if (!res.valid) {
+            if (payloadErr) payloadErr.textContent = res.errors.join(" ");
+            payloadTa?.setAttribute("aria-invalid", "true");
+            AppState.dispatch({
+              type: "ADD_AUDIT",
+              source,
+              entity: String(firstEntity),
+              status: "Error",
+              message: res.errors[0] || "Payload validation failed."
+            });
+            syncResult?.replaceChildren(
+              Renderer.el("div", { class: "card", style: "padding: var(--sp-3); border-color: var(--danger);" }, [
+                Renderer.el("div", { class: "row-wrap" }, [
+                  Renderer.el("strong", {}, ["Validation Failed"]),
+                  Renderer.statusBadge("Error")
+                ]),
+                ...res.errors.map((errMsg) => Renderer.el("p", { class: "card__meta", style: "color: var(--danger);" }, [`• ${errMsg}`]))
+              ])
+            );
+            A11yAndCaps.announce(`Payload validation failed with ${res.errors.length} issue(s).`, true);
+          } else {
+            if (payloadErr) payloadErr.textContent = "";
+            payloadTa?.removeAttribute("aria-invalid");
+            const msg = `Validated ${res.records.length} record(s) and staged for downstream sync.`;
+            AppState.dispatch({
+              type: "ADD_AUDIT",
+              source,
+              entity: String(firstEntity),
+              status: "Success",
+              message: msg
+            });
+            syncResult?.replaceChildren(
+              Renderer.el("div", { class: "card", style: "padding: var(--sp-3); border-color: var(--success);" }, [
+                Renderer.el("div", { class: "row-wrap" }, [
+                  Renderer.el("strong", {}, ["Payload Validated & Staged"]),
+                  Renderer.statusBadge("Success")
+                ]),
+                Renderer.el("p", { class: "secondary" }, [msg])
+              ])
+            );
+            A11yAndCaps.announce(msg);
+          }
+        });
+
+        document.getElementById("btn-copy-audit")?.addEventListener("click", async () => {
+          const logs = AppState.getState().auditLogs.slice(0, 5);
+          const ok = await Utils.copyText(JSON.stringify(logs, null, 2));
+          A11yAndCaps.announce(ok ? "Copied recent audit events to clipboard." : "Clipboard copy unavailable.");
+        });
+
+        // Colleague AI Triage form & sample prompts
+        const triageTa = document.getElementById("triage-prompt");
+        const triageErr = document.getElementById("triage-prompt-err");
+
+        document.querySelectorAll("[data-sample-prompt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const kind = btn.getAttribute("data-sample-prompt");
+            if (!triageTa) return;
+            if (kind === "carryover") {
+              triageTa.value = "Can I carry over 5 annual leave days into Q1 before the holiday cutoff?";
+            } else if (kind === "transfer") {
+              triageTa.value = "I need to submit a cost-center and line-manager transfer effective next pay cycle.";
+            } else if (kind === "sensitive") {
+              triageTa.value = "There is a confidential pay dispute and disputed salary adjustment on my latest statement.";
+            }
+            if (triageErr) triageErr.textContent = "";
+          });
+        });
+
+        document.getElementById("triage-form")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const promptVal = triageTa?.value.trim() || "";
+          if (!promptVal) {
+            if (triageErr) triageErr.textContent = "Please enter a policy question or request to triage.";
+            triageTa?.setAttribute("aria-invalid", "true");
+            A11yAndCaps.announce("Please enter a request before triaging.", true);
+            return;
+          }
+          if (triageErr) triageErr.textContent = "";
+          triageTa?.removeAttribute("aria-invalid");
+
+          const workerId = document.getElementById("triage-worker")?.value;
+          const worker = AppState.getState().records.find((r) => r.id === workerId);
+          const policies = AppState.getState().records.filter((r) => r.domain === "policy");
+          const result = HcmDomain.triageColleagueRequest(promptVal, worker, policies);
+          AppState.dispatch({ type: "SET_TRIAGE", payload: result });
+          A11yAndCaps.announce(`Triaged request as ${result.category}.`);
+        });
+
+        document.getElementById("btn-save-triage-record")?.addEventListener("click", () => {
+          const last = AppState.getState().lastTriage;
+          if (!last) {
+            A11yAndCaps.announce("Run a triage first to generate a structured ticket.", true);
+            return;
+          }
+          const dept = HcmDomain.DEPARTMENTS.find((d) => d.id === last.draftPayload.departmentId) || HcmDomain.DEPARTMENTS[0];
+          const newRec = {
+            id: last.draftPayload.requestId,
+            domain: "absence",
+            title: `Triage Ticket · ${last.category} (${last.draftPayload.requesterName})`,
+            departmentId: dept.id,
+            departmentName: dept.name,
+            status: last.escalation.includes("Human") ? "Escalated" : "Pending Approval",
+            date: "2026-12-09",
+            riskScore: last.escalation.includes("Human") ? 4 : 2,
+            meta: last.draftPayload
+          };
+          AppState.dispatch({ type: "UPSERT_RECORD", record: newRec });
+          A11yAndCaps.announce(`Logged triage ticket ${newRec.id} into catalog.`);
+        });
+
+        document.getElementById("btn-reset-lab")?.addEventListener("click", () => {
+          if (presetSel) presetSel.value = "valid-assignment";
+          if (payloadTa) payloadTa.value = HcmDomain.PAYLOAD_PRESETS["valid-assignment"];
+          if (triageTa) triageTa.value = "";
+          if (payloadErr) payloadErr.textContent = "";
+          if (triageErr) triageErr.textContent = "";
+          AppState.dispatch({ type: "SET_TRIAGE", payload: null });
+          A11yAndCaps.announce("Restored default lab inputs.");
+        });
+
+        // Catalog filters & delegation
+        document.getElementById("cat-search")?.addEventListener("input", (e) => {
+          AppState.dispatch({ type: "SET_FILTER", key: "search", value: e.target.value });
+        });
+        document.getElementById("cat-domain")?.addEventListener("change", (e) => {
+          AppState.dispatch({ type: "SET_FILTER", key: "domain", value: e.target.value });
+        });
+        document.getElementById("cat-dept")?.addEventListener("change", (e) => {
+          AppState.dispatch({ type: "SET_FILTER", key: "dept", value: e.target.value });
+        });
+        document.getElementById("cat-sort")?.addEventListener("change", (e) => {
+          AppState.dispatch({ type: "SET_FILTER", key: "sort", value: e.target.value });
+        });
+        document.getElementById("btn-reset-filters")?.addEventListener("click", () => {
+          AppState.dispatch({ type: "RESET_FILTERS" });
+          A11yAndCaps.announce("Catalog filters reset.");
+        });
+
+        document.getElementById("catalog-grid")?.addEventListener("click", (e) => {
+          if (e.target.closest("#empty-reset-btn")) {
+            AppState.dispatch({ type: "RESET_FILTERS" });
+            return;
+          }
+          const btn = e.target.closest("button[data-action]");
+          if (!btn) return;
+          const action = btn.getAttribute("data-action");
+          const id = btn.getAttribute("data-id");
+          const rec = AppState.getState().records.find((r) => r.id === id);
+          if (action === "inspect" && rec) {
+            openRecordDialog(rec);
+          } else if (action === "bookmark" && id) {
+            AppState.dispatch({ type: "TOGGLE_BOOKMARK", id });
+            A11yAndCaps.announce(`Updated bookmark for ${id}.`);
+          }
+        });
+
+        document.getElementById("btn-new-release-item")?.addEventListener("click", () => {
+          openReleaseFormDialog(null);
+        });
+
+        document.getElementById("btn-close-dialog")?.addEventListener("click", () => dialog?.close());
+
+        // Diagnostics filters
+        document.getElementById("diag-dept-filter")?.addEventListener("change", (e) => {
+          AppState.dispatch({ type: "SET_FILTER", key: "diagDept", value: e.target.value });
+        });
+        document.getElementById("rca-incident-select")?.addEventListener("change", (e) => {
+          AppState.dispatch({ type: "SET_FILTER", key: "rcaId", value: e.target.value });
+        });
+
+        // Settings preferences & JSON export/import/reset
+        document.getElementById("pref-theme")?.addEventListener("change", (e) => {
+          AppState.dispatch({ type: "SET_PREFERENCE", key: "theme", value: e.target.value });
+        });
+        document.getElementById("pref-variant")?.addEventListener("change", (e) => {
+          AppState.dispatch({ type: "SET_PREFERENCE", key: "variant", value: e.target.value });
+        });
+        document.getElementById("pref-motion")?.addEventListener("change", (e) => {
+          AppState.dispatch({ type: "SET_PREFERENCE", key: "motion", value: e.target.value });
+          MetricsCanvas.draw();
+        });
+
+        document.getElementById("btn-export-json")?.addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(AppState.getState(), null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "hcm-assist-release-radar-state.json";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          const fb = document.getElementById("settings-feedback");
+          if (fb) fb.textContent = "Exported state snapshot to JSON.";
+          A11yAndCaps.announce("Exported state JSON.");
+        });
+
+        document.getElementById("import-json-input")?.addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          const fb = document.getElementById("settings-feedback");
+          if (!file) return;
+          if (!file.name.endsWith(".json") && file.type !== "application/json") {
+            if (fb) fb.textContent = "Please select a valid .json file.";
+            return;
+          }
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (!parsed || !Array.isArray(parsed.records)) {
+              throw new Error("Missing records array.");
+            }
+            AppState.dispatch({ type: "IMPORT_STATE", data: parsed });
+            if (fb) fb.textContent = `Imported ${parsed.records.length} records successfully.`;
+            A11yAndCaps.announce("Imported state from JSON file.");
+          } catch (err) {
+            if (fb) fb.textContent = `Import error: ${err.message}`;
+            A11yAndCaps.announce(`Import failed: ${err.message}`, true);
+          } finally {
+            e.target.value = "";
+          }
+        });
+
+        document.getElementById("btn-reset-all")?.addEventListener("click", () => {
+          AppState.dispatch({ type: "RESET_ALL" });
+          const fb = document.getElementById("settings-feedback");
+          if (fb) fb.textContent = "Reset all synthetic records, bookmarks, and audit logs to default seed.";
+          A11yAndCaps.announce("Reset all synthetic data to defaults.");
+        });
+
+        window.addEventListener("beforeunload", () => {
+          MetricsCanvas.destroy();
+        });
+      }
+
+      function init() {
+        const canvas = document.getElementById("metrics-canvas");
+        if (canvas) MetricsCanvas.mount(canvas);
+
+        AppState.subscribe((state) => {
+          Renderer.renderAll(state);
+        });
+
+        bindEvents();
+        Router.init();
+        Renderer.renderAll(AppState.getState());
+      }
+
+      return { init };
+    })();
+
+    App.init();
+  </script>
+</body>
+</html>

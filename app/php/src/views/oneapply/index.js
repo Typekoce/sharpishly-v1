@@ -140,7 +140,8 @@ const RenderController = {
         { value: '', label: '-- Select Pref --', badge: 'No Pref' },
         { value: 'phd', label: 'PhD', badge: 'PhD' },
         { value: 'php', label: 'PHP', badge: 'PHP' },
-        { value: 'portfolio', label: 'PORTFOLIO', badge: 'PORTFOLIO' }
+        { value: 'portfolio', label: 'PORTFOLIO', badge: 'PORTFOLIO' },
+        { value: 'vacancies', label: 'VACANCIES', badge: 'VACANCIES' }
     ],
 
     async index(page, url) {
