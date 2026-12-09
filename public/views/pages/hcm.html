@@ -1,0 +1,82 @@
+<div id="hcm" class="hcm-page">
+  <div class="hcm-toolbar">
+    <h2>HCM-Assist &amp; Release Radar</h2>
+    <div class="hcm-tabs">
+      <button type="button" class="is-active" data-hcm-tab="overview">Overview</button>
+      <button type="button" data-hcm-tab="lab">Integration &amp; AI Lab</button>
+      <button type="button" data-hcm-tab="catalog">Catalog</button>
+      <button type="button" data-hcm-tab="diagnostics">Reporting &amp; RCA</button>
+    </div>
+  </div>
+
+  <div id="hcm-status"></div>
+
+  <section class="hcm-panel is-active" data-hcm-panel="overview">
+    <div id="hcm-kpis" class="hcm-grid"></div>
+  </section>
+
+  <section class="hcm-panel" data-hcm-panel="lab">
+    <form id="hcm-sync-form">
+      <h3>1. Inbound Payload Validator</h3>
+      <select id="hcm-sync-preset">
+        <option value="valid-assignment">Valid Assignment Transfer (JSON)</option>
+        <option value="bad-comp">Bad Compensation Event (JSON)</option>
+        <option value="csv-absence">Inbound Absence Batch (CSV)</option>
+      </select>
+      <select id="hcm-sync-system">
+        <option value="ADP-GlobalPay-Mock">ADP GlobalPay (Mock)</option>
+        <option value="Okta-IDM-Mock">Okta Identity Sync (Mock)</option>
+      </select>
+      <textarea id="hcm-sync-payload" required></textarea>
+      <button type="submit">Validate &amp; Sync</button>
+    </form>
+    <div id="hcm-sync-result"></div>
+
+    <form id="hcm-triage-form">
+      <h3>2. Colleague AI Triage</h3>
+      <select id="hcm-triage-worker"></select>
+      <textarea id="hcm-triage-prompt" placeholder="Ask a policy or transfer question..." required></textarea>
+      <div>
+        <button type="button" data-hcm-sample="carryover">Leave Carryover</button>
+        <button type="button" data-hcm-sample="transfer">Cost-Center Transfer</button>
+        <button type="button" data-hcm-sample="sensitive">Pay Dispute</button>
+      </div>
+      <button type="submit">Triage Request</button>
+      <button type="button" id="hcm-save-ticket">Save Ticket</button>
+    </form>
+    <div id="hcm-triage-result"></div>
+
+    <table>
+      <thead>
+        <tr><th>Time</th><th>Source</th><th>Entity</th><th>Status</th><th>Message</th></tr>
+      </thead>
+      <tbody id="hcm-audit-tbody"></tbody>
+    </table>
+  </section>
+
+  <section class="hcm-panel" data-hcm-panel="catalog">
+    <div>
+      <input id="hcm-cat-search" type="search" placeholder="Search records..." />
+      <select id="hcm-cat-domain">
+        <option value="all">All Domains</option>
+        <option value="worker">Workers</option>
+        <option value="absence">Absence</option>
+        <option value="comp">Compensation</option>
+        <option value="policy">Policies</option>
+        <option value="release">Release Changes</option>
+      </select>
+      <button type="button" id="hcm-add-release">+ Add Release Change</button>
+    </div>
+    <div id="hcm-catalog-grid"></div>
+  </section>
+
+  <section class="hcm-panel" data-hcm-panel="diagnostics">
+    <canvas id="hcm-metrics-canvas" width="520" height="220"></canvas>
+    <select id="hcm-rca-select">
+      <option value="inc-comp-01">RCA-101: Compensation Batch Rejections</option>
+      <option value="inc-abs-02">RCA-102: Q4 Absence Carryover Spike</option>
+      <option value="inc-idm-03">RCA-103: Assignment Manager Mismatch</option>
+    </select>
+    <pre id="hcm-rca-detail"></pre>
+  </section>
+</div>
