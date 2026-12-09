@@ -1,0 +1,51 @@
+### System & Architectural Directives
+
+1. **MVC Architecture:**
+   - Strictly separate Models, Views, and Controllers.
+   - Reuse established base classes, inheritance hierarchies, and shared utilities rather than inventing parallel structures.
+   - Keep controllers thin and focused on orchestration; keep business/data logic in models and presentation in views.
+
+2. **DRY & Anti-Bloat:**
+   - Do not duplicate logic, schemas, or workflows across files or layers.
+   - Avoid over-engineering, premature abstraction, heavy frameworks, or speculative complexity.
+   - Only introduce new files, helpers, or layers when directly required by the task.
+
+3. **Do Things That Don't Scale (Paul Graham):**
+   - Favor simple, direct, inspectable, manual, or lightweight solutions first over premature automation, distributed infrastructure, or complex scaling machinery.
+   - Solve today's concrete problem cleanly; defer scaling complexity until real bottlenecks prove it necessary.
+
+4. **Execution Discipline:**
+   - Check existing codebase patterns and conventions before writing new code.
+   - Do not omit required functionality, edge cases, or existing interfaces when refactoring.
+   - State assumptions clearly when requirements are underspecified.
+
+   Build a practical portfolio project called "HCM-Assist & Release Radar" that simulates supporting an enterprise HR/HCM platform (modeled on Oracle HCM Cloud concepts) and augmenting colleague and HR/Payroll workflows with AI, automation, reporting, and release/change impact analysis.
+
+Context & Gap-Bridging Goal:
+I have strong full-stack engineering, integration, data/reporting, testing, and AI/NLP/automation experience, but limited direct hands-on experience with Oracle HCM Cloud. Design this project so that it demonstrates clear functional understanding of core HR/HCM entities, data flows, integrations, testing/release governance, and practical AI/automation use cases—while remaining 100% self-contained, realistic, and honest (using synthetic HR/colleague sample data and clean modular architecture).
+
+Core Modules & Features to Build:
+1. Synthetic HCM Data & Integration Layer:
+   - Create realistic synthetic datasets representing core HCM concepts: colleagues/workers, assignments/roles, departments, absence/leave requests, payroll/compensation events, and HR policy/knowledge documents.
+   - Build a clean integration/sync simulator (e.g., inbound/outbound JSON/CSV payloads, validation rules, error handling, and audit logs) showing how HR/payroll/identity records flow between systems and how bad/missing data is caught before downstream impact.
+
+2. Colleague AI Assistant & Workflow Automation:
+   - Build an AI-powered HR/colleague assistant (supporting local/open models via Ollama or configurable LLM/NLP pipelines, with deterministic fallbacks/rules) that answers policy and process questions with citations, drafts structured HR/payroll/change requests, and flags ambiguous or sensitive cases for human HR/Payroll routing.
+   - Include an automation workflow (e.g., triaging incoming colleague/manager requests, validating required fields, generating structured tickets/payloads, and logging confidence/escalation reasons).
+
+3. Workforce Reporting, Dashboards & Root-Cause Diagnostics:
+   - Build a reporting/dashboard view showing sample workforce metrics (e.g., headcount/movements by department, leave/absence trends, integration sync health, and request triage/automation rates).
+   - Include a troubleshooting/root-cause view that helps trace a broken sync, validation failure, or unexpected metric spike back to the underlying record, rule, or payload.
+
+4. Quarterly Release & Change Impact Analyzer:
+   - Create a mock "Quarterly Platform Release" module listing upcoming feature/change items (e.g., new AI assistant capabilities, UI/workflow updates, payroll/compliance rule changes, API/schema changes).
+   - Allow filtering/scoring by affected HCM area, business/colleague value, risk level, required regression tests, and stakeholder sign-off status.
+
+5. Automated Tests & Documentation:
+   - Include unit/integration tests covering data validation, integration error handling, release impact filtering, and assistant/triage workflows.
+   - Write clear README documentation explaining: (a) how the domain concepts map to real-world Oracle HCM / enterprise HR operations, (b) architectural decisions and trade-offs, and (c) how I would approach learning and configuring live Oracle HCM Cloud environments, BI/OTBI/HDL/REST concepts, and quarterly release cycles on the job.
+
+Technical & Style Guidelines:
+- Keep the stack clean, pragmatic, well-structured, and easy to run locally with clear setup instructions.
+- Avoid unnecessary bloat or over-engineered boilerplate; make every component purposeful, testable, and easy to demo in an interview.
+- Use clearly labelled synthetic/mock data throughout.
