@@ -20,6 +20,7 @@ CSS_FILES=(
     build/css/jobs.css
     build/css/audio.css
     build/css/hcm.css
+    build/css/grok.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -46,6 +47,7 @@ JS_FILES=(
     build/javascript/controllers/audio_controller.js
     build/javascript/controllers/himalaya_controller.js
     build/javascript/controllers/hcm_controller.js
+    build/javascript/controllers/grok_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
