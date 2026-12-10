@@ -1,4 +1,4 @@
-const GrokController = Object.assign(Object.create(AiController), {
+const GrokController = Object.assign(Object.create(RenderController), {
     defaultTool: 'qwen',
     lastMessageId: null,
 
@@ -6,14 +6,53 @@ const GrokController = Object.assign(Object.create(AiController), {
     // ENTRY POINT
     // =====================================================================
 
-    index(){
+    init(){
         // load records from http://sharpishly2.test/php/grok/read
+        this.records();
+    },
+
+
+    // =====================================================================
+    // RECORDS
+    // =====================================================================
+    async records() {
+        const result = await app.post('grok/read', {});
+        const records = result?.records || result?.data || [];
+
+        records.forEach(record => {
+            app.dBug('record', record);
+            this.chat(record);
+        });
+    },
+
+    chat(record) {
+    const stream = document.querySelector('#grok .ai-chat-stream');
+    if (!stream) {
+        app.dBug('GrokController', 'chat stream not found');
+        return;
     }
 
+    const question = String(record.description || record.title || '').trim();
+    const answer = String(record.pref ?? '').trim();
 
-    // =====================================================================
-    // GENERAL HELPERS
-    // =====================================================================
+    const row = app.item('div', 'chat-row');
+    row.dataset.id = record.id;
 
+    row.appendChild(this.bubble('user-message', 'U', question));
+
+    if (answer) {
+        row.appendChild(this.bubble('assistant-message', 'AI', answer));
+    }
+
+    stream.appendChild(row);
+    this.lastMessageId = record.id;
+},
+
+bubble(roleClass, avatarText, text) {
+    const message = app.item('div', 'chat-message ' + roleClass);
+    message.appendChild(app.item('div', 'avatar', avatarText));
+    message.appendChild(app.item('div', 'message-content', text));
+    return message;
+}
 
 });
