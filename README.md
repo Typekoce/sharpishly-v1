@@ -241,3 +241,19 @@ Next steps:
 Useful documentation:
   Meshtastic:  https://meshtastic.org/docs/meshtasticd/
   Reticulum:   https://reticulum.network/manual/gettingstartedfast.html
+
+
+# Test request in Firefox or Chrome terminal
+
+fetch('/php/grok/create', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    title: 'Chrome Grok Test',
+    description: 'Testing create via Chrome console',
+    pref: 'php'
+  })
+})
+  .then(r => r.json().then(d => ({ status: r.status, body: d })))
+  .then(console.log)
+  .catch(console.error);
