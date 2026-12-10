@@ -150,7 +150,8 @@ const pages = {
         phd: () => PhdController.init(),
         jobs: () =>JobApplyController.index(),
         audio: () =>AudioController.index(),
-        hcm: () =>HcmController.index()
+        hcm: () =>HcmController.index(),
+        grok: () =>GrokController.index()
     };
 
     for (const page in pages) {
@@ -3128,6 +3129,25 @@ const HcmController = Object.assign(Object.create(RenderController), {
             ctx.fillText(deptId.replace('DEPT-', ''), x + 4, 200);
         });
     }
+});
+const GrokController = Object.assign(Object.create(AiController), {
+    defaultTool: 'qwen',
+    lastMessageId: null,
+
+    // =====================================================================
+    // ENTRY POINT
+    // =====================================================================
+
+    index(){
+        // load records from http://sharpishly2.test/php/grok/read
+    }
+
+
+    // =====================================================================
+    // GENERAL HELPERS
+    // =====================================================================
+
+
 });
 document.addEventListener('DOMContentLoaded', () => {
 
