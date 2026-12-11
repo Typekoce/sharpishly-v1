@@ -20,9 +20,43 @@ MIN_VRAM_MB_7B=6144
 MIN_DISK_MB=4096
 
 CHECK_ONLY=0
-if [ "${1:-}" = "--check-only" ]; then
-  CHECK_ONLY=1
-fi
+SKIP_OLLAMA=0
+SKIP_PIPER=0
+
+usage() {
+  cat <<'EOF'
+Usage: ./install.sh [--check-only] [--skip-ollama] [--skip-piper] [--help]
+
+  --check-only   Run read-only pre-flight checks without modifying the system.
+  --skip-ollama  Skip Ollama installation and model pulls.
+  --skip-piper   Skip Piper TTS virtual environment and voice setup.
+  --help         Show this help message and exit.
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --check-only)
+      CHECK_ONLY=1
+      ;;
+    --skip-ollama)
+      SKIP_OLLAMA=1
+      ;;
+    --skip-piper)
+      SKIP_PIPER=1
+      ;;
+    --help|-h)
+      usage
+      exit 0
+      ;;
+    *)
+      printf '[ERROR] Unknown option: %s\n' "$1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+  shift
+done
 
 DISTRO_ID=""
 DISTRO_ID_LIKE=""
@@ -275,6 +309,10 @@ preflight_checks() {
     log "Missing APT packages (${#MISSING_APT[@]}): ${MISSING_APT[*]}"
   fi
 
+  if command -v php >/dev/null 2>&1; then
+    log "PHP CLI: $(php -v 2>/dev/null | head -n 1 || echo 'present')"
+  fi
+
   if command -v ollama >/dev/null 2>&1; then
     log "Ollama binary: $(ollama --version 2>/dev/null || echo 'present')"
   else
@@ -324,11 +362,23 @@ prepare_storage_dirs() {
     "$REPO_ROOT/storage/audio/completed" \
     "$REPO_ROOT/storage/audio/failed" \
     "$REPO_ROOT/storage/logs" \
-    "$REPO_ROOT/storage/email/logs"
+    "$REPO_ROOT/storage/email/logs" \
+    "$REPO_ROOT/app/php/src/cmd/storage/logs"
+
+  touch \
+    "$REPO_ROOT/storage/logs/mcp_error.log" \
+    "$REPO_ROOT/storage/logs/ollama.log" \
+    "$REPO_ROOT/storage/email/logs/app.log" \
+    "$REPO_ROOT/app/php/src/cmd/storage/logs/app.log"
 
   if [ ! -d "$REPO_ROOT/storage/logs" ] || [ ! -w "$REPO_ROOT/storage/logs" ]; then
     err "Storage directory '$REPO_ROOT/storage/logs' is not writable."
     exit 1
+  fi
+
+  if id www-data >/dev/null 2>&1; then
+    $SUDO chown -R "$(id -un):www-data" "$REPO_ROOT/storage" "$REPO_ROOT/app/php/src/cmd/storage" 2>/dev/null || true
+    $SUDO chmod -R 775 "$REPO_ROOT/storage" "$REPO_ROOT/app/php/src/cmd/storage" 2>/dev/null || true
   fi
 }
 
@@ -392,6 +442,11 @@ install_lemp() {
 # 3. Ollama & Per-Host Local Models
 # ------------------------------------------------------------------------------
 install_ollama() {
+  if [ "$SKIP_OLLAMA" -eq 1 ]; then
+    log "Skipping Ollama setup (--skip-ollama)."
+    return 0
+  fi
+
   log "Checking Ollama installation..."
   if ! command -v ollama >/dev/null 2>&1; then
     curl -fsSL https://ollama.com/install.sh | sh
@@ -404,7 +459,7 @@ install_ollama() {
       $SUDO systemctl start ollama || true
       wait_for_ollama || true
     fi
-    if ! ollama list >/dev/null 2>&1; then
+    if ! ollama list >/dev/null 2>&1 && ! pgrep -f "ollama serve" >/dev/null 2>&1; then
       nohup ollama serve >"$REPO_ROOT/storage/logs/ollama.log" 2>&1 &
       wait_for_ollama || warn "Ollama daemon did not respond within timeout."
     fi
@@ -425,6 +480,11 @@ install_ollama() {
 # 4. Piper TTS Environment & Voice
 # ------------------------------------------------------------------------------
 setup_piper() {
+  if [ "$SKIP_PIPER" -eq 1 ]; then
+    log "Skipping Piper TTS setup (--skip-piper)."
+    return 0
+  fi
+
   log "Checking Piper TTS virtual environment..."
   if [ ! -x "$PIPER_VENV/bin/python3" ]; then
     python3 -m venv "$PIPER_VENV"
