@@ -21,6 +21,7 @@ CSS_FILES=(
     build/css/audio.css
     build/css/hcm.css
     build/css/grok.css
+    build/css/portfolio.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do

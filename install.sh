@@ -11,6 +11,9 @@ PIPER_VENV="${PIPER_VENV:-$HOME/piper-env}"
 PIPER_VOICES_DIR="${PIPER_VOICES_DIR:-$HOME/piper-voices}"
 PIPER_VOICE="${PIPER_VOICE:-en_GB-alan-medium}"
 OLLAMA_MODELS_DIR="${OLLAMA_MODELS_DIR:-/usr/share/ollama/.ollama/models}"
+NGINX_SITE_NAME="${NGINX_SITE_NAME:-sharpishly.conf}"
+NGINX_AVAILABLE="/etc/nginx/sites-available/$NGINX_SITE_NAME"
+NGINX_ENABLED="/etc/nginx/sites-enabled/$NGINX_SITE_NAME"
 
 # Resource thresholds (in MB)
 MIN_RAM_MB=1024
@@ -22,15 +25,17 @@ MIN_DISK_MB=4096
 CHECK_ONLY=0
 SKIP_OLLAMA=0
 SKIP_PIPER=0
+SKIP_NGINX_HOSTS=0
 
 usage() {
   cat <<'EOF'
-Usage: ./install.sh [--check-only] [--skip-ollama] [--skip-piper] [--help]
+Usage: ./install.sh [--check-only] [--skip-ollama] [--skip-piper] [--skip-nginx-hosts] [--help]
 
-  --check-only   Run read-only pre-flight checks without modifying the system.
-  --skip-ollama  Skip Ollama installation and model pulls.
-  --skip-piper   Skip Piper TTS virtual environment and voice setup.
-  --help         Show this help message and exit.
+  --check-only        Run read-only pre-flight checks without modifying the system.
+  --skip-ollama       Skip Ollama installation and model pulls.
+  --skip-piper        Skip Piper TTS virtual environment and voice setup.
+  --skip-nginx-hosts  Skip Nginx vhost, symlink, and /etc/hosts updates.
+  --help              Show this help message and exit.
 EOF
 }
 
@@ -44,6 +49,9 @@ while [ "$#" -gt 0 ]; do
       ;;
     --skip-piper)
       SKIP_PIPER=1
+      ;;
+    --skip-nginx-hosts)
+      SKIP_NGINX_HOSTS=1
       ;;
     --help|-h)
       usage
@@ -133,6 +141,15 @@ detect_max_vram_mb() {
   fi
 
   printf '%d\n' "$vram_mb"
+}
+
+detect_lan_ip() {
+  local ip=""
+  ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for (i=1; i<=NF; i++) if ($i=="src") {print $(i+1); exit}}' || true)
+  if [ -z "$ip" ]; then
+    ip=$(hostname -I 2>/dev/null | tr ' ' '\n' | awk '/^192\.168\.|^10\.|^172\.(1[6-9]|2[0-9]|3[0-1])\./ {print; exit}' || true)
+  fi
+  printf '%s\n' "${ip:-127.0.0.1}"
 }
 
 resolve_ollama_disk_target() {
@@ -439,6 +456,140 @@ install_lemp() {
 }
 
 # ------------------------------------------------------------------------------
+# 2b. Nginx Vhost, Symlink & /etc/hosts Setup
+# ------------------------------------------------------------------------------
+configure_hosts_file() {
+  local lan_ip host_alias tmp_hosts
+  lan_ip=$(detect_lan_ip)
+  host_alias="${HOST_ROLE}.sharpishly.dev"
+
+  if [ ! -f /etc/hosts ]; then
+    warn "/etc/hosts not found; skipping hosts update."
+    return 0
+  fi
+
+  tmp_hosts=$(mktemp)
+  awk -v lan_ip="$lan_ip" -v host_alias="$host_alias" '
+    BEGIN {
+      updated_lan = 0
+    }
+    /^127\.0\.0\.1[[:space:]]+localhost([[:space:]]|$)/ {
+      if ($0 !~ /(^|[[:space:]])sharpishly\.dev([[:space:]]|$)/) {
+        $0 = $0 " sharpishly.dev"
+      }
+      if ($0 !~ "(^|[[:space:]])" host_alias "([[:space:]]|$)") {
+        $0 = $0 " " host_alias
+      }
+      print
+      next
+    }
+    /sharpishly\.dev/ && $1 !~ /^127\./ {
+      if (!updated_lan) {
+        print lan_ip "\t" host_alias " sharpishly.dev"
+        updated_lan = 1
+      }
+      next
+    }
+    {
+      print
+    }
+    END {
+      if (!updated_lan && lan_ip != "127.0.0.1") {
+        print lan_ip "\t" host_alias " sharpishly.dev"
+      }
+    }
+  ' /etc/hosts > "$tmp_hosts"
+
+  $SUDO install -m 0644 "$tmp_hosts" /etc/hosts
+  rm -f "$tmp_hosts"
+  log "Updated /etc/hosts for 'sharpishly.dev', '$host_alias', and LAN IP '$lan_ip'."
+}
+
+configure_nginx_vhost() {
+  if [ "$SKIP_NGINX_HOSTS" -eq 1 ]; then
+    log "Skipping Nginx vhost and /etc/hosts setup (--skip-nginx-hosts)."
+    return 0
+  fi
+
+  configure_hosts_file
+
+  if [ ! -d /etc/nginx/sites-available ] || [ ! -d /etc/nginx/sites-enabled ]; then
+    warn "Nginx sites-available/sites-enabled directories not present; skipping vhost setup."
+    return 0
+  fi
+
+  local lan_ip tmp_conf
+  lan_ip=$(detect_lan_ip)
+  tmp_conf=$(mktemp)
+
+  cat > "$tmp_conf" <<EOF
+# /etc/nginx/sites-available/${NGINX_SITE_NAME}
+
+upstream php_fpm_backend {
+    server unix:/run/php/php8.4-fpm.sock max_fails=2 fail_timeout=10s;
+    server unix:/run/php/php8.3-fpm.sock max_fails=2 fail_timeout=10s backup;
+}
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name sharpishly.dev ${HOST_ROLE}.sharpishly.dev ${lan_ip} localhost 127.0.0.1;
+
+    set \$v2_path ${REPO_ROOT};
+
+    root \$v2_path/public;
+    index index.html index.php;
+
+    access_log /var/log/nginx/sharpishly2_access.log;
+    error_log  /var/log/nginx/sharpishly2_error.log warn;
+
+    location / {
+        try_files \$uri \$uri/ /index.html;
+    }
+
+    location ~ ^/(php|api)(/|\$) {
+        fastcgi_split_path_info ^/(php|api)(/.+)\$;
+        include fastcgi_params;
+        fastcgi_pass php_fpm_backend;
+
+        fastcgi_param SCRIPT_FILENAME \$v2_path/app/php/src/index.php;
+        fastcgi_param PATH_INFO       \$fastcgi_path_info;
+        fastcgi_param SCRIPT_NAME     /\$1/index.php;
+        fastcgi_param REQUEST_URI     \$request_uri;
+
+        fastcgi_read_timeout 600;
+        fastcgi_send_timeout 600;
+        fastcgi_buffering       off;
+    }
+
+    client_max_body_size 50M;
+    client_body_buffer_size 1M;
+    add_header X-Content-Type-Options nosniff;
+    add_header X-Frame-Options SAMEORIGIN;
+}
+EOF
+
+  $SUDO install -m 0644 "$tmp_conf" "$NGINX_AVAILABLE"
+  rm -f "$tmp_conf"
+
+  $SUDO rm -f /etc/nginx/sites-enabled/default
+  $SUDO ln -sf "$NGINX_AVAILABLE" "$NGINX_ENABLED"
+
+  if $SUDO nginx -t; then
+    if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+      $SUDO systemctl reload nginx || $SUDO systemctl restart nginx || true
+    elif command -v service >/dev/null 2>&1; then
+      $SUDO service nginx reload || $SUDO service nginx restart || true
+    fi
+    log "Configured and reloaded Nginx site '$NGINX_SITE_NAME'."
+  else
+    err "Nginx configuration test failed after updating '$NGINX_AVAILABLE'."
+    exit 1
+  fi
+}
+
+# ------------------------------------------------------------------------------
 # 3. Ollama & Per-Host Local Models
 # ------------------------------------------------------------------------------
 install_ollama() {
@@ -517,6 +668,7 @@ fi
 
 prepare_storage_dirs
 install_lemp
+configure_nginx_vhost
 install_ollama
 setup_piper
 touch "$REPO_ROOT/.install-complete"
