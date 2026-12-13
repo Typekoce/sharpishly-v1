@@ -9,10 +9,10 @@ if ! command -v snap >/dev/null 2>&1; then
   exit 1
 fi
 
-# Guard against mixing APT and snap Certbot installations
+# Purge any APT Certbot / plugin packages so old config files and errors stay visible
 if dpkg -l 2>/dev/null | grep -qE '^ii[[:space:]]+(certbot|python3-certbot(-nginx|-apache)?)([[:space:]]|:|$)'; then
-  echo "Removing APT certbot / plugin packages to avoid conflicts with snap Certbot..."
-  sudo apt-get remove -y certbot python3-certbot-nginx python3-certbot-apache 2>/dev/null || true
+  echo "Purging APT certbot / plugin packages to avoid conflicts with snap Certbot..."
+  sudo apt-get purge -y certbot python3-certbot-nginx python3-certbot-apache
 fi
 
 echo "Installing Certbot via snap..."
