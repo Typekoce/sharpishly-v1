@@ -2,28 +2,28 @@
 const MOTION_ASSETS = Object.freeze({
   heroApothecary: {
     type: 'image',
-    src: 'http://sharpishly2.test/php/images/image/conkersv1/assets/bottle.jpeg',
+    src: 'http://127.0.0.1/php/images/image/conkersv1/assets/bottle.webp',
     width: 1200,
     height: 900,
     alt: 'Three glossy British conkers in split spiky green husks beside an amber glass refill bottle of golden saponin laundry concentrate'
   },
   foragerLab: {
     type: 'image',
-    src: 'http://sharpishly2.test/php/images/image/conkersv1/assets/conkeroil.jpeg',
+    src: 'http://127.0.0.1/php/images/image/conkersv1/assets/conkeroil.webp',
     width: 1200,
     height: 900,
     alt: 'Dried wild British horse chestnuts in a willow basket with brass apothecary weights and golden saponin extract'
   },
   tradeStation: {
     type: 'image',
-    src: 'http://sharpishly2.test/php/images/image/conkersv1/assets/conkers.jpeg',
+    src: 'http://127.0.0.1/php/images/image/conkersv1/assets/conkers.webp',
     width: 1200,
     height: 900,
     alt: 'Commercial 5-litre matte amber glass refill dispenser with brass pump and reusable aluminium bottles on reclaimed British oak'
   },
   saponinLoop: {
     type: 'gif',
-    src: 'http://sharpishly2.test/php/images/image/conkersv1/assets/oil.gif',
+    src: 'http://127.0.0.1/php/images/image/conkersv1/assets/oil.webp',
     posterSrc: '/php/images/image/manufacturing/assets/saponin-extraction-poster.jpg',
     width: 960,
     height: 720,
