@@ -1,0 +1,24 @@
+Build a complete, self-contained `index.html` Single Page Application (SPA) for a residential and commercial landscaping business. 
+
+### Architectural & Engineering Constraints
+1. **Strict Vanilla MVC Separation (Inside `<script type="module">`):**
+   - **Model (`LandscapingModel`):** Holds all state, service packages, portfolio projects, and quote-request form data. No DOM manipulation or HTML strings inside the Model.
+   - **View (`LandscapingView`):** Pure presentation and DOM rendering. Exposes clean methods to render views (`home`, `services`, `portfolio`, `quote`) into a single `<main id="app">` mount point and binds UI events via callbacks passed from the Controller.
+   - **Controller (`AppController`):** Thin orchestration layer that listens to hash-based routing (`window.location.hash`), connects View events to Model updates, and triggers re-renders.
+2. **DRY & Zero-Bloat:**
+   - Use semantic HTML5 and modern CSS (CSS Custom Properties for theming, Grid/Flexbox for layout) in a single `<style>` block.
+   - Zero external JS/CSS frameworks, build tools, or CDNs (use clean inline SVGs for icons/illustrations and CSS gradients/patterns or verified placeholder imagery).
+   - Reuse a single card/section rendering helper for both Services and Portfolio grids rather than duplicating markup templates.
+3. **Pragmatic "Do Things That Don't Scale" Functionality:**
+   - **Hash-Based Client Routing:** Support `#home`, `#services`, `#portfolio`, and `#quote` without server-side rewrite rules.
+   - **Portfolio Category Filter:** Lightweight in-memory filtering (`All`, `Hardscaping`, `Garden Design`, `Maintenance`) handled by the Model.
+   - **Direct Quote Request Flow:** Instead of a complex backend API or multi-step wizard, validate the quote form cleanly in the Model and provide an immediate, inspectable confirmation summary alongside a direct `mailto:` fallback link pre-populated with the user's selections.
+
+### Content & Design Direction
+- **Brand Identity:** Earthy, trustworthy, high-craft aesthetic (deep forest green `#1B4332`, warm stone `#F8F9FA`, terracotta/oak accent `#D97706`, crisp typography using system serif/sans-serif stacks).
+- **Sections / Views:**
+  - **Hero & Overview (`#home`):** Value proposition, primary CTA ("Request a Site Visit"), seasonal availability badge, and featured highlights.
+  - **Services (`#services`):** 3–4 core offerings (e.g., Lawn & Turf Care, Patio & Hardscaping, Native Planting, Seasonal Cleanup) with transparent starting price ranges.
+  - **Portfolio (`#portfolio`):** Filterable project showcase with before/after descriptions, lot size, and completion timeframe.
+  - **Quote Request (`#quote`):** Simple single-screen form (Name, Email/Phone, Property Type, Service Interest, Notes) with client-side validation and instant summary receipt.
+- **Completeness:** Include responsive mobile navigation, keyboard accessibility, and clear inline comments marking Model, View, and Controller boundaries. Do not use placeholders like `// TODO` or omit any view's rendering logic.
