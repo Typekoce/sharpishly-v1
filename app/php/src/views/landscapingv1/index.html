@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Evergreen Landcraft — residential & commercial landscaping. Lawn care, hardscaping, native planting, and seasonal maintenance." />
+  <title>Evergreen Landcraft — Landscaping</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME
+       ========================================================================== */
+    :root {
+      --color-forest: #1B4332;
+      --color-forest-deep: #0F2A1F;
+      --color-forest-mid: #2D6A4F;
+      --color-stone: #F8F9FA;
+      --color-stone-warm: #F1EDE6;
+      --color-oak: #D97706;
+      --color-oak-dark: #B45309;
+      --color-cream: #FFFEF9;
+      --color-ink: #1A1A1A;
+      --color-muted: #5C6B5E;
+      --color-border: #D4D9D5;
+      --color-success: #2D6A4F;
+      --color-error: #9B2C2C;
+      --color-white: #FFFFFF;
+
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 3rem;
+      --space-3xl: 4.5rem;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 1px 2px rgba(27, 67, 50, 0.06);
+      --shadow-md: 0 4px 12px rgba(27, 67, 50, 0.08);
+      --shadow-lg: 0 12px 32px rgba(27, 67, 50, 0.12);
+
+      --header-h: 4rem;
+      --max-w: 72rem;
+      --transition: 180ms ease;
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--color-ink);
+      background: var(--color-stone);
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: var(--color-forest-mid); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    a:hover { color: var(--color-forest); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    h1, h2, h3, h4 {
+      font-family: var(--font-serif);
+      line-height: 1.2;
+      margin: 0 0 var(--space-md);
+      color: var(--color-forest);
+    }
+    h1 { font-size: clamp(1.875rem, 4vw, 2.75rem); }
+    h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+    h3 { font-size: clamp(1.125rem, 2vw, 1.35rem); }
+    p { margin: 0 0 var(--space-md); }
+    :focus-visible {
+      outline: 3px solid var(--color-oak);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       LAYOUT
+       ========================================================================== */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: var(--space-md);
+      z-index: 1000;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--color-forest);
+      color: var(--color-white);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+    }
+    .skip-link:focus { top: var(--space-md); }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      background: color-mix(in srgb, var(--color-cream) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 var(--space-md);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-decoration: none;
+      color: var(--color-forest);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand svg { flex-shrink: 0; }
+
+    .nav-desktop {
+      display: none;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    @media (min-width: 768px) {
+      .nav-desktop { display: flex; }
+      .nav-toggle { display: none; }
+    }
+    .nav-desktop a {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-full);
+      text-decoration: none;
+      color: var(--color-muted);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      transition: background var(--transition), color var(--transition);
+    }
+    .nav-desktop a:hover,
+    .nav-desktop a[aria-current="page"] {
+      background: var(--color-forest);
+      color: var(--color-white);
+    }
+    .nav-desktop a.cta-nav {
+      background: var(--color-oak);
+      color: var(--color-white);
+    }
+    .nav-desktop a.cta-nav:hover {
+      background: var(--color-oak-dark);
+    }
+
+    .nav-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-white);
+      cursor: pointer;
+    }
+    .nav-toggle svg { width: 22px; height: 22px; }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      inset: var(--header-h) 0 0 0;
+      background: var(--color-cream);
+      z-index: 99;
+      padding: var(--space-lg);
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .mobile-nav.is-open { display: flex; }
+    .mobile-nav a {
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      color: var(--color-forest);
+      font-weight: 500;
+      font-size: 1.125rem;
+    }
+    .mobile-nav a[aria-current="page"],
+    .mobile-nav a:hover {
+      background: var(--color-stone-warm);
+    }
+    .mobile-nav a.cta-nav {
+      background: var(--color-oak);
+      color: var(--color-white);
+      text-align: center;
+      margin-top: var(--space-md);
+    }
+
+    main#app {
+      min-height: calc(100dvh - var(--header-h) - 8rem);
+    }
+
+    .site-footer {
+      background: var(--color-forest-deep);
+      color: color-mix(in srgb, var(--color-stone) 85%, transparent);
+      padding: var(--space-2xl) var(--space-md);
+      margin-top: var(--space-3xl);
+    }
+    .footer-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-xl);
+    }
+    @media (min-width: 640px) {
+      .footer-inner { grid-template-columns: 2fr 1fr 1fr; }
+    }
+    .footer-brand {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      color: var(--color-white);
+      margin-bottom: var(--space-sm);
+    }
+    .footer-inner a { color: color-mix(in srgb, var(--color-stone) 90%, transparent); }
+    .footer-inner a:hover { color: var(--color-white); }
+    .footer-col h4 {
+      color: var(--color-white);
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--space-sm);
+    }
+    .footer-col ul { list-style: none; padding: 0; margin: 0; }
+    .footer-col li { margin-bottom: var(--space-xs); }
+    .footer-bottom {
+      max-width: var(--max-w);
+      margin: var(--space-xl) auto 0;
+      padding-top: var(--space-lg);
+      border-top: 1px solid color-mix(in srgb, var(--color-forest-mid) 50%, transparent);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       SHARED COMPONENTS
+       ========================================================================== */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 var(--space-md);
+    }
+    .section {
+      padding: var(--space-2xl) 0;
+    }
+    .section-header {
+      margin-bottom: var(--space-xl);
+      max-width: 40rem;
+    }
+    .section-header p { color: var(--color-muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: 0.75rem 1.35rem;
+      border-radius: var(--radius-full);
+      border: 2px solid transparent;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--color-oak);
+      color: var(--color-white);
+      border-color: var(--color-oak);
+    }
+    .btn-primary:hover {
+      background: var(--color-oak-dark);
+      border-color: var(--color-oak-dark);
+      color: var(--color-white);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--color-forest);
+      border-color: var(--color-forest);
+    }
+    .btn-secondary:hover {
+      background: var(--color-forest);
+      color: var(--color-white);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-forest-mid);
+      border-color: transparent;
+    }
+    .btn-ghost:hover { background: var(--color-stone-warm); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: color-mix(in srgb, var(--color-oak) 15%, transparent);
+      color: var(--color-oak-dark);
+    }
+    .badge-live {
+      background: color-mix(in srgb, var(--color-success) 15%, transparent);
+      color: var(--color-success);
+    }
+    .badge-live::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.6s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Card grid (shared for Services + Portfolio) */
+    .card-grid {
+      display: grid;
+      gap: var(--space-lg);
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 560px) {
+      .card-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 900px) {
+      .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .card-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .card {
+      background: var(--color-white);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow var(--transition), transform var(--transition);
+    }
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .card-visual {
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(145deg, var(--color-forest-mid), var(--color-forest-deep));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: color-mix(in srgb, var(--color-stone) 70%, transparent);
+      position: relative;
+    }
+    .card-visual svg { width: 48px; height: 48px; opacity: 0.85; }
+    .card-body {
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: var(--space-sm);
+    }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--color-muted);
+    }
+    .card-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .card-price {
+      font-weight: 700;
+      color: var(--color-forest);
+      font-size: 1.05rem;
+      margin-top: auto;
+      padding-top: var(--space-sm);
+    }
+    .card-tag {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      background: var(--color-white);
+      color: var(--color-forest);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xl);
+    }
+    .filter-btn {
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      background: var(--color-white);
+      color: var(--color-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .filter-btn:hover { border-color: var(--color-forest-mid); color: var(--color-forest); }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--color-forest);
+      border-color: var(--color-forest);
+      color: var(--color-white);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: var(--space-lg);
+    }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.875rem;
+      margin-bottom: var(--space-xs);
+      color: var(--color-forest);
+    }
+    .form-group .hint {
+      font-size: 0.8125rem;
+      color: var(--color-muted);
+      margin-top: var(--space-xs);
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-white);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .form-control:focus {
+      border-color: var(--color-forest-mid);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-forest-mid) 20%, transparent);
+      outline: none;
+    }
+    .form-control[aria-invalid="true"] {
+      border-color: var(--color-error);
+    }
+    .form-error {
+      font-size: 0.8125rem;
+      color: var(--color-error);
+      margin-top: var(--space-xs);
+      display: none;
+    }
+    .form-control[aria-invalid="true"] + .form-error,
+    .form-group.has-error .form-error {
+      display: block;
+    }
+    textarea.form-control { min-height: 110px; resize: vertical; }
+    .form-row {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    @media (min-width: 560px) {
+      .form-row { grid-template-columns: 1fr 1fr; }
+    }
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+      margin-top: var(--space-xl);
+    }
+
+    /* Quote confirmation */
+    .confirm-panel {
+      background: var(--color-white);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-md);
+    }
+    .confirm-panel h3 { color: var(--color-success); }
+    .confirm-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-lg) 0;
+    }
+    .confirm-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.9375rem;
+    }
+    .confirm-list li span:first-child { color: var(--color-muted); }
+    .confirm-list li span:last-child { font-weight: 600; text-align: right; }
+
+    /* ==========================================================================
+       HOME VIEW
+       ========================================================================== */
+    .hero {
+      position: relative;
+      background:
+        linear-gradient(160deg, var(--color-forest-deep) 0%, var(--color-forest) 45%, var(--color-forest-mid) 100%);
+      color: var(--color-white);
+      padding: var(--space-3xl) 0;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 80%, color-mix(in srgb, var(--color-oak) 18%, transparent) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--color-stone) 8%, transparent) 0%, transparent 40%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 var(--space-md);
+      display: grid;
+      gap: var(--space-2xl);
+      align-items: center;
+    }
+    @media (min-width: 900px) {
+      .hero-inner { grid-template-columns: 1.2fr 0.8fr; }
+    }
+    .hero-copy .badge { margin-bottom: var(--space-md); }
+    .hero h1 {
+      color: var(--color-white);
+      margin-bottom: var(--space-md);
+    }
+    .hero-lead {
+      font-size: 1.125rem;
+      opacity: 0.9;
+      max-width: 36rem;
+      margin-bottom: var(--space-xl);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .hero .btn-primary {
+      background: var(--color-oak);
+      border-color: var(--color-oak);
+    }
+    .hero .btn-secondary {
+      border-color: color-mix(in srgb, var(--color-white) 60%, transparent);
+      color: var(--color-white);
+    }
+    .hero .btn-secondary:hover {
+      background: var(--color-white);
+      color: var(--color-forest);
+      border-color: var(--color-white);
+    }
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+    }
+    .hero-illustration {
+      width: min(100%, 340px);
+      height: auto;
+    }
+
+    .highlights {
+      display: grid;
+      gap: var(--space-lg);
+      grid-template-columns: 1fr;
+      margin-top: calc(-1 * var(--space-2xl));
+      position: relative;
+      z-index: 2;
+    }
+    @media (min-width: 640px) {
+      .highlights { grid-template-columns: repeat(3, 1fr); }
+    }
+    .highlight-card {
+      background: var(--color-white);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--color-border);
+    }
+    .highlight-card svg {
+      width: 32px;
+      height: 32px;
+      color: var(--color-oak);
+      margin-bottom: var(--space-sm);
+    }
+    .highlight-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: var(--space-xs);
+    }
+    .highlight-card p {
+      font-size: 0.9rem;
+      color: var(--color-muted);
+      margin: 0;
+    }
+
+    .overview-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-lg);
+    }
+    @media (min-width: 640px) {
+      .overview-stats { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat {
+      text-align: center;
+      padding: var(--space-lg);
+    }
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      color: var(--color-forest);
+      font-weight: 700;
+    }
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--color-muted);
+    }
+
+    /* ==========================================================================
+       SERVICES / PORTFOLIO / QUOTE
+       ========================================================================== */
+    .page-hero {
+      background: var(--color-stone-warm);
+      padding: var(--space-2xl) 0 var(--space-xl);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .page-hero h1 { margin-bottom: var(--space-sm); }
+    .page-hero p { color: var(--color-muted); max-width: 36rem; margin: 0; }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-3xl) var(--space-md);
+      color: var(--color-muted);
+    }
+
+    .quote-layout {
+      display: grid;
+      gap: var(--space-2xl);
+    }
+    @media (min-width: 800px) {
+      .quote-layout { grid-template-columns: 1.1fr 0.9fr; align-items: start; }
+    }
+    .quote-aside {
+      background: var(--color-stone-warm);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      border: 1px solid var(--color-border);
+    }
+    .quote-aside h3 { margin-bottom: var(--space-md); }
+    .quote-aside ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      color: var(--color-muted);
+      font-size: 0.9375rem;
+    }
+    .quote-aside li { margin-bottom: var(--space-sm); }
+
+    /* Live region for status */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    [aria-live] { /* visible when needed via content */ }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#home" data-nav>
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 2C16 2 8 10 8 18c0 4.4 3.6 8 8 8s8-3.6 8-8C24 10 16 2 16 2z" fill="#1B4332"/>
+          <path d="M16 10c0 0-3 3.5-3 6.5S14.5 21 16 21s3-1.5 3-4.5S16 10 16 10z" fill="#2D6A4F"/>
+          <rect x="14.5" y="22" width="3" height="8" rx="1" fill="#D97706"/>
+        </svg>
+        Evergreen Landcraft
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary">
+        <a href="#home" data-nav>Home</a>
+        <a href="#services" data-nav>Services</a>
+        <a href="#portfolio" data-nav>Portfolio</a>
+        <a href="#quote" data-nav class="cta-nav">Request Quote</a>
+      </nav>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" hidden>
+    <a href="#home" data-nav>Home</a>
+    <a href="#services" data-nav>Services</a>
+    <a href="#portfolio" data-nav>Portfolio</a>
+    <a href="#quote" data-nav class="cta-nav">Request Quote</a>
+  </nav>
+
+  <main id="app" tabindex="-1"></main>
+
+  <div class="sr-only" id="live-region" aria-live="polite" aria-atomic="true"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">Evergreen Landcraft</div>
+        <p style="margin:0;font-size:0.9rem;max-width:22rem;">
+          Thoughtful landscape design and care for homes and commercial properties across the region.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#services" data-nav>Services</a></li>
+          <li><a href="#portfolio" data-nav>Portfolio</a></li>
+          <li><a href="#quote" data-nav>Request a Quote</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:hello@evergreenlandcraft.example">hello@evergreenlandcraft.example</a></li>
+          <li>(555) 014-2870</li>
+          <li>Mon–Fri · 8am–5pm</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © <span id="year"></span> Evergreen Landcraft. Crafted with care for soil, stone, and season.
+    </div>
+  </footer>
+
+  <script type="module">
+    /* ==========================================================================
+       MODEL — LandscapingModel
+       Holds all application state, domain data, and pure validation logic.
+       No DOM access or HTML strings.
+       ========================================================================== */
+    class LandscapingModel {
+      constructor() {
+        this.services = [
+          {
+            id: "lawn-turf",
+            title: "Lawn & Turf Care",
+            summary: "Soil testing, aeration, overseeding, and precision mowing programs tailored to your microclimate.",
+            priceFrom: 180,
+            priceUnit: "visit",
+            icon: "lawn",
+            features: ["Soil analysis", "Seasonal fertilization", "Irrigation check"]
+          },
+          {
+            id: "hardscape",
+            title: "Patio & Hardscaping",
+            summary: "Patios, walkways, retaining walls, and outdoor living structures built with natural stone and durable materials.",
+            priceFrom: 4200,
+            priceUnit: "project",
+            icon: "stone",
+            features: ["Site grading", "Natural stone & pavers", "Drainage design"]
+          },
+          {
+            id: "native-plant",
+            title: "Native Planting",
+            summary: "Pollinator gardens, meadow conversions, and resilient plantings selected for local ecology and low water use.",
+            priceFrom: 950,
+            priceUnit: "bed",
+            icon: "plant",
+            features: ["Site-specific palette", "Soil amendment", "Establishment care"]
+          },
+          {
+            id: "seasonal",
+            title: "Seasonal Cleanup",
+            summary: "Spring readiness and fall leaf management, bed refresh, and debris removal to keep grounds healthy year-round.",
+            priceFrom: 320,
+            priceUnit: "visit",
+            icon: "leaf",
+            features: ["Leaf & debris removal", "Bed edge refresh", "Mulch top-up"]
+          }
+        ];
+
+        this.projects = [
+          {
+            id: "p1",
+            title: "Cedar Ridge Courtyard",
+            category: "Hardscaping",
+            description: "Transformed a sloping side yard into a level bluestone patio with integrated seating wall and low lighting.",
+            lotSize: "0.18 acre",
+            timeframe: "5 weeks",
+            year: 2024
+          },
+          {
+            id: "p2",
+            title: "Meadowbrook Pollinator Beds",
+            category: "Garden Design",
+            description: "Converted turf strips into layered native beds with echinacea, little bluestem, and serviceberry understory.",
+            lotSize: "0.4 acre",
+            timeframe: "3 weeks",
+            year: 2025
+          },
+          {
+            id: "p3",
+            title: "Harbor View Retaining Wall",
+            category: "Hardscaping",
+            description: "Segmented retaining system with planting pockets and a crushed-stone path linking house to garden.",
+            lotSize: "0.25 acre",
+            timeframe: "6 weeks",
+            year: 2023
+          },
+          {
+            id: "p4",
+            title: "Oak Street Estate Maintenance",
+            category: "Maintenance",
+            description: "Year-round program covering mowing, seasonal color, pruning cycles, and irrigation audits for a large residential property.",
+            lotSize: "1.2 acre",
+            timeframe: "Ongoing",
+            year: 2022
+          },
+          {
+            id: "p5",
+            title: "Riverbend Native Meadow",
+            category: "Garden Design",
+            description: "Turf-to-meadow conversion with seed mixes matched to sun exposure and seasonal bloom sequence.",
+            lotSize: "0.6 acre",
+            timeframe: "4 weeks",
+            year: 2024
+          },
+          {
+            id: "p6",
+            title: "Commerce Park Entrance",
+            category: "Hardscaping",
+            description: "Commercial entry sequence with permeable pavers, specimen trees, and low-maintenance shrub structure.",
+            lotSize: "0.9 acre",
+            timeframe: "8 weeks",
+            year: 2023
+          },
+          {
+            id: "p7",
+            title: "Hillside Drainage & Steps",
+            category: "Hardscaping",
+            description: "Stone steps and French drains resolving chronic runoff while creating a usable garden path.",
+            lotSize: "0.3 acre",
+            timeframe: "4 weeks",
+            year: 2025
+          },
+          {
+            id: "p8",
+            title: "Willow Court Seasonal Program",
+            category: "Maintenance",
+            description: "Spring cleanup, summer bed care, and fall leaf management for a multi-unit residential community.",
+            lotSize: "2.1 acre",
+            timeframe: "Ongoing",
+            year: 2021
+          }
+        ];
+
+        this.portfolioFilter = "All";
+        this.quoteForm = {
+          name: "",
+          contact: "",
+          propertyType: "",
+          serviceInterest: "",
+          notes: ""
+        };
+        this.quoteErrors = {};
+        this.quoteSubmitted = false;
+        this.quoteSummary = null;
+        this.currentRoute = "home";
+        this.seasonBadge = this._computeSeasonBadge();
+      }
+
+      _computeSeasonBadge() {
+        const month = new Date().getMonth(); // 0–11
+        if (month >= 2 && month <= 4) return { label: "Spring booking open", live: true };
+        if (month >= 5 && month <= 7) return { label: "Summer crews active", live: true };
+        if (month >= 8 && month <= 10) return { label: "Fall cleanup slots available", live: true };
+        return { label: "Winter planning consultations", live: false };
+      }
+
+      getFilteredProjects() {
+        if (this.portfolioFilter === "All") return this.projects.slice();
+        return this.projects.filter((p) => p.category === this.portfolioFilter);
+      }
+
+      setPortfolioFilter(category) {
+        const allowed = ["All", "Hardscaping", "Garden Design", "Maintenance"];
+        if (allowed.includes(category)) {
+          this.portfolioFilter = category;
+        }
+      }
+
+      updateQuoteField(field, value) {
+        if (Object.prototype.hasOwnProperty.call(this.quoteForm, field)) {
+          this.quoteForm[field] = typeof value === "string" ? value.trim() : value;
+          // Clear field error on change
+          if (this.quoteErrors[field]) {
+            delete this.quoteErrors[field];
+          }
+        }
+      }
+
+      validateQuote() {
+        const errors = {};
+        const f = this.quoteForm;
+
+        if (!f.name || f.name.length < 2) {
+          errors.name = "Please enter your full name.";
+        }
+        if (!f.contact) {
+          errors.contact = "Email or phone is required.";
+        } else {
+          const emailLike = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.contact);
+          const phoneLike = /^[\d\s\-().+]{7,}$/.test(f.contact);
+          if (!emailLike && !phoneLike) {
+            errors.contact = "Enter a valid email or phone number.";
+          }
+        }
+        if (!f.propertyType) {
+          errors.propertyType = "Select a property type.";
+        }
+        if (!f.serviceInterest) {
+          errors.serviceInterest = "Select a service of interest.";
+        }
+
+        this.quoteErrors = errors;
+        return Object.keys(errors).length === 0;
+      }
+
+      submitQuote() {
+        if (!this.validateQuote()) {
+          this.quoteSubmitted = false;
+          this.quoteSummary = null;
+          return false;
+        }
+        this.quoteSubmitted = true;
+        this.quoteSummary = { ...this.quoteForm, submittedAt: new Date().toISOString() };
+        return true;
+      }
+
+      resetQuote() {
+        this.quoteForm = {
+          name: "",
+          contact: "",
+          propertyType: "",
+          serviceInterest: "",
+          notes: ""
+        };
+        this.quoteErrors = {};
+        this.quoteSubmitted = false;
+        this.quoteSummary = null;
+      }
+
+      buildMailto() {
+        const s = this.quoteSummary || this.quoteForm;
+        const subject = encodeURIComponent(`Site Visit Request — ${s.name || "Client"}`);
+        const body = encodeURIComponent(
+          [
+            `Name: ${s.name}`,
+            `Contact: ${s.contact}`,
+            `Property Type: ${s.propertyType}`,
+            `Service Interest: ${s.serviceInterest}`,
+            `Notes: ${s.notes || "(none)"}`,
+            "",
+            "— Sent via Evergreen Landcraft quote form"
+          ].join("\n")
+        );
+        return `mailto:hello@evergreenlandcraft.example?subject=${subject}&body=${body}`;
+      }
+
+      setRoute(route) {
+        const valid = ["home", "services", "portfolio", "quote"];
+        this.currentRoute = valid.includes(route) ? route : "home";
+      }
+    }
+
+    /* ==========================================================================
+       VIEW — LandscapingView
+       Pure presentation. Renders into #app and binds events via callbacks.
+       ========================================================================== */
+    class LandscapingView {
+      constructor(root) {
+        this.root = root;
+        this.callbacks = {};
+      }
+
+      setCallbacks(cbs) {
+        this.callbacks = cbs || {};
+      }
+
+      announce(message) {
+        const live = document.getElementById("live-region");
+        if (live) {
+          live.textContent = "";
+          // Force reflow so repeated messages are announced
+          void live.offsetWidth;
+          live.textContent = message;
+        }
+      }
+
+      /* Shared card renderer for Services and Portfolio */
+      renderCard(item, type) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.setAttribute("role", "listitem");
+
+        const visual = document.createElement("div");
+        visual.className = "card-visual";
+        visual.setAttribute("aria-hidden", "true");
+
+        if (type === "service") {
+          visual.appendChild(this._iconSvg(item.icon));
+        } else {
+          const tag = document.createElement("span");
+          tag.className = "card-tag";
+          tag.textContent = item.category;
+          visual.appendChild(tag);
+          visual.appendChild(this._iconSvg(this._categoryIcon(item.category)));
+        }
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+        body.appendChild(title);
+
+        const desc = document.createElement("p");
+        desc.style.cssText = "font-size:0.9rem;color:var(--color-muted);margin:0;flex:1;";
+        desc.textContent = type === "service" ? item.summary : item.description;
+        body.appendChild(desc);
+
+        if (type === "portfolio") {
+          const meta = document.createElement("div");
+          meta.className = "card-meta";
+          meta.innerHTML = ""; // safe: we only append text nodes via createElement
+          const size = document.createElement("span");
+          size.textContent = item.lotSize;
+          const time = document.createElement("span");
+          time.textContent = item.timeframe;
+          const year = document.createElement("span");
+          year.textContent = String(item.year);
+          meta.append(size, time, year);
+          body.appendChild(meta);
+        }
+
+        if (type === "service") {
+          const price = document.createElement("div");
+          price.className = "card-price";
+          price.textContent = `From $${item.priceFrom.toLocaleString()} / ${item.priceUnit}`;
+          body.appendChild(price);
+        }
+
+        card.append(visual, body);
+        return card;
+      }
+
+      _categoryIcon(cat) {
+        if (cat === "Hardscaping") return "stone";
+        if (cat === "Garden Design") return "plant";
+        if (cat === "Maintenance") return "leaf";
+        return "lawn";
+      }
+
+      _iconSvg(name) {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 48 48");
+        svg.setAttribute("width", "48");
+        svg.setAttribute("height", "48");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+
+        const paths = {
+          lawn: "M8 36c4-8 8-12 16-12s12 4 16 12M16 28c2-4 4-6 8-6s6 2 8 6M24 12v8M20 16h8",
+          stone: "M10 34l6-16h16l6 16H10zM18 18l4-8h4l4 8",
+          plant: "M24 40V22M24 22c-6-2-10-8-10-14 8 0 10 6 10 14zM24 22c6-2 10-8 10-14-8 0-10 6-10 14z",
+          leaf: "M14 34c8-4 14-12 16-22-10 2-18 8-22 16 4 4 10 6 16 6zM20 28l8-8"
+        };
+        const d = paths[name] || paths.lawn;
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute("d", d);
+        svg.appendChild(path);
+        return svg;
+      }
+
+      /* ---------- HOME ---------- */
+      renderHome(model) {
+        this.root.replaceChildren();
+        const frag = document.createDocumentFragment();
+
+        // Hero
+        const hero = document.createElement("section");
+        hero.className = "hero";
+        hero.setAttribute("aria-labelledby", "hero-heading");
+
+        const heroInner = document.createElement("div");
+        heroInner.className = "hero-inner";
+
+        const copy = document.createElement("div");
+        copy.className = "hero-copy";
+
+        const badge = document.createElement("span");
+        badge.className = model.seasonBadge.live ? "badge badge-live" : "badge";
+        badge.textContent = model.seasonBadge.label;
+        copy.appendChild(badge);
+
+        const h1 = document.createElement("h1");
+        h1.id = "hero-heading";
+        h1.textContent = "Landscapes that belong to the place";
+        copy.appendChild(h1);
+
+        const lead = document.createElement("p");
+        lead.className = "hero-lead";
+        lead.textContent =
+          "Residential and commercial landscaping rooted in craft, ecology, and lasting materials. From native plantings to stonework, we design and maintain grounds that age with grace.";
+        copy.appendChild(lead);
+
+        const actions = document.createElement("div");
+        actions.className = "hero-actions";
+        const cta = document.createElement("a");
+        cta.href = "#quote";
+        cta.className = "btn btn-primary";
+        cta.textContent = "Request a Site Visit";
+        cta.dataset.nav = "";
+        const secondary = document.createElement("a");
+        secondary.href = "#portfolio";
+        secondary.className = "btn btn-secondary";
+        secondary.textContent = "View Portfolio";
+        secondary.dataset.nav = "";
+        actions.append(cta, secondary);
+        copy.appendChild(actions);
+
+        const visual = document.createElement("div");
+        visual.className = "hero-visual";
+        visual.setAttribute("aria-hidden", "true");
+        visual.innerHTML = this._heroIllustration();
+        // Note: illustration is static trusted SVG string; no user input.
+
+        heroInner.append(copy, visual);
+        hero.appendChild(heroInner);
+        frag.appendChild(hero);
+
+        // Highlights
+        const highlightsWrap = document.createElement("div");
+        highlightsWrap.className = "container";
+        const highlights = document.createElement("div");
+        highlights.className = "highlights";
+        const highlightData = [
+          {
+            title: "Site-first design",
+            text: "We start with soil, sun, drainage, and how you actually use the space—not a catalog template.",
+            icon: "plant"
+          },
+          {
+            title: "Honest pricing",
+            text: "Transparent ranges for common work. Detailed proposals after a site visit, with no surprise change orders.",
+            icon: "stone"
+          },
+          {
+            title: "Seasonal partnership",
+            text: "Optional maintenance programs so plantings establish and hardscape stays clean and functional.",
+            icon: "leaf"
+          }
+        ];
+        highlightData.forEach((h) => {
+          const card = document.createElement("div");
+          card.className = "highlight-card";
+          card.appendChild(this._iconSvg(h.icon));
+          const ht = document.createElement("h3");
+          ht.textContent = h.title;
+          const p = document.createElement("p");
+          p.textContent = h.text;
+          card.append(ht, p);
+          highlights.appendChild(card);
+        });
+        highlightsWrap.appendChild(highlights);
+        frag.appendChild(highlightsWrap);
+
+        // Stats
+        const statsSection = document.createElement("section");
+        statsSection.className = "section";
+        statsSection.setAttribute("aria-label", "By the numbers");
+        const statsContainer = document.createElement("div");
+        statsContainer.className = "container";
+        const stats = document.createElement("div");
+        stats.className = "overview-stats";
+        [
+          { value: "18+", label: "Years in practice" },
+          { value: "240+", label: "Projects completed" },
+          { value: "92%", label: "Repeat & referral" },
+          { value: "4", label: "Core service lines" }
+        ].forEach((s) => {
+          const el = document.createElement("div");
+          el.className = "stat";
+          const v = document.createElement("div");
+          v.className = "stat-value";
+          v.textContent = s.value;
+          const l = document.createElement("div");
+          l.className = "stat-label";
+          l.textContent = s.label;
+          el.append(v, l);
+          stats.appendChild(el);
+        });
+        statsContainer.appendChild(stats);
+        statsSection.appendChild(statsContainer);
+        frag.appendChild(statsSection);
+
+        this.root.appendChild(frag);
+        document.title = "Evergreen Landcraft — Landscaping";
+      }
+
+      _heroIllustration() {
+        return `<svg class="hero-illustration" viewBox="0 0 360 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="">
+          <rect x="20" y="160" width="320" height="80" rx="4" fill="#0F2A1F" opacity="0.5"/>
+          <path d="M40 200c30-40 60-50 100-30s70 10 100-20 60-10 80 20v60H40v-30z" fill="#2D6A4F" opacity="0.7"/>
+          <circle cx="280" cy="70" r="36" fill="#D97706" opacity="0.35"/>
+          <path d="M90 180c0-50 30-90 50-90s20 20 20 50-15 70-35 70-35-30-35-30z" fill="#1B4332"/>
+          <path d="M160 200c10-60 40-100 55-100s25 30 20 70-25 60-40 60-40-20-35-30z" fill="#2D6A4F"/>
+          <path d="M230 190c5-45 25-70 40-70s20 25 15 55-20 50-35 50-25-15-20-35z" fill="#1B4332"/>
+          <rect x="175" y="210" width="12" height="30" rx="2" fill="#D97706"/>
+          <path d="M60 240h240" stroke="#F8F9FA" stroke-width="2" opacity="0.3"/>
+        </svg>`;
+      }
+
+      /* ---------- SERVICES ---------- */
+      renderServices(model) {
+        this.root.replaceChildren();
+        const frag = document.createDocumentFragment();
+
+        const pageHero = document.createElement("div");
+        pageHero.className = "page-hero";
+        const phInner = document.createElement("div");
+        phInner.className = "container";
+        const h1 = document.createElement("h1");
+        h1.textContent = "Services";
+        const p = document.createElement("p");
+        p.textContent =
+          "Core offerings for homes and commercial properties. Starting ranges are typical; every site receives a custom proposal after a walk-through.";
+        phInner.append(h1, p);
+        pageHero.appendChild(phInner);
+        frag.appendChild(pageHero);
+
+        const section = document.createElement("section");
+        section.className = "section";
+        const container = document.createElement("div");
+        container.className = "container";
+
+        const grid = document.createElement("div");
+        grid.className = "card-grid cols-4";
+        grid.setAttribute("role", "list");
+        model.services.forEach((svc) => {
+          grid.appendChild(this.renderCard(svc, "service"));
+        });
+        container.appendChild(grid);
+
+        const note = document.createElement("p");
+        note.style.cssText = "margin-top:var(--space-xl);color:var(--color-muted);font-size:0.9rem;max-width:40rem;";
+        note.textContent =
+          "Prices shown are starting ranges for typical scopes in our service area. Site access, material selections, and engineering requirements affect final cost. Request a quote for a firm estimate.";
+        container.appendChild(note);
+
+        const ctaWrap = document.createElement("div");
+        ctaWrap.style.marginTop = "var(--space-xl)";
+        const cta = document.createElement("a");
+        cta.href = "#quote";
+        cta.className = "btn btn-primary";
+        cta.textContent = "Request a Site Visit";
+        cta.dataset.nav = "";
+        ctaWrap.appendChild(cta);
+        container.appendChild(ctaWrap);
+
+        section.appendChild(container);
+        frag.appendChild(section);
+        this.root.appendChild(frag);
+        document.title = "Services — Evergreen Landcraft";
+      }
+
+      /* ---------- PORTFOLIO ---------- */
+      renderPortfolio(model) {
+        this.root.replaceChildren();
+        const frag = document.createDocumentFragment();
+
+        const pageHero = document.createElement("div");
+        pageHero.className = "page-hero";
+        const phInner = document.createElement("div");
+        phInner.className = "container";
+        const h1 = document.createElement("h1");
+        h1.textContent = "Portfolio";
+        const p = document.createElement("p");
+        p.textContent =
+          "Selected residential and commercial work. Filter by discipline to explore hardscaping, garden design, and ongoing maintenance.";
+        phInner.append(h1, p);
+        pageHero.appendChild(phInner);
+        frag.appendChild(pageHero);
+
+        const section = document.createElement("section");
+        section.className = "section";
+        const container = document.createElement("div");
+        container.className = "container";
+
+        // Filters
+        const filterBar = document.createElement("div");
+        filterBar.className = "filter-bar";
+        filterBar.setAttribute("role", "group");
+        filterBar.setAttribute("aria-label", "Filter projects by category");
+        const categories = ["All", "Hardscaping", "Garden Design", "Maintenance"];
+        categories.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-btn";
+          btn.textContent = cat;
+          btn.setAttribute("aria-pressed", String(model.portfolioFilter === cat));
+          btn.addEventListener("click", () => {
+            if (this.callbacks.onFilterChange) this.callbacks.onFilterChange(cat);
+          });
+          filterBar.appendChild(btn);
+        });
+        container.appendChild(filterBar);
+
+        const projects = model.getFilteredProjects();
+        if (projects.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No projects in this category yet.";
+          container.appendChild(empty);
+        } else {
+          const grid = document.createElement("div");
+          grid.className = "card-grid cols-3";
+          grid.setAttribute("role", "list");
+          grid.setAttribute("aria-label", `${projects.length} projects`);
+          projects.forEach((proj) => {
+            grid.appendChild(this.renderCard(proj, "portfolio"));
+          });
+          container.appendChild(grid);
+        }
+
+        section.appendChild(container);
+        frag.appendChild(section);
+        this.root.appendChild(frag);
+        document.title = "Portfolio — Evergreen Landcraft";
+        this.announce(`${projects.length} project${projects.length === 1 ? "" : "s"} shown.`);
+      }
+
+      /* ---------- QUOTE ---------- */
+      renderQuote(model) {
+        this.root.replaceChildren();
+        const frag = document.createDocumentFragment();
+
+        const pageHero = document.createElement("div");
+        pageHero.className = "page-hero";
+        const phInner = document.createElement("div");
+        phInner.className = "container";
+        const h1 = document.createElement("h1");
+        h1.textContent = "Request a Site Visit";
+        const p = document.createElement("p");
+        p.textContent =
+          "Tell us about your property and goals. We’ll follow up to schedule a walk-through and provide a clear proposal.";
+        phInner.append(h1, p);
+        pageHero.appendChild(phInner);
+        frag.appendChild(pageHero);
+
+        const section = document.createElement("section");
+        section.className = "section";
+        const container = document.createElement("div");
+        container.className = "container";
+
+        if (model.quoteSubmitted && model.quoteSummary) {
+          container.appendChild(this._renderQuoteConfirmation(model));
+        } else {
+          container.appendChild(this._renderQuoteForm(model));
+        }
+
+        section.appendChild(container);
+        frag.appendChild(section);
+        this.root.appendChild(frag);
+        document.title = "Request Quote — Evergreen Landcraft";
+      }
+
+      _renderQuoteForm(model) {
+        const layout = document.createElement("div");
+        layout.className = "quote-layout";
+
+        const formWrap = document.createElement("div");
+        const form = document.createElement("form");
+        form.id = "quote-form";
+        form.noValidate = true;
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (this.callbacks.onQuoteSubmit) this.callbacks.onQuoteSubmit();
+        });
+
+        // Name
+        form.appendChild(this._field({
+          id: "q-name",
+          label: "Full name",
+          name: "name",
+          value: model.quoteForm.name,
+          error: model.quoteErrors.name,
+          required: true,
+          autocomplete: "name"
+        }));
+
+        // Contact
+        form.appendChild(this._field({
+          id: "q-contact",
+          label: "Email or phone",
+          name: "contact",
+          value: model.quoteForm.contact,
+          error: model.quoteErrors.contact,
+          required: true,
+          autocomplete: "email",
+          inputmode: "email",
+          hint: "We’ll use this only to schedule your visit."
+        }));
+
+        // Property type + Service
+        const row = document.createElement("div");
+        row.className = "form-row";
+
+        const propGroup = document.createElement("div");
+        propGroup.className = "form-group" + (model.quoteErrors.propertyType ? " has-error" : "");
+        const propLabel = document.createElement("label");
+        propLabel.htmlFor = "q-property";
+        propLabel.textContent = "Property type";
+        const propSelect = document.createElement("select");
+        propSelect.id = "q-property";
+        propSelect.className = "form-control";
+        propSelect.name = "propertyType";
+        propSelect.required = true;
+        if (model.quoteErrors.propertyType) propSelect.setAttribute("aria-invalid", "true");
+        const propOpts = ["", "Residential — single family", "Residential — multi-unit", "Commercial", "Municipal / institutional"];
+        propOpts.forEach((o) => {
+          const opt = document.createElement("option");
+          opt.value = o;
+          opt.textContent = o || "Select…";
+          if (o === model.quoteForm.propertyType) opt.selected = true;
+          propSelect.appendChild(opt);
+        });
+        propSelect.addEventListener("change", () => {
+          if (this.callbacks.onQuoteField) this.callbacks.onQuoteField("propertyType", propSelect.value);
+        });
+        const propErr = document.createElement("div");
+        propErr.className = "form-error";
+        propErr.id = "q-property-error";
+        propErr.textContent = model.quoteErrors.propertyType || "";
+        propSelect.setAttribute("aria-describedby", "q-property-error");
+        propGroup.append(propLabel, propSelect, propErr);
+        row.appendChild(propGroup);
+
+        const svcGroup = document.createElement("div");
+        svcGroup.className = "form-group" + (model.quoteErrors.serviceInterest ? " has-error" : "");
+        const svcLabel = document.createElement("label");
+        svcLabel.htmlFor = "q-service";
+        svcLabel.textContent = "Service interest";
+        const svcSelect = document.createElement("select");
+        svcSelect.id = "q-service";
+        svcSelect.className = "form-control";
+        svcSelect.name = "serviceInterest";
+        svcSelect.required = true;
+        if (model.quoteErrors.serviceInterest) svcSelect.setAttribute("aria-invalid", "true");
+        const svcOpts = ["", "Lawn & Turf Care", "Patio & Hardscaping", "Native Planting", "Seasonal Cleanup", "Full landscape design", "Not sure — need advice"];
+        svcOpts.forEach((o) => {
+          const opt = document.createElement("option");
+          opt.value = o;
+          opt.textContent = o || "Select…";
+          if (o === model.quoteForm.serviceInterest) opt.selected = true;
+          svcSelect.appendChild(opt);
+        });
+        svcSelect.addEventListener("change", () => {
+          if (this.callbacks.onQuoteField) this.callbacks.onQuoteField("serviceInterest", svcSelect.value);
+        });
+        const svcErr = document.createElement("div");
+        svcErr.className = "form-error";
+        svcErr.id = "q-service-error";
+        svcErr.textContent = model.quoteErrors.serviceInterest || "";
+        svcSelect.setAttribute("aria-describedby", "q-service-error");
+        svcGroup.append(svcLabel, svcSelect, svcErr);
+        row.appendChild(svcGroup);
+        form.appendChild(row);
+
+        // Notes
+        const notesGroup = document.createElement("div");
+        notesGroup.className = "form-group";
+        const notesLabel = document.createElement("label");
+        notesLabel.htmlFor = "q-notes";
+        notesLabel.textContent = "Project notes (optional)";
+        const notes = document.createElement("textarea");
+        notes.id = "q-notes";
+        notes.className = "form-control";
+        notes.name = "notes";
+        notes.rows = 4;
+        notes.placeholder = "Site conditions, timeline, budget range, or anything else we should know…";
+        notes.value = model.quoteForm.notes;
+        notes.addEventListener("input", () => {
+          if (this.callbacks.onQuoteField) this.callbacks.onQuoteField("notes", notes.value);
+        });
+        notesGroup.append(notesLabel, notes);
+        form.appendChild(notesGroup);
+
+        const actions = document.createElement("div");
+        actions.className = "form-actions";
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.className = "btn btn-primary";
+        submit.textContent = "Submit request";
+        actions.appendChild(submit);
+        form.appendChild(actions);
+
+        formWrap.appendChild(form);
+
+        // Aside
+        const aside = document.createElement("aside");
+        aside.className = "quote-aside";
+        const asideH = document.createElement("h3");
+        asideH.textContent = "What happens next";
+        const ul = document.createElement("ul");
+        [
+          "We review your details within one business day.",
+          "A project lead contacts you to schedule a site visit.",
+          "After the walk-through you receive a written proposal with scope, timeline, and pricing.",
+          "No obligation—proposals are free for properties in our service area."
+        ].forEach((t) => {
+          const li = document.createElement("li");
+          li.textContent = t;
+          ul.appendChild(li);
+        });
+        aside.append(asideH, ul);
+
+        layout.append(formWrap, aside);
+        return layout;
+      }
+
+      _field({ id, label, name, value, error, required, autocomplete, inputmode, hint }) {
+        const group = document.createElement("div");
+        group.className = "form-group" + (error ? " has-error" : "");
+        const lab = document.createElement("label");
+        lab.htmlFor = id;
+        lab.textContent = label;
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = id;
+        input.className = "form-control";
+        input.name = name;
+        input.value = value || "";
+        if (required) input.required = true;
+        if (autocomplete) input.autocomplete = autocomplete;
+        if (inputmode) input.inputMode = inputmode;
+        if (error) input.setAttribute("aria-invalid", "true");
+        const errId = id + "-error";
+        input.setAttribute("aria-describedby", errId + (hint ? ` ${id}-hint` : ""));
+        input.addEventListener("input", () => {
+          if (this.callbacks.onQuoteField) this.callbacks.onQuoteField(name, input.value);
+        });
+        const err = document.createElement("div");
+        err.className = "form-error";
+        err.id = errId;
+        err.textContent = error || "";
+        group.append(lab, input, err);
+        if (hint) {
+          const h = document.createElement("div");
+          h.className = "hint";
+          h.id = id + "-hint";
+          h.textContent = hint;
+          group.appendChild(h);
+        }
+        return group;
+      }
+
+      _renderQuoteConfirmation(model) {
+        const wrap = document.createElement("div");
+        const panel = document.createElement("div");
+        panel.className = "confirm-panel";
+        panel.setAttribute("role", "status");
+
+        const h3 = document.createElement("h3");
+        h3.textContent = "Request received";
+        const intro = document.createElement("p");
+        intro.textContent =
+          "Here’s a summary of what you submitted. You can also open a pre-filled email if you’d like to send the same details directly.";
+
+        const list = document.createElement("ul");
+        list.className = "confirm-list";
+        const rows = [
+          ["Name", model.quoteSummary.name],
+          ["Contact", model.quoteSummary.contact],
+          ["Property type", model.quoteSummary.propertyType],
+          ["Service interest", model.quoteSummary.serviceInterest],
+          ["Notes", model.quoteSummary.notes || "—"]
+        ];
+        rows.forEach(([k, v]) => {
+          const li = document.createElement("li");
+          const s1 = document.createElement("span");
+          s1.textContent = k;
+          const s2 = document.createElement("span");
+          s2.textContent = v;
+          li.append(s1, s2);
+          list.appendChild(li);
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "form-actions";
+        const mail = document.createElement("a");
+        mail.href = model.buildMailto();
+        mail.className = "btn btn-primary";
+        mail.textContent = "Open email draft";
+        const again = document.createElement("button");
+        again.type = "button";
+        again.className = "btn btn-ghost";
+        again.textContent = "Submit another request";
+        again.addEventListener("click", () => {
+          if (this.callbacks.onQuoteReset) this.callbacks.onQuoteReset();
+        });
+        actions.append(mail, again);
+
+        panel.append(h3, intro, list, actions);
+        wrap.appendChild(panel);
+        this.announce("Quote request submitted successfully.");
+        return wrap;
+      }
+
+      /* Update nav current state */
+      updateNav(route) {
+        document.querySelectorAll("[data-nav]").forEach((el) => {
+          const href = el.getAttribute("href") || "";
+          const target = href.replace("#", "") || "home";
+          if (target === route) {
+            el.setAttribute("aria-current", "page");
+          } else {
+            el.removeAttribute("aria-current");
+          }
+        });
+      }
+    }
+
+    /* ==========================================================================
+       CONTROLLER — AppController
+       Hash routing, wires View events to Model, triggers re-renders.
+       ========================================================================== */
+    class AppController {
+      constructor() {
+        this.model = new LandscapingModel();
+        this.view = new LandscapingView(document.getElementById("app"));
+        this.view.setCallbacks({
+          onFilterChange: (cat) => this.handleFilter(cat),
+          onQuoteField: (field, value) => this.handleQuoteField(field, value),
+          onQuoteSubmit: () => this.handleQuoteSubmit(),
+          onQuoteReset: () => this.handleQuoteReset()
+        });
+
+        this._bindGlobalNav();
+        this._bindMobileNav();
+        window.addEventListener("hashchange", () => this.route());
+        // Initial route
+        this.route();
+        document.getElementById("year").textContent = String(new Date().getFullYear());
+      }
+
+      _bindGlobalNav() {
+        document.addEventListener("click", (e) => {
+          const link = e.target.closest("[data-nav]");
+          if (!link) return;
+          const href = link.getAttribute("href");
+          if (href && href.startsWith("#")) {
+            // Let hash update; hashchange will route
+            // Close mobile nav if open
+            this._closeMobileNav();
+          }
+        });
+      }
+
+      _bindMobileNav() {
+        const toggle = document.getElementById("nav-toggle");
+        const panel = document.getElementById("mobile-nav");
+        if (!toggle || !panel) return;
+
+        toggle.addEventListener("click", () => {
+          const open = panel.classList.toggle("is-open");
+          panel.hidden = !open;
+          toggle.setAttribute("aria-expanded", String(open));
+          toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        });
+
+        // Close on Escape
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && panel.classList.contains("is-open")) {
+            this._closeMobileNav();
+            toggle.focus();
+          }
+        });
+      }
+
+      _closeMobileNav() {
+        const toggle = document.getElementById("nav-toggle");
+        const panel = document.getElementById("mobile-nav");
+        if (!panel) return;
+        panel.classList.remove("is-open");
+        panel.hidden = true;
+        if (toggle) {
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.setAttribute("aria-label", "Open menu");
+        }
+      }
+
+      route() {
+        const hash = (window.location.hash || "#home").slice(1).split("?")[0] || "home";
+        this.model.setRoute(hash);
+        this.view.updateNav(this.model.currentRoute);
+        this.render();
+        // Focus main for accessibility after route change
+        const app = document.getElementById("app");
+        if (app) {
+          app.focus({ preventScroll: true });
+        }
+        window.scrollTo(0, 0);
+      }
+
+      render() {
+        const r = this.model.currentRoute;
+        if (r === "services") this.view.renderServices(this.model);
+        else if (r === "portfolio") this.view.renderPortfolio(this.model);
+        else if (r === "quote") this.view.renderQuote(this.model);
+        else this.view.renderHome(this.model);
+      }
+
+      handleFilter(category) {
+        this.model.setPortfolioFilter(category);
+        this.view.renderPortfolio(this.model);
+      }
+
+      handleQuoteField(field, value) {
+        this.model.updateQuoteField(field, value);
+      }
+
+      handleQuoteSubmit() {
+        const ok = this.model.submitQuote();
+        this.view.renderQuote(this.model);
+        if (!ok) {
+          this.view.announce("Please fix the errors in the form.");
+          // Focus first invalid field
+          const firstInvalid = document.querySelector("[aria-invalid='true']");
+          if (firstInvalid) firstInvalid.focus();
+        }
+      }
+
+      handleQuoteReset() {
+        this.model.resetQuote();
+        this.view.renderQuote(this.model);
+      }
+    }
+
+    // Boot
+    new AppController();
+  </script>
+</body>
+</html>

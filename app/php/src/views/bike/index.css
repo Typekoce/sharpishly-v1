@@ -1,5 +1,4 @@
-
-    /* ==========================================================================
+/* ==========================================================================
        PENNINE & CHAIN CYCLES — MODERN NATIVE CSS ARCHITECTURE
        @layer cascade, oklch() color system, color-mix(), @scope, container size &
        style queries, subgrid, scroll-snap carousel, view transitions & anchor UI.
@@ -835,13 +834,25 @@
         anchor-name: --sizing-guide-btn;
       }
 
+      .anchored-popover:not(:popover-open) {
+        display: none;
+      }
+
+      .anchored-popover:popover-open {
+        display: block;
+      }
+
       .anchored-popover {
+        display: none;
         margin: 0;
         inset: auto;
         position: fixed;
-        top: calc(var(--header-height) + 0.5rem);
+        top: calc(var(--header-height) + 0.75rem);
         right: var(--space-md);
-        width: min(100vw - 2rem, 23rem);
+        left: var(--space-md);
+        width: auto;
+        max-width: 23rem;
+        margin-inline-start: auto;
         padding: var(--space-md);
         border-radius: var(--radius-md);
         border: 1px solid var(--border-strong);
@@ -851,11 +862,19 @@
         z-index: 80;
       }
 
-      @supports (position-anchor: --sizing-guide-btn) and (position-area: bottom span-left) {
+      @media (min-width: 40rem) {
         .anchored-popover {
+          left: auto;
+          width: min(100vw - 2rem, 23rem);
+        }
+      }
+
+      @supports (position-anchor: --sizing-guide-btn) and (position-area: bottom span-left) {
+        .anchored-popover:popover-open {
           position: absolute;
           top: auto;
           right: auto;
+          left: auto;
           position-anchor: --sizing-guide-btn;
           position-area: bottom span-left;
           margin-top: 0.45rem;
