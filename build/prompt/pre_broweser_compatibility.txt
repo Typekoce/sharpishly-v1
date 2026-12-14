@@ -1,0 +1,12 @@
+### Browser Compatibilty
+
+Create a comprehensive prompt that analyses a code for a website that fixes all compatibility
+issues found in the CSS, JavaScript, HTML, etc
+
+* Read code
+* It makes sure the responsive menus work
+* That modals, popups, etc are not displayed automatically (only if coded to do so)
+* Don't break existing functiuonality
+* The website needs to viewable on all browsers
+* Added revelant browser detection and correct formatting
+* Added all fearures available to enable website to be viewable
