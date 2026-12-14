@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hollowbrook Landscaping</title>
+<style>
+:root{
+  --forest:#1B4332; --forest-2:#2D6A4F; --stone:#F8F9FA; --stone-2:#E9ECEF; --oak:#D97706; --oak-dark:#9A5300;
+  --ink:#1c2420; --muted:#4a5750; --danger:#b3261e; --radius:12px;
+  --serif:Georgia,"Times New Roman",serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --pad:clamp(1rem,4vw,2.5rem);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--stone);line-height:1.6}
+h1,h2,h3{font-family:var(--serif);color:var(--forest);line-height:1.2;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3.5rem)} h2{font-size:clamp(1.5rem,4vw,2.25rem)} h3{font-size:1.25rem}
+a{color:var(--forest-2)}
+:focus-visible{outline:3px solid var(--oak);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--oak-dark);color:#fff;padding:.6rem 1rem;z-index:10}
+.skip:focus{left:0}
+header.site{background:var(--forest);color:var(--stone);position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem var(--pad);max-width:1200px;margin:auto;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--serif);font-size:1.3rem;color:#fff;text-decoration:none}
+.menu-btn{display:none;background:none;border:2px solid #fff;color:#fff;border-radius:8px;min-height:44px;min-width:44px;font-size:1rem;cursor:pointer}
+nav ul{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;color:#fff;text-decoration:none;border-radius:8px}
+nav a:hover{background:rgba(255,255,255,.14)}
+nav a[aria-current="page"]{background:var(--oak-dark);font-weight:600}
+@media (max-width:640px){
+  .menu-btn{display:inline-block}
+  nav{width:100%} nav[hidden]{display:none}
+  nav ul{flex-direction:column}
+}
+@media (min-width:641px){ nav[hidden]{display:block} }
+main{max-width:1200px;margin:auto;padding:var(--pad)}
+.hero{display:grid;gap:2rem;align-items:center;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));padding:1rem 0 2rem}
+.hero p.lead{font-size:1.15rem;color:var(--muted);max-width:55ch}
+.hero svg{width:100%;height:auto;border-radius:var(--radius)}
+.badge{display:inline-flex;align-items:center;gap:.5rem;background:#fff4e0;color:var(--oak-dark);border:1px solid var(--oak);padding:.3rem .8rem;border-radius:999px;font-weight:600;font-size:.9rem}
+.badge::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:var(--oak)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 1.4rem;border-radius:999px;border:2px solid var(--oak-dark);background:var(--oak-dark);color:#fff;font:600 1rem var(--sans);text-decoration:none;cursor:pointer}
+.btn:hover{background:#7d4400;border-color:#7d4400}
+.btn.ghost{background:transparent;color:var(--forest);border-color:var(--forest)}
+.btn.ghost:hover{background:var(--forest);color:#fff}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.25rem}
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));padding:0;list-style:none;margin:1rem 0}
+.card{background:#fff;border:1px solid var(--stone-2);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card .art{height:110px;display:grid;place-items:center;background:var(--forest);color:var(--stone)}
+.card .body{padding:1rem 1.1rem 1.2rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+.card .meta{color:var(--muted);font-size:.9rem;margin:0}
+.tag{align-self:flex-start;background:var(--stone-2);border-radius:6px;padding:.1rem .5rem;font-size:.8rem;font-weight:600;color:var(--forest)}
+.price{margin-top:auto;font-weight:700;color:var(--oak-dark)}
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;margin:.25rem 0 0;font-size:.9rem}
+dl.facts dt{color:var(--muted)} dl.facts dd{margin:0;font-weight:600}
+.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.chip{min-height:44px;padding:0 1.1rem;border-radius:999px;border:2px solid var(--forest);background:#fff;color:var(--forest);font:600 .95rem var(--sans);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--forest);color:#fff}
+.highlights{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:1rem}
+.highlights div{background:var(--forest);color:var(--stone);border-radius:var(--radius);padding:1.1rem}
+.highlights strong{display:block;font:700 2rem var(--serif);color:#fff}
+form{display:grid;gap:1.1rem;max-width:640px;background:#fff;padding:var(--pad);border-radius:var(--radius);border:1px solid var(--stone-2)}
+label,legend{font-weight:600}
+input,select,textarea{width:100%;min-height:44px;padding:.6rem .8rem;border:2px solid #8a948e;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:110px}
+fieldset{border:0;padding:0;margin:0}
+.checks{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:.4rem}
+.checks label{display:flex;align-items:center;gap:.5rem;font-weight:400;min-height:44px}
+.checks input{width:1.3rem;height:1.3rem;min-height:0}
+.err{color:var(--danger);font-size:.9rem;min-height:1.1em;margin:.2rem 0 0}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--danger)}
+.receipt{background:#fff;border-left:6px solid var(--forest-2);padding:1.25rem;border-radius:var(--radius);max-width:640px}
+.receipt dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}
+.receipt dt{font-weight:600} .receipt dd{margin:0;overflow-wrap:anywhere}
+footer{text-align:center;color:var(--muted);padding:2rem var(--pad);font-size:.9rem}
+@media (prefers-reduced-motion:no-preference){ .card{transition:transform .2s,box-shadow .2s} .card:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12)} }
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+<header class="site"><div class="bar">
+  <a class="brand" href="#home" aria-label="Hollowbrook Landscaping home">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c7 5 9 12 0 26C7 15 9 8 16 3z" fill="#D97706"/><path d="M16 9v18" stroke="#1B4332" stroke-width="2"/></svg>
+    Hollowbrook
+  </a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+  <nav id="mainNav" aria-label="Main"><ul id="navList"></ul></nav>
+</div></header>
+<main id="app" tabindex="-1"></main>
+<footer>Hollowbrook Landscaping · Residential &amp; commercial grounds · Prices are indicative starting figures, confirmed at site visit.</footer>
+
+<script type="module">
+/* ================= MODEL ================= */
+/* State and rules only: no DOM, no HTML strings. */
+class LandscapingModel {
+  constructor() {
+    this.routes = [
+      { id: 'home', label: 'Home' }, { id: 'services', label: 'Services' },
+      { id: 'portfolio', label: 'Portfolio' }, { id: 'quote', label: 'Request a Quote' }
+    ];
+    this.categories = ['All', 'Hardscaping', 'Garden Design', 'Maintenance'];
+    this.services = [
+      { id: 'lawn', title: 'Lawn & Turf Care', tag: 'Maintenance', icon: 'lawn',
+        summary: 'Fortnightly mowing, edging, feeding, scarifying and overseeding to keep turf dense and even.',
+        details: [['Visit', 'Fortnightly or weekly'], ['Includes', 'Edging & clippings removal']], price: 'From £35 per visit' },
+      { id: 'patio', title: 'Patio & Hardscaping', tag: 'Hardscaping', icon: 'patio',
+        summary: 'Porcelain, sandstone and clay-paver patios, retaining walls and steps, laid on compacted sub-bases.',
+        details: [['Typical job', '2 to 4 weeks'], ['Guarantee', '10-year workmanship']], price: 'From £110 per m²' },
+      { id: 'planting', title: 'Native Planting', tag: 'Garden Design', icon: 'plant',
+        summary: 'Wildlife-friendly borders, hedgerows and meadow strips designed around your soil and light.',
+        details: [['Design', 'Planting plan included'], ['Best season', 'Oct to Mar']], price: 'From £45 per m²' },
+      { id: 'cleanup', title: 'Seasonal Cleanup', tag: 'Maintenance', icon: 'leaf',
+        summary: 'Leaf clearance, hedge cutting, pruning, bed mulching and green-waste removal, each season.',
+        details: [['Visit', 'One day, small crew'], ['Includes', 'Waste removal']], price: 'From £180 per visit' }
+    ];
+    this.projects = [
+      { id: 'p1', title: 'Walled Courtyard, Didsbury', category: 'Hardscaping', lot: '85 m²', time: '3 weeks',
+        before: 'Cracked concrete and a leaning brick wall.', after: 'Grey porcelain paving, raised sleeper beds and a rebuilt wall with lighting.' },
+      { id: 'p2', title: 'Cottage Border Revival, Urmston', category: 'Garden Design', lot: '240 m²', time: '5 weeks',
+        before: 'Overgrown privet and compacted clay.', after: 'Layered perennials, a native hedge and a gravel path with a seating nook.' },
+      { id: 'p3', title: 'Business Park Grounds, Trafford', category: 'Maintenance', lot: '1.8 acres', time: 'Ongoing contract',
+        before: 'Patchy turf and unmanaged shrub beds.', after: 'Weekly turf care, bed renovation and seasonal planting displays.' },
+      { id: 'p4', title: 'Sandstone Terrace, Sale', category: 'Hardscaping', lot: '60 m²', time: '2 weeks',
+        before: 'Sloping lawn with poor drainage.', after: 'Two-level terrace, steps and French drain to the soakaway.' },
+      { id: 'p5', title: 'Pollinator Meadow, Altrincham', category: 'Garden Design', lot: '150 m²', time: '4 weeks',
+        before: 'Close-mown lawn with little wildlife value.', after: 'Wildflower meadow, mown paths and a small habitat pond.' },
+      { id: 'p6', title: 'Housing Association Greens, Salford', category: 'Maintenance', lot: '3 sites', time: 'Ongoing contract',
+        before: 'Irregular cuts and litter build-up.', after: 'Scheduled mowing, hedge trimming and autumn leaf clearance.' }
+    ];
+    this.propertyTypes = ['Residential', 'Commercial'];
+    this.filter = 'All';
+    this.quote = { name: '', contact: '', propertyType: '', services: [], notes: '' };
+    this.submitted = null;
+    this.contactEmail = 'hello@hollowbrook.example';
+  }
+  isKnownRoute(id) { return this.routes.some(r => r.id === id); }
+  setFilter(cat) { if (this.categories.includes(cat)) this.filter = cat; }
+  filteredProjects() { return this.filter === 'All' ? this.projects : this.projects.filter(p => p.category === this.filter); }
+  seasonBadge() {
+    const m = new Date().getMonth();
+    if (m >= 2 && m <= 4) return 'Spring: booking planting and lawn renovation';
+    if (m >= 5 && m <= 7) return 'Summer: weekly lawn care slots open';
+    if (m >= 8 && m <= 10) return 'Autumn: cleanup and hardscaping slots open';
+    return 'Winter: now booking spring patio and planting projects';
+  }
+  updateQuote(data) { this.quote = { ...this.quote, ...data }; }
+  validateQuote(q = this.quote) {
+    const errors = {};
+    if (q.name.trim().length < 2) errors.name = 'Please enter your name.';
+    const c = q.contact.trim();
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
+    const isPhone = /^\+?[\d\s()-]{9,16}$/.test(c);
+    if (!isEmail && !isPhone) errors.contact = 'Enter a valid email address or phone number.';
+    if (!this.propertyTypes.includes(q.propertyType)) errors.propertyType = 'Choose a property type.';
+    if (!q.services.length) errors.services = 'Select at least one service.';
+    return errors;
+  }
+  submitQuote() {
+    const errors = this.validateQuote();
+    if (Object.keys(errors).length) return { ok: false, errors };
+    const names = this.quote.services.map(id => this.services.find(s => s.id === id)?.title).filter(Boolean);
+    this.submitted = { ...this.quote, serviceNames: names, services: [...this.quote.services] };
+    return { ok: true };
+  }
+  mailtoLink() {
+    const s = this.submitted; if (!s) return '';
+    const body = [`Name: ${s.name}`, `Contact: ${s.contact}`, `Property: ${s.propertyType}`,
+      `Services: ${s.serviceNames.join(', ')}`, `Notes: ${s.notes || 'None'}`].join('\n');
+    return `mailto:${this.contactEmail}?subject=${encodeURIComponent('Site visit request')}&body=${encodeURIComponent(body)}`;
+  }
+  resetQuote() { this.quote = { name: '', contact: '', propertyType: '', services: [], notes: '' }; this.submitted = null; }
+}
+
+/* ================= VIEW ================= */
+/* Presentation only. Callbacks come from the Controller. Text is set via textContent, never innerHTML. */
+class LandscapingView {
+  constructor(mount, nav) {
+    this.mount = mount; this.nav = nav;
+    this.menuBtn = document.getElementById('menuBtn');
+    this.navWrap = document.getElementById('mainNav');
+    this.menuBtn.addEventListener('click', () => this.toggleMenu());
+    this.setMenu(false);
+    matchMedia('(max-width:640px)').addEventListener('change', () => this.setMenu(false));
+  }
+  toggleMenu() { this.setMenu(this.navWrap.hidden); }
+  setMenu(open) {
+    const mobile = matchMedia('(max-width:640px)').matches;
+    this.navWrap.hidden = mobile ? !open : false;
+    this.menuBtn.setAttribute('aria-expanded', String(mobile && open));
+  }
+  el(tag, attrs = {}, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === false || v == null) continue;
+      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v === true ? '' : v);
+    }
+    e.append(...kids.flat().filter(Boolean)); return e;
+  }
+  svg(markup) { // Static, trusted, developer-authored SVG only
+    const t = document.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstChild;
+  }
+  icon(name) {
+    const paths = {
+      lawn: '<path d="M6 40c4-14 6-18 8-26 2 8 3 14 6 26M22 40c2-10 5-18 10-28 1 10 2 18 4 28M34 40c4-8 8-14 14-20-2 8-4 14-6 20" stroke="#F8F9FA" stroke-width="3" fill="none" stroke-linecap="round"/>',
+      patio: '<g fill="none" stroke="#F8F9FA" stroke-width="3"><rect x="8" y="14" width="18" height="12"/><rect x="30" y="14" width="18" height="12"/><rect x="19" y="30" width="18" height="12"/><rect x="41" y="30" width="12" height="12"/></g>',
+      plant: '<path d="M28 44V20M28 28c-8 0-12-6-12-12 8 0 12 4 12 12zM28 24c8 0 12-6 12-12-8 0-12 4-12 12z" stroke="#F8F9FA" stroke-width="3" fill="none" stroke-linejoin="round"/>',
+      leaf: '<path d="M10 44C10 22 24 10 46 10c0 22-12 34-34 34zM10 44l20-20" stroke="#F8F9FA" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    };
+    return this.svg(`<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">${paths[name] || paths.leaf}</svg>`);
+  }
+  renderNav(routes, active, hrefFor) {
+    this.nav.replaceChildren(...routes.map(r =>
+      this.el('li', {}, this.el('a', { href: hrefFor(r.id), text: r.label, 'aria-current': r.id === active ? 'page' : false }))));
+    this.setMenu(false);
+  }
+  /* Single reusable card helper used by both Services and Portfolio grids */
+  card({ title, tag, art, summary, facts = [], footer }) {
+    return this.el('li', {}, this.el('article', { class: 'card' },
+      this.el('div', { class: 'art' }, art),
+      this.el('div', { class: 'body' },
+        this.el('span', { class: 'tag', text: tag }),
+        this.el('h3', { text: title }),
+        this.el('p', { class: 'meta', text: summary }),
+        facts.length ? this.el('dl', { class: 'facts' }, facts.map(([k, v]) => [this.el('dt', { text: k }), this.el('dd', { text: v })]).flat()) : null,
+        footer ? this.el('p', { class: 'price', text: footer }) : null)));
+  }
+  hero() {
+    return this.svg(`<svg viewBox="0 0 480 340" role="img" aria-label="Illustration of a landscaped garden with a stone path, trees and lawn">
+      <rect width="480" height="340" fill="#d8ead9"/><circle cx="390" cy="70" r="36" fill="#D97706" opacity=".85"/>
+      <path d="M0 210c80-50 160-50 240-20s160 30 240-10v160H0z" fill="#2D6A4F"/>
+      <path d="M0 270c100-40 200-30 280-10s140 10 200-10v90H0z" fill="#1B4332"/>
+      <path d="M200 340c10-40 30-60 70-90" stroke="#F8F9FA" stroke-width="26" fill="none" stroke-linecap="round" opacity=".85"/>
+      <g><rect x="92" y="150" width="12" height="70" fill="#7a4a1d"/><circle cx="98" cy="130" r="42" fill="#1B4332"/><circle cx="78" cy="150" r="26" fill="#2D6A4F"/></g>
+      <g><rect x="352" y="170" width="10" height="55" fill="#7a4a1d"/><circle cx="357" cy="152" r="32" fill="#2D6A4F"/></g>
+      <g fill="#D97706"><circle cx="150" cy="262" r="6"/><circle cx="170" cy="272" r="5"/><circle cx="135" cy="278" r="5"/></g></svg>`);
+  }
+  render(route, model, cb) {
+    this.mount.replaceChildren(this[`view_${route}`](model, cb));
+    document.title = `${model.routes.find(r => r.id === route).label} | Hollowbrook Landscaping`;
+    this.mount.focus({ preventScroll: true }); window.scrollTo(0, 0);
+  }
+  view_home(m) {
+    return this.el('section', {},
+      this.el('div', { class: 'hero' },
+        this.el('div', {},
+          this.el('span', { class: 'badge', text: m.seasonBadge() }),
+          this.el('h1', { text: 'Gardens built with craft, kept with care.' }),
+          this.el('p', { class: 'lead', text: 'Hollowbrook designs, builds and maintains outdoor spaces for homes and businesses across Greater Manchester, with clear pricing and a named crew lead on every job.' }),
+          this.el('div', { class: 'actions' },
+            this.el('a', { class: 'btn', href: '#quote', text: 'Request a Site Visit' }),
+            this.el('a', { class: 'btn ghost', href: '#portfolio', text: 'See our work' }))),
+        this.hero()),
+      this.el('h2', { text: 'Why clients stay with us' }),
+      this.el('div', { class: 'highlights' },
+        [['10 years', 'workmanship guarantee on hardscaping'], ['Free', 'site visit and written quote'], ['Native', 'planting that supports pollinators'], ['1 crew lead', 'named contact from start to finish']]
+          .map(([a, b]) => this.el('div', {}, this.el('strong', { text: a }), this.el('span', { text: b })))));
+  }
+  view_services(m) {
+    return this.el('section', {},
+      this.el('h1', { text: 'Services' }),
+      this.el('p', { class: 'lead', text: 'Starting prices exclude VAT and are confirmed after a free site visit.' }),
+      this.el('ul', { class: 'grid' }, m.services.map(s =>
+        this.card({ title: s.title, tag: s.tag, art: this.icon(s.icon), summary: s.summary, facts: s.details, footer: s.price }))));
+  }
+  view_portfolio(m, cb) {
+    const chips = m.categories.map(c => this.el('button', { class: 'chip', type: 'button', 'aria-pressed': String(c === m.filter), text: c, 'data-cat': c }));
+    const list = this.el('ul', { class: 'grid', id: 'projects' }, this.projectCards(m));
+    const bar = this.el('div', { class: 'filters', role: 'group', 'aria-label': 'Filter projects by category' }, chips);
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('button[data-cat]'); if (!b) return;
+      cb.onFilter(b.dataset.cat);
+      chips.forEach(c => c.setAttribute('aria-pressed', String(c === b)));
+      list.replaceChildren(...this.projectCards(m));
+      this.status.textContent = `Showing ${m.filteredProjects().length} project(s): ${m.filter}`;
+    });
+    this.status = this.el('p', { class: 'meta', role: 'status', 'aria-live': 'polite', text: `Showing ${m.filteredProjects().length} project(s): ${m.filter}` });
+    return this.el('section', {}, this.el('h1', { text: 'Portfolio' }), bar, this.status, list);
+  }
+  projectCards(m) {
+    return m.filteredProjects().map(p => this.card({
+      title: p.title, tag: p.category, art: this.icon(p.category === 'Hardscaping' ? 'patio' : p.category === 'Garden Design' ? 'plant' : 'lawn'),
+      summary: `Before: ${p.before} After: ${p.after}`, facts: [['Lot size', p.lot], ['Timeframe', p.time]] }));
+  }
+  field(label, id, control, error) {
+    return this.el('div', {}, this.el('label', { for: id, text: label }), control, this.el('p', { class: 'err', id: `${id}-err`, text: error || '' }));
+  }
+  view_quote(m, cb) {
+    if (m.submitted) return this.receipt(m, cb);
+    const q = m.quote;
+    const name = this.el('input', { id: 'name', name: 'name', autocomplete: 'name', required: true, value: q.name });
+    const contact = this.el('input', { id: 'contact', name: 'contact', autocomplete: 'email', required: true, value: q.contact });
+    const prop = this.el('select', { id: 'propertyType', name: 'propertyType', required: true },
+      this.el('option', { value: '', text: 'Select…' }), m.propertyTypes.map(t => this.el('option', { value: t, text: t, selected: q.propertyType === t })));
+    const notes = this.el('textarea', { id: 'notes', name: 'notes', maxlength: '800' }); notes.value = q.notes;
+    const svc = this.el('fieldset', { 'aria-describedby': 'services-err' }, this.el('legend', { text: 'Service interest' }),
+      this.el('div', { class: 'checks' }, m.services.map(s => this.el('label', {},
+        this.el('input', { type: 'checkbox', name: 'services', value: s.id, checked: q.services.includes(s.id) }), s.title))),
+      this.el('p', { class: 'err', id: 'services-err' }));
+    const form = this.el('form', { novalidate: true, 'aria-labelledby': 'qt' },
+      this.field('Name', 'name', name), this.field('Email or phone', 'contact', contact),
+      this.field('Property type', 'propertyType', prop), svc, this.field('Notes (optional)', 'notes', notes),
+      this.el('button', { class: 'btn', type: 'submit', text: 'Request a Site Visit' }));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const res = cb.onSubmit({ name: fd.get('name') || '', contact: fd.get('contact') || '', propertyType: fd.get('propertyType') || '',
+        services: fd.getAll('services'), notes: fd.get('notes') || '' });
+      if (!res.ok) this.showErrors(form, res.errors);
+    });
+    return this.el('section', {}, this.el('h1', { id: 'qt', text: 'Request a quote' }),
+      this.el('p', { class: 'lead', text: 'Tell us about your space and we will arrange a free site visit.' }), form);
+  }
+  showErrors(form, errors) {
+    for (const id of ['name', 'contact', 'propertyType', 'services']) {
+      const msg = form.querySelector(`#${id}-err`); const input = form.querySelector(`#${id}`);
+      if (msg) msg.textContent = errors[id] || '';
+      if (input) { if (errors[id]) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', `${id}-err`); } else input.removeAttribute('aria-invalid'); }
+    }
+    const first = ['name', 'contact', 'propertyType', 'services'].find(k => errors[k]);
+    (form.querySelector(`#${first}`) || form.querySelector('input[name="services"]')).focus();
+  }
+  receipt(m, cb) {
+    const s = m.submitted;
+    const rows = [['Name', s.name], ['Contact', s.contact], ['Property', s.propertyType], ['Services', s.serviceNames.join(', ')], ['Notes', s.notes || 'None']];
+    const reset = this.el('button', { class: 'btn ghost', type: 'button', text: 'Start a new request' });
+    reset.addEventListener('click', cb.onReset);
+    return this.el('section', {}, this.el('h1', { text: 'Request summary' }),
+      this.el('div', { class: 'receipt', role: 'status' },
+        this.el('p', { text: 'Thanks. Your details are shown below. Send them to us with the button to open your email app.' }),
+        this.el('dl', {}, rows.map(([k, v]) => [this.el('dt', { text: k }), this.el('dd', { text: v })]).flat()),
+        this.el('div', { class: 'actions' }, this.el('a', { class: 'btn', href: m.mailtoLink(), text: 'Email this request' }), reset)));
+  }
+}
+
+/* ================= CONTROLLER ================= */
+/* Orchestration: hash routing, wiring View events to Model updates. */
+class AppController {
+  constructor(model, view) {
+    this.model = model; this.view = view;
+    window.addEventListener('hashchange', () => this.route());
+    this.route();
+  }
+  currentRoute() {
+    const id = location.hash.replace(/^#/, '') || 'home';
+    return this.model.isKnownRoute(id) ? id : 'home';
+  }
+  route() {
+    const id = this.currentRoute();
+    this.view.renderNav(this.model.routes, id, r => `#${r}`);
+    this.view.render(id, this.model, {
+      onFilter: cat => this.model.setFilter(cat),
+      onSubmit: data => { this.model.updateQuote(data); const r = this.model.submitQuote(); if (r.ok) this.view.render('quote', this.model, this.callbacks()); return r; },
+      onReset: () => { this.model.resetQuote(); this.route(); }
+    });
+  }
+  callbacks() {
+    return { onFilter: c => this.model.setFilter(c), onSubmit: d => { this.model.updateQuote(d); const r = this.model.submitQuote(); if (r.ok) this.route(); return r; },
+      onReset: () => { this.model.resetQuote(); this.route(); } };
+  }
+}
+new AppController(new LandscapingModel(), new LandscapingView(document.getElementById('app'), document.getElementById('navList')));
+</script>
+</body>
+</html>
