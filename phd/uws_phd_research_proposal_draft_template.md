@@ -30,6 +30,14 @@ Classical information theory treats information as strictly dependent on the phy
 * T Hoofy
 * String theory
 * Charles Thorne
+* Holographic Compression
+* Lattice spins
+* White holes
+* S W Hawkin
+* 3+1 Dimensions
+* High Energy Physics
+* Quantum Mechanics
+* Event Horizon
 
 ### 1.2 Problem Statement
 *Clearly define the specific issue, challenge, or unresolved question motivating this study.*
