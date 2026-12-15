@@ -16,43 +16,38 @@ const GrokController = Object.assign(Object.create(RenderController), {
         const input = app.el('ai-prompt-input');
         const btn   = app.el('ai-send-btn');
 
-        btn.disabled = false;
-
         form.onsubmit = async (e) => {
-            e.preventDefault();               // stop page reload
+            e.preventDefault();
 
             const text = input.value.trim();
             if (!text) return;
 
-            btn.disabled = true;              // prevent double-send
-
+            btn.disabled = true;
             try {
-                const prompt = { 
-                    title: text, 
-                    description: 'test',
-                    pref: 'demo',
+                const result = await app.post('grok/ask', {
+                    title: text,
+                    description: text,
+                    pref: '',            // filled with the model's answer later
                     status: 'pending'
-                };
-                const result = await app.post('grok/ask', prompt);
+                });
                 app.dBug('result', result);
                 input.value = '';
+                await this.records();
             } finally {
-                btn.disabled = false;         // re-enable afterwards
+                btn.disabled = false;
             }
         };
     },
 
-    // =====================================================================
-    // RECORDS
-    // =====================================================================
     async records() {
         const result = await app.post('grok/read', {});
         const records = result?.records || result?.data || [];
 
-        records.forEach(record => {
-            app.dBug('record', record);
-            this.chat(record);
-        });
+        const stream = document.querySelector('#grok .ai-chat-stream');
+        stream?.querySelectorAll('.chat-row').forEach(r => r.remove());
+
+        records.forEach(record => this.chat(record));
+        stream?.scrollTo({ top: stream.scrollHeight });
     },
 
     chat(record) {
@@ -61,7 +56,7 @@ const GrokController = Object.assign(Object.create(RenderController), {
         app.dBug('GrokController', 'chat stream not found');
         return;
     }
-
+    app.dBug('record',record);
     const question = String(record.description || record.title || '').trim();
     const answer = String(record.pref ?? '').trim();
 
