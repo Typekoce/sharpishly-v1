@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dusk" data-motion="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Parents’ Evening Planner</title>
+<style>
+@layer reset,tokens,base,layout,components,utilities,motion;
+@layer reset{*,*::before,*::after{box-sizing:border-box}body,h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}button,input,select,textarea{font:inherit;color:inherit}svg{display:block;max-width:100%}}
+@layer tokens{
+:root{--bg:light-dark(oklch(.97 .015 85),oklch(.2 .03 255));--surf:light-dark(oklch(.995 .008 85),oklch(.26 .035 255));--surf2:light-dark(oklch(.94 .02 85),oklch(.31 .04 255));--tx:light-dark(oklch(.25 .04 255),oklch(.95 .02 85));--mut:light-dark(oklch(.44 .04 255),oklch(.8 .03 250));--acc:light-dark(oklch(.45 .12 55),oklch(.83 .14 78));--teal:light-dark(oklch(.42 .09 195),oklch(.8 .09 190));--ok:light-dark(oklch(.4 .1 155),oklch(.82 .13 155));--bad:light-dark(oklch(.45 .17 25),oklch(.78 .14 25));--btn:oklch(.83 .14 80);--btnx:oklch(.2 .03 255);--ring:var(--acc);--bd:color-mix(in oklch,var(--tx) 20%,transparent);--r:1rem;--sp:clamp(1rem,.6rem + 2vw,2rem);--fs:clamp(1rem,.95rem + .3vw,1.125rem)}
+@supports not (color:light-dark(red,blue)){:root{--bg:oklch(.2 .03 255);--surf:oklch(.26 .035 255);--surf2:oklch(.31 .04 255);--tx:oklch(.95 .02 85);--mut:oklch(.8 .03 250);--acc:oklch(.83 .14 78);--teal:oklch(.8 .09 190);--ok:oklch(.82 .13 155);--bad:oklch(.78 .14 25)}}
+}
+@layer base{
+html{color-scheme:dark;scroll-padding-top:5rem}html[data-theme=paper]{color-scheme:light}html[data-theme=system]{color-scheme:dark light}
+body{min-height:100dvh;background:radial-gradient(120% 60% at 50% -10%,color-mix(in oklch,var(--btn) 16%,transparent),transparent 60%),var(--bg);color:var(--tx);font:var(--fs)/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-wrap:pretty}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",serif;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(1.8rem,1.2rem + 3vw,3rem)}h2{font-size:clamp(1.3rem,1.1rem + 1.2vw,1.8rem)}h3{font-size:1.15rem}
+a{color:var(--acc)}small,.mut{color:var(--mut)}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:.3rem}
+main:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:.5rem;top:-4rem;z-index:50;background:var(--btn);color:var(--btnx);padding:.7rem 1rem;border-radius:.5rem}.skip:focus{top:.5rem}
+}
+@layer layout{
+.wrap{width:min(100% - 2*var(--sp),72rem);margin-inline:auto}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in oklch,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.bar-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding-block:.6rem}
+.brand{display:flex;align-items:center;gap:.5rem;font:700 1.1rem Georgia,serif;color:var(--tx);text-decoration:none;margin-right:auto}
+nav{display:flex;flex-wrap:wrap;gap:.25rem}
+main{padding-block:var(--sp) 3rem;min-height:70dvh}
+.stack{display:grid;gap:var(--sp)}.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.between{justify-content:space-between}
+.hero{display:grid;gap:var(--sp);align-items:center}@media(min-width:48rem){.hero{grid-template-columns:1.3fr 1fr}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.8rem}
+.cols{display:grid;gap:var(--sp)}@media(min-width:60rem){.cols{grid-template-columns:1.1fr 1fr;align-items:start}}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:.5rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:1rem}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.8rem;align-items:end}
+footer{border-top:1px solid var(--bd);padding-block:1.5rem;color:var(--mut);font-size:.9rem}
+}
+@layer components{
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:var(--sp);box-shadow:0 .5rem 1.5rem -1rem oklch(0 0 0/.5)}
+.eyebrow{color:var(--teal);font-weight:600;letter-spacing:.04em}.lead{font-size:1.15em}
+.btn{min-height:2.75rem;padding:.55rem 1.1rem;border-radius:99rem;border:2px solid transparent;background:var(--btn);color:var(--btnx);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.btn:hover{background:color-mix(in oklch,var(--btn),white 18%)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.ghost{background:transparent;color:var(--tx);border-color:var(--bd)}.ghost:hover{background:var(--surf2)}
+.danger{background:var(--bad);color:var(--bg)}.small{padding:.4rem .9rem;font-size:.95rem}
+nav a{min-height:2.75rem;display:inline-flex;align-items:center;padding-inline:.8rem;border-radius:99rem;color:var(--tx);text-decoration:none}
+nav a:hover{background:var(--surf2)}nav a[aria-current=page]{background:var(--surf2);box-shadow:inset 0 -3px var(--btn)}
+label{display:grid;gap:.3rem;font-weight:600}
+input:not([type=checkbox],[type=radio]),select,textarea{background:var(--surf2);border:1px solid var(--bd);border-radius:.6rem;padding:.55rem .8rem;min-height:2.75rem;width:100%}
+textarea{field-sizing:content;min-height:6rem;max-height:22rem;resize:vertical}
+:user-invalid{border-color:var(--bad)}
+input[type=checkbox],input[type=radio]{width:1.4rem;height:1.4rem;accent-color:var(--acc)}
+fieldset{border:1px solid var(--bd);border-radius:var(--r)}legend{font-weight:700;padding-inline:.4rem}
+.opt{display:flex;align-items:center;gap:.7rem;min-height:2.75rem;padding:.3rem .8rem;border:1px solid transparent;border-radius:.7rem;font-weight:500}
+.opt:has(input:checked){border-color:var(--acc);background:var(--surf2)}
+.stat{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:1rem;display:grid;gap:.15rem}
+.stat dt{color:var(--mut);font-size:.9rem}.stat dd{font:700 1.4rem Georgia,serif;font-variant-numeric:tabular-nums}
+.art{width:100%;height:auto;border-radius:var(--r)}
+.slot{min-height:3.25rem;display:grid;place-items:center;align-content:center;border:1px solid var(--bd);border-radius:.7rem;background:var(--surf2);cursor:pointer;font-variant-numeric:tabular-nums;font-weight:700;padding:.2rem}
+.slot small{font-weight:400;font-size:.78rem}
+.slot[aria-pressed=true]{background:var(--btn);color:var(--btnx);border-color:transparent}.slot[aria-pressed=true] small{color:var(--btnx)}
+.slot.taken{background:repeating-linear-gradient(135deg,var(--surf2) 0 .5rem,var(--surf) .5rem 1rem)}
+.chart{width:100%;height:auto}.chart .t{fill:var(--mut);font-size:11px}.chart .trk{fill:var(--surf2)}.chart .b{fill:var(--teal)}.chart .hot{fill:var(--acc)}.chart .n{fill:var(--tx);font-weight:700;font-size:12px}
+.ring .trk{stroke:var(--surf2)}
+.bar{height:.6rem;border-radius:9rem;background:var(--surf2);overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--btn))}
+.items{display:grid;gap:.4rem}.items li{display:flex;gap:.6rem;align-items:center;justify-content:space-between;background:var(--surf2);border-radius:.7rem;padding:.3rem .3rem .3rem .8rem;min-height:2.75rem}
+.items label{display:flex;align-items:center;gap:.6rem;font-weight:400}.items.plain li{padding:.5rem .8rem}
+.x{min-width:2.75rem;min-height:2.75rem;border:0;background:transparent;border-radius:.6rem;font-size:1.3rem;cursor:pointer}.x:hover{background:var(--bd)}
+.add{display:flex;gap:.5rem;margin-top:.6rem}
+.msg{min-height:1.6em;color:var(--acc);font-weight:600}
+.tile{container-type:inline-size;list-style:none}
+.inner{display:grid;gap:.6rem;background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:1rem;height:100%;align-content:start}
+.inner .who{color:var(--mut)}.chipx{font-weight:600;color:var(--teal)}
+@container (min-width:26rem){.inner{grid-template-columns:1fr auto;column-gap:1rem}.inner>footer{grid-column:1/-1}}
+.tile[data-tone=met]{--tone:calm}@container style(--tone:calm){.inner{opacity:.8;border-style:dashed}}
+.pop{position:fixed;inset:4.5rem 1rem auto auto;max-width:min(26rem,calc(100vw - 2rem));max-height:75dvh;overflow:auto;background:var(--surf);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r);padding:1rem}
+.caps li{padding:.5rem 0;border-bottom:1px solid var(--bd)}.caps b{display:block}.caps span{font-size:.88rem;color:var(--mut)}
+.ok{color:var(--ok)}.no{color:var(--bad)}
+dialog{border:1px solid var(--bd);border-radius:var(--r);background:var(--surf);color:var(--tx);padding:var(--sp);width:min(92vw,34rem)}
+dialog::backdrop{background:oklch(.1 .03 255/.65)}.dlgf{display:grid;gap:.8rem}
+details.card summary{cursor:pointer;font-weight:700;min-height:2.75rem;display:flex;align-items:center}
+@scope (.prep){:scope h3{color:var(--teal)}.items li{border-inline-start:4px solid var(--btn)}}
+#ring{display:flex}#capbtn{anchor-name:--cap}#howbtn{anchor-name:--how}
+#prog{position:fixed;inset:0 0 auto;height:3px;background:var(--btn);transform-origin:0 50%;transform:scaleX(0);z-index:40}
+main{view-transition-name:stage}
+}
+@layer utilities{.mt{margin-top:1rem}.w100{width:100%}}
+@layer motion{
+@supports (position-area:bottom){#cap,#how{inset:auto;margin:.5rem;position-try-fallbacks:flip-block,flip-inline}#cap{position-anchor:--cap;position-area:bottom span-left}#how{position-anchor:--how;position-area:bottom span-right}}
+@supports (animation-timeline:scroll()){#prog{animation:grow linear both;animation-timeline:scroll(root)}@keyframes grow{to{transform:scaleX(1)}}}
+@supports (animation-timeline:view()){.tile{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}@keyframes rise{from{opacity:.25;translate:0 1rem}}}
+dialog{transition:opacity .2s,transform .2s,overlay .2s allow-discrete,display .2s allow-discrete}
+dialog:not([open]){opacity:0;transform:translateY(1rem)}
+@starting-style{dialog[open]{opacity:0;transform:translateY(1rem)}}
+::view-transition-group(stage){animation-duration:.25s}
+@media(prefers-reduced-motion:reduce){html[data-motion=system] *,html[data-motion=system] *::before{animation:none!important;transition:none!important}}
+html[data-motion=reduced] *,html[data-motion=reduced] *::before{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap bar-row">
+<a class="brand" href="#/"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#1d2b4f"/><circle cx="18" cy="11" r="6" fill="#ffd9a0"/><circle cx="21" cy="9" r="5.5" fill="#1d2b4f"/></svg>Parents’ Evening</a>
+<nav aria-label="Main" id="nav"></nav><div id="ring"></div>
+<button id="capbtn" class="btn ghost small" type="button" popovertarget="cap">Platform</button>
+</div></header>
+<div id="prog" aria-hidden="true"></div>
+<main id="main" class="wrap" tabindex="-1"></main>
+<footer><div class="wrap">Names, rooms and times are illustrative. Everything you add stays on this device.</div></footer>
+<div id="cap" class="pop" popover aria-label="Platform capabilities"><h2>Platform capabilities</h2><p class="mut">What this browser lets the planner use, and what happens if not.</p><ul id="caplist" class="caps"></ul></div>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<p id="live" class="sr" aria-live="polite"></p>
+
+<script type="module">
+// ===== 1. UTILITIES =====
+const $=(s,r=document)=>r.querySelector(s),NS='http://www.w3.org/2000/svg',NSLOT=21;
+function el(svg,t,a,k){const e=svg?document.createElementNS(NS,t):document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else e.setAttribute(n,v===true?'':v)}for(const c of k.flat(9))if(c!=null&&c!==false)e.append(c);return e}
+const h=(t,a,...k)=>el(0,t,a,k),s=(t,a,...k)=>el(1,t,a,k),lk=(href,txt,cls,x)=>h('a',{href,class:cls,...x},txt);
+const T=i=>{const m=960+i*10;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const main=$('#main'),dlg=$('#dlg'),live=$('#live'),mq=matchMedia('(prefers-reduced-motion: reduce)');
+const say=m=>{live.textContent='';setTimeout(()=>live.textContent=m,30)};
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+// ===== 2. DATA =====
+const SEED=[
+['English','Ms Okafor','E4',1,['How is my child’s stamina with longer texts?','What would lift their writing up a grade?'],['Loves the class novel']],
+['Maths','Mr Lindqvist','M2',2,['Which topics need practice before the mocks?','Is homework taking a sensible amount of time?'],['Algebra homework took two hours in October','Confidence dips in tests']],
+['Biology','Dr Patel','S1',4,['How are they coping with the practical write-ups?','Which revision methods work best for this course?'],[]],
+['Chemistry','Mr Brennan','S3',5,['Is the maths in chemistry holding them back?','Are they comfortable asking questions in lessons?'],[]],
+['Physics','Ms Hartley','S2',8,['Are they using the formula sheet properly?','What should we practise over half term?'],['Enjoyed the forces unit']],
+['History','Mr Adeyemi','H1',9,['Can they structure a source-based answer?','Is there a good book or documentary to follow up at home?'],[]],
+['Geography','Mrs Kowalczyk','G2',12,['How is the fieldwork project going?','Are map skills a strength?'],[]],
+['French','Mme Dubois','L3',13,['Are they speaking up in oral practice?','How should we handle vocabulary learning at home?'],['Vocabulary tests wobble']],
+['Art','Ms Fairweather','A1',16,['Is the sketchbook up to date?','Could they enter the spring exhibition?'],['Spends hours on drawing at home']],
+['Form tutor','Mrs Ashworth','R7',18,['How are they settling socially?','Is attendance and punctuality on track?'],['Tired on Monday mornings','Made a new friend in drama club']],
+['Design & Technology','Mr Sandhu','T2',null,['Is the workshop safety briefing sinking in?','How is the design folder coming along?'],[]],
+['PE','Mr Reilly','Sports hall',null,['Are they taking part with confidence?','Is there a club that would suit them?'],[]],
+['Music','Ms Tran','Mu1',null,['Is the instrument practice routine realistic?','Could they join the winter concert?'],[]],
+['Computing','Mr Haldane','C4',null,['Are they ready for the programming project?','How should screen time and coding at home balance?'],[]],
+['Drama','Mr Castellano','Studio',null,['Do they want a speaking part?','Is rehearsal after school manageable?'],[]],
+['Learning support (SENCo)','Ms Brightwell','Support Centre',null,['Is the current support plan helping?','What can we do at home to reinforce it?'],[]]];
+
+// ===== 3. STATE STORE (dispatch → reduce → persist → notify) =====
+const KEY='pe.v1',str=x=>typeof x==='string';
+const seed=()=>({v:1,favs:[],settings:{theme:'dusk',motion:'system'},appts:SEED.map(([subject,teacher,room,slot,sug,points],i)=>({id:'a'+i,subject,teacher,room,slot,status:slot==null?'wanted':'booked',sug,points,qs:[],notes:'',user:false}))});
+const valid=d=>d&&d.v===1&&Array.isArray(d.appts)&&Array.isArray(d.favs)&&d.settings&&['dusk','paper','system'].includes(d.settings.theme)&&['system','reduced','full'].includes(d.settings.motion)&&d.appts.every(a=>a&&str(a.id)&&str(a.subject)&&str(a.teacher)&&str(a.room)&&str(a.notes)&&(a.slot===null||(Number.isInteger(a.slot)&&a.slot>=0&&a.slot<NSLOT))&&['wanted','booked','met'].includes(a.status)&&Array.isArray(a.sug)&&a.sug.every(str)&&Array.isArray(a.points)&&a.points.every(str)&&Array.isArray(a.qs)&&a.qs.every(q=>q&&str(q.t)&&typeof q.d==='boolean'));
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch{return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+let state=load()||seed();
+function reduce(st,type,p){const n=structuredClone(st),a=p&&p.id?n.appts.find(x=>x.id===p.id):null;
+switch(type){
+case'book':if(a&&!n.appts.some(x=>x.slot===p.slot&&x.id!==a.id)){a.slot=p.slot;if(a.status==='wanted')a.status='booked'}break;
+case'unbook':if(a){a.slot=null;a.status='wanted'}break;
+case'addPoint':if(a)a.points.push(p.t);break;
+case'delPoint':if(a)a.points.splice(p.i,1);break;
+case'addQ':if(a)a.qs.push({t:p.t,d:false});break;
+case'togQ':if(a)a.qs[p.i].d=!a.qs[p.i].d;break;
+case'delQ':if(a)a.qs.splice(p.i,1);break;
+case'notes':if(a)a.notes=p.t;break;
+case'met':if(a)a.status=a.status==='met'?(a.slot==null?'wanted':'booked'):'met';break;
+case'fav':n.favs=n.favs.includes(p.id)?n.favs.filter(x=>x!==p.id):[...n.favs,p.id];break;
+case'add':n.appts.push({id:p.id,subject:p.subject,teacher:p.teacher,room:'To confirm',slot:null,status:'wanted',sug:['What is going well in this subject?','What is the single best thing we could do at home?'],points:[],qs:[],notes:'',user:true});break;
+case'del':n.appts=n.appts.filter(x=>x.id!==p.id);n.favs=n.favs.filter(x=>x!==p.id);break;
+case'set':n.settings[p.k]=p.v;break;
+case'replace':return p.state;
+case'reset':return seed();}
+return n}
+function dispatch(type,p,quiet){state=reduce(state,type,p);save();if(!quiet){chrome();render(true)}}
+
+// ===== 4. DOMAIN LOGIC =====
+const ready=a=>Math.round((a.slot!=null?30:0)+Math.min(a.points.length,3)*35/3+Math.min(a.qs.length,3)*35/3);
+const prep=a=>Math.round((Math.min(a.points.length,3)+Math.min(a.qs.length,3))*100/6);
+const owner=(slot,ex)=>state.appts.find(x=>x.slot===slot&&x.id!==ex);
+function density(A){const b=Array(7).fill(0),occ=new Set(A.filter(a=>a.slot!=null).map(a=>a.slot));let run=0,best=0;for(let i=0;i<NSLOT;i++){if(occ.has(i)){b[i/3|0]++;best=Math.max(best,++run)}else run=0}const mx=Math.max(...b);return{b,best,peak:b.indexOf(mx),mx}}
+const motionOK=()=>{const m=state.settings.motion;return m==='full'||(m==='system'&&!mq.matches)};
+
+// ===== 5. MEDIA (inline SVG) =====
+function ringSvg(sz){const A=state.appts,bk=A.length?A.filter(a=>a.slot!=null).length/A.length:0,pr=A.length?A.reduce((t,a)=>t+prep(a),0)/A.length/100:0;
+const arc=(r,f,col)=>{const C=2*Math.PI*r,c=s('circle',{cx:50,cy:50,r,fill:'none','stroke-width':9,stroke:col,'stroke-linecap':'round','stroke-dasharray':C,'stroke-dashoffset':C*(1-f),transform:'rotate(-90 50 50)'});if(motionOK()&&c.animate)c.animate([{strokeDashoffset:C},{strokeDashoffset:C*(1-f)}],{duration:600,easing:'ease-out'});return c};
+const trk=r=>s('circle',{cx:50,cy:50,r,fill:'none','stroke-width':9,class:'trk'});
+return s('svg',{class:'ring',width:sz,height:sz,viewBox:'0 0 100 100',role:'img','aria-label':`Evening progress: ${Math.round(bk*100)}% of conversations booked, ${Math.round(pr*100)}% prepared`},trk(42),trk(30),arc(42,bk,'oklch(.83 .14 78)'),arc(30,pr,'oklch(.78 .09 190)'))}
+function heroArt(){const win=[];for(let r=0;r<2;r++)for(let c=0;c<4;c++)win.push(s('rect',{x:62+c*42,y:128+r*34,width:22,height:22,rx:3,fill:'#ffcf7d'}));
+return s('svg',{viewBox:'0 0 320 220',class:'art','aria-hidden':'true',focusable:'false'},
+s('defs',{},s('linearGradient',{id:'sky',x1:0,y1:0,x2:0,y2:1},s('stop',{offset:0,'stop-color':'#1d2b4f'}),s('stop',{offset:.7,'stop-color':'#7a5c6e'}),s('stop',{offset:1,'stop-color':'#f2b36b'}))),
+s('rect',{width:320,height:220,rx:16,fill:'url(#sky)'}),s('circle',{cx:262,cy:158,r:34,fill:'#ffd9a0',opacity:.9}),
+[[40,30],[90,18],[150,40],[210,22],[280,45],[60,70]].map(([x,y])=>s('circle',{cx:x,cy:y,r:1.6,fill:'#fff'})),
+s('rect',{x:46,y:118,width:196,height:92,fill:'#162038'}),s('polygon',{points:'36,118 144,72 252,118',fill:'#0f1830'}),win,
+s('rect',{x:128,y:176,width:30,height:34,rx:4,fill:'#ffcf7d'}),s('rect',{x:0,y:206,width:320,height:14,fill:'#0f1830'}))}
+function chart(d){const W=380,H=110;return s('svg',{viewBox:`0 0 ${W} ${H+30}`,class:'chart',role:'img','aria-label':`Meetings booked in each half hour from 16:00 to 19:30. Busiest is ${T(d.peak*3)} with ${d.mx} of 3 slots filled.`},
+d.b.map((n,i)=>{const x=6+i*54,ht=n/3*H;return s('g',{},s('rect',{x,y:0,width:46,height:H,rx:8,class:'trk'}),n?s('rect',{x,y:H-ht,width:46,height:ht,rx:8,class:n===3?'hot':'b'}):null,s('text',{x:x+23,y:H-6-(n?0:0),'text-anchor':'middle',class:'n'},n?String(n):''),s('text',{x:x+23,y:H+18,'text-anchor':'middle',class:'t'},T(i*3)))}))}
+
+// ===== 6. ACCESSIBILITY / DIALOGS =====
+let opener=null;
+function openDlg(title,body,actions){opener=document.activeElement;dlg.replaceChildren(h('div',{class:'dlgf'},h('h2',{id:'dlgt'},title),...body,h('div',{class:'row'},...actions)));dlg.showModal?dlg.showModal():dlg.setAttribute('open','')}
+dlg.addEventListener('close',()=>opener&&opener.isConnected&&opener.focus());
+const closeBtn=(t='Close')=>h('button',{type:'button',class:'btn ghost',autofocus:true,on:{click:()=>dlg.close()}},t);
+const confirmDlg=(title,msg,ok,fn)=>openDlg(title,[h('p',{},msg)],[closeBtn('Cancel'),h('button',{type:'button',class:'btn danger',on:{click:()=>{dlg.close();fn()}}},ok)]);
+async function share(){const txt=state.appts.filter(a=>a.slot!=null).sort((x,y)=>x.slot-y.slot).map(a=>`${T(a.slot)}  ${a.subject} – ${a.teacher} (${a.room})`).join('\n')||'No conversations booked yet.';
+try{if(navigator.share){await navigator.share({title:'My parents’ evening',text:txt});say('Schedule shared.')}else{await navigator.clipboard.writeText(txt);say('Schedule copied. Paste it into your notes app.')}}catch(e){if(e.name!=='AbortError')say('Couldn’t copy automatically. Use Export in Settings to keep a copy.')}}
+
+// ===== 7. VIEWS =====
+let ui={msg:''};
+function home(){const A=state.appts,bk=A.filter(a=>a.slot!=null),nx=bk.filter(a=>a.status!=='met').sort((x,y)=>x.slot-y.slot)[0],d=density(A),avg=A.length?Math.round(A.reduce((t,a)=>t+prep(a),0)/A.length):0;
+const stat=(k,v,sub)=>h('div',{class:'stat'},h('dt',{},k),h('dd',{},v),h('small',{},sub));
+return h('div',{class:'stack'},
+h('section',{class:'card hero','aria-labelledby':'h1'},h('div',{class:'stack'},h('p',{class:'eyebrow'},'Thursday evening · 16:00 to 19:30'),h('h1',{id:'h1'},'Ten calm minutes with every teacher.'),h('p',{class:'lead'},'Book your slots, jot down what matters, and walk in knowing exactly what you want to ask.'),h('div',{class:'row'},lk('#/lab','Plan my evening','btn'),lk('#/archive','See all conversations','btn ghost'))),heroArt()),
+h('section',{'aria-labelledby':'gl'},h('h2',{id:'gl',class:'sr'},'Tonight at a glance'),h('dl',{class:'stats'},
+stat('Booked',`${bk.length} of ${A.length}`,bk.length===A.length&&A.length?'Every conversation has a time.':`${A.length-bk.length} still to book`),
+stat('Next up',nx?`${T(nx.slot)} ${nx.subject}`:'Nothing booked',nx?`${nx.teacher}, room ${nx.room}`:'Choose a slot in the planner'),
+stat('Busiest half hour',d.mx?T(d.peak*3):'None yet',d.mx?`${d.mx} of 3 slots filled`:'Plenty of room'),
+stat('Prep readiness',`${avg}%`,'talking points and questions'))),
+h('section',{class:'card row between','aria-labelledby':'pg'},h('div',{class:'row'},ringSvg(96),h('div',{},h('h2',{id:'pg'},'Evening progress'),h('p',{class:'mut'},'Outer ring: conversations booked. Inner ring: preparation done.'))),h('button',{type:'button',class:'btn ghost',on:{click:share}},navigator.share?'Share my schedule':'Copy my schedule')))}
+
+function lab(r){const A=state.appts,a=A.find(x=>x.id===(r.parts[1]||(A[0]&&A[0].id)));if(!a)return null;const d=density(A),rd=ready(a);
+const slots=[];for(let i=0;i<NSLOT;i++){const o=owner(i,a.id),mine=a.slot===i;slots.push(h('button',{type:'button',id:'s'+i,class:'slot'+(o?' taken':''),'aria-pressed':String(mine),'aria-label':`${T(i)}, ${mine?'your slot for '+a.subject:o?'already booked for '+o.subject:'free'}`,on:{click:()=>{if(o){ui.msg=`${T(i)} is already booked for ${o.subject}. Please choose another slot.`;render(true);say(ui.msg)}else{ui.msg=`${a.subject} booked for ${T(i)}.`;dispatch('book',{id:a.id,slot:i});say(ui.msg)}}}},T(i),h('small',{},o?o.subject:mine?'Yours':'Free')))}
+const addForm=(fid,label,ph,fn)=>h('form',{class:'add',on:{submit:e=>{e.preventDefault();const v=e.target.elements.t.value.trim();if(v)fn(v)}}},h('label',{for:fid,class:'sr'},label),h('input',{id:fid,name:'t',placeholder:ph,maxlength:140,required:true,autocomplete:'off'}),h('button',{class:'btn small',type:'submit'},'Add'));
+const nxt=a.sug.find(t=>!a.qs.some(q=>q.t===t));
+const msg=ui.msg;
+return h('div',{class:'stack'},h('div',{},h('h1',{id:'h1'},'Prepare for your conversation'),h('label',{class:'mt',style:'max-width:28rem'},'Teacher and subject',h('select',{id:'pick',on:{change:e=>{location.hash='#/lab/'+e.target.value}}},A.map(x=>h('option',{value:x.id,selected:x.id===a.id},`${x.subject} — ${x.teacher}`))))),
+h('div',{class:'cols'},
+h('section',{class:'card stack','aria-labelledby':'hp'},h('h2',{id:'hp'},'1. Choose a time'),h('p',{},a.slot!=null?`${a.subject} is booked for ${T(a.slot)}–${T(a.slot+1)} in room ${a.room}.`:`No time chosen yet for ${a.subject}. Pick any free slot.`),chart(d),
+h('p',{class:'mut'},d.mx?`Busiest half hour: ${T(d.peak*3)} (${d.mx} of 3 slots). Longest back-to-back run: ${plural(d.best,'meeting')}${d.best>=4?'. Consider leaving a gap for a breather.':'.'}`:'Nothing booked yet, so the whole evening is open.'),
+h('div',{class:'slots',role:'group','aria-label':'Ten-minute slots'},slots),h('p',{class:'msg'},msg),
+a.slot!=null?h('button',{type:'button',class:'btn ghost',on:{click:()=>{ui.msg='';dispatch('unbook',{id:a.id});say('Slot released.')}}},'Release this slot'):null),
+h('section',{class:'card stack prep','aria-labelledby':'hq'},h('h2',{id:'hq'},'2. Prepare what to say'),
+h('div',{},h('h3',{},'Talking points'),a.points.length?h('ul',{class:'items'},a.points.map((t,i)=>h('li',{},h('span',{},t),h('button',{type:'button',class:'x','aria-label':`Remove talking point: ${t}`,on:{click:()=>dispatch('delPoint',{id:a.id,i})}},'×')))):h('p',{class:'mut'},'None yet. One or two things you’d be glad to have raised is plenty.'),addForm('addp','New talking point','e.g. Homework takes too long',t=>dispatch('addPoint',{id:a.id,t}))),
+h('div',{},h('h3',{},'Questions to ask'),a.qs.length?h('ul',{class:'items'},a.qs.map((q,i)=>h('li',{},h('label',{},h('input',{type:'checkbox',id:'q'+i,checked:q.d,on:{change:()=>dispatch('togQ',{id:a.id,i})}}),h('span',{},q.t)),h('button',{type:'button',class:'x','aria-label':`Remove question: ${q.t}`,on:{click:()=>dispatch('delQ',{id:a.id,i})}},'×')))):h('p',{class:'mut'},'No questions yet. Tick them off as you ask.'),addForm('addq','New question','e.g. What should we practise at home?',t=>dispatch('addQ',{id:a.id,t})),h('button',{type:'button',id:'sug',class:'btn ghost small mt',disabled:!nxt,on:{click:()=>dispatch('addQ',{id:a.id,t:nxt})}},nxt?'Suggest a question':'All suggestions used')),
+h('label',{},'After the meeting: notes and follow-ups',h('textarea',{id:'notes',maxlength:2000,placeholder:'What did you agree? Anything to do at home?',on:{input:e=>dispatch('notes',{id:a.id,t:e.target.value},true)}},a.notes)),
+h('div',{class:'stack'},h('div',{class:'row between'},h('strong',{},`Readiness ${rd}%`),h('button',{type:'button',id:'howbtn',class:'btn ghost small',popovertarget:'how'},'How is this scored?')),
+h('div',{class:'bar',role:'meter','aria-label':'Readiness','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':rd},h('span',{style:`width:${rd}%`})),
+h('p',{class:'mut'},`${rd>=90?'You’re ready. Enjoy the conversation.':rd>=60?'Nearly there.':'A couple of notes will help.'} Slot ${a.slot!=null?'booked':'not booked'} · ${Math.min(a.points.length,3)}/3 talking points · ${Math.min(a.qs.length,3)}/3 questions`),
+h('div',{id:'how',class:'pop',popover:true},h('p',{},'30 points for a booked slot, up to 35 for three talking points and up to 35 for three questions. A guide, not a grade.')),
+h('button',{type:'button',class:'btn ghost',on:{click:()=>{say(a.status==='met'?'Moved back.':`${a.subject} marked as met.`);dispatch('met',{id:a.id})}}},a.status==='met'?'Undo “met”':'Mark as met')))))}
+
+const F=r=>({q:r.q.get('q')||'',st:r.q.get('st')||'all',fav:r.q.get('fav')==='1',sort:r.q.get('sort')||'time'});
+function setF(p){const f={...F(route()),...p},u=new URLSearchParams();if(f.q)u.set('q',f.q);if(f.st!=='all')u.set('st',f.st);if(f.fav)u.set('fav','1');if(f.sort!=='time')u.set('sort',f.sort);const qs=u.toString();history.replaceState(null,'','#/archive'+(qs?'?'+qs:''));render(true)}
+const chip=a=>a.status==='met'?'✓ Met':a.slot!=null?`◷ ${T(a.slot)}`:'○ Still to book';
+function detail(a){openDlg(a.subject,[h('p',{},`${a.teacher} · ${a.room}`),h('p',{},a.slot!=null?`Booked ${T(a.slot)}–${T(a.slot+1)}.`:'No time booked yet.'),h('p',{},`Readiness ${ready(a)}%: ${plural(a.points.length,'talking point')}, ${plural(a.qs.length,'question')}.`),h('h3',{},'Worth asking'),h('ul',{class:'items plain'},a.sug.map(t=>h('li',{},t)))],[closeBtn(),lk('#/lab/'+a.id,'Open prep workspace','btn',{on:{click:()=>dlg.close()}}),a.user?h('button',{type:'button',class:'btn danger',on:{click:()=>{dlg.close();confirmDlg('Remove this conversation?',`${a.subject} with ${a.teacher} and your notes will be deleted from this device.`,'Remove',()=>{dispatch('del',{id:a.id});say('Conversation removed.')})}}},'Remove'):null])}
+function archive(r){const f=F(r),A=state.appts,col=new Intl.Collator('en-GB');
+const L=A.filter(a=>(f.st==='all'||a.status===f.st)&&(!f.fav||state.favs.includes(a.id))&&`${a.subject} ${a.teacher} ${a.room}`.toLowerCase().includes(f.q.toLowerCase()));
+L.sort(f.sort==='subject'?(x,y)=>col.compare(x.subject,y.subject):f.sort==='ready'?(x,y)=>ready(y)-ready(x):(x,y)=>(x.slot??99)-(y.slot??99));
+const sel=(id,label,key,opts)=>h('label',{},label,h('select',{id,on:{change:e=>setF({[key]:e.target.value})}},opts.map(([v,t])=>h('option',{value:v,selected:f[key]===v},t))));
+return h('div',{class:'stack'},h('h1',{id:'h1'},'All conversations'),
+h('form',{class:'card filters',role:'search',on:{submit:e=>e.preventDefault()}},h('label',{},'Search teacher, subject or room',h('input',{id:'fq',type:'search',value:f.q,on:{input:e=>setF({q:e.target.value})}})),sel('fst','Status','st',[['all','All'],['booked','Booked'],['wanted','Still to book'],['met','Met']]),sel('fso','Sort by','sort',[['time','Time slot'],['subject','Subject'],['ready','Readiness']]),h('label',{class:'opt'},h('input',{type:'checkbox',id:'ffav',checked:f.fav,on:{change:e=>setF({fav:e.target.checked})}}),'Favourites only')),
+h('p',{role:'status',class:'mut'},`Showing ${L.length} of ${A.length} conversations`),
+L.length?h('ul',{class:'tiles'},L.map(a=>{const fv=state.favs.includes(a.id);return h('li',{class:'tile','data-tone':a.status},h('article',{class:'inner'},h('header',{},h('h3',{},a.subject),h('p',{class:'who'},`${a.teacher} · ${a.room}`)),h('div',{},h('p',{class:'chipx'},chip(a)),h('div',{class:'bar','aria-hidden':'true'},h('span',{style:`width:${ready(a)}%`})),h('small',{},`${ready(a)}% ready`)),h('footer',{class:'row'},h('button',{type:'button',id:'fv'+a.id,class:'btn ghost small','aria-pressed':String(fv),on:{click:()=>dispatch('fav',{id:a.id})}},fv?'★ Favourite':'☆ Favourite'),h('button',{type:'button',class:'btn ghost small','aria-label':`Details for ${a.subject}`,on:{click:()=>detail(a)}},'Details'),lk('#/lab/'+a.id,'Prepare','btn small'))))})):
+h('div',{class:'card stack'},h('p',{},'No conversations match. Try clearing the search, or add the teacher you’d like to see below.'),h('button',{type:'button',class:'btn ghost',on:{click:()=>setF({q:'',st:'all',fav:false})}},'Clear filters')),
+h('details',{class:'card'},h('summary',{},'Add another conversation'),h('form',{class:'stack mt',on:{submit:e=>{e.preventDefault();const f2=e.target.elements,id='u'+Date.now().toString(36);dispatch('add',{id,subject:f2.subject.value.trim(),teacher:f2.teacher.value.trim()});say('Conversation added.');location.hash='#/lab/'+id}}},h('label',{},'Subject or role',h('input',{name:'subject',required:true,maxlength:40,placeholder:'e.g. Spanish, Head of Year'})),h('label',{},'Teacher’s name',h('input',{name:'teacher',required:true,maxlength:40,placeholder:'e.g. Mr Ibrahim'})),h('button',{class:'btn',type:'submit'},'Add to my evening'))))}
+
+function exportJson(){const u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),l=h('a',{href:u,download:'parents-evening-backup.json'});document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);say('Backup downloaded.')}
+async function importJson(file){const out=$('#impmsg'),fail=m=>{out.textContent=m};if(!file)return;if(file.size>5e5)return fail('That file is too large to be a backup.');
+try{const d=JSON.parse(await file.text());if(!valid(d))return fail('That file isn’t a Parents’ Evening backup (version 1).');out.textContent='';dispatch('replace',{state:d});say('Backup restored.')}catch{fail('That file couldn’t be read as JSON.')}}
+function settings(){const rad=(name,label,opts)=>h('fieldset',{class:'card'},h('legend',{},label),opts.map(([v,t])=>h('label',{class:'opt',for:`${name}-${v}`},h('input',{type:'radio',id:`${name}-${v}`,name,value:v,checked:state.settings[name]===v,on:{change:()=>dispatch('set',{k:name,v})}}),t)));
+return h('div',{class:'stack'},h('h1',{id:'h1'},'Settings and about'),
+rad('theme','Colour theme',[['dusk','Evening (dark)'],['paper','Daylight (light)'],['system','Match my device']]),
+rad('motion','Motion',[['system','Follow my device'],['reduced','Reduce motion'],['full','Always animate']]),
+h('section',{class:'card stack','aria-labelledby':'hd'},h('h2',{id:'hd'},'Your data'),h('p',{class:'mut'},'Back up your slots, talking points and notes as a file, or restore one.'),
+h('div',{class:'row'},h('button',{type:'button',class:'btn',on:{click:exportJson}},'Export backup'),h('label',{class:'btn ghost',style:'display:inline-flex;font-weight:600'},'Import backup',h('input',{type:'file',accept:'application/json,.json',class:'sr',id:'imp',on:{change:e=>importJson(e.target.files[0])}})),h('button',{type:'button',class:'btn danger',on:{click:()=>confirmDlg('Reset everything?','This restores the sample evening and deletes your changes and notes on this device.','Reset',()=>{dispatch('reset');say('Planner reset.');location.hash='#/'})}},'Reset planner')),h('p',{id:'impmsg',role:'alert',class:'no'})),
+h('section',{class:'card stack','aria-labelledby':'ha'},h('h2',{id:'ha'},'About'),h('p',{},'A quiet notebook for parents’ evening: ten-minute slots from 16:00 to 19:30, a place to prepare, and somewhere to note what was agreed. Teachers, rooms and times are made up for illustration. Check your own school’s booking system for real appointments.'),h('p',{},'Nothing leaves this device: no accounts, no tracking, no network requests.')))}
+const nf=()=>({title:'Not found',node:h('section',{class:'card stack'},h('h1',{id:'h1'},'This corridor leads nowhere'),h('p',{},'We couldn’t find that page. Perhaps the link was for a conversation you’ve since removed.'),lk('#/','Back to the overview','btn'))});
+
+// ===== 8. ROUTER + RENDER =====
+const route=()=>{const[p,q]=(location.hash.slice(1)||'/').split('?');return{parts:p.split('/').filter(Boolean),q:new URLSearchParams(q||'')}};
+function build(r){const v=r.parts[0];if(!v)return{title:'Overview',node:home()};if(v==='lab'){const n=lab(r);return n?{title:'Prepare',node:n}:nf()}if(v==='archive')return{title:'Conversations',node:archive(r)};if(v==='settings')return{title:'Settings',node:settings()};return nf()}
+const NAV=[['','Overview'],['lab','Prepare'],['archive','Conversations'],['settings','Settings']];
+let lastKey=null;
+function render(soft){const r=route(),V=build(r),key=r.parts.join('/'),first=lastKey===null;lastKey=key;
+document.title=V.title+' · Parents’ Evening Planner';
+$('#nav').replaceChildren(...NAV.map(([p,t])=>lk('#/'+p,t,'',{'aria-current':(r.parts[0]||'')===p?'page':null})));
+const swap=()=>{const ae=document.activeElement,fid=soft&&main.contains(ae)&&ae.id,sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
+main.replaceChildren(V.node);
+if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});if(sel)try{n.setSelectionRange(...sel)}catch{}}}
+else if(!first&&!soft)main.focus({preventScroll:true})};
+if(!soft){ui.msg='';scrollTo(0,0)}
+if(soft||first||!document.startViewTransition||!motionOK())swap();else document.startViewTransition(swap)}
+function chrome(){document.documentElement.dataset.theme=state.settings.theme;document.documentElement.dataset.motion=state.settings.motion;$('#ring').replaceChildren(ringSvg(40))}
+
+// ===== 9. CAPABILITY INSPECTOR =====
+const S=(p,v)=>CSS.supports(p,v);
+const rules=css=>{try{const sh=new CSSStyleSheet();sh.replaceSync(css);return sh.cssRules.length>0}catch{return false}};
+const CAPS=[
+['View Transitions',()=>'startViewTransition'in document,'Fades between views.','Instant swap'],
+['Scroll-driven animation',()=>S('animation-timeline','scroll()'),'Scroll progress bar and card reveals.','Static page'],
+['Container queries',()=>S('container-type','inline-size'),'Conversation cards reflow to their own width.','Single column cards'],
+['Container style queries',()=>rules('@container style(--a:b){a{color:red}}'),'Dims conversations already met.','Normal styling'],
+['CSS nesting',()=>rules('a{b{color:red}}'),'Tidier stylesheets.','n/a (flat CSS used)'],
+['@scope',()=>rules('@scope (a){b{color:red}}'),'Prep workspace accents.','Plain styling'],
+['Anchor positioning',()=>S('anchor-name','--a'),'Pins popovers beside their buttons.','Fixed top-right popovers'],
+['Popover API',()=>'popover'in HTMLElement.prototype,'This panel and the scoring hint.','Not shown'],
+['Dialog element',()=>typeof HTMLDialogElement==='function','Details and confirmations.','Inline open'],
+[':has()',()=>S('selector(:has(a))'),'Highlights the chosen option.','No highlight'],
+['field-sizing',()=>S('field-sizing','content'),'Notes box grows as you type.','Fixed-height box'],
+['Trusted Types',()=>'trustedTypes'in window,'Not needed: the app never uses innerHTML.','n/a'],
+['Navigation API',()=>'navigation'in window,'Not used: hashchange handles back and forward.','hashchange (in use)'],
+['Web Animations',()=>'animate'in Element.prototype,'Progress rings draw themselves.','Rings appear instantly'],
+['Canvas 2D',()=>!!document.createElement('canvas').getContext?.('2d'),'Reserved: visuals are SVG.','n/a'],
+['Web Audio',()=>'AudioContext'in window||'webkitAudioContext'in window,'Reserved: the app is silent.','n/a'],
+['Clipboard',()=>!!navigator.clipboard?.writeText,'Copy my schedule.','Use Export instead'],
+['Web Share',()=>!!navigator.share,'Share my schedule from a phone.','Copies instead'],
+['localStorage',()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch{return false}},'Keeps your plans after you close the tab.','Plans last this visit only']];
+$('#caplist').append(...CAPS.map(([n,t,use,fb])=>{let ok=false;try{ok=!!t()}catch{}return h('li',{},h('b',{},n+' — ',h('span',{class:ok?'ok':'no'},ok?'✓ Active':'✕ Fallback: '+fb)),h('span',{},use))}));
+
+// ===== 10. BOOT =====
+addEventListener('hashchange',()=>render(false));
+chrome();render(false);
+</script>
+</body>
+</html>
