@@ -13,12 +13,23 @@
 ## Abstract (~200–250 words)
 *Provide a concise summary of the research problem, core objectives, proposed methodology, and expected academic/practical contribution.*
 **[Drafting Guide -- Summerize your proposal]**
+Information can not be created or destoryed because it is indepenent of its medium
 Classical information theory treats information as strictly dependent on the physical substrate
 ---
 
 ## 1. Introduction and Background (~450–550 words)
 ### 1.1 Research Context and Background
 *Introduce the broader field and establish the current context of the topic.*
+* Holograpic Universe theory
+* High Dimenions
+* Quantum Computing
+* Double split experiment
+* Worm Holes
+* Max Plank
+* Majority logic
+* T Hoofy
+* String theory
+
 
 ### 1.2 Problem Statement
 *Clearly define the specific issue, challenge, or unresolved question motivating this study.*
