@@ -1,15 +1,19 @@
 # [Proposed Research Title/Topic]
 
-**Applicant Name:** [Your Full Name]  
-**Contact Details:** [Email Address | Phone Number | Current Location]  
-**Target Institution:** University of the West of Scotland (UWS)  
+**Applicant Name:** Paul Anthony McIntosh
+**Proposed Research Title:** Inforamtion Persistence Beyond Medium: Toward  a Higher-Dimonsional Model of Data Recovery and Informational Ontology  
+**Applicant Details:** paultypkoce@gmail.com | 07900191233 | Manchester, UK  
+**Proposed School /  Faculty** University of the West of Scotland (UWS)  
+**Proposed Supervisory Team** TBC
+**Mode of Study** Full-Time/ Part-time
 **Target Word Count:** 2,500 – 3,000 words (excluding References)
 
 ---
 
 ## Abstract (~200–250 words)
 *Provide a concise summary of the research problem, core objectives, proposed methodology, and expected academic/practical contribution.*
-
+**[Drafting Guide -- Summerize your proposal]**
+Classical information theory treats information as strictly dependent on the physical substrate
 ---
 
 ## 1. Introduction and Background (~450–550 words)
