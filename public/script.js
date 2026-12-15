@@ -3144,33 +3144,74 @@ const GrokController = Object.assign(Object.create(RenderController), {
         this.submit();   // wire up the form
     },
 
-    submit(){
-        const form  = app.el('ai-prompt-form');
-        const input = app.el('ai-prompt-input');
-        const btn   = app.el('ai-send-btn');
+submit(){
+    const form  = app.el('ai-prompt-form');
+    const input = app.el('ai-prompt-input');
+    const btn   = app.el('ai-send-btn');
 
-        form.onsubmit = async (e) => {
-            e.preventDefault();
+    form.onsubmit = async (e) => {
+        e.preventDefault();
 
-            const text = input.value.trim();
-            if (!text) return;
+        const text = input.value.trim();
+        if (!text) return;
 
-            btn.disabled = true;
-            try {
-                const result = await app.post('grok/ask', {
-                    title: text,
-                    description: text,
-                    pref: '',            // filled with the model's answer later
-                    status: 'pending'
-                });
-                app.dBug('result', result);
-                input.value = '';
-                await this.records();
-            } finally {
-                btn.disabled = false;
-            }
-        };
-    },
+        btn.disabled = true;
+        input.value = '';
+
+        const userMsg = this.appendMessage('user', document.createTextNode(text));
+        const loading = this.appendLoadingMessage();
+
+        try {
+            const result = await app.post('grok/ask', {
+                title: text,
+                description: text,
+                pref: '',
+                status: 'pending'
+            });
+            app.dBug('result', result);
+        } catch (err) {
+            app.dBug('ask failed', err);
+            input.value = text;               // restore the prompt on failure
+        } finally {
+            loading?.remove();
+            userMsg?.remove();                // records() re-renders it from the DB
+            btn.disabled = false;
+            await this.records();
+        }
+    };
+},
+
+appendLoadingMessage() {
+    const node = typeof app.loadingSpinner === 'function'
+        ? app.loadingSpinner('Thinking…')
+        : document.createTextNode('Thinking…');
+    return this.appendMessage('assistant', node);
+},
+
+appendMessage(role, childNode) {
+    const stream = document.querySelector('#grok .ai-chat-stream');
+    if (!stream) return null;
+
+    const message = app.item('div', `chat-message ${role}-message`);
+    const content = app.item('div', 'message-content');
+    content.appendChild(childNode);
+
+    message.append(
+        app.item('div', 'avatar', role === 'user' ? 'U' : 'AI'),
+        content
+    );
+
+    stream.appendChild(message);
+    this.scrollToBottom();
+    return message;
+},
+
+scrollToBottom() {
+    const stream = document.querySelector('#grok .ai-chat-stream');
+    stream?.scrollTo({ top: stream.scrollHeight });
+},
+
+
 
     async records() {
         const result = await app.post('grok/read', {});
