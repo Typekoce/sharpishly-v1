@@ -12,7 +12,7 @@ class GrokModel extends BaseModel
     {
         $query = [
             'tbl'   => $this->tbl,
-            'order' => ['id' => 'DESC'],
+            'order' => ['id' => 'ASC'],
         ];
 
         if ($id !== null && $id > 0) {
