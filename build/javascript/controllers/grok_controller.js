@@ -7,10 +7,33 @@ const GrokController = Object.assign(Object.create(RenderController), {
     // =====================================================================
 
     init(){
-        // load records from http://sharpishly2.test/php/grok/read
         this.records();
+        this.submit();   // wire up the form
     },
 
+    submit(){
+        const form  = app.el('ai-prompt-form');
+        const input = app.el('ai-prompt-input');
+        const btn   = app.el('ai-send-btn');
+
+        btn.disabled = false;
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();               // stop page reload
+
+            const text = input.value.trim();
+            if (!text) return;
+
+            btn.disabled = true;              // prevent double-send
+            try {
+                app.dBug('Submit', { prompt: text });
+                // await app.post('grok/ask', { prompt: text });
+                input.value = '';
+            } finally {
+                btn.disabled = false;         // re-enable afterwards
+            }
+        };
+    },
 
     // =====================================================================
     // RECORDS
