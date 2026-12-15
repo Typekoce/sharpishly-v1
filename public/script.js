@@ -3160,8 +3160,13 @@ const GrokController = Object.assign(Object.create(RenderController), {
             btn.disabled = true;              // prevent double-send
 
             try {
-                app.dBug('Submit', { prompt: text });
-                const result = await app.post('grok/ask', { prompt: text });
+                const prompt = { 
+                    title: text, 
+                    description: 'test',
+                    pref: 'demo',
+                    status: 'pending'
+                };
+                const result = await app.post('grok/ask', prompt);
                 app.dBug('result', result);
                 input.value = '';
             } finally {
