@@ -43,6 +43,11 @@ Classical information theory treats information as strictly dependent on the phy
 * Particles grow with momentum
 * Copenhagen Conjecture
 * Information lost in Black hole
+* Electromagnetic spectrum
+* Many Worlds
+* Space Time
+* History tape head
+* Marshall Mc Luhan
 
 ### 1.2 Problem Statement
 *Clearly define the specific issue, challenge, or unresolved question motivating this study.*
