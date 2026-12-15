@@ -38,6 +38,11 @@ Classical information theory treats information as strictly dependent on the phy
 * High Energy Physics
 * Quantum Mechanics
 * Event Horizon
+* 11 Dimensions
+* Albert Einstein
+* Particles grow with momentum
+* Copenhagen Conjecture
+* Information lost in Black hole
 
 ### 1.2 Problem Statement
 *Clearly define the specific issue, challenge, or unresolved question motivating this study.*
