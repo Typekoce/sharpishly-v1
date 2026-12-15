@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="A calm, offline parents' evening appointment and conversation planner.">
+<title>Parents’ Evening Planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314192b'/%3E%3Ccircle cx='16' cy='14' r='6' fill='%23f3b44f'/%3E%3C/svg%3E">
+<style>
+
+@layer reset, tokens, base, layout, components, utilities, motion;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  svg, canvas { display: block; max-inline-size: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  ul, ol { padding: 0; }
+  [hidden] { display: none !important; }
+}
+
+@layer tokens {
+  :root {
+    color-scheme: dark;
+    --bg: #14192b; --surface: #1e2540; --surface-2: #272f4f;
+    --text: #f6efe2; --muted: #b9bfd6; --accent: #f3b44f; --accent-ink: #14192b;
+    --teal: #6fcfc6; --ok: #7fdca0; --warn: #f0cf6a; --danger: #ff9a86;
+    --sky-top: #0f1226; --sky-bottom: #5a3f3a; --star: #fff3d6;
+    --border: rgba(246,239,226,.2);
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --step-0: clamp(1rem, .95rem + .25vw, 1.125rem);
+    --step-1: clamp(1.2rem, 1.1rem + .5vw, 1.5rem);
+    --step-2: clamp(1.5rem, 1.25rem + 1.2vw, 2.2rem);
+    --step-3: clamp(2rem, 1.4rem + 3vw, 3.6rem);
+    --step--1: clamp(.82rem, .8rem + .1vw, .9rem);
+    --s-1: .5rem; --s-2: .75rem; --s-3: 1rem; --s-4: 1.5rem; --s-5: 2.5rem; --s-6: 4rem;
+    --radius: .9rem; --radius-sm: .5rem; --density: comfortable; --pad: 1rem;
+    --shadow: 0 .5rem 1.5rem rgba(0,0,0,.28);
+    --focus: #ffe08a; --dur: .25s;
+  }
+  @supports (color: oklch(0 0 0)) {
+    :root {
+      --bg: oklch(.2 .04 265); --surface: oklch(.26 .05 265); --surface-2: oklch(.32 .055 265);
+      --text: oklch(.95 .02 85); --muted: oklch(.79 .03 265);
+      --accent: oklch(.82 .15 75); --accent-ink: oklch(.2 .04 265);
+      --teal: oklch(.8 .09 190); --ok: oklch(.82 .13 155); --warn: oklch(.86 .13 90); --danger: oklch(.78 .13 28);
+      --sky-top: oklch(.17 .05 275); --sky-bottom: oklch(.38 .08 50); --star: oklch(.96 .04 90);
+      --border: color-mix(in oklch, var(--text) 20%, transparent);
+      --focus: oklch(.9 .13 90);
+    }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f8f3e9; --surface: #fffdf8; --surface-2: #efe7d6;
+    --text: #1d2342; --muted: #4a5170; --accent: #8a4b0b; --accent-ink: #fffaf0;
+    --teal: #0b6b66; --ok: #1d6b3d; --warn: #7a5300; --danger: #a22c1a;
+    --sky-top: #cfe0ee; --sky-bottom: #fbe3b8; --star: #c8892b;
+    --border: rgba(29,35,66,.25); --shadow: 0 .5rem 1.25rem rgba(60,40,10,.15); --focus: #0b4fb3;
+  }
+  @supports (color: oklch(0 0 0)) {
+    :root[data-theme="light"] {
+      --bg: oklch(.97 .017 85); --surface: oklch(.995 .008 85); --surface-2: oklch(.93 .025 85);
+      --text: oklch(.27 .06 270); --muted: oklch(.45 .04 270);
+      --accent: oklch(.49 .12 60); --accent-ink: oklch(.99 .01 85);
+      --teal: oklch(.46 .09 195); --ok: oklch(.46 .12 155); --warn: oklch(.5 .1 75); --danger: oklch(.5 .16 28);
+      --sky-top: oklch(.9 .04 235); --sky-bottom: oklch(.94 .07 80); --star: oklch(.7 .13 75);
+      --border: color-mix(in oklch, var(--text) 28%, transparent); --focus: oklch(.5 .17 255);
+    }
+  }
+  :root[data-accent="teal"] { --accent: #6fcfc6; --accent-ink: #14192b; }
+  :root[data-theme="light"][data-accent="teal"] { --accent: #0b6b66; --accent-ink: #f4fffd; }
+  @supports (color: oklch(0 0 0)) {
+    :root[data-accent="teal"] { --accent: oklch(.8 .1 190); --accent-ink: oklch(.2 .04 265); }
+    :root[data-theme="light"][data-accent="teal"] { --accent: oklch(.45 .09 195); --accent-ink: oklch(.99 .01 190); }
+  }
+  :root[data-density="compact"] { --density: compact; --pad: .65rem; --s-3: .75rem; --s-4: 1.1rem; }
+}
+
+@layer base {
+  html { scroll-padding-block: 5rem; }
+  body {
+    min-block-size: 100dvh; display: grid; grid-template-rows: auto 1fr auto;
+    background: var(--bg); color: var(--text); font-family: var(--font); font-size: var(--step-0); line-height: 1.55;
+    padding-block-end: 4.5rem;
+  }
+  h1, h2, h3 { font-family: var(--font-serif); line-height: 1.15; text-wrap: balance; font-weight: 650; }
+  h1 { font-size: var(--step-3); } h2 { font-size: var(--step-2); } h3 { font-size: var(--step-1); }
+  p, li { text-wrap: pretty; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  a:hover { text-decoration-thickness: .15em; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+  small, .meta { font-size: var(--step--1); color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+  code { font-family: var(--font-mono); font-size: .9em; }
+  main:focus { outline: none; }
+  h1[tabindex="-1"]:focus { outline: none; }
+}
+
+@layer layout {
+  .shell { inline-size: min(100% - 2rem, 74rem); margin-inline: auto; }
+  main.shell { padding-block: var(--s-4) var(--s-5); display: grid; gap: var(--s-4); align-content: start; }
+  .site { position: sticky; inset-block-start: 0; z-index: 20; background: var(--bg); border-block-end: 1px solid var(--border); }
+  @supports (color: color-mix(in oklch, red, blue)) { .site { background: color-mix(in oklch, var(--bg) 90%, transparent); backdrop-filter: blur(10px); } }
+  .site .shell { display: flex; align-items: center; gap: var(--s-3); padding-block: .6rem; }
+  .site .spacer { flex: 1; }
+  .main-nav { position: fixed; inset: auto 0 0 0; z-index: 30; background: var(--surface); border-block-start: 1px solid var(--border); padding-block-end: env(safe-area-inset-bottom); }
+  .main-nav ul { list-style: none; display: flex; }
+  .main-nav li { flex: 1; }
+  .main-nav a { display: grid; place-items: center; gap: .1rem; min-block-size: 3.5rem; padding: .4rem; color: var(--muted); text-decoration: none; font-size: var(--step--1); border-block-start: 3px solid transparent; }
+  .main-nav a[aria-current="page"] { color: var(--text); border-block-start-color: var(--accent); }
+  .main-nav svg { inline-size: 1.4rem; block-size: 1.4rem; }
+  .footer { border-block-start: 1px solid var(--border); padding-block: var(--s-4); color: var(--muted); font-size: var(--step--1); }
+  @media (min-width: 42rem) {
+    body { padding-block-end: 0; }
+    .main-nav { position: static; background: none; border: 0; padding: 0; }
+    .main-nav ul { gap: .25rem; }
+    .main-nav a { display: flex; min-block-size: 2.75rem; padding-inline: .9rem; border-radius: 999px; border: 0; color: var(--text); }
+    .main-nav a[aria-current="page"] { background: var(--surface-2); }
+    .main-nav svg { inline-size: 1.1rem; block-size: 1.1rem; }
+    .main-nav a { grid-auto-flow: column; }
+    .site .shell { flex-wrap: nowrap; }
+  }
+  .grid-2 { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .stack > * + * { margin-block-start: var(--s-3); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+}
+
+@layer components {
+  .skip { position: absolute; inset-inline-start: .5rem; inset-block-start: -4rem; z-index: 100; background: var(--accent); color: var(--accent-ink); padding: .7rem 1rem; border-radius: var(--radius-sm); font-weight: 700; }
+  .skip:focus { inset-block-start: .5rem; }
+  .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--text); font-family: var(--font-serif); font-weight: 700; font-size: 1.1rem; }
+  .brand svg { inline-size: 2rem; block-size: 2rem; flex: none; }
+  .brand span { display: none; }
+  @media (min-width: 30rem) { .brand span { display: inline; } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-block-size: 2.75rem; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); text-decoration: none; cursor: pointer; font-weight: 600; transition: background var(--dur), transform .1s; }
+  .btn:hover { background: var(--surface); border-color: var(--accent); }
+  @supports (color: color-mix(in oklch, red, blue)) { .btn:hover { background: color-mix(in oklch, var(--accent) 18%, var(--surface-2)); } }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
+  .btn-danger { border-color: var(--danger); color: var(--danger); }
+  .btn-quiet { background: transparent; }
+  .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .btn-icon { inline-size: 2.75rem; padding: 0; }
+  .btn svg { inline-size: 1.15rem; block-size: 1.15rem; flex: none; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--pad); box-shadow: var(--shadow); }
+  .panel > * + * { margin-block-start: var(--s-3); }
+  .badge { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border-radius: 999px; border: 1px solid var(--border); font-size: var(--step--1); background: var(--surface-2); white-space: nowrap; }
+  .badge[data-s="booked"] { border-color: var(--accent); }
+  .badge[data-s="done"] { border-color: var(--ok); }
+  .badge[data-s="skipped"] { border-style: dashed; }
+  .badge[data-s="to-book"] { border-color: var(--teal); }
+  .chip { display: inline-flex; min-block-size: 2.75rem; align-items: center; padding: .3rem .9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; text-align: start; }
+  .chip:hover { border-color: var(--accent); }
+  .tag { font-size: var(--step--1); color: var(--teal); }
+  .tag::before { content: "#"; }
+
+  .scroll-progress { display: none; }
+  .hero { position: relative; overflow: hidden; border-radius: calc(var(--radius) * 1.4); border: 1px solid var(--border); background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom)); isolation: isolate; }
+  .hero canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; z-index: -1; }
+  .hero-inner { display: grid; gap: var(--s-4); padding: clamp(1.25rem, 4vw, 3rem); }
+  .hero p.lede { font-size: var(--step-1); max-inline-size: 38rem; }
+  .hero .timeline { background: color-mix(in srgb, var(--bg) 55%, transparent); border-radius: var(--radius); padding: .5rem; border: 1px solid var(--border); }
+  .timeline text { fill: var(--text); font-family: var(--font); }
+  .timeline .axis { stroke: var(--muted); }
+  .timeline .appt { fill: var(--accent); stroke: var(--accent-ink); }
+  .timeline .appt[data-bad="true"] { stroke: var(--danger); stroke-width: 3; stroke-dasharray: 4 2; }
+  .metrics { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s-3); }
+  .metric dt { color: var(--muted); font-size: var(--step--1); }
+  .metric dd { font-family: var(--font-serif); font-size: var(--step-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .metric small { display: block; }
+
+  .tabs { display: flex; gap: .25rem; flex-wrap: wrap; }
+  .tabs a { padding: .6rem 1.1rem; min-block-size: 2.75rem; display: inline-flex; align-items: center; border-radius: 999px; text-decoration: none; color: var(--text); border: 1px solid var(--border); }
+  .tabs a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
+  .lab-grid { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 60rem) { .lab-grid { grid-template-columns: 17rem minmax(0, 1fr); } }
+  fieldset { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s-3); min-inline-size: 0; }
+  legend { padding-inline: .4rem; font-weight: 650; }
+  .picker { display: grid; gap: .25rem; }
+  .picker label { display: flex; align-items: center; gap: .6rem; min-block-size: 2.75rem; padding: .25rem .6rem; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid transparent; }
+  .picker label:hover { background: var(--surface-2); }
+  .picker label:has(input:checked) { border-color: var(--accent); background: var(--surface-2); }
+  .picker input { accent-color: var(--accent); inline-size: 1.15rem; block-size: 1.15rem; }
+  .picker .when { margin-inline-start: auto; font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .slot-grid { container: slots / inline-size; display: grid; gap: var(--s-3); }
+  .slot-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s-2); display: grid; gap: .5rem; }
+  .slot-block header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; align-items: baseline; }
+  .slot-block h3 { font-family: var(--font); font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .dens { block-size: .45rem; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .dens i { display: block; block-size: 100%; inline-size: calc(var(--d, 0) * 100%); background: var(--teal); }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
+  @container slots (min-width: 34rem) { .slots { grid-template-columns: repeat(6, 1fr); } }
+  .slot { min-block-size: 2.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; font-variant-numeric: tabular-nums; font-size: var(--step--1); padding: .15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .slot:hover { border-color: var(--accent); }
+  .slot[data-state="taken"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
+  .slot[data-state="taken"][data-sel="true"] { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .slot[data-state="taken"][data-bad="true"] { background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(0,0,0,.25) 6px 8px); }
+  .slot[data-fit="no"] { opacity: .45; border-style: dashed; }
+  .slot[data-fit="tight"] { border-color: var(--warn); }
+  @scope (.slot-grid) { .slot[data-state="free"]:hover { background: var(--surface); transform: translateY(-1px); } }
+
+  .sched { list-style: none; display: grid; gap: .5rem; }
+  .sched li { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; padding: .6rem .8rem; border-radius: var(--radius-sm); background: var(--surface-2); border-inline-start: 5px solid var(--accent); }
+  .sched li[data-bad="true"] { border-inline-start-color: var(--danger); border-inline-start-style: dashed; }
+  .sched .warn { color: var(--warn); font-size: var(--step--1); }
+  .sched .err { color: var(--danger); font-size: var(--step--1); }
+  .msg-warn::before { content: "▲ "; } .msg-err::before { content: "■ "; }
+
+  .prep-grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+  .items { list-style: none; display: grid; gap: .4rem; }
+  .items li { display: flex; align-items: flex-start; gap: .5rem; padding: .4rem .6rem; background: var(--surface-2); border-radius: var(--radius-sm); }
+  .items label { display: flex; gap: .6rem; flex: 1; align-items: flex-start; min-block-size: 2rem; cursor: pointer; }
+  .items input[type="checkbox"], .filters input[type="checkbox"] { accent-color: var(--accent); inline-size: 1.25rem; block-size: 1.25rem; flex: none; margin-block-start: .15rem; }
+  .items li:has(input:checked) label span { text-decoration: line-through; color: var(--muted); }
+  .inline-form { display: flex; gap: .5rem; }
+  .inline-form input { flex: 1; min-inline-size: 0; }
+  .ring-wrap { display: flex; align-items: center; gap: var(--s-3); }
+  .ring-track { stroke: var(--border); } .ring-value { stroke: var(--accent); } .ring-value-2 { stroke: var(--teal); }
+  .ring-text { fill: var(--text); font-size: 22px; font-weight: 700; font-family: var(--font); }
+
+  label.lbl { display: block; font-weight: 600; margin-block-end: .25rem; }
+  input[type="text"], input[type="search"], input[type="time"], select, textarea, input:not([type]) { inline-size: 100%; min-block-size: 2.75rem; padding: .5rem .75rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); }
+  textarea { field-sizing: content; min-block-size: 7rem; max-block-size: 60dvh; resize: vertical; line-height: 1.5; }
+  :is(input, select, textarea):user-invalid, [aria-invalid="true"] { border-color: var(--danger); border-style: dashed; }
+  .field { display: grid; gap: .2rem; }
+  .field-error { color: var(--danger); font-size: var(--step--1); min-block-size: 0; }
+  .field-error:not(:empty)::before { content: "■ "; }
+  form:has(:user-invalid) button[type="submit"] { box-shadow: 0 0 0 2px var(--danger); }
+  .form-grid { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+
+  .filters { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); align-items: end; }
+  .filters .check { display: flex; gap: .6rem; align-items: center; min-block-size: 2.75rem; }
+  .results { container: results / inline-size; }
+  .cards { list-style: none; display: grid; gap: 0 var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  .card { display: flex; flex-direction: column; gap: var(--s-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--pad); margin-block-end: var(--s-3); }
+  @supports (grid-template-rows: subgrid) {
+    .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--s-2); }
+  }
+  .card h3 { font-size: 1.25rem; }
+  .card-meta { container: cardmeta / inline-size; }
+  .card-meta dl { display: grid; gap: .15rem .75rem; grid-template-columns: auto 1fr; font-size: var(--step--1); }
+  @container cardmeta (min-width: 20rem) { .card-meta dl { grid-template-columns: auto 1fr auto 1fr; } }
+  .card-meta dt { color: var(--muted); }
+  .card footer { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; align-self: end; }
+  @container style(--density: compact) { .card-meta dl { display: none; } .card { gap: var(--s-1); } }
+  .bar { block-size: .5rem; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-block: .25rem; }
+  .bar i { display: block; block-size: 100%; inline-size: calc(var(--v, 0) * 1%); background: var(--accent); }
+  .empty { text-align: center; padding: var(--s-5) var(--s-3); border: 2px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
+  .empty svg { margin-inline: auto; inline-size: 4rem; block-size: 4rem; margin-block-end: var(--s-2); }
+
+  dialog { color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s-4); inline-size: min(42rem, calc(100vw - 1.5rem)); max-block-size: calc(100dvh - 1.5rem); box-shadow: var(--shadow); margin: auto; overflow: auto; }
+  dialog::backdrop { background: rgba(8,10,24,.65); backdrop-filter: blur(3px); }
+  dialog > * + * { margin-block-start: var(--s-3); }
+  dialog .actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+
+  #caps { position: fixed; inset: auto; inset-block-start: 4rem; inset-inline-end: .5rem; margin: 0; inline-size: min(30rem, calc(100vw - 1rem)); max-block-size: min(36rem, calc(100dvh - 6rem)); overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s-3); box-shadow: var(--shadow); }
+  @supports (anchor-name: --a) and (position-area: bottom) {
+    .caps-btn { anchor-name: --caps-btn; }
+    #caps { position-anchor: --caps-btn; inset: auto; position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; margin: .4rem; }
+  }
+  .caps { list-style: none; display: grid; gap: .5rem; }
+  .caps li { display: grid; grid-template-columns: auto 1fr; gap: .1rem .6rem; font-size: var(--step--1); }
+  .caps b { font-weight: 650; font-size: .95rem; }
+  .caps .state { grid-row: span 2; font-weight: 700; align-self: start; min-inline-size: 5.5rem; }
+  .caps [data-state="active"] { color: var(--ok); } .caps [data-state="degraded"] { color: var(--warn); } .caps [data-state="unavailable"] { color: var(--danger); }
+  .caps [data-state="active"]::before { content: "● "; } .caps [data-state="degraded"]::before { content: "◐ "; } .caps [data-state="unavailable"]::before { content: "○ "; }
+
+  .toasts { position: fixed; inset-inline: 0; inset-block-end: 4.75rem; display: grid; justify-items: center; gap: .4rem; z-index: 60; pointer-events: none; padding-inline: 1rem; }
+  @media (min-width: 42rem) { .toasts { inset-block-end: 1.25rem; } }
+  .toast { background: var(--text); color: var(--bg); padding: .65rem 1.1rem; border-radius: 999px; box-shadow: var(--shadow); max-inline-size: 36rem; font-weight: 600; }
+  .toast:empty { display: none; }
+  .toast.err { background: var(--danger); color: #1b0b07; }
+
+  .progress { display: flex; align-items: center; gap: .5rem; font-size: var(--step--1); color: var(--muted); }
+  .progress svg { inline-size: 2.4rem; block-size: 2.4rem; }
+  .progress .txt { display: none; line-height: 1.2; }
+  @media (min-width: 52rem) { .progress .txt { display: block; } }
+  .vh { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .radio-set { display: grid; gap: .35rem; }
+  .radio-set label { display: flex; gap: .6rem; align-items: center; min-block-size: 2.75rem; padding-inline: .6rem; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border); }
+  .radio-set label:has(input:checked) { border-color: var(--accent); background: var(--surface-2); }
+  .radio-set input { accent-color: var(--accent); inline-size: 1.15rem; block-size: 1.15rem; }
+  .attn { list-style: none; display: grid; gap: .4rem; }
+  .attn a { display: flex; justify-content: space-between; gap: .5rem; min-block-size: 2.75rem; align-items: center; padding: .3rem .7rem; background: var(--surface-2); border-radius: var(--radius-sm); text-decoration: none; color: var(--text); }
+  .attn a:hover { outline: 2px solid var(--accent); }
+}
+
+@layer utilities {
+  .center { text-align: center; }
+  .mt { margin-block-start: var(--s-3); }
+  .grow { flex: 1; }
+}
+
+@layer motion {
+  dialog { opacity: 1; transform: none; transition: opacity var(--dur), transform var(--dur), overlay var(--dur) allow-discrete, display var(--dur) allow-discrete; }
+  dialog:not([open]) { opacity: 0; transform: translateY(1rem); }
+  @starting-style { dialog[open] { opacity: 0; transform: translateY(1rem); } }
+  #caps { transition: opacity var(--dur), overlay var(--dur) allow-discrete, display var(--dur) allow-discrete; }
+  #caps:not(:popover-open) { opacity: 0; }
+  @starting-style { #caps:popover-open { opacity: 0; } }
+  .toast { animation: toast-in .3s ease-out; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(.75rem); } }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress { display: block; position: fixed; inset: 0 0 auto 0; block-size: 3px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); z-index: 70; animation: grow-bar linear both; animation-timeline: scroll(root block); }
+    @keyframes grow-bar { to { transform: scaleX(1); } }
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+    @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    .reveal, .scroll-progress { animation: none !important; transform: none; opacity: 1; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+  :root[data-reduce="true"] *, :root[data-reduce="true"] *::before, :root[data-reduce="true"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  :root[data-reduce="true"] .reveal, :root[data-reduce="true"] .scroll-progress { animation: none !important; transform: none; opacity: 1; }
+  :root[data-reduce="true"]::view-transition-group(*), :root[data-reduce="true"]::view-transition-old(*), :root[data-reduce="true"]::view-transition-new(*) { animation: none !important; }
+  @media (prefers-contrast: more) { :root { --border: currentColor; } .panel, .card, .metric, .slot { border-width: 2px; } }
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="scroll-progress" aria-hidden="true"></div>
+<header class="site">
+  <div class="shell">
+    <a class="brand" href="#/" aria-label="Parents’ Evening Planner, overview">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="var(--surface-2)"/><path d="M4 24c5-5 9-6 12-6s7 1 12 6v4H4z" fill="var(--teal)" opacity=".7"/><circle cx="16" cy="13" r="5" fill="var(--accent)"/><path d="M16 4v3M7 8l2 2M25 8l-2 2" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Parents’ Evening</span>
+    </a>
+    <nav class="main-nav" aria-label="Main"><ul id="nav-list"></ul></nav>
+    <div class="spacer"></div>
+    <div id="progress" class="progress"></div>
+    <button type="button" id="caps-btn" class="btn btn-icon caps-btn" popovertarget="caps" aria-label="Platform capabilities">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M6 6h12v12H6z"/></svg>
+    </button>
+  </div>
+</header>
+<div id="caps" popover aria-label="Platform capabilities"></div>
+<main id="main" class="shell" tabindex="-1" aria-label="Parents’ evening planner"><p>Loading tonight’s timetable…</p><noscript>This planner needs JavaScript to run, but it never connects to the internet.</noscript></main>
+<footer class="footer"><div class="shell"><p>Sample teachers, rooms and times are illustrative. Your plan stays on this device.</p></div></footer>
+<dialog id="detail" aria-labelledby="detail-title"></dialog>
+<dialog id="editor" aria-labelledby="editor-title"></dialog>
+<dialog id="confirm" aria-labelledby="confirm-title"></dialog>
+<div class="toasts">
+  <div id="live-polite" class="toast" role="status" aria-live="polite"></div>
+  <div id="live-alert" class="toast err" role="alert" aria-live="assertive"></div>
+</div>
+<script type="module">
+
+/* ===== 1. UTILITIES ===== */
+const doc = document;
+const $ = (sel, root = doc) => root.querySelector(sel);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function appendKids(el, kids) {
+  for (const k of kids.flat(Infinity)) {
+    if (k == null || k === false) continue;
+    el.append(k.nodeType ? k : doc.createTextNode(String(k)));
+  }
+}
+function h(tag, attrs, ...kids) {
+  const el = doc.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, String(v));
+  }
+  appendKids(el, kids);
+  return el;
+}
+function sv(tag, attrs, ...kids) {
+  const el = doc.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, String(v));
+  appendKids(el, kids);
+  return el;
+}
+const uid = () => 'u' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const pad2 = (n) => String(n).padStart(2, '0');
+const fmt = (m) => `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+const parseTime = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : NaN; };
+const sum = (arr) => (typeof Math.sumPrecise === 'function' ? Math.sumPrecise(arr) : arr.reduce((a, b) => a + b, 0));
+const groupBy = (arr, fn) => (typeof Object.groupBy === 'function' ? Object.groupBy(arr, fn) : arr.reduce((acc, x) => { (acc[fn(x)] ||= []).push(x); return acc; }, {}));
+const dateFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const rtf = new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' });
+const listFmt = new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' });
+const collator = new Intl.Collator('en-GB', { sensitivity: 'base', numeric: true });
+const prettyDate = (iso) => dateFmt.format(new Date(iso + 'T00:00:00Z'));
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+const storage = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+  del(k) { try { localStorage.removeItem(k); return true; } catch { return false; } },
+  available() { try { localStorage.setItem('__pe', '1'); localStorage.removeItem('__pe'); return true; } catch { return false; } },
+};
+
+/* ===== 2. CONSTANTS & BUILT-IN DATASET (illustrative school, illustrative people) ===== */
+const APP_KEY = 'parents-evening-planner/v1';
+const EV = { start: 960, end: 1170 }; // 16:00 to 19:30, minutes from midnight
+const DATES = { spring: '2027-01-21', autumn: '2026-10-15' };
+const TERM_LABEL = { spring: 'Spring evening', autumn: 'Autumn review' };
+const STATUS = { 'to-book': 'To book', booked: 'Booked', done: 'Done', skipped: 'Not this time' };
+const WINGS = ['Main', 'Humanities', 'Science', 'Languages', 'Arts', 'Sports'];
+const STARTERS = [
+  'What is going well that we should keep doing?',
+  'What is the one thing that would make the biggest difference next term?',
+  'How do they compare with where you expected them to be by now?',
+  'How do they get on with group work and with asking for help?',
+  'What does good homework look like in your subject, and how long should it take?',
+  'Have you noticed anything about confidence, friendships or concentration?',
+  'Is there a stretch task, club or trip that would suit them?',
+  'What is the best way to contact you between evenings?',
+  'How will we see progress before the next report?',
+  'Is there anything you would like us to do differently at home?',
+];
+const items = (...t) => t.map((x) => ({ t: x, d: false }));
+const mk = (o) => ({ term: 'spring', status: 'to-book', start: null, fav: false, tags: [], points: [], questions: [], notes: '', role: '', short: '', ...o });
+
+function seedEntries() {
+  return [
+    mk({ id: 'eng', subject: 'English', teacher: 'Ms Hannah Okafor', role: 'Head of English', room: 'E4', wing: 'Humanities', winStart: 960, winEnd: 1110, dur: 10, status: 'booked', start: 1000, tags: ['literacy', 'reading'], points: items('Writing has become more reflective since September', 'Reads most evenings, mostly the same genre'), questions: items('What would move my child from a secure 5 to a 6 in analytical writing?', 'Which books would stretch them without putting them off reading?') }),
+    mk({ id: 'mat', subject: 'Mathematics', teacher: 'Mr Daniel Rao', role: 'Class teacher', room: 'M2', wing: 'Main', winStart: 960, winEnd: 1140, dur: 10, status: 'booked', start: 970, tags: ['numeracy', 'assessment'], points: items('Confident with algebra, rushes the checking stage'), questions: items('Is set placement likely to change after the spring assessments?', 'Which topics should we revisit before the March test?') }),
+    mk({ id: 'sci', subject: 'Science', teacher: 'Dr Priya Nair', role: 'Biology and chemistry', room: 'S1', wing: 'Science', winStart: 960, winEnd: 1110, dur: 10, status: 'booked', start: 990, tags: ['practicals', 'homework'], questions: items('How are practical write-ups going?') }),
+    mk({ id: 'his', subject: 'History', teacher: 'Mr Tom Hargreaves', role: 'Class teacher', room: 'E7', wing: 'Humanities', winStart: 990, winEnd: 1170, dur: 5, status: 'booked', start: 1030, tags: ['source skills'], points: items('Loved the First World War unit'), questions: items('How can we support source-analysis skills?', 'Are there museum visits worth doing in the holidays?') }),
+    mk({ id: 'tut', subject: 'Form tutor', short: 'Tutor', teacher: 'Mrs Joanne Walsh', role: 'Form tutor, 8W', room: 'M7', wing: 'Main', winStart: 960, winEnd: 1170, dur: 10, status: 'booked', start: 1050, tags: ['wellbeing', 'attendance'], points: items('Settling well with the new friendship group', 'Tired on Monday mornings'), questions: items('Have you noticed any change in confidence or mood?', 'How are punctuality and equipment?'), notes: 'Ask about the Year 8 residential trip form.' }),
+    mk({ id: 'geo', subject: 'Geography', teacher: 'Ms Chloe Whitaker', role: 'Class teacher', room: 'E9', wing: 'Humanities', winStart: 990, winEnd: 1140, dur: 5, tags: ['fieldwork'], questions: items('Is the river fieldwork day still running this summer?') }),
+    mk({ id: 'fre', subject: 'French', teacher: 'Mme Élodie Marchand', role: 'Head of Languages', room: 'L3', wing: 'Languages', winStart: 960, winEnd: 1080, dur: 5, tags: ['speaking', 'vocabulary'], points: items('Enjoys speaking activities, nervous about written tests') }),
+    mk({ id: 'com', subject: 'Computing', teacher: 'Mr Imran Siddiqui', role: 'Class teacher', room: 'S5', wing: 'Science', winStart: 1020, winEnd: 1170, dur: 5, tags: ['coding', 'online safety'], questions: items('What is the best way to practise Python outside lessons?') }),
+    mk({ id: 'art', subject: 'Art', teacher: 'Ms Rosa Fernandes', role: 'Class teacher', room: 'A1', wing: 'Arts', winStart: 960, winEnd: 1110, dur: 5, tags: ['portfolio'], points: items('Sketchbook has grown a lot this term') }),
+    mk({ id: 'dt', subject: 'Design & Technology', short: 'D&T', teacher: 'Mr Callum Brierley', role: 'Class teacher', room: 'T2', wing: 'Arts', winStart: 1020, winEnd: 1140, dur: 5, tags: ['making', 'safety'] }),
+    mk({ id: 'mus', subject: 'Music', teacher: 'Ms Grace Eastwood', role: 'Class teacher', room: 'A6', wing: 'Arts', winStart: 1050, winEnd: 1170, dur: 5, status: 'skipped', tags: ['ensemble'], notes: 'Happy with progress from the report; skipping this year.' }),
+    mk({ id: 'pe', subject: 'PE', teacher: 'Mr Jordan Ellis', role: 'Class teacher', room: 'G1', wing: 'Sports', winStart: 960, winEnd: 1080, dur: 5, tags: ['teams', 'fitness'], questions: items('Are there lunchtime clubs that still have places?') }),
+    mk({ id: 'dra', subject: 'Drama', teacher: 'Ms Nadia Hussain', role: 'Class teacher', room: 'A4', wing: 'Arts', winStart: 1080, winEnd: 1170, dur: 5, tags: ['performance', 'confidence'] }),
+    mk({ id: 'hoy', subject: 'Head of Year', short: 'Year lead', teacher: 'Mr Stephen Ashworth', role: 'Head of Year 8', room: 'M1', wing: 'Main', winStart: 1020, winEnd: 1140, dur: 10, tags: ['options', 'pastoral'], questions: items('When does the Year 9 options process begin?') }),
+    mk({ id: 'sen', subject: 'Learning Support', short: 'SENCo', teacher: 'Ms Aisha Rahman', role: 'SENCo', room: 'M9', wing: 'Main', winStart: 960, winEnd: 1110, dur: 10, tags: ['access arrangements', 'reading speed'], points: items('Review of reading-speed arrangements'), questions: items('What support is in place for reading speed?', 'How will we be told about any changes?') }),
+    mk({ id: 'eng-a', term: 'autumn', status: 'done', subject: 'English', teacher: 'Ms Hannah Okafor', role: 'Head of English', room: 'E4', wing: 'Humanities', winStart: 960, winEnd: 1110, dur: 10, start: 995, tags: ['literacy'], points: [{ t: 'Strong imagination, thin evidence in paragraphs', d: true }], questions: [{ t: 'How much reading at home is enough?', d: true }], notes: 'Try 20 minutes of reading before bed. Target: back up every idea with a short quotation.' }),
+    mk({ id: 'mat-a', term: 'autumn', status: 'done', subject: 'Mathematics', teacher: 'Mr Daniel Rao', role: 'Class teacher', room: 'M2', wing: 'Main', winStart: 960, winEnd: 1140, dur: 10, start: 975, tags: ['numeracy'], points: [{ t: 'Fractions still wobbly', d: true }], questions: [{ t: 'Can we have a list of recommended practice sites?', d: true }], notes: 'Mr Rao will send three practice sheets. Revisit fractions weekly.' }),
+    mk({ id: 'sci-a', term: 'autumn', status: 'done', subject: 'Science', teacher: 'Dr Priya Nair', role: 'Biology and chemistry', room: 'S1', wing: 'Science', winStart: 960, winEnd: 1110, dur: 10, start: 1010, tags: ['practicals'], points: [{ t: 'Great in practicals, lighter on conclusions', d: true }], questions: [], notes: 'Focus on writing the "so what" sentence under each result.' }),
+    mk({ id: 'tut-a', term: 'autumn', status: 'done', subject: 'Form tutor', short: 'Tutor', teacher: 'Mrs Joanne Walsh', role: 'Form tutor, 8W', room: 'M7', wing: 'Main', winStart: 960, winEnd: 1170, dur: 10, start: 1045, tags: ['wellbeing'], points: [{ t: 'New school routines', d: true }], questions: [{ t: 'Who should we contact with small worries?', d: true }], notes: 'Contact the tutor first via the planner; Head of Year if no reply in two days.' }),
+    mk({ id: 'fre-a', term: 'autumn', status: 'done', subject: 'French', teacher: 'Mme Élodie Marchand', role: 'Head of Languages', room: 'L3', wing: 'Languages', winStart: 960, winEnd: 1080, dur: 5, start: 1020, tags: ['vocabulary'], points: [{ t: 'Vocabulary retention', d: true }], questions: [{ t: 'Is a flashcard app useful?', d: true }], notes: 'Ten minutes of retrieval practice, three times a week.' }),
+  ];
+}
+
+/* ===== 3. SANITISING / PERSISTENCE ===== */
+const str = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const int = (v, lo, hi, d) => (Number.isFinite(+v) && v !== null && v !== '' ? clamp(Math.round(+v), lo, hi) : d);
+const cleanItems = (a) => (Array.isArray(a) ? a.slice(0, 40).map((x) => ({ t: str(x && x.t, 240), d: !!(x && x.d) })).filter((x) => x.t) : []);
+function sanitizeEntry(r) {
+  if (!r || typeof r !== 'object') return null;
+  const subject = str(r.subject, 60), teacher = str(r.teacher, 60);
+  if (!subject || !teacher) return null;
+  const winStart = int(r.winStart, EV.start, EV.end - 5, EV.start);
+  const winEnd = int(r.winEnd, winStart + 5, EV.end, EV.end);
+  const dur = r.dur === 10 ? 10 : 5;
+  const term = r.term === 'autumn' ? 'autumn' : 'spring';
+  let status = Object.hasOwn(STATUS, r.status) ? r.status : 'to-book';
+  let start = r.start == null ? null : int(r.start, EV.start, EV.end - dur, null);
+  if (term === 'spring' && (status === 'to-book' || status === 'skipped')) start = null;
+  if (status === 'booked' && start == null) status = 'to-book';
+  return {
+    id: str(r.id, 40).replace(/[^\w-]/g, '') || uid(), term, status, start, subject, teacher,
+    short: str(r.short, 12), role: str(r.role, 60), room: str(r.room, 10), wing: WINGS.includes(r.wing) ? r.wing : 'Main',
+    winStart, winEnd, dur, fav: !!r.fav,
+    tags: Array.isArray(r.tags) ? r.tags.slice(0, 8).map((t) => str(t, 24)).filter(Boolean) : [],
+    points: cleanItems(r.points), questions: cleanItems(r.questions), notes: str(r.notes, 4000),
+  };
+}
+function sanitizeEntries(list) {
+  const seen = new Set(); const out = [];
+  for (const raw of (Array.isArray(list) ? list.slice(0, 200) : [])) {
+    const e = sanitizeEntry(raw); if (!e) continue;
+    while (seen.has(e.id)) e.id = uid();
+    seen.add(e.id); out.push(e);
+  }
+  return out;
+}
+const DEFAULT_SETTINGS = { mode: 'system', accent: 'amber', density: 'comfortable', motion: 'system', childName: '' };
+function sanitizeSettings(s) {
+  const o = s && typeof s === 'object' ? s : {};
+  const pick = (v, ok, d) => (ok.includes(v) ? v : d);
+  return {
+    mode: pick(o.mode, ['system', 'dark', 'light'], 'system'), accent: pick(o.accent, ['amber', 'teal'], 'amber'),
+    density: pick(o.density, ['comfortable', 'compact'], 'comfortable'), motion: pick(o.motion, ['system', 'reduce', 'full'], 'system'),
+    childName: str(o.childName, 30),
+  };
+}
+function loadState() {
+  const fresh = { entries: seedEntries(), settings: { ...DEFAULT_SETTINGS } };
+  const raw = storage.get(APP_KEY);
+  if (!raw) return fresh;
+  try {
+    const data = JSON.parse(raw);
+    if (!data || data.v !== 1) return fresh;
+    const entries = sanitizeEntries(data.entries);
+    return { entries: entries.length ? entries : fresh.entries, settings: sanitizeSettings(data.settings) };
+  } catch { return fresh; }
+}
+
+/* ===== 4. STORE (pub/sub + reducer; state never mutated outside reducer) ===== */
+function reducer(state, a) {
+  const s = structuredClone(state);
+  const e = a.id ? s.entries.find((x) => x.id === a.id) : null;
+  switch (a.type) {
+    case 'book': if (e) { e.start = a.start; e.status = 'booked'; } break;
+    case 'unbook': if (e) { e.start = null; e.status = 'to-book'; } break;
+    case 'status': if (e) { e.status = a.status; if (a.status === 'to-book' || a.status === 'skipped') e.start = null; } break;
+    case 'addItem': if (e) e[a.list].push({ t: a.text, d: false }); break;
+    case 'toggleItem': if (e && e[a.list][a.index]) e[a.list][a.index].d = !e[a.list][a.index].d; break;
+    case 'removeItem': if (e) e[a.list].splice(a.index, 1); break;
+    case 'notes': if (e) e.notes = a.text.slice(0, 4000); break;
+    case 'fav': if (e) e.fav = !e.fav; break;
+    case 'upsert': { const i = s.entries.findIndex((x) => x.id === a.entry.id); if (i >= 0) s.entries[i] = a.entry; else s.entries.push(a.entry); break; }
+    case 'remove': s.entries = s.entries.filter((x) => x.id !== a.id); break;
+    case 'settings': s.settings = sanitizeSettings({ ...s.settings, ...a.patch }); break;
+    case 'replaceAll': s.entries = a.entries; if (a.settings) s.settings = a.settings; break;
+    case 'reset': return { entries: seedEntries(), settings: { ...DEFAULT_SETTINGS } };
+    default: return state;
+  }
+  return s;
+}
+function createStore(initial) {
+  let state = initial; const subs = new Set();
+  return {
+    getState: () => state,
+    dispatch(action) { const next = reducer(state, action); if (next !== state) { state = next; subs.forEach((fn) => fn(state, action)); } },
+    subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
+  };
+}
+const store = createStore(loadState());
+let saveTimer = 0; let storageOk = storage.available();
+store.subscribe((s) => {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const ok = storage.set(APP_KEY, JSON.stringify({ v: 1, entries: s.entries, settings: s.settings }));
+    if (!ok && storageOk) { storageOk = false; announce('This browser blocked saving. Your changes will be lost when you close the page.', true); }
+  }, 150);
+});
+
+/* ===== 5. DOMAIN LOGIC ===== */
+const spring = (s) => s.entries.filter((e) => e.term === 'spring');
+const active = (s) => spring(s).filter((e) => e.status !== 'skipped');
+const booked = (s) => spring(s).filter((e) => e.start != null && (e.status === 'booked' || e.status === 'done')).sort((a, b) => a.start - b.start);
+const shortName = (e) => e.short || e.subject.split(/[ (]/)[0].slice(0, 10);
+const who = (s = store.getState()) => s.settings.childName || 'your child';
+
+function readiness(e) {
+  const p = e.points.length, q = e.questions.length;
+  const score = Math.round(Math.min(p, 3) / 3 * 35 + Math.min(q, 3) / 3 * 45 + (e.notes.trim() ? 20 : 0));
+  const label = score >= 100 ? 'Ready' : score >= 70 ? 'Nearly ready' : score >= 40 ? 'Getting there' : 'Just starting';
+  return { score, label };
+}
+function issuesFor(entry, start, others) {
+  const end = start + entry.dur; const errors = []; const warnings = [];
+  if (start < entry.winStart || end > entry.winEnd) errors.push(`${entry.teacher} is only available ${fmt(entry.winStart)} to ${fmt(entry.winEnd)}.`);
+  for (const o of others) {
+    if (o.id === entry.id || o.start == null) continue;
+    const oe = o.start + o.dur;
+    if (start < oe && o.start < end) errors.push(`That overlaps ${o.subject} (${fmt(o.start)} to ${fmt(oe)}).`);
+    else if (o.wing !== entry.wing && (oe === start || end === o.start)) warnings.push(`Straight after ${o.subject}, with a walk from ${o.wing} to ${entry.wing}.`);
+  }
+  return { errors, warnings };
+}
+function issueMap(s) {
+  const bk = booked(s); const map = new Map();
+  for (const e of bk) { const r = issuesFor(e, e.start, bk); if (r.errors.length || r.warnings.length) map.set(e.id, r); }
+  return map;
+}
+function findTime(entry, s) {
+  const others = booked(s).filter((o) => o.id !== entry.id); let fallback = null;
+  for (let t = Math.max(EV.start, entry.winStart); t + entry.dur <= Math.min(EV.end, entry.winEnd); t += 5) {
+    const r = issuesFor(entry, t, others);
+    if (r.errors.length) continue;
+    if (!r.warnings.length) return t;
+    if (fallback == null) fallback = t;
+  }
+  return fallback;
+}
+function blockLoad(bk, from) {
+  const mins = sum(bk.map((o) => Math.max(0, Math.min(o.start + o.dur, from + 30) - Math.max(o.start, from))));
+  return mins / 30;
+}
+function progress(s) {
+  const act = active(s); const bk = booked(s).filter((e) => e.status !== 'skipped');
+  const sched = act.length ? bk.length / act.length : 0;
+  const ready = act.length ? sum(act.map((e) => readiness(e).score)) / act.length / 100 : 0;
+  return { sched, ready, booked: bk.length, total: act.length, minutes: sum(bk.map((e) => e.dur)) };
+}
+function summaryText(e, s) {
+  const lines = [`Parents' evening: ${e.subject} with ${e.teacher}`, `${prettyDate(DATES[e.term])}${e.start != null ? `, ${fmt(e.start)} to ${fmt(e.start + e.dur)}` : ''}${e.room ? `, room ${e.room}` : ''}`, ''];
+  lines.push('Talking points:', ...(e.points.length ? e.points.map((p) => `${p.d ? '[x]' : '[ ]'} ${p.t}`) : ['(none yet)']), '');
+  lines.push('Questions:', ...(e.questions.length ? e.questions.map((p) => `${p.d ? '[x]' : '[ ]'} ${p.t}`) : ['(none yet)']), '');
+  lines.push('Notes:', e.notes.trim() || '(none yet)');
+  return lines.join('\n');
+}
+
+/* ===== 6. ACCESSIBILITY HELPERS ===== */
+let toastTimer = 0;
+function announce(msg, urgent = false) {
+  const polite = $('#live-polite'), alert = $('#live-alert');
+  polite.textContent = ''; alert.textContent = '';
+  const target = urgent ? alert : polite;
+  requestAnimationFrame(() => { target.textContent = msg; });
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { polite.textContent = ''; alert.textContent = ''; }, 5500);
+}
+const isReduced = () => { const m = store.getState().settings.motion; return m === 'reduce' || (m === 'system' && reducedQuery.matches); };
+function transition(fn) {
+  if (typeof doc.startViewTransition === 'function' && !isReduced()) { try { doc.startViewTransition(fn); return; } catch { /* fall through */ } }
+  fn();
+}
+function applySettings(st) {
+  const s = st.settings; const root = doc.documentElement;
+  root.dataset.theme = s.mode === 'system' ? (darkQuery.matches ? 'dark' : 'light') : s.mode;
+  root.dataset.accent = s.accent; root.dataset.density = s.density; root.dataset.motion = s.motion;
+  root.dataset.reduce = String(isReduced());
+  root.style.setProperty('--density', s.density === 'compact' ? 'compact' : 'comfortable');
+  window.dispatchEvent(new CustomEvent('pe:motion'));
+}
+
+/* ===== 7. ROUTER (hash routing: deep links, back/forward, works from file://) ===== */
+function parseRoute() {
+  const raw = location.hash.replace(/^#/, '') || '/';
+  const [path, qs = ''] = raw.split('?');
+  const parts = path.split('/').filter(Boolean);
+  return { parts, params: new URLSearchParams(qs), path: '/' + parts.join('/') };
+}
+function href(path, params) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params || {})) if (v !== '' && v != null && v !== false) q.set(k, v === true ? '1' : v);
+  const qs = q.toString();
+  return '#' + path + (qs ? '?' + qs : '');
+}
+function setParams(patch) {
+  const r = parseRoute(); const p = Object.fromEntries(r.params);
+  for (const [k, v] of Object.entries(patch)) { if (v === '' || v == null) delete p[k]; else p[k] = v; }
+  history.replaceState(null, '', href(r.path, p));
+  render();
+}
+
+
+/* ===== 8. ICONS, RINGS, PROGRESS ===== */
+const ICONS = {
+  home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  lab: 'M4 5h16M4 12h16M4 19h16M8 3v4M15 10v4M10 17v4',
+  archive: 'M3 4h18v5H3zM5 9v10h14V9M9 13h6',
+  gear: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+  plus: 'M12 5v14M5 12h14', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  copy: 'M9 9h11v11H9zM5 15V4h11', share: 'M12 3v12M8 7l4-4 4 4M5 13v7h14v-7', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  edit: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3', dup: 'M8 8h12v12H8zM4 16V4h12', chip: 'M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M6 6h12v12H6z',
+  check: 'M5 12l5 5 9-10',
+};
+function icon(name) { return sv('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' }, sv('path', { d: ICONS[name] })); }
+function ring(pct, label, size = 96) {
+  const r = 40, c = 2 * Math.PI * r;
+  return sv('svg', { viewBox: '0 0 100 100', width: size, height: size, role: 'img', 'aria-label': label },
+    sv('circle', { cx: 50, cy: 50, r, fill: 'none', class: 'ring-track', 'stroke-width': 9 }),
+    sv('circle', { cx: 50, cy: 50, r, fill: 'none', class: 'ring-value', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-dasharray': `${(c * pct / 100).toFixed(1)} ${c.toFixed(1)}`, transform: 'rotate(-90 50 50)' }),
+    sv('text', { x: 50, y: 57, 'text-anchor': 'middle', class: 'ring-text' }, `${pct}%`));
+}
+function updateProgress() {
+  const p = progress(store.getState()); const box = $('#progress');
+  const sp = Math.round(p.sched * 100), rp = Math.round(p.ready * 100);
+  const label = `Tonight: ${p.booked} of ${p.total} slots placed, notes ${rp} percent ready`;
+  const c1 = 2 * Math.PI * 40, c2 = 2 * Math.PI * 28;
+  const svg = sv('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true', focusable: 'false' },
+    sv('circle', { cx: 50, cy: 50, r: 40, fill: 'none', class: 'ring-track', 'stroke-width': 10 }),
+    sv('circle', { cx: 50, cy: 50, r: 40, fill: 'none', class: 'ring-value', 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-dasharray': `${c1 * p.sched} ${c1}`, transform: 'rotate(-90 50 50)' }),
+    sv('circle', { cx: 50, cy: 50, r: 28, fill: 'none', class: 'ring-track', 'stroke-width': 10 }),
+    sv('circle', { cx: 50, cy: 50, r: 28, fill: 'none', class: 'ring-value-2', 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-dasharray': `${c2 * p.ready} ${c2}`, transform: 'rotate(-90 50 50)' }));
+  box.setAttribute('role', 'img'); box.setAttribute('aria-label', label);
+  box.replaceChildren(svg, h('span', { class: 'txt', 'aria-hidden': 'true' }, `${p.booked}/${p.total} placed`, h('br'), `${rp}% prepared`));
+}
+
+/* ===== 9. CAPABILITY INSPECTOR ===== */
+function probeStyleQuery() {
+  try {
+    const st = h('style', null, '.pe-p{--pe-q:on}.pe-p>i{--pe-hit:0}@container style(--pe-q: on){.pe-p>i{--pe-hit:1}}');
+    const box = h('div', { class: 'pe-p', style: 'position:absolute;visibility:hidden' }, h('i'));
+    doc.head.append(st); doc.body.append(box);
+    const hit = getComputedStyle(box.firstChild).getPropertyValue('--pe-hit').trim() === '1';
+    st.remove(); box.remove(); return hit;
+  } catch { return false; }
+}
+const sup = (a, b) => { try { return b === undefined ? CSS.supports(a) : CSS.supports(a, b); } catch { return false; } };
+function capabilities() {
+  const yes = (ok, use, no) => ({ state: ok ? 'active' : 'unavailable', use: ok ? use : no });
+  const canvasOk = !!doc.createElement('canvas').getContext;
+  return [
+    ['View Transitions', yes(typeof doc.startViewTransition === 'function', 'Pages and theme changes cross-fade.', 'Pages change instantly.')],
+    ['Scroll-driven animation', yes(sup('animation-timeline: scroll()'), 'Top progress bar and gentle card reveals.', 'No scroll bar or reveals; content is unaffected.')],
+    ['Container queries', yes(sup('container-type: inline-size'), 'Slot grids and card details adapt to their own width.', 'Layouts use their single-column defaults.')],
+    ['Container style queries', yes(probeStyleQuery(), 'Compact density trims card details.', 'Compact density keeps full card details.')],
+    ['CSS nesting', yes(sup('selector(&)'), 'Reserved for future styles; none are required.', 'Not used in this build.')],
+    ['@scope', yes(typeof CSSScopeRule !== 'undefined', 'Adds hover polish inside the slot planner.', 'Slot buttons use their base styles.')],
+    ['Anchor positioning', yes(sup('anchor-name: --a'), 'This panel is attached to its button.', 'This panel sits in the top-right corner.')],
+    ['Popover API', yes('popover' in HTMLElement.prototype, 'This inspector opens as a light-dismiss popover.', 'The inspector lives in Settings instead.')],
+    ['Dialog element', yes(typeof HTMLDialogElement === 'function', 'Details, editing and confirmations open as modal dialogs.', 'Dialogs cannot open in this browser.')],
+    [':has() selector', yes(sup('selector(:has(*))'), 'Selected options and ticked items highlight their parent.', 'Selected rows lose their highlight; controls still work.')],
+    ['field-sizing', yes(sup('field-sizing: content'), 'The notes box grows as you write.', 'The notes box stays a fixed height and scrolls.')],
+    ['Trusted Types', { state: window.trustedTypes ? 'active' : 'degraded', use: 'Not needed: the app never writes HTML strings, only DOM nodes and text.' }],
+    ['Navigation API', { state: window.navigation ? 'active' : 'degraded', use: 'Detected only. Hash routing is used so the file works from disk.' }],
+    ['Web Animations', yes('animate' in Element.prototype, 'Used for the gentle "booked" pulse on slots.', 'The pulse is skipped.')],
+    ['Canvas 2D', yes(canvasOk, 'Draws the dusk stars behind the hero.', 'The hero shows its plain sky gradient.')],
+    ['Web Audio', yes(!!(window.AudioContext || window.webkitAudioContext), 'Detected only; the app is silent by design.', 'Nothing depends on sound.')],
+    ['Clipboard API', { state: navigator.clipboard && navigator.clipboard.writeText ? 'active' : 'degraded', use: navigator.clipboard && navigator.clipboard.writeText ? 'Copies your conversation summary.' : 'Copy falls back to a legacy command.' }],
+    ['Web Share', yes(typeof navigator.share === 'function', 'Shares your summary with another app.', 'Only Copy is offered.')],
+    ['localStorage', yes(storage.available(), 'Appointments, notes and settings stay on this device.', 'Nothing is saved after you close the page.')],
+  ].map(([label, r]) => ({ label, ...r }));
+}
+function capsList() {
+  const word = { active: 'Active', unavailable: 'Unavailable', degraded: 'Degraded' };
+  return h('ul', { class: 'caps' }, capabilities().map((c) => h('li', null, h('span', { class: 'state', 'data-state': c.state }, word[c.state]), h('b', null, c.label), h('span', { class: 'meta' }, c.use))));
+}
+
+/* ===== 10. CANVAS: DUSK STARS (resolution aware, paused off-screen / hidden / reduced motion) ===== */
+function mountStars(canvas, signal) {
+  const ctx = canvas.getContext('2d'); if (!ctx) return;
+  let w = 0, hgt = 0, raf = 0, visible = true, last = 0;
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const stars = Array.from({ length: 70 }, () => ({ x: rnd(), y: rnd() * 0.75, r: 0.4 + rnd() * 1.4, p: rnd() * 6.28, v: 0.6 + rnd() * 1.4 }));
+  const color = () => getComputedStyle(doc.documentElement).getPropertyValue('--star').trim() || '#fff';
+  function draw(t) {
+    ctx.clearRect(0, 0, w, hgt); ctx.fillStyle = color();
+    for (const s of stars) {
+      ctx.globalAlpha = isReduced() ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(t / 1000 * s.v + s.p));
+      ctx.beginPath(); ctx.arc(s.x * w, s.y * hgt, s.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function loop(t) { raf = 0; if (t - last > 33) { draw(t); last = t; } if (visible && !doc.hidden && !isReduced()) raf = requestAnimationFrame(loop); }
+  function sync() { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); if (visible && !doc.hidden && !isReduced()) raf = requestAnimationFrame(loop); }
+  const ro = new ResizeObserver(() => {
+    const dpr = window.devicePixelRatio || 1; const b = canvas.getBoundingClientRect();
+    w = b.width; hgt = b.height; canvas.width = Math.max(1, Math.round(w * dpr)); canvas.height = Math.max(1, Math.round(hgt * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); sync();
+  });
+  const io = new IntersectionObserver((en) => { visible = en[0].isIntersecting; sync(); });
+  ro.observe(canvas); io.observe(canvas);
+  doc.addEventListener('visibilitychange', sync, { signal });
+  window.addEventListener('pe:motion', sync, { signal });
+  signal.addEventListener('abort', () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); });
+}
+
+/* ===== 11. HERO TIMELINE (SVG) ===== */
+function timelineSvg(s) {
+  const bk = booked(s); const issues = issueMap(s);
+  const W = 680, x = (t) => 24 + (t - EV.start) / (EV.end - EV.start) * 580;
+  const desc = bk.length ? 'Booked: ' + listFmt.format(bk.map((e) => `${e.subject} at ${fmt(e.start)}`)) + '.' : 'No appointments placed yet.';
+  const svg = sv('svg', { viewBox: `0 0 ${W} 200`, role: 'img', 'aria-labelledby': 'tl-title tl-desc', class: 'timeline-svg' },
+    sv('title', { id: 'tl-title' }, 'Tonight’s evening timeline from 16:00 to 19:30'), sv('desc', { id: 'tl-desc' }, desc),
+    sv('circle', { cx: 640, cy: 38, r: 16, fill: 'var(--star)', opacity: 0.85 }), sv('circle', { cx: 647, cy: 33, r: 14, fill: 'var(--sky-top)', opacity: 0.9 }),
+    sv('line', { x1: x(EV.start), x2: x(EV.end), y1: 166, y2: 166, class: 'axis', 'stroke-width': 2 }));
+  for (let t = EV.start; t <= EV.end; t += 30) {
+    svg.append(sv('line', { x1: x(t), x2: x(t), y1: 162, y2: 172, class: 'axis', 'stroke-width': 2 }), sv('text', { x: x(t), y: 190, 'text-anchor': 'middle', 'font-size': 11 }, fmt(t)));
+  }
+  if (!bk.length) svg.append(sv('text', { x: 340, y: 110, 'text-anchor': 'middle', 'font-size': 15 }, 'Your evening is a blank page. Place a slot in the planner.'));
+  for (const e of bk) {
+    const bad = issues.has(e.id) && issues.get(e.id).errors.length > 0;
+    svg.append(sv('rect', { x: x(e.start), y: 138, width: Math.max(6, (x(e.start + e.dur) - x(e.start)) - 1.5), height: 22, rx: 4, class: 'appt', 'data-bad': bad }));
+    const cx = x(e.start) + 3;
+    svg.append(sv('text', { x: cx, y: 132, 'font-size': 11, transform: `rotate(-50 ${cx} 132)` }, `${bad ? '! ' : ''}${shortName(e)} ${fmt(e.start)}`));
+  }
+  return svg;
+}
+
+/* ===== 12. VIEWS ===== */
+let viewAbort = new AbortController();
+function setTitle(node, t) { node.dataset.title = t; return node; }
+const statusBadge = (e) => h('span', { class: 'badge', 'data-s': e.status }, STATUS[e.status]);
+const link = (to, params, text, cls, extra) => h('a', { href: href(to, params), class: cls || null, ...(extra || {}) }, text);
+
+function viewOverview() {
+  const s = store.getState(); const p = progress(s); const issues = issueMap(s);
+  const days = Math.round((Date.parse(DATES.spring + 'T00:00:00Z') - Date.now()) / 864e5);
+  const countdown = days >= 0 ? rtf.format(days, 'day') : 'The evening has passed';
+  const canvas = h('canvas', { 'aria-hidden': 'true' });
+  const hero = h('section', { class: 'hero', 'aria-labelledby': 'h-hero' }, canvas,
+    h('div', { class: 'hero-inner' },
+      h('div', { class: 'stack' },
+        h('p', { class: 'meta' }, `${prettyDate(DATES.spring)}, 16:00 to 19:30`),
+        h('h1', { id: 'h-hero', tabindex: '-1' }, 'Parents’ evening, calmly planned'),
+        h('p', { class: 'lede' }, `Place short slots, line up what to say, and walk in knowing what you want to ask about ${who(s)}. Everything stays on this device.`),
+        h('div', { class: 'row' }, link('/lab/planner', {}, 'Plan the evening', 'btn btn-primary'), link('/lab/prep', {}, 'Prepare conversations', 'btn'))),
+      h('div', { class: 'timeline' }, timelineSvg(s))));
+  mountStars(canvas, viewAbort.signal);
+
+  const metrics = h('dl', { class: 'metrics reveal' },
+    h('div', { class: 'metric' }, h('dt', null, 'Slots placed'), h('dd', null, `${p.booked} of ${p.total}`), h('small', null, 'Skipped teachers are not counted')),
+    h('div', { class: 'metric' }, h('dt', null, 'Conversation time'), h('dd', null, `${p.minutes} min`), h('small', null, p.booked ? `About ${Math.round(p.minutes / Math.max(1, p.booked))} min each` : 'Nothing booked yet')),
+    h('div', { class: 'metric' }, h('dt', null, 'Prep readiness'), h('dd', null, `${Math.round(p.ready * 100)}%`), h('small', null, 'Points, questions and notes')),
+    h('div', { class: 'metric' }, h('dt', null, 'Countdown'), h('dd', null, countdown), h('small', null, prettyDate(DATES.spring))));
+
+  const act = active(s);
+  const needs = [];
+  for (const [id, r] of issues) { const e = s.entries.find((x) => x.id === id); needs.push({ kind: 'Clashes and tight changes', e, text: (r.errors[0] || r.warnings[0]), to: '/lab/planner' }); }
+  for (const e of act.filter((x) => x.start == null && x.status !== 'done')) needs.push({ kind: 'Still to place', e, text: `${e.teacher}, ${fmt(e.winStart)} to ${fmt(e.winEnd)}`, to: '/lab/planner' });
+  for (const e of act.filter((x) => readiness(x).score < 40)) needs.push({ kind: 'Light on preparation', e, text: `${readiness(e).score}% ready`, to: '/lab/prep' });
+  const groups = groupBy(needs, (n) => n.kind);
+  const attn = h('section', { class: 'panel reveal', 'aria-labelledby': 'h-attn' }, h('h2', { id: 'h-attn' }, 'Needs a little attention'));
+  if (!needs.length) attn.append(h('p', null, 'All calm. Every slot is placed and every conversation has something prepared.'));
+  for (const [kind, list] of Object.entries(groups)) {
+    attn.append(h('h3', { class: 'meta' }, kind), h('ul', { class: 'attn' }, list.slice(0, 5).map((n) => h('li', null, link(n.to, { id: n.e.id }, [h('span', null, `${n.e.subject}`), h('small', null, n.text)])))));
+  }
+  const tonight = booked(s).filter((e) => e.term === 'spring');
+  const order = h('section', { class: 'panel reveal', 'aria-labelledby': 'h-order' }, h('h2', { id: 'h-order' }, 'Tonight in order'),
+    tonight.length ? h('ol', { class: 'sched' }, tonight.map((e) => h('li', { 'data-bad': issues.has(e.id) && issues.get(e.id).errors.length > 0 }, h('strong', { class: 'num' }, `${fmt(e.start)}`), h('span', null, `${e.subject}, ${e.teacher}`, e.room ? `, room ${e.room}` : '')))) : h('p', null, 'No slots yet. The first booking is the hardest; start with form tutor and the subject you are most curious about.'));
+  return setTitle(h('div', { class: 'stack' }, hero, metrics, h('div', { class: 'grid-2' }, attn, order)), 'Overview');
+}
+
+function labTabs(tab) {
+  return h('nav', { 'aria-label': 'Lab sections', class: 'tabs' },
+    h('a', { href: '#/lab/planner', 'aria-current': tab === 'planner' ? 'page' : null }, 'Slot planner'),
+    h('a', { href: '#/lab/prep', 'aria-current': tab === 'prep' ? 'page' : null }, 'Conversation prep'));
+}
+
+function tryBook(id, start) {
+  const st = store.getState(); const e = st.entries.find((x) => x.id === id); if (!e) return false;
+  const { errors, warnings } = issuesFor(e, start, booked(st).filter((o) => o.id !== id));
+  if (errors.length) { announce(errors[0], true); return false; }
+  store.dispatch({ type: 'book', id, start });
+  announce(`${e.subject} placed at ${fmt(start)}.${warnings.length ? ' Heads up: ' + warnings[0] : ''}`);
+  const slot = $(`[data-key="slot-${start}"]`); if (slot && slot.animate && !isReduced()) slot.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+  return true;
+}
+
+function viewPlanner(r) {
+  const s = store.getState(); const pool = active(s); const bk = booked(s); const issues = issueMap(s);
+  const wrap = h('div', { class: 'stack' }, h('h1', { id: 'h-lab', tabindex: '-1' }, 'Interactive lab'), labTabs('planner'));
+  if (!pool.length) { wrap.append(h('div', { class: 'empty' }, icon('lab'), h('p', null, 'There are no teachers on tonight’s list. Add one from the Archive and they will appear here.'), link('/archive', {}, 'Open the archive', 'btn'))); return setTitle(wrap, 'Slot planner'); }
+  const sel = pool.find((e) => e.id === r.params.get('id')) || pool.find((e) => e.start == null) || pool[0];
+  const picker = h('fieldset', { class: 'picker' }, h('legend', null, 'Who are you placing?'),
+    pool.slice().sort((a, b) => (a.start == null) - (b.start == null) || collator.compare(a.subject, b.subject)).map((e) => h('label', null,
+      h('input', { type: 'radio', name: 'pick', value: e.id, checked: e.id === sel.id, 'data-key': `pick-${e.id}`, onchange: () => setParams({ id: e.id }) }),
+      h('span', null, e.subject), h('span', { class: 'when' }, e.start != null ? fmt(e.start) : 'to place'))));
+  const iss = issues.get(sel.id);
+  const panel = h('section', { class: 'panel', 'aria-labelledby': 'h-sel' }, h('h2', { id: 'h-sel' }, `${sel.subject} with ${sel.teacher}`),
+    h('p', { class: 'meta' }, `${sel.dur} minutes · ${sel.role || 'Teacher'} · room ${sel.room || 'to be confirmed'}, ${sel.wing} wing · free ${fmt(sel.winStart)} to ${fmt(sel.winEnd)}`),
+    sel.start != null ? h('p', null, h('strong', null, `Placed ${fmt(sel.start)} to ${fmt(sel.start + sel.dur)}.`), ' Choose another slot to move it.') : h('p', null, 'Choose a free slot below, or let the planner find the calmest one.'),
+    iss ? h('div', null, iss.errors.map((m) => h('p', { class: 'err msg-err' }, m)), iss.warnings.map((m) => h('p', { class: 'warn msg-warn' }, m))) : null,
+    h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'btn btn-primary', onclick: () => { const t = findTime(sel, store.getState()); if (t == null) announce(`No free time fits ${sel.teacher}’s window.`, true); else tryBook(sel.id, t); } }, sel.start != null ? 'Find a calmer time' : 'Find me a time'),
+      sel.start != null ? h('button', { type: 'button', class: 'btn btn-danger', onclick: () => { store.dispatch({ type: 'unbook', id: sel.id }); announce(`${sel.subject} removed from the evening.`); } }, 'Clear this slot') : null,
+      link('/lab/prep', { id: sel.id }, 'Prepare this chat', 'btn')));
+
+  const grid = h('div', { class: 'slot-grid' });
+  for (let b = 0; b < 7; b++) {
+    const from = EV.start + b * 30; const load = blockLoad(bk, from); const pct = Math.round(load * 100);
+    const mood = pct === 0 ? 'Quiet' : pct < 50 ? 'Steady' : pct < 80 ? 'Busy' : 'Packed';
+    const slots = h('div', { class: 'slots' });
+    for (let t = from; t < from + 30; t += 5) {
+      const occ = bk.find((o) => t >= o.start && t < o.start + o.dur);
+      let btn;
+      if (occ) {
+        const bad = issues.has(occ.id) && issues.get(occ.id).errors.length > 0;
+        btn = h('button', { type: 'button', class: 'slot', 'data-state': 'taken', 'data-sel': occ.id === sel.id, 'data-bad': bad, 'data-key': `slot-${t}`, 'aria-label': `${fmt(t)}, ${occ.subject} with ${occ.teacher}${bad ? ', clash' : ''}. Select to edit.`, onclick: () => setParams({ id: occ.id }) }, t === occ.start ? `${bad ? '! ' : ''}${shortName(occ)}` : '·');
+      } else {
+        const res = issuesFor(sel, t, bk.filter((o) => o.id !== sel.id));
+        const fit = res.errors.length ? 'no' : res.warnings.length ? 'tight' : 'ok';
+        btn = h('button', { type: 'button', class: 'slot', 'data-state': 'free', 'data-fit': fit, 'data-key': `slot-${t}`, 'aria-label': `${fmt(t)}, free${fit === 'no' ? `, not possible: ${res.errors[0]}` : fit === 'tight' ? `, tight: ${res.warnings[0]}` : ''}`, onclick: () => tryBook(sel.id, t) }, fmt(t));
+      }
+      slots.append(btn);
+    }
+    grid.append(h('section', { class: 'slot-block', 'aria-label': `${fmt(from)} to ${fmt(from + 30)}` },
+      h('header', null, h('h3', null, `${fmt(from)} – ${fmt(from + 30)}`), h('small', { class: 'num' }, `${mood} · ${pct}% booked`)),
+      h('div', { class: 'dens', style: `--d:${load}`, 'aria-hidden': 'true' }, h('i')), slots));
+  }
+  const sched = h('section', { class: 'panel', 'aria-labelledby': 'h-sched' }, h('h2', { id: 'h-sched' }, 'Your evening so far'),
+    bk.length ? h('ol', { class: 'sched' }, bk.map((e) => { const i = issues.get(e.id); return h('li', { 'data-bad': !!(i && i.errors.length) }, h('strong', { class: 'num' }, `${fmt(e.start)}–${fmt(e.start + e.dur)}`), h('span', null, `${e.subject}, ${e.teacher}`, e.room ? ` · room ${e.room}` : '', i ? [i.errors.map((m) => h('div', { class: 'err msg-err' }, m)), i.warnings.map((m) => h('div', { class: 'warn msg-warn' }, m))] : null)); })) : h('p', null, 'Nothing placed yet. Tap a free time to begin.'));
+  wrap.append(h('div', { class: 'lab-grid' }, picker, h('div', { class: 'stack' }, panel, grid, sched)));
+  return setTitle(wrap, 'Slot planner');
+}
+
+function itemList(e, list, noun) {
+  const ul = h('ul', { class: 'items' });
+  e[list].forEach((it, i) => ul.append(h('li', null,
+    h('label', null, h('input', { type: 'checkbox', checked: it.d, 'data-key': `${list}-${i}`, onchange: () => store.dispatch({ type: 'toggleItem', id: e.id, list, index: i }) }), h('span', null, it.t)),
+    h('button', { type: 'button', class: 'btn btn-quiet btn-icon', 'aria-label': `Remove ${noun}: ${it.t}`, onclick: () => { store.dispatch({ type: 'removeItem', id: e.id, list, index: i }); announce(`Removed ${noun}.`); } }, icon('trash')))));
+  return ul;
+}
+function addForm(e, list, label, placeholder, key) {
+  const input = h('input', { type: 'text', id: `in-${list}`, maxlength: '240', placeholder, required: true, 'data-key': key, autocomplete: 'off' });
+  return h('form', { class: 'inline-form', onsubmit: (ev) => { ev.preventDefault(); const t = input.value.trim(); if (!t) { announce(`Type a ${label} first.`, true); return; } store.dispatch({ type: 'addItem', id: e.id, list, text: t }); announce(`Added ${label}.`); } },
+    h('label', { class: 'vh', for: `in-${list}` }, `New ${label}`), input, h('button', { type: 'submit', class: 'btn' }, icon('plus'), 'Add'));
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); announce('Summary copied.'); return; } catch { /* legacy path */ }
+  const ta = h('textarea', { style: 'position:fixed;opacity:0', 'aria-hidden': 'true' }, text); doc.body.append(ta); ta.select();
+  let ok = false; try { ok = doc.execCommand('copy'); } catch { ok = false; } ta.remove();
+  announce(ok ? 'Summary copied.' : 'Copy was blocked by this browser.', !ok);
+}
+
+function viewPrep(r) {
+  const s = store.getState(); const wrap = h('div', { class: 'stack' }, h('h1', { id: 'h-lab', tabindex: '-1' }, 'Interactive lab'), labTabs('prep'));
+  if (!s.entries.length) { wrap.append(h('div', { class: 'empty' }, icon('lab'), h('p', null, 'No conversations to prepare yet.'), link('/archive', {}, 'Add one in the archive', 'btn'))); return setTitle(wrap, 'Conversation prep'); }
+  const lowest = active(s).sort((a, b) => readiness(a).score - readiness(b).score)[0];
+  const e = s.entries.find((x) => x.id === r.params.get('id')) || lowest || s.entries[0];
+  const rd = readiness(e);
+  const select = h('select', { id: 'prep-pick', 'data-key': 'prep-pick', onchange: (ev) => setParams({ id: ev.target.value }) },
+    ['spring', 'autumn'].map((t) => h('optgroup', { label: `${TERM_LABEL[t]} · ${prettyDate(DATES[t])}` }, s.entries.filter((x) => x.term === t).map((x) => h('option', { value: x.id, selected: x.id === e.id }, `${x.subject} · ${x.teacher}`)))));
+  const ringBox = h('div', { 'data-ring-for': e.id }, ring(rd.score, `Readiness ${rd.score} percent: ${rd.label}`));
+  const head = h('section', { class: 'panel', 'aria-labelledby': 'h-prep' },
+    h('div', { class: 'field' }, h('label', { class: 'lbl', for: 'prep-pick' }, 'Conversation for'), select),
+    h('div', { class: 'ring-wrap' }, ringBox, h('div', null, h('h2', { id: 'h-prep' }, `${e.subject} with ${e.teacher}`), h('p', { class: 'meta' }, `${e.role || 'Teacher'} · ${prettyDate(DATES[e.term])}${e.start != null ? ` · ${fmt(e.start)}` : ''}${e.room ? ` · room ${e.room}` : ''}`), h('p', { 'data-ready-label': true }, h('strong', null, rd.label), ' — 3 talking points, 3 questions and a first note make a calm start.'))));
+  const points = h('section', { class: 'panel', 'aria-labelledby': 'h-pts' }, h('h2', { id: 'h-pts' }, 'Talking points'), h('p', { class: 'meta' }, 'What you would like the teacher to know. Tick each one once it has been said.'),
+    e.points.length ? itemList(e, 'points', 'talking point') : h('p', { class: 'empty' }, 'Nothing here yet. A good first point is something your child enjoys in this subject.'), addForm(e, 'points', 'talking point', 'e.g. They light up during practical work', 'pt-in'));
+  const qs = h('section', { class: 'panel', 'aria-labelledby': 'h-qs' }, h('h2', { id: 'h-qs' }, 'Questions to ask'), h('p', { class: 'meta' }, 'Tick a question when it has been answered.'),
+    e.questions.length ? itemList(e, 'questions', 'question') : h('p', { class: 'empty' }, 'No questions yet. Try a starter below; they work for almost any subject.'), addForm(e, 'questions', 'question', 'e.g. What would help most at home?', 'q-in'),
+    h('details', null, h('summary', null, 'Conversation starters'), h('div', { class: 'row mt' }, STARTERS.map((t, i) => h('button', { type: 'button', class: 'chip', 'data-key': `st-${i}`, onclick: () => { store.dispatch({ type: 'addItem', id: e.id, list: 'questions', text: t }); announce('Question added.'); } }, t)))));
+  const ta = h('textarea', { id: 'notes', 'data-key': 'notes', maxlength: '4000', placeholder: 'What the teacher said, agreed actions, who will follow up…', oninput: (ev) => { store.dispatch({ type: 'notes', id: e.id, text: ev.target.value, silent: true }); } }, e.notes);
+  const notes = h('section', { class: 'panel', 'aria-labelledby': 'h-notes' }, h('h2', { id: 'h-notes' }, 'Notes and follow-up'), h('div', { class: 'field' }, h('label', { class: 'lbl', for: 'notes' }, 'Notes from the conversation'), ta, h('small', { id: 'notes-count', 'aria-live': 'off' }, `${e.notes.length} of 4000 characters`)),
+    h('div', { class: 'field' }, h('label', { class: 'lbl', for: 'prep-status' }, 'Where is this conversation?'), h('select', { id: 'prep-status', 'data-key': 'prep-status', onchange: (ev) => { const v = ev.target.value; if (v === 'booked' && e.start == null) { announce('Place a time in the planner first.', true); render(); return; } store.dispatch({ type: 'status', id: e.id, status: v }); announce(`Marked as ${STATUS[v].toLowerCase()}.`); } }, Object.entries(STATUS).map(([k, v]) => h('option', { value: k, selected: k === e.status }, v)))),
+    h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'btn', onclick: () => copyText(summaryText(store.getState().entries.find((x) => x.id === e.id), store.getState())) }, icon('copy'), 'Copy summary'),
+      typeof navigator.share === 'function' ? h('button', { type: 'button', class: 'btn', onclick: async () => { try { await navigator.share({ title: `${e.subject} parents’ evening`, text: summaryText(store.getState().entries.find((x) => x.id === e.id), store.getState()) }); } catch { announce('Sharing was cancelled.'); } } }, icon('share'), 'Share') : null,
+      link('/archive', { open: e.id }, 'Open in archive', 'btn')));
+  wrap.append(head, h('div', { class: 'prep-grid' }, points, qs), notes);
+  return setTitle(wrap, 'Conversation prep');
+}
+function updateLive() {
+  const route = parseRoute(); if (route.parts[0] !== 'lab' || route.parts[1] !== 'prep') return;
+  const box = $('[data-ring-for]'); if (!box) return;
+  const e = store.getState().entries.find((x) => x.id === box.dataset.ringFor); if (!e) return;
+  const rd = readiness(e); box.replaceChildren(ring(rd.score, `Readiness ${rd.score} percent: ${rd.label}`));
+  const l = $('[data-ready-label] strong'); if (l) l.textContent = rd.label;
+  const c = $('#notes-count'); if (c) c.textContent = `${e.notes.length} of 4000 characters`;
+}
+
+function filteredEntries(s, p) {
+  let list = s.entries.slice(); const q = (p.get('q') || '').toLowerCase().trim();
+  if (q) list = list.filter((e) => [e.subject, e.teacher, e.role, e.room, e.notes, ...e.tags].join(' ').toLowerCase().includes(q));
+  if (p.get('status')) list = list.filter((e) => e.status === p.get('status'));
+  if (p.get('term')) list = list.filter((e) => e.term === p.get('term'));
+  if (p.get('fav')) list = list.filter((e) => e.fav);
+  const sort = p.get('sort') || 'subject';
+  if (sort === 'time') list.sort((a, b) => (a.term === b.term ? 0 : a.term === 'spring' ? -1 : 1) || (a.start ?? 9999) - (b.start ?? 9999));
+  else if (sort === 'ready') list.sort((a, b) => readiness(b).score - readiness(a).score);
+  else list.sort((a, b) => collator.compare(a.subject, b.subject) || (a.term < b.term ? 1 : -1));
+  return list;
+}
+let searchTimer = 0; let lastFilterSig = '';
+function viewArchive(r) {
+  const s = store.getState(); const p = r.params; const list = filteredEntries(s, p);
+  const opt = (v, label, cur) => h('option', { value: v, selected: v === cur }, label);
+  const filters = h('form', { class: 'filters', role: 'search', 'aria-label': 'Filter appointments', onsubmit: (ev) => ev.preventDefault() },
+    h('div', { class: 'field' }, h('label', { class: 'lbl', for: 'f-q' }, 'Search'), h('input', { type: 'search', id: 'f-q', 'data-key': 'f-q', value: p.get('q') || '', placeholder: 'Subject, teacher, room, tag…', autocomplete: 'off', oninput: (ev) => { clearTimeout(searchTimer); const v = ev.target.value; searchTimer = setTimeout(() => setParams({ q: v }), 220); } })),
+    h('div', { class: 'field' }, h('label', { class: 'lbl', for: 'f-status' }, 'Status'), h('select', { id: 'f-status', 'data-key': 'f-status', onchange: (ev) => setParams({ status: ev.target.value }) }, opt('', 'Any status', p.get('status') || ''), Object.entries(STATUS).map(([k, v]) => opt(k, v, p.get('status'))))),
+    h('div', { class: 'field' }, h('label', { class: 'lbl', for: 'f-term' }, 'Evening'), h('select', { id: 'f-term', 'data-key': 'f-term', onchange: (ev) => setParams({ term: ev.target.value }) }, opt('', 'All evenings', p.get('term') || ''), opt('spring', 'Spring (upcoming)', p.get('term')), opt('autumn', 'Autumn (past)', p.get('term')))),
+    h('div', { class: 'field' }, h('label', { class: 'lbl', for: 'f-sort' }, 'Sort by'), h('select', { id: 'f-sort', 'data-key': 'f-sort', onchange: (ev) => setParams({ sort: ev.target.value }) }, opt('subject', 'Subject A to Z', p.get('sort') || 'subject'), opt('time', 'Time of appointment', p.get('sort')), opt('ready', 'Most prepared first', p.get('sort')))),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!p.get('fav'), 'data-key': 'f-fav', onchange: (ev) => setParams({ fav: ev.target.checked ? '1' : '' }) }), 'Favourites only'));
+  const sig = ['q', 'status', 'term', 'sort', 'fav'].map((k) => p.get(k) || '').join('|');
+  if (sig !== lastFilterSig) { if (lastFilterSig) announce(`${list.length} ${list.length === 1 ? 'appointment' : 'appointments'} shown.`); lastFilterSig = sig; }
+  const cards = list.map((e) => {
+    const rd = readiness(e);
+    return h('li', { class: 'card' },
+      h('div', null, h('h3', null, e.subject), h('p', { class: 'meta' }, `${e.teacher}${e.role ? ` · ${e.role}` : ''}`), h('div', { class: 'row' }, statusBadge(e), h('span', { class: 'badge' }, TERM_LABEL[e.term])), e.tags.length ? h('p', null, e.tags.map((t) => h('span', { class: 'tag' }, t + ' '))) : null),
+      h('div', { class: 'card-meta' }, h('dl', null, h('dt', null, 'Date'), h('dd', null, prettyDate(DATES[e.term]).replace(/^\w+ /, '')), h('dt', null, 'Time'), h('dd', { class: 'num' }, e.start != null ? `${fmt(e.start)}–${fmt(e.start + e.dur)}` : 'Not placed'), h('dt', null, 'Room'), h('dd', null, e.room ? `${e.room}, ${e.wing}` : e.wing), h('dt', null, 'Ready'), h('dd', { class: 'num' }, `${rd.score}% · ${rd.label}`)), h('div', { class: 'bar', 'aria-hidden': 'true', style: `--v:${rd.score}` }, h('i'))),
+      h('footer', null, link('/archive', { ...Object.fromEntries(p), open: e.id }, 'Details', 'btn', { 'data-key': `det-${e.id}`, 'aria-label': `Details for ${e.subject}, ${TERM_LABEL[e.term]}` }), link('/lab/prep', { id: e.id }, 'Prepare', 'btn btn-quiet', { 'aria-label': `Prepare ${e.subject}, ${TERM_LABEL[e.term]}` }),
+        h('button', { type: 'button', class: 'btn btn-icon btn-quiet', 'aria-pressed': e.fav, 'aria-label': `Favourite ${e.subject}, ${TERM_LABEL[e.term]}`, 'data-key': `fav-${e.id}`, onclick: () => store.dispatch({ type: 'fav', id: e.id }) }, icon('star'))));
+  });
+  const res = h('div', { class: 'results' }, list.length ? h('ul', { class: 'cards' }, cards) : h('div', { class: 'empty' }, icon('archive'), h('p', null, 'Nothing matches those filters. Try fewer words, or clear the filters.'), h('a', { class: 'btn', href: '#/archive' }, 'Clear filters')));
+  return setTitle(h('div', { class: 'stack' }, h('div', { class: 'row' }, h('h1', { id: 'h-arch', tabindex: '-1', class: 'grow' }, 'Appointment archive'), h('button', { type: 'button', class: 'btn btn-primary', onclick: () => openEditor(null) }, icon('plus'), 'New appointment')),
+    h('p', null, `${list.length} of ${s.entries.length} conversations, from this spring and last autumn. Names and rooms are illustrative.`), filters, res), 'Archive');
+}
+
+function radioSet(name, legend, options, value, onChange) {
+  return h('fieldset', null, h('legend', null, legend), h('div', { class: 'radio-set' }, options.map(([v, label]) => h('label', null, h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onChange(v) }), label))));
+}
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = h('a', { href: url, download: name }); doc.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function importFile(file) {
+  if (!file) return;
+  if (file.size > 600000) { announce('That file is larger than 600 KB, which is too big for a parents’ evening plan.', true); return; }
+  if (!/json/i.test(file.type) && !/\.json$/i.test(file.name)) { announce('Please choose a .json file exported from this app.', true); return; }
+  try {
+    const data = JSON.parse(await file.text());
+    const entries = sanitizeEntries(data && data.entries);
+    if (!entries.length) { announce('No valid appointments were found in that file.', true); return; }
+    if (await confirmDialog('Replace your plan?', `This will replace everything with ${entries.length} appointments from “${file.name}”.`, 'Replace plan')) {
+      store.dispatch({ type: 'replaceAll', entries, settings: data.settings ? sanitizeSettings(data.settings) : null }); announce(`Imported ${entries.length} appointments.`);
+    }
+  } catch { announce('That file could not be read as JSON.', true); }
+}
+function viewSettings() {
+  const s = store.getState(); const set = (patch) => transition(() => store.dispatch({ type: 'settings', patch }));
+  const name = h('input', { type: 'text', id: 's-name', 'data-key': 's-name', maxlength: '30', value: s.settings.childName, placeholder: 'Optional', autocomplete: 'off', oninput: (ev) => { clearTimeout(searchTimer); const v = ev.target.value; searchTimer = setTimeout(() => store.dispatch({ type: 'settings', patch: { childName: v }, silent: true }), 300); } });
+  return setTitle(h('div', { class: 'stack' }, h('h1', { id: 'h-set', tabindex: '-1' }, 'Settings and about'),
+    h('section', { class: 'panel', 'aria-labelledby': 'h-app' }, h('h2', { id: 'h-app' }, 'Appearance'),
+      h('div', { class: 'grid-2' }, radioSet('mode', 'Colour mode', [['system', 'Follow my device'], ['dark', 'Evening dark'], ['light', 'Daylight']], s.settings.mode, (v) => set({ mode: v })), radioSet('accent', 'Accent', [['amber', 'Warm amber'], ['teal', 'Calm teal']], s.settings.accent, (v) => set({ accent: v })),
+        radioSet('density', 'Density', [['comfortable', 'Comfortable'], ['compact', 'Compact cards']], s.settings.density, (v) => set({ density: v })), radioSet('motion', 'Motion', [['system', 'Follow my device'], ['reduce', 'Reduce motion'], ['full', 'Allow motion']], s.settings.motion, (v) => set({ motion: v })))),
+    h('section', { class: 'panel', 'aria-labelledby': 'h-who' }, h('h2', { id: 'h-who' }, 'About your child'), h('div', { class: 'field' }, h('label', { class: 'lbl', for: 's-name' }, 'First name, used in headings'), name, h('small', null, 'Stored only in this browser.'))),
+    h('section', { class: 'panel', 'aria-labelledby': 'h-data' }, h('h2', { id: 'h-data' }, 'Your data'), storageOk ? null : h('p', { class: 'err msg-err' }, 'This browser is blocking storage, so changes will not survive a reload. Export regularly.'),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', onclick: () => { const st = store.getState(); download(`parents-evening-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'parents-evening-planner', v: 1, entries: st.entries, settings: st.settings }, null, 2)); announce('Plan exported.'); } }, icon('share'), 'Export JSON'),
+        h('button', { type: 'button', class: 'btn btn-danger', onclick: async () => { if (await confirmDialog('Reset everything?', 'This removes your changes and restores the built-in sample evening.', 'Reset')) { store.dispatch({ type: 'reset' }); announce('Sample evening restored.'); } } }, icon('trash'), 'Reset to sample')),
+      h('div', { class: 'field' }, h('label', { class: 'lbl', for: 's-import' }, 'Import a previous export'), h('input', { type: 'file', id: 's-import', accept: 'application/json,.json', onchange: (ev) => { importFile(ev.target.files[0]); ev.target.value = ''; } }))),
+    h('section', { class: 'panel', 'aria-labelledby': 'h-about' }, h('h2', { id: 'h-about' }, 'About this planner'),
+      h('p', null, 'Built for the busy hour on the school corridor: a calm way to place five- and ten-minute slots, spot clashes, and arrive with something to say.'),
+      h('p', null, 'The sample teachers, rooms and times are made up for illustration. Your own appointments, notes and settings stay in this browser unless you export them. Nothing is sent anywhere.')),
+    h('section', { class: 'panel', 'aria-labelledby': 'h-caps' }, h('h2', { id: 'h-caps' }, 'Platform capabilities'), h('p', { class: 'meta' }, 'Every feature below has a fallback, so the planner works even when something is unavailable.'), capsList())), 'Settings');
+}
+function viewNotFound() {
+  return setTitle(h('div', { class: 'empty' }, icon('home'), h('h1', { id: 'h-404', tabindex: '-1' }, 'That page isn’t on tonight’s timetable'), h('p', null, 'The link may be old or mistyped.'), h('a', { class: 'btn btn-primary', href: '#/' }, 'Back to the overview')), 'Page not found');
+}
+
+/* ===== 13. DIALOGS ===== */
+function confirmDialog(title, message, okLabel = 'Confirm') {
+  const dlg = $('#confirm');
+  dlg.replaceChildren(h('form', { method: 'dialog' }, h('h2', { id: 'confirm-title' }, title), h('p', null, message), h('div', { class: 'actions' }, h('button', { class: 'btn', value: 'cancel', formnovalidate: true }, 'Cancel'), h('button', { class: 'btn btn-primary', value: 'ok' }, okLabel))));
+  dlg.setAttribute('aria-labelledby', 'confirm-title');
+  return new Promise((resolve) => { dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true }); dlg.returnValue = 'cancel'; dlg.showModal(); });
+}
+function fillDetail(e) {
+  const dlg = $('#detail'); const rd = readiness(e);
+  const list = (arr) => arr.length ? h('ul', null, arr.map((x) => h('li', null, `${x.d ? '✓ ' : ''}${x.t}`))) : h('p', { class: 'meta' }, 'Nothing recorded.');
+  dlg.replaceChildren(
+    h('header', null, h('h2', { id: 'detail-title' }, `${e.subject} with ${e.teacher}`), h('p', { class: 'meta' }, `${e.role || 'Teacher'} · ${TERM_LABEL[e.term]}, ${prettyDate(DATES[e.term])}`), h('div', { class: 'row' }, statusBadge(e), e.tags.map((t) => h('span', { class: 'tag' }, t)))),
+    h('p', null, `${e.start != null ? `${fmt(e.start)} to ${fmt(e.start + e.dur)}` : 'No time placed'} · ${e.dur} minutes · ${e.room ? `room ${e.room}, ` : ''}${e.wing} wing · available ${fmt(e.winStart)} to ${fmt(e.winEnd)}`),
+    h('p', null, h('strong', null, `Readiness ${rd.score}%`), ` — ${rd.label}`),
+    h('h3', null, 'Talking points'), list(e.points), h('h3', null, 'Questions'), list(e.questions), h('h3', null, 'Notes'), e.notes ? h('p', null, e.notes) : h('p', { class: 'meta' }, 'No notes yet.'),
+    h('div', { class: 'actions' },
+      h('button', { type: 'button', class: 'btn btn-danger', onclick: async () => { if (await confirmDialog(`Delete ${e.subject}?`, `${e.teacher}’s ${TERM_LABEL[e.term].toLowerCase()} entry and its notes will be removed. You can restore the sample from Settings.`, 'Delete')) { dlg.close(); store.dispatch({ type: 'remove', id: e.id }); announce(`${e.subject} deleted.`); } } }, icon('trash'), 'Delete'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { const copy = sanitizeEntry({ ...e, id: uid(), subject: `${e.subject} (copy)`.slice(0, 60), start: null, status: e.term === 'autumn' ? 'done' : 'to-book', fav: false }); dlg.close(); store.dispatch({ type: 'upsert', entry: copy }); announce('Duplicated.'); } }, icon('dup'), 'Duplicate'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { dlg.close(); openEditor(e); } }, icon('edit'), 'Edit'),
+      h('a', { class: 'btn btn-primary', href: href('/lab/prep', { id: e.id }) }, 'Prepare'),
+      h('button', { type: 'button', class: 'btn', onclick: () => dlg.close() }, 'Close')));
+  dlg.setAttribute('aria-labelledby', 'detail-title');
+}
+function syncDialogs(r) {
+  const dlg = $('#detail'); const id = r.parts[0] === 'archive' ? r.params.get('open') : null;
+  const e = id && store.getState().entries.find((x) => x.id === id);
+  if (e) { if (!dlg.open || dlg.dataset.id !== id) { fillDetail(e); dlg.dataset.id = id; if (!dlg.open) dlg.showModal(); } }
+  else if (dlg.open) dlg.close();
+  else if (id) setParams({ open: '' });
+}
+function openEditor(entry) {
+  const dlg = $('#editor'); const isNew = !entry; const trigger = doc.activeElement;
+  const e = entry || { id: uid(), term: 'spring', status: 'to-book', start: null, subject: '', teacher: '', role: '', room: '', wing: 'Main', winStart: EV.start, winEnd: EV.end, dur: 5, fav: false, tags: [], points: [], questions: [], notes: '', short: '' };
+  const fields = [];
+  const field = (id, label, control, hint) => { const err = h('div', { class: 'field-error', id: `${id}-err` }); control.id = id; control.setAttribute('aria-describedby', `${id}-err${hint ? ` ${id}-hint` : ''}`); fields.push({ input: control, err }); return h('div', { class: 'field' }, h('label', { class: 'lbl', for: id }, label), control, hint ? h('small', { id: `${id}-hint` }, hint) : null, err); };
+  const sel = (opts, cur) => h('select', null, opts.map(([v, l]) => h('option', { value: v, selected: String(v) === String(cur) }, l)));
+  const fSubject = h('input', { type: 'text', required: true, maxlength: '60', value: e.subject, autocomplete: 'off' });
+  const fTeacher = h('input', { type: 'text', required: true, maxlength: '60', value: e.teacher, autocomplete: 'off' });
+  const fRole = h('input', { type: 'text', maxlength: '60', value: e.role, autocomplete: 'off' });
+  const fRoom = h('input', { type: 'text', maxlength: '10', pattern: '[A-Za-z0-9 ]{0,10}', title: 'Letters and numbers only, such as E4 or Hall', value: e.room, autocomplete: 'off' });
+  const fWing = sel(WINGS.map((w) => [w, w]), e.wing); const fTerm = sel([['spring', 'Spring evening (upcoming)'], ['autumn', 'Autumn review (past)']], e.term);
+  const fDur = sel([[5, '5 minutes'], [10, '10 minutes']], e.dur);
+  const fFrom = h('input', { type: 'time', required: true, min: '16:00', max: '19:30', step: '300', value: fmt(e.winStart) });
+  const fTo = h('input', { type: 'time', required: true, min: '16:00', max: '19:30', step: '300', value: fmt(e.winEnd) });
+  const fTags = h('input', { type: 'text', maxlength: '120', value: e.tags.join(', '), autocomplete: 'off' });
+  const form = h('form', { novalidate: true, method: 'dialog' },
+    h('h2', { id: 'editor-title' }, isNew ? 'New appointment' : `Edit ${e.subject}`),
+    h('div', { class: 'form-grid' }, field('e-subject', 'Subject or role', fSubject), field('e-teacher', 'Teacher’s name', fTeacher), field('e-role', 'Job title (optional)', fRole), field('e-room', 'Room', fRoom, 'For example E4'),
+      field('e-wing', 'Wing', fWing), field('e-term', 'Which evening', fTerm), field('e-dur', 'Slot length', fDur), field('e-from', 'Available from', fFrom), field('e-to', 'Available until', fTo), field('e-tags', 'Tags', fTags, 'Separate with commas')),
+    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: () => dlg.close() }, 'Cancel'), h('button', { type: 'submit', class: 'btn btn-primary' }, isNew ? 'Add appointment' : 'Save changes')));
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault(); const bad = [];
+    for (const f of fields) { f.err.textContent = ''; f.input.removeAttribute('aria-invalid'); if (!f.input.checkValidity()) { f.err.textContent = f.input.validationMessage; f.input.setAttribute('aria-invalid', 'true'); bad.push(f.input); } }
+    const a = parseTime(fFrom.value), b = parseTime(fTo.value);
+    if (!bad.includes(fTo) && !(b > a)) { const f = fields.find((x) => x.input === fTo); f.err.textContent = 'Finish time must be after the start time.'; fTo.setAttribute('aria-invalid', 'true'); bad.push(fTo); }
+    if (bad.length) { bad[0].focus(); announce(`${bad.length} ${bad.length === 1 ? 'field needs' : 'fields need'} attention.`, true); return; }
+    let next = sanitizeEntry({ ...e, subject: fSubject.value, teacher: fTeacher.value, role: fRole.value, room: fRoom.value, wing: fWing.value, term: fTerm.value, dur: +fDur.value, winStart: a, winEnd: b, tags: fTags.value.split(',') });
+    if (next.term === 'autumn' && next.status === 'to-book') next.status = 'done';
+    if (next.term === 'spring' && next.start != null && next.status === 'booked') {
+      const st = store.getState(); const res = issuesFor(next, next.start, booked(st).filter((o) => o.id !== next.id));
+      if (res.errors.length) { next = { ...next, start: null, status: 'to-book' }; announce('Saved, but the old time no longer fits. Please place it again.', true); }
+    }
+    dlg.close(); store.dispatch({ type: 'upsert', entry: next }); if (!isNew) announce(`${next.subject} updated.`); else announce(`${next.subject} added.`);
+  });
+  dlg.replaceChildren(form); dlg.setAttribute('aria-labelledby', 'editor-title');
+  dlg.addEventListener('close', () => { if (trigger && trigger.isConnected) trigger.focus(); }, { once: true });
+  dlg.showModal();
+}
+
+/* ===== 14. RENDER ===== */
+const VIEWS = { '': viewOverview, lab: (r) => (r.parts[1] === 'prep' ? viewPrep(r) : r.parts[1] === 'planner' || !r.parts[1] ? viewPlanner(r) : viewNotFound()), archive: viewArchive, settings: viewSettings };
+let lastPath = null;
+function render() {
+  const r = parseRoute(); const key = r.parts[0] || '';
+  const ae = doc.activeElement; const focusKey = ae && ae.dataset ? ae.dataset.key : null; const caret = ae && typeof ae.selectionStart === 'number' ? [ae.selectionStart, ae.selectionEnd] : null;
+  viewAbort.abort(); viewAbort = new AbortController();
+  const main = $('#main'); const view = Object.hasOwn(VIEWS, key) ? VIEWS[key] : viewNotFound;
+  const node = view(r); main.replaceChildren(node);
+  doc.title = `${node.dataset.title} · Parents’ Evening Planner`;
+  const section = key === '' ? '/' : '/' + key;
+  doc.querySelectorAll('.main-nav a').forEach((a) => { if (a.getAttribute('href') === '#' + section) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const path = r.path;
+  if (lastPath !== null && lastPath !== path) { window.scrollTo(0, 0); const hd = main.querySelector('h1'); if (hd) hd.focus({ preventScroll: true }); announce(`${node.dataset.title} page`); }
+  else if (focusKey) { const el = main.querySelector(`[data-key="${CSS.escape(focusKey)}"]`); if (el) { el.focus({ preventScroll: true }); if (caret && typeof el.setSelectionRange === 'function') { try { el.setSelectionRange(caret[0], caret[1]); } catch { /* not a text control */ } } } }
+  lastPath = path; syncDialogs(r);
+}
+
+/* ===== 15. BOOT ===== */
+function buildChrome() {
+  const nav = $('#nav-list');
+  [['/', 'Overview', 'home'], ['/lab/planner', 'Lab', 'lab'], ['/archive', 'Archive', 'archive'], ['/settings', 'Settings', 'gear']].forEach(([to, label, ic]) => {
+    nav.append(h('li', null, h('a', { href: '#' + to.replace('/lab/planner', '/lab') }, icon(ic), h('span', null, label))));
+  });
+  const btn = $('#caps-btn'); const pop = $('#caps');
+  if ('popover' in HTMLElement.prototype) {
+    pop.addEventListener('toggle', (ev) => { if (ev.newState === 'open') pop.replaceChildren(h('h2', { style: 'font-size:1.1rem' }, 'Platform capabilities'), capsList()); });
+  } else { pop.remove(); btn.replaceWith(h('a', { class: 'btn', href: '#/settings' }, icon('chip'), h('span', { class: 'vh' }, 'Platform capabilities'))); }
+  $('.skip').addEventListener('click', (ev) => { ev.preventDefault(); $('#main').focus(); });
+  $('#detail').addEventListener('close', () => { const r = parseRoute(); const fk = r.params.get('open'); if (fk) { setParams({ open: '' }); const el = $(`[data-key="det-${fk}"]`); if (el) el.focus(); } });
+}
+function boot() {
+  applySettings(store.getState()); buildChrome(); updateProgress();
+  store.subscribe((st, a) => { applySettings(st); updateProgress(); if (a.silent) updateLive(); else render(); });
+  window.addEventListener('hashchange', () => transition(render));
+  darkQuery.addEventListener('change', () => applySettings(store.getState()));
+  reducedQuery.addEventListener('change', () => applySettings(store.getState()));
+  render();
+  if (!storageOk) announce('Saving is blocked in this browser, so changes will not be kept.', true);
+}
+boot();
+
+</script>
+</body>
+</html>
