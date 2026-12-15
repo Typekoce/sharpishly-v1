@@ -16,6 +16,11 @@ class GrokController extends BaseController
         $this->model = new GrokModel();
     }
 
+    public function ask(){
+        $data = $this->getPost();
+        $this->json($data);
+    }
+
     public function index(): void
     {
         $this->read();
