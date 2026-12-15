@@ -16,10 +16,27 @@ class GrokController extends BaseController
         $this->model = new GrokModel();
     }
 
-    public function ask(){
-        $data = $this->getPost();
-        $this->json($data);
-    }
+    public function ask(): void
+    {
+        $input = $this->postInput();
+
+        // The chat sends only the prompt; fall back to it for the title.
+        if ($input['title'] === '') {
+            $input['title'] = mb_substr($input['description'], 0, 255);
+        }
+        $this->requireTitle($input['title']);
+
+        $this->respond(function () use ($input) {
+            $record = $this->model->saveRecord([
+                'title'       => $input['title'],
+                'description' => $input['description'],
+                'pref'        => $input['pref'],
+                'status'      => $input['status'] !== '' ? $input['status'] : 'pending',
+            ]);
+
+            return ['record' => $record];
+        }, 'Unable to save record.');
+}
 
     public function index(): void
     {
