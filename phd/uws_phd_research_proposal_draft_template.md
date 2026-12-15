@@ -29,7 +29,7 @@ Classical information theory treats information as strictly dependent on the phy
 * Majority logic
 * T Hoofy
 * String theory
-
+* Charles Thorne
 
 ### 1.2 Problem Statement
 *Clearly define the specific issue, challenge, or unresolved question motivating this study.*
