@@ -1,0 +1,47 @@
+THEME: Parents Evening Appointment & Conversation Planner
+
+AUDIENCE / VIBE: Warm, professional, calm, and respectful — aimed at parents/carers and teachers preparing for school parents’ evenings. Editorial clarity with a touch of human warmth; never clinical or corporate-cold.
+
+PALETTE / MOOD: Soft evening light — deep navy-slate backgrounds with warm amber and soft cream accents, muted teal secondary highlights. High readability, gentle elevation, calm focus states. Feels like a quiet school corridor at dusk mixed with a well-organized notebook.
+
+PRIMARY INTERACTION: Appointment scheduler + conversation-prep workspace. Users select teachers/subjects, book or note time slots, prepare talking points, track questions, and leave post-meeting notes. Real-time visual feedback on schedule density and readiness.
+
+DATA MODE: Curated built-in dataset of realistic school subjects, teachers, time slots, and sample conversation prompts, plus full support for user-created appointments, notes, and favorites persisted in localStorage.
+
+OUTPUT FORMAT: single-file index.html
+
+OPTIONAL CONSTRAINTS:
+- Prioritize offline usability and localStorage persistence
+- Emphasize clear schedule visualization and conversation-prep tools
+- Keep the interface calm and low-cognitive-load (especially useful on phones while waiting)
+- Use semantic, accessible form controls and dialogs extensively
+- Include a subtle “evening progress” visual (schedule completeness + notes readiness)
+- All icons and decorative elements must be pure inline SVG or CSS; no external assets
+
+Follow every non-negotiable rule from the Zero-Dependency Modern Browser SPA master specification exactly:
+
+- Zero external libraries, frameworks, CDNs, fonts, icon packs, or build steps
+- Native HTML + CSS Cascade Layers + vanilla ES modules only
+- Single-file index.html containing semantic HTML, organized <style>, and <script type="module">
+- Centralized reactive state store with localStorage persistence (safely wrapped)
+- Hash or History API routing with deep-link support and back/forward
+- View Transitions API (with fallback), scroll-driven animation (gated), Container Queries, CSS Anchor Positioning, Popover API, <dialog>, :has(), etc., all with graceful degradation
+- At least one meaningful canvas or detailed SVG illustration (e.g., evening schedule timeline or readiness meter)
+- Capability Inspector panel showing support for the modern platform features used
+- Full WCAG 2.2 AA practices: landmarks, skip link, keyboard flows, focus management, live regions, reduced-motion respect
+- Built-in dataset of 15–25 realistic parents-evening entries (subjects, teachers, time windows, sample questions, status)
+- Two substantial interactive features:
+  1. Visual appointment / time-slot planner with conflict awareness and density feedback
+  2. Conversation-prep workspace (talking points, questions, notes, readiness score) that updates live
+- Overview/Stage hero, Interactive Lab, Collection/Archive of past or upcoming appointments, and Settings/About with theme + motion controls + export/import
+- No TODOs, no truncation, no placeholder “Lorem” or “Item 1” content — every label, empty state, and microcopy must feel authentic to a school parents’ evening
+
+Deliver in this exact order:
+1. One-paragraph product concept
+2. Complete runnable single-file index.html
+3. Concise engineering summary (theme expression, modern platform usage, architecture, accessibility, performance)
+4. Local run & test instructions
+5. Feature-support / fallback table
+6. Short list of targeted follow-up upgrade prompts
+
+Begin now.
