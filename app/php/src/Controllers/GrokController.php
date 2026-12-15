@@ -30,7 +30,7 @@ class GrokController extends BaseController
             $record = $this->model->saveRecord([
                 'title'       => $input['title'],
                 'description' => $input['description'],
-                'pref'        => $input['pref'],
+                'pref'        => 'This answer is set in the ask()... The model will be connected later',
                 'status'      => $input['status'] !== '' ? $input['status'] : 'pending',
             ]);
 
