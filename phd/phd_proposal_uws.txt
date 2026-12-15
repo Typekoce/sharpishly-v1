@@ -1,0 +1,54 @@
+1 Title Page
+
+Proposed Research Title:Information Persistence Beyond Medium: Toward a High-Dimensional Model of Data Recovery and Informational Ontology
+
+Applicant Full Name: Paul Anthony McIntosh
+Applicant Details:
+Proposed School / Faculty
+Proposed Supervisory Team
+Mode of Study
+
+Abstract
+[Drafting Guide]
+
+2. Introduction and Background
+
+2.1 Research Topic and Context
+
+Research Problem
+
+Aims, Objectives, and Hypothesis
+
+Research Questions
+
+3. Literature Review
+
+Physical Foundations of Information Conservation
+
+Classical and Algorithmic Information Theory
+
+Philosophy of Information and Informational Ontology
+
+Identification of the Research Gap
+
+Research Methodology
+
+4.1 Research Design
+
+4.2 Phase 1: Conceptual and Mathematical Modeling
+
+4.3 Phase 2: Computational Simulation and Data collection
+
+4.4 Phase 3: Philosophical and Theoretical Synthesis
+
+4.5 Ethical Considerations
+
+5. Expected Outcomes and Significance
+
+5.1 Expected Research Findings
+
+5.2 Academic and Practical Significance
+
+6. Research Timeline
+
+
