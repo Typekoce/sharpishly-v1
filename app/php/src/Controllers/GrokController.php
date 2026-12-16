@@ -20,23 +20,32 @@ class GrokController extends BaseController
     {
         $input = $this->postInput();
 
-        // The chat sends only the prompt; fall back to it for the title.
         if ($input['title'] === '') {
-            $input['title'] = mb_substr($input['description'], 0, 255);
+            $input['title'] = $input['description'];
         }
+        $input['title'] = mb_substr($input['title'], 0, 255);
+        $description = mb_substr($input['description'], 0, 2000);
         $this->requireTitle($input['title']);
 
-        $this->respond(function () use ($input) {
+        $this->respond(function () use ($input, $description) {
+            $pref = $input['pref'] ?? '';
+            $rawStatus = strtolower($input['status']);
+            $allowedStatuses = ['pending', 'completed', 'error'];
+
+            $status = in_array($rawStatus, $allowedStatuses, true)
+                ? $rawStatus
+                : ($pref !== '' ? 'completed' : 'pending');
+
             $record = $this->model->saveRecord([
                 'title'       => $input['title'],
-                'description' => $input['description'],
-                'pref'        => 'This answer is set in the ask()... The model will be connected later',
-                'status'      => $input['status'] !== '' ? $input['status'] : 'pending',
+                'description' => $description,
+                'pref'        => $pref,
+                'status'      => $status,
             ]);
 
             return ['record' => $record];
         }, 'Unable to save record.');
-}
+    }
 
     public function index(): void
     {
