@@ -8,12 +8,19 @@ const GrokController = Object.assign(Object.create(RenderController), {
     defaultTool: GrokConfig.defaultTool,
     model: GrokConfig.defaultModel,
     lastMessageId: null,
+    _bootedPage: null,
 
     endpoint(path) {
         return `${GrokConfig.baseUrl.replace(/\/+$/, '')}/${String(path).replace(/^\/+/, '')}`;
     },
 
     init() {
+        const currentPage = typeof app !== 'undefined' ? (app.currentPage ?? 'grok') : 'grok';
+        if (this._bootedPage === currentPage) {
+            return;
+        }
+        this._bootedPage = currentPage;
+
         app.dBug?.('GrokController', 'init()');
         this.renderModelBadge();
         this.records();
@@ -55,10 +62,33 @@ const GrokController = Object.assign(Object.create(RenderController), {
 
         const msg = output?.response?.message?.content ?? output?.message?.content ?? output?.answer;
         if (typeof msg === 'string') return msg;
-        if (typeof output.output === 'string') return output.output;
         if (typeof output.raw_output === 'string') return output.raw_output;
+        if (typeof output?.output?.raw_output === 'string') return output.output.raw_output;
+        if (typeof output?.output === 'string') return output.output;
+        if (typeof output?.output?.text === 'string') return output.output.text;
+        if (typeof output?.output?.response === 'string') return output.output.response;
 
         return JSON.stringify(output, null, 2);
+    },
+
+    formatMessageContent(text) {
+        const str = String(text ?? '');
+        const isBoxTable = /[┌┐└┘│┆╞═╪]/.test(str);
+
+        if (!isBoxTable) {
+            return document.createTextNode(str);
+        }
+
+        const pre = document.createElement('pre');
+        pre.className = 'grok-table-output';
+        pre.style.margin = '0';
+        pre.style.whiteSpace = 'pre';
+        pre.style.overflowX = 'auto';
+        pre.style.fontFamily = 'monospace';
+        pre.style.fontSize = '0.85em';
+        pre.style.lineHeight = '1.35';
+        pre.textContent = str;
+        return pre;
     },
 
     async saveChat(question, answer) {
@@ -115,6 +145,7 @@ const GrokController = Object.assign(Object.create(RenderController), {
             const userMsg = this.appendMessage('user', question);
             const loading = this.appendLoadingMessage();
             let saved = false;
+            let liveReply = null;
 
             try {
                 app.dBug?.('GrokController calling askQwen', {
@@ -128,13 +159,22 @@ const GrokController = Object.assign(Object.create(RenderController), {
                     throw new Error('Qwen returned an empty response.');
                 }
 
-                app.dBug?.('GrokController calling saveChat', {
-                    question,
-                    answerLength: answer.length
-                });
-                const saveRes = await this.saveChat(question, answer);
-                app.dBug?.('GrokController saveChat response', saveRes);
-                saved = true;
+                liveReply = this.appendMessage('assistant', answer);
+                loading?.remove();
+
+                try {
+                    app.dBug?.('GrokController calling saveChat', {
+                        question,
+                        answerLength: answer.length
+                    });
+                    const saveRes = await this.saveChat(question, answer);
+                    app.dBug?.('GrokController saveChat response', saveRes);
+                    saved = true;
+                    liveReply?.remove();
+                } catch (saveErr) {
+                    app.dBug?.('GrokController save failed', { message: saveErr?.message });
+                    liveReply?.classList.add('grok-unsaved');
+                }
             } catch (err) {
                 app.dBug?.('GrokController submit error', {
                     message: err?.message,
@@ -166,7 +206,7 @@ const GrokController = Object.assign(Object.create(RenderController), {
         if (!stream) return null;
 
         const childNode = typeof childOrText === 'string'
-            ? document.createTextNode(childOrText)
+            ? this.formatMessageContent(childOrText)
             : childOrText;
 
         const message = app.item('div', `chat-message ${role}-message`);
@@ -234,13 +274,19 @@ const GrokController = Object.assign(Object.create(RenderController), {
 
     bubble(roleClass, avatarText, text) {
         const message = app.item('div', 'chat-message ' + roleClass);
-        message.appendChild(app.item('div', 'avatar', avatarText));
-        message.appendChild(app.item('div', 'message-content', text));
+        const content = app.item('div', 'message-content');
+        content.appendChild(this.formatMessageContent(text));
+
+        message.append(
+            app.item('div', 'avatar', avatarText),
+            content
+        );
         return message;
     }
 });
 
-if (typeof app !== 'undefined' && typeof app.navigation === 'function') {
+if (typeof app !== 'undefined' && typeof app.navigation === 'function' && !app._grokNavWrapped) {
+    app._grokNavWrapped = true;
     const _prevNav = app.navigation.bind(app);
     app.navigation = function () {
         _prevNav();
