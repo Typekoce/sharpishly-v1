@@ -48,6 +48,8 @@ Classical information theory treats information as strictly dependent on the phy
 * Space Time
 * History tape head
 * Marshall Mc Luhan
+* Lateral Thinking
+* Burn book capture heat, smoke, etc
 
 ### 1.2 Problem Statement
 *Clearly define the specific issue, challenge, or unresolved question motivating this study.*
