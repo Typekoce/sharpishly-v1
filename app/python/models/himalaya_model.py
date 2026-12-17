@@ -244,47 +244,6 @@ class HimalayaModel(McpToolModel):
         out = await self._run_cli(["folder", "expunge"], account=account, folder=target_folder)
         return {"action": "folder_expunge", "folder": target_folder, "output": out}
 
-
-    _OUTPUT_ROOT = Path("output").resolve()
-
-    def _safe_snapshot_path(self, raw_path: str | None) -> Path:
-        candidate_str = (raw_path or "output/himalaya_snapshot.json").strip()
-        candidate = Path(candidate_str)
-        if not candidate.is_absolute() and candidate.parts and candidate.parts[0] != "output":
-            candidate = Path("output") / candidate
-        resolved = (Path.cwd() / candidate).resolve() if not candidate.is_absolute() else candidate.resolve()
-        if resolved != self._OUTPUT_ROOT and self._OUTPUT_ROOT not in resolved.parents:
-            raise ValueError("Snapshot path must stay within the output/ directory.")
-        return resolved
-
-        async def create_folder(self, folder_name: str, account: str | None = None) -> dict:
-            clean_name = folder_name.strip()
-            if not clean_name:
-                raise ValueError("Folder name is required.")
-            try:
-                out = await self._run_cli(["folder", "create", clean_name], account=account)
-            except RuntimeError as exc:
-                if "unrecognized subcommand 'create'" in str(exc).lower() or "unexpected argument 'create'" in str(exc).lower():
-                    out = await self._run_cli(["folder", "add", clean_name], account=account)
-                else:
-                    raise
-            return {"action": "folder_create", "folder": clean_name, "output": out}
-
-        async def export_snapshot(
-            self,
-            output_path: str = "output/himalaya_snapshot.json",
-            folder: str | None = None,
-            account: str | None = None,
-            page_size: int = 50,
-        ) -> dict:
-            data = await self.list_envelopes(
-                page=1, page_size=page_size, folder=folder, account=account, as_json=True
-            )
-            dest = self._safe_snapshot_path(output_path)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(json.dumps(data, indent=2), encoding="utf-8")
-            return {"action": "export_snapshot", "path": str(dest), "status": "saved"}
-
     # =========================================================================
     # Envelopes & Messages
     # =========================================================================
@@ -845,27 +804,14 @@ class HimalayaModel(McpToolModel):
                 account=account,
                 page_size=int(safe.get("page_size", 50)),
             )
-        # if action == "export_snapshot":
-        #     return await self.export_snapshot(
-        #         output_path=str(safe.get("output_path") or "output/himalaya_snapshot.json"),
-        #         folder=folder,
-        #         account=account,
-        #         page_size=int(safe.get("page_size", 50)),
-        #     )
-        # if action == "exec":
-        #     return await self.exec_raw(safe.get("args") or [], account=account, folder=folder)
-
         if action == "export_snapshot":
-            raw_path = safe.get("output_path") or safe.get("path") or "output/himalaya_snapshot.json"
             return await self.export_snapshot(
-                output_path=str(raw_path),
+                output_path=str(safe.get("output_path") or "output/himalaya_snapshot.json"),
                 folder=folder,
                 account=account,
                 page_size=int(safe.get("page_size", 50)),
             )
         if action == "exec":
-            if not safe.get("allow_exec"):
-                raise PermissionError("Raw CLI execution requires explicit /exec confirmation.")
             return await self.exec_raw(safe.get("args") or [], account=account, folder=folder)
 
         raise ValueError(f"Unsupported Himalaya action: {action}")

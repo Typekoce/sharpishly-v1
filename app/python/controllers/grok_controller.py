@@ -201,29 +201,11 @@ class GrokController(Controller):
 
         return await self.base_tool_model.call_qwen(prompt=prompt, model=model)
 
-    # async def _run_himalaya(self, _tool: str, args: dict) -> dict:
-    #     payload = dict(args or {})
-    #     payload.setdefault("action", "list")
-    #     if payload["action"] == "send":
-    #         return await self._send_mail(payload)
-    #     return await self.himalaya._run_himalaya_tool(payload)
-
     async def _run_himalaya(self, _tool: str, args: dict) -> dict:
         payload = dict(args or {})
         payload.setdefault("action", "list")
-        action = str(payload["action"]).strip().lower()
-
-        if action == "send":
-            return await self.himalaya.send_message(
-                recipient=str(payload.get("recipient", "")),
-                subject=str(payload.get("subject", "")),
-                body=str(payload.get("message") or payload.get("body") or ""),
-                cc=str(payload.get("cc", "")),
-                bcc=str(payload.get("bcc", "")),
-                from_addr=payload.get("from_addr") or os.environ.get("HIMALAYA_FROM_ADDRESS") or None,
-                account=payload.get("account"),
-            )
-
+        if payload["action"] == "send":
+            return await self._send_mail(payload)
         return await self.himalaya._run_himalaya_tool(payload)
 
     async def _run_gmail(self, _tool: str, args: dict) -> dict:
