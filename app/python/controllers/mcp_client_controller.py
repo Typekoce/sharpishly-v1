@@ -164,6 +164,21 @@ class McpClientController(Controller):
         val = safe_eval(expression)
         return {"result": val}
 
+    # async def _run_qenl(self, arguments: dict) -> dict:
+    #     safe_arguments = arguments or {}
+    #     prompt = str(
+    #         safe_arguments.get("prompt")
+    #         or safe_arguments.get("query")
+    #         or ""
+    #     ).strip()
+
+    #     email_args = self.gmail_model.try_parse_email_send(prompt)
+    #     if email_args:
+    #         return await self.gmail_model._run_gmail_tool(email_args)
+
+    #     return await self.qwen_model._run_qenl(safe_arguments)
+
+
     async def _run_qenl(self, arguments: dict) -> dict:
         safe_arguments = arguments or {}
         prompt = str(
@@ -171,6 +186,13 @@ class McpClientController(Controller):
             or safe_arguments.get("query")
             or ""
         ).strip()
+
+        # Read-only shortcut: "inbox" lists the inbox
+        cleaned = prompt.strip("\"'").lower().lstrip("/").strip()
+        if cleaned in {"inbox", "show inbox", "show my inbox", "list inbox", "check inbox"}:
+            return await self.himalaya_model._run_himalaya_tool(
+                {"action": "list", "folder": "INBOX"}
+            )
 
         email_args = self.gmail_model.try_parse_email_send(prompt)
         if email_args:

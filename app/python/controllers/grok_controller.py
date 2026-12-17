@@ -195,6 +195,11 @@ class GrokController(Controller):
         if not prompt:
             raise ValueError("Prompt is required for Qwen.")
 
+        # Read-only shortcut: "inbox" or "/inbox" lists the inbox
+        cleaned = prompt.strip("\"'").lower().lstrip("/").strip()
+        if cleaned in {"inbox", "show inbox", "show my inbox", "list inbox", "check inbox"}:
+            return await self.himalaya._run_himalaya_tool({"action": "list", "folder": "INBOX"})
+
         # Never parse or auto-send email from a raw Qwen prompt; route explicit sends via gmail/himalaya.
         if self.qwen_model and hasattr(self.qwen_model, "_run_qenl"):
             return await self.qwen_model._run_qenl({"prompt": prompt, "model": model})
