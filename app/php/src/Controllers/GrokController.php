@@ -54,19 +54,39 @@ class GrokController extends BaseController
 
     public function create(): void
     {
-        $input = $this->postInput();
-        $this->requireTitle($input['title']);
+        $debug = FALSE;
 
-        $this->respond(function () use ($input) {
-            $record = $this->model->saveRecord([
-                'title'       => $input['title'],
-                'description' => $input['description'],
-                'pref'        => $input['pref'],
-                'status'      => $input['status'] !== '' ? $input['status'] : 'pending',
-            ]);
+        if($debug){
 
-            return ['record' => $record];
-        }, 'Unable to create record.');
+    
+            $conditions = array(
+                    'title'       => 'Test title',
+                    'description' => 'Description',
+                    'pref'        =>  'Test pref',
+                    'status'      => 'pending',
+            );
+
+            $rs = $this->model->update('grok',$conditions);
+
+            $this->json(['result' => $rs]);
+
+        } else {
+
+            $input = $this->postInput();
+            $this->requireTitle($input['title']);
+
+            $this->respond(function () use ($input) {
+                $record = $this->model->saveRecord([
+                    'title'       => $input['title'],
+                    'description' => $input['description'],
+                    'pref'        => $input['pref'],
+                    'status'      => $input['status'] !== '' ? $input['status'] : 'pending',
+                ]);
+
+                return ['record' => $record];
+            }, 'Unable to create record.');
+
+        }
     }
 
     public function read(): void
