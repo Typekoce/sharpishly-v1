@@ -54,7 +54,7 @@ class GrokController extends BaseController
 
     public function create(): void
     {
-        $debug = FALSE;
+        $debug = TRUE;
 
         if($debug){
 
