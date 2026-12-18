@@ -3189,9 +3189,19 @@ const GrokController = Object.assign(Object.create(RenderController), {
         return this.extractText(data.output ?? data);
     },
 
+    _unwrapInbox(payload) {
+        const isInbox = (o) => o?.action === 'list' && Array.isArray(o.envelopes);
+        if (isInbox(payload)) return payload;
+        if (isInbox(payload?.output)) return payload.output;
+        return null;
+    },
+
     extractText(output) {
         if (output == null) return '';
         if (typeof output === 'string') return output;
+
+        const inbox = this._unwrapInbox(output);
+        if (inbox) return JSON.stringify(inbox);
 
         const msg = output?.response?.message?.content ?? output?.message?.content ?? output?.answer;
         if (typeof msg === 'string') return msg;
@@ -3205,9 +3215,21 @@ const GrokController = Object.assign(Object.create(RenderController), {
     },
 
     formatMessageContent(text) {
-        const str = String(text ?? '');
-        const isBoxTable = /[┌┐└┘│┆╞═╪]/.test(str);
+        const str = String(text ?? '').trim();
 
+        if (str.startsWith('{')) {
+            try {
+                const parsed = JSON.parse(str);
+                const inbox = this._unwrapInbox(parsed);
+                if (inbox) {
+                    return this.renderInbox(inbox.envelopes, inbox.folder || 'INBOX');
+                }
+            } catch (_) {
+                // Fall through to plain text / table rendering
+            }
+        }
+
+        const isBoxTable = /[┌┐└┘│┆╞═╪]/.test(str);
         if (!isBoxTable) {
             return document.createTextNode(str);
         }
@@ -3222,6 +3244,46 @@ const GrokController = Object.assign(Object.create(RenderController), {
         pre.style.lineHeight = '1.35';
         pre.textContent = str;
         return pre;
+    },
+
+    renderInbox(envelopes, folder = 'INBOX') {
+        const container = app.item('div', 'grok-inbox');
+        const header = app.item('div', 'grok-inbox-header');
+        header.textContent = `${folder} (${envelopes.length})`;
+        container.appendChild(header);
+
+        if (!envelopes.length) {
+            const empty = app.item('div', 'grok-inbox-empty');
+            empty.textContent = 'No messages found.';
+            container.appendChild(empty);
+            return container;
+        }
+
+        envelopes.forEach((env) => {
+            const flags = Array.isArray(env.flags) ? env.flags : [];
+            const isUnread = !flags.includes('Seen');
+            const sender = typeof env.from === 'object' && env.from !== null
+                ? (env.from.name || env.from.addr || env.from.address || 'Unknown')
+                : String(env.from || 'Unknown');
+
+            const row = app.item('div', `grok-inbox-row${isUnread ? ' is-unread' : ''}`);
+            row.dataset.id = env.id ?? '';
+
+            const meta = app.item('div', 'grok-inbox-meta');
+            const fromEl = app.item('div', 'grok-inbox-from');
+            fromEl.textContent = sender;
+            const dateEl = app.item('div', 'grok-inbox-date');
+            dateEl.textContent = String(env.date || '');
+            meta.append(fromEl, dateEl);
+
+            const subjectEl = app.item('div', 'grok-inbox-subject');
+            subjectEl.textContent = `#${env.id ?? ''} ${env.subject || '(No Subject)'}`.trim();
+
+            row.append(meta, subjectEl);
+            container.appendChild(row);
+        });
+
+        return container;
     },
 
     async saveChat(question, answer) {
