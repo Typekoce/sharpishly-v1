@@ -59,6 +59,7 @@ declare -A TARGETS=(
     ["app"]="app"
     ["build"]="build"
     ["public"]="public"
+    ["phd"]="phd"
 )
 
 # Explicit execution order for v2 structure
@@ -73,6 +74,7 @@ ORDER=(
     "app"
     "build"
     "public"
+    "phd"
 )
 
 run_git() {
