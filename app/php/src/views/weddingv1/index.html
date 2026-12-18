@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Wedding gift registry, story, and celebration details for Clara Bennett and Julian Mercer.">
+  <meta property="og:title" content="Clara & Julian — Wedding Registry">
+  <title>Clara & Julian — Wedding Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --surface: #fffdf9;
+      --surface-alt: #efeae0;
+      --ink: #252624;
+      --muted: #5f635c;
+      --sage: #6d7f6e;
+      --sage-dark: #526353;
+      --gold: #a98c5f;
+      --border: #dfd8ca;
+      --danger: #9b3d3d;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --space-1: clamp(0.5rem, 1vw, 0.75rem);
+      --space-2: clamp(0.875rem, 1.5vw, 1.25rem);
+      --space-3: clamp(1.5rem, 3vw, 2.5rem);
+      --space-4: clamp(3rem, 6vw, 5.5rem);
+      --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --shadow-sm: 0 4px 16px rgba(37, 38, 36, 0.05);
+      --shadow-lg: 0 24px 60px rgba(37, 38, 36, 0.18);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: clamp(0.95rem, 1.05vw, 1.05rem);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--sage-dark);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    .container { width: min(1140px, 92vw); margin-inline: auto; }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin: 0;
+    }
+
+    /* Headings (shared by every section) */
+    .section h2 {
+      margin: 0.25rem 0 0;
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 500;
+      line-height: 1.15;
+    }
+
+    /* Header & Nav */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(247, 244, 238, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 4.25rem;
+      gap: 1rem;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 0.25rem; align-items: center; }
+    .nav-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      transition: color 0.2s var(--ease), background 0.2s var(--ease);
+    }
+    .nav-link:hover, .nav-link[aria-current="page"] { color: var(--ink); background: var(--surface-alt); }
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.75rem;
+      color: var(--ink);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: min(76vh, 660px);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: var(--space-4) var(--space-2);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(169, 140, 95, 0.22), transparent 55%),
+        radial-gradient(circle at 85% 75%, rgba(109, 127, 110, 0.24), transparent 55%),
+        linear-gradient(160deg, #f3eee4 0%, #e5dfd2 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 {
+      margin: 0.5rem 0 0.75rem;
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 6.5vw, 4.75rem);
+      font-weight: 500;
+      line-height: 1.05;
+    }
+    .hero-meta { color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.2rem); margin: 0 0 0.5rem; }
+    .hero-tagline { color: var(--muted); font-family: var(--font-display); font-style: italic; font-size: 1.25rem; margin: 0 0 var(--space-3); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.78rem 1.45rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font: 500 0.92rem/1 var(--font-sans);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s var(--ease), background 0.2s var(--ease), opacity 0.2s var(--ease);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--sage); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--sage-dark); }
+    .btn-outline { background: transparent; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-alt); }
+
+    /* Sections */
+    .section { padding: var(--space-4) 0; }
+    .section-alt { background: var(--surface-alt); border-block: 1px solid var(--border); }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: var(--space-3);
+    }
+
+    /* Controls */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.75rem;
+      margin-bottom: var(--space-3);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 0.72rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: var(--space-2); }
+    .chip {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .result-count { margin: 0 0 var(--space-1); color: var(--muted); font-size: 0.88rem; }
+
+    /* Registry Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+      gap: var(--space-2);
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .card-media {
+      position: relative;
+      height: 170px;
+      padding: 1rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      color: #fff;
+    }
+    .card-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 35%, rgba(25, 27, 24, 0.55) 100%);
+    }
+    .card-media > * { position: relative; z-index: 1; }
+    .badge {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.92);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .badge-reserved { background: var(--ink); color: #fff; }
+    .card-body { padding: var(--space-2); display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
+    .card-top { display: flex; justify-content: space-between; gap: 0.75rem; align-items: baseline; }
+    .card-title { margin: 0; font-family: var(--font-display); font-size: 1.45rem; font-weight: 600; }
+    .price { font-weight: 600; color: var(--sage-dark); white-space: nowrap; }
+    .card-desc { margin: 0; color: var(--muted); font-size: 0.92rem; flex: 1; }
+    .progress-wrap { margin-top: 0.25rem; }
+    .progress-bar { height: 7px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--sage); transition: width 0.35s var(--ease); }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
+
+    /* Story & Details */
+    .timeline { display: grid; gap: 1rem; border-left: 2px solid var(--gold); padding-left: 1.5rem; margin-top: 1.5rem; }
+    .timeline-item strong { display: block; font-family: var(--font-display); font-size: 1.35rem; }
+    .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+    }
+    .panel h3 { margin: 0 0 0.5rem; font-family: var(--font-display); font-size: 1.5rem; }
+    .empty-state {
+      text-align: center;
+      padding: var(--space-3);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(25, 27, 24, 0.58);
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      width: min(540px, 100%);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    .modal-title { margin: 0.2rem 0 0.5rem; font-family: var(--font-display); font-size: 2rem; font-weight: 500; }
+    .modal-price { margin: 0.75rem 0; }
+    .modal .note-box { margin-bottom: 1rem; }
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 2.25rem;
+      height: 2.25rem;
+      cursor: pointer;
+    }
+    .field { margin-bottom: 0.9rem; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.3rem; }
+    .error-text { color: var(--danger); font-size: 0.82rem; margin: 0 0 0.75rem; }
+    .error-text:empty { display: none; }
+    .note-box {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--gold);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Toast & Footer */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 60;
+      background: var(--ink);
+      color: #fff;
+      padding: 0.8rem 1.15rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.9rem;
+    }
+    .toast:empty { display: none; }
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: var(--space-3) 0;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 760px) {
+      .menu-toggle { display: inline-flex; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        inset-inline: 0;
+        top: 100%;
+        flex-direction: column;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 0.75rem 4vw 1rem;
+      }
+      .nav-links.is-open { display: flex; }
+      .controls { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div class="modal-backdrop" id="modal-root" hidden></div>
+  <div class="toast" id="toast-root" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    // =========================================================================
+    // 1. MODEL
+    // =========================================================================
+    const CONFIG = {
+      couple: "Clara & Julian",
+      dateLabel: "Married September 19, 2026",
+      venue: "Alderney Manor, Cotswolds",
+      email: "rsvp@claraandjulian.example",
+      tagline: "Thank you for celebrating with us and helping us build our home.",
+      paymentNote: "No online payment is taken on this site. After you reserve a gift or record a contribution, we'll email you bank transfer details, or you can contact us at the address in the footer.",
+      story: [
+        { year: "Autumn 2021", title: "Rain on Platform 4", text: "We shared a single umbrella outside King's Cross and talked until our trains were long gone." },
+        { year: "Summer 2023", title: "First Shared Kitchen", text: "Two mismatched bookshelves, one cast-iron pan, and Sunday roast dinners with friends." },
+        { year: "Spring 2025", title: "Cliffs at Tintagel", text: "A wind-swept proposal overlooking the Atlantic, followed by tea in a tiny stone café." }
+      ],
+      ceremony: { time: "3:30 PM", location: "The Walled Garden", notes: "Arrival from 3:00 PM; acoustic strings begin at 3:15 PM." },
+      reception: { time: "5:30 PM – Midnight", location: "The Orangery & Courtyard", notes: "Seasonal tasting menu, speeches, and dancing under lanterns." }
+    };
+
+    const GIFTS = [
+      { id: "g1", name: "Enameled Dutch Oven", description: "Heavyweight 5.5-quart cocotte for slow braises and sourdough.", price: 240, category: "Kitchen", gradient: "linear-gradient(135deg, #5d6e5e, #8d9c89)" },
+      { id: "g2", name: "Linen Duvet & Sham Set", description: "Stonewashed Belgian flax bedding in warm oat.", price: 320, category: "Home", gradient: "linear-gradient(135deg, #b8a382, #857153)" },
+      { id: "g3", name: "Espresso & Burr Grinder", description: "Compact morning setup for our first sunlit counter.", price: 480, category: "Kitchen", gradient: "linear-gradient(135deg, #4f463d, #8c7a67)" },
+      { id: "g4", name: "Hand-Thrown Ceramic Plates", description: "Set of six speckled stoneware dinner plates.", price: 195, category: "Kitchen", gradient: "linear-gradient(135deg, #7f887d, #b5b8ad)" },
+      { id: "g5", name: "Brass Floor Reading Lamp", description: "Articulated warm-brass lamp for evening reading.", price: 290, category: "Home", gradient: "linear-gradient(135deg, #9a7d4f, #cbb489)" },
+      { id: "g6", name: "Olive Tree for the Courtyard", description: "Mature potted tree to anchor our terrace.", price: 160, category: "Home", gradient: "linear-gradient(135deg, #4b614e, #79917b)" },
+      { id: "g7", name: "Vineyard Cooking Class", description: "Half-day market tour and pasta workshop for two.", price: 260, category: "Experiences", gradient: "linear-gradient(135deg, #8b634b, #bd9274)" },
+      { id: "g8", name: "Thermal Spa Afternoon", description: "Soaking pools, cedar sauna, and herbal tea.", price: 180, category: "Experiences", gradient: "linear-gradient(135deg, #5b7370, #8ea5a1)" },
+      { id: "g9", name: "Botanical Print Framing", description: "Conservation framing for two travel lithographs.", price: 210, category: "Experiences", gradient: "linear-gradient(135deg, #6e665f, #a3998f)" },
+      { id: "g10", name: "Amalfi Coastal Rail Pass", description: "Group fund toward scenic trains and cliffside lunches.", price: 150, category: "Honeymoon Fund", goal: 900, gradient: "linear-gradient(135deg, #3f6473, #7fa3b0)" },
+      { id: "g11", name: "Kyoto Ryokan Stay", description: "Group fund for two nights in a tatami inn.", price: 200, category: "Honeymoon Fund", goal: 1400, gradient: "linear-gradient(135deg, #8a6a58, #c49f89)" },
+      { id: "g12", name: "Tasting Menu in Lisbon", description: "Group fund for our anniversary dinner abroad.", price: 120, category: "Honeymoon Fund", goal: 600, gradient: "linear-gradient(135deg, #9c7a44, #d2b682)" }
+    ];
+
+    const STORAGE_KEY = "wedding_registry_state_v1";
+    const emptyState = () => ({ reservations: {}, contributions: {} });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return emptyState();
+        const parsed = JSON.parse(raw);
+        const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+        return {
+          reservations: isObj(parsed?.reservations) ? parsed.reservations : {},
+          contributions: isObj(parsed?.contributions) ? parsed.contributions : {}
+        };
+      } catch {
+        return emptyState();
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore quota or storage restrictions in private browsing
+      }
+    }
+
+    const GiftModel = (() => {
+      let state = loadState();
+      const formatMoney = (n) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }).format(n);
+      const isGroupGift = (gift) => typeof gift.goal === "number" && gift.goal > 0;
+      const find = (id) => GIFTS.find((g) => g.id === id) || null;
+
+      const getContributedTotal = (id) => {
+        const list = Array.isArray(state.contributions[id]) ? state.contributions[id] : [];
+        return list.reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0);
+      };
+
+      // "Reserved" for single gifts; "fully funded" for group gifts
+      const isReserved = (id) => {
+        const gift = find(id);
+        if (!gift) return false;
+        if (isGroupGift(gift)) return getContributedTotal(id) >= gift.goal;
+        return Boolean(state.reservations[id]);
+      };
+
+      const getProgress = (id) => {
+        const gift = find(id);
+        if (!gift || !isGroupGift(gift)) return { raised: 0, goal: 0, remaining: 0, percent: 0 };
+        const raised = Math.min(getContributedTotal(id), gift.goal);
+        return {
+          raised,
+          goal: gift.goal,
+          remaining: Math.max(0, gift.goal - raised),
+          percent: Math.round((raised / gift.goal) * 100)
+        };
+      };
+
+      const validName = (guestName) => {
+        const name = (guestName || "").trim();
+        return name.length >= 2 ? name : null;
+      };
+
+      return {
+        formatMoney,
+        isGroupGift,
+        getAll: () => GIFTS.map((g) => ({ ...g })),
+        getById: find,
+        getCategories: () => ["All", ...new Set(GIFTS.map((g) => g.category))],
+        isReserved,
+        getProgress,
+        getReservation: (id) => state.reservations[id] || null,
+        filter(category, search) {
+          const q = (search || "").trim().toLowerCase();
+          return GIFTS.filter((g) => {
+            const matchCat = !category || category === "All" || g.category === category;
+            const matchText = !q || g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q) || g.category.toLowerCase().includes(q);
+            return matchCat && matchText;
+          });
+        },
+        sort(items, by) {
+          const copy = [...items];
+          if (by === "price-asc") return copy.sort((a, b) => (a.goal || a.price) - (b.goal || b.price));
+          if (by === "price-desc") return copy.sort((a, b) => (b.goal || b.price) - (a.goal || a.price));
+          if (by === "name") return copy.sort((a, b) => a.name.localeCompare(b.name));
+          return copy;
+        },
+        reserve(id, guestName, message) {
+          const gift = find(id);
+          if (!gift || isGroupGift(gift)) return { ok: false, error: "Gift not found." };
+          if (isReserved(id)) return { ok: false, error: "This gift has already been reserved." };
+          const name = validName(guestName);
+          if (!name) return { ok: false, error: "Please enter your name." };
+          state.reservations[id] = { guestName: name, message: (message || "").trim(), date: new Date().toISOString() };
+          saveState(state);
+          return { ok: true };
+        },
+        contribute(id, amount, guestName, message) {
+          const gift = find(id);
+          if (!gift || !isGroupGift(gift)) return { ok: false, error: "Group gift not found." };
+          if (isReserved(id)) return { ok: false, error: "This fund has already reached its goal." };
+          const name = validName(guestName);
+          if (!name) return { ok: false, error: "Please enter your name." };
+          const value = Number(amount);
+          const { remaining } = getProgress(id);
+          if (!Number.isFinite(value) || value <= 0) return { ok: false, error: "Enter a contribution greater than £0." };
+          if (value > remaining) return { ok: false, error: `Amount cannot exceed the remaining goal (${formatMoney(remaining)}).` };
+          const list = Array.isArray(state.contributions[id]) ? state.contributions[id] : [];
+          state.contributions[id] = [...list, { guestName: name, amount: value, message: (message || "").trim(), date: new Date().toISOString() }];
+          saveState(state);
+          return { ok: true };
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 2. VIEW
+    // =========================================================================
+    const escapeHTML = (str) => String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    const reservedLabel = (gift) => (GiftModel.isGroupGift(gift) ? "Fully funded" : "Reserved");
+
+    function renderHeader(route, menuOpen) {
+      const links = [
+        { href: "#/home", label: "Home" },
+        { href: "#/registry", label: "Registry" },
+        { href: "#/story", label: "Our Story" },
+        { href: "#/details", label: "Details" }
+      ];
+      return `
+        <header class="site-header">
+          <div class="container nav-inner">
+            <a class="brand" href="#/home">${escapeHTML(CONFIG.couple)}</a>
+            <button class="menu-toggle" type="button" data-action="toggle-menu" aria-expanded="${menuOpen}" aria-controls="nav-links" aria-label="Toggle navigation">☰</button>
+            <nav id="nav-links" class="nav-links ${menuOpen ? "is-open" : ""}" aria-label="Primary">
+              ${links.map((l) => `<a class="nav-link" href="${l.href}" ${route === l.href ? 'aria-current="page"' : ""}>${l.label}</a>`).join("")}
+            </nav>
+          </div>
+        </header>`;
+    }
+
+    function renderHero() {
+      return `
+        <section class="hero">
+          <div class="container">
+            <p class="eyebrow">Wedding Registry</p>
+            <h1>${escapeHTML(CONFIG.couple)}</h1>
+            <p class="hero-meta">${escapeHTML(CONFIG.dateLabel)} · ${escapeHTML(CONFIG.venue)}</p>
+            <p class="hero-tagline">${escapeHTML(CONFIG.tagline)}</p>
+            <a class="btn btn-primary" href="#/registry">View Registry</a>
+          </div>
+        </section>`;
+    }
+
+    function renderGiftCard(gift) {
+      const reserved = GiftModel.isReserved(gift.id);
+      const isGroup = GiftModel.isGroupGift(gift);
+      const progress = GiftModel.getProgress(gift.id);
+      return `
+        <article class="card">
+          <div class="card-media" style="background: ${gift.gradient}" role="img" aria-label="${escapeHTML(gift.name)} — ${escapeHTML(gift.category)}">
+            <span class="badge">${escapeHTML(gift.category)}</span>
+            ${reserved ? `<span class="badge badge-reserved">${reservedLabel(gift)}</span>` : ""}
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <h3 class="card-title">${escapeHTML(gift.name)}</h3>
+              <span class="price">${isGroup ? `Goal ${GiftModel.formatMoney(gift.goal)}` : GiftModel.formatMoney(gift.price)}</span>
+            </div>
+            <p class="card-desc">${escapeHTML(gift.description)}</p>
+            ${isGroup ? `
+              <div class="progress-wrap">
+                <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.percent}" aria-label="Funding progress"><div class="progress-fill" style="width:${progress.percent}%"></div></div>
+                <div class="progress-meta"><span>${GiftModel.formatMoney(progress.raised)} raised</span><span>${progress.percent}%</span></div>
+              </div>` : ""}
+            <button class="btn ${reserved ? "btn-outline" : "btn-primary"}" type="button" data-action="open-gift" data-id="${escapeHTML(gift.id)}" ${reserved ? "disabled" : ""}>
+              ${reserved ? reservedLabel(gift) : isGroup ? "Contribute" : "Reserve Gift"}
+            </button>
+          </div>
+        </article>`;
+    }
+
+    // Results area only: re-rendered on search/sort so inputs keep focus
+    function renderRegistryResults(state) {
+      const filtered = GiftModel.sort(GiftModel.filter(state.category, state.search), state.sort);
+      return `
+        <p class="result-count">${filtered.length} ${filtered.length === 1 ? "item" : "items"} shown</p>
+        ${filtered.length
+          ? `<div class="grid">${filtered.map(renderGiftCard).join("")}</div>`
+          : `<div class="empty-state"><h3>No matching gifts</h3><p class="card-desc">Try clearing your search or switching categories.</p></div>`}`;
+    }
+
+    function renderRegistry(state) {
+      const categories = GiftModel.getCategories();
+      return `
+        <section class="section" id="registry">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Curated Wishlist</p>
+                <h2>Gift Registry</h2>
+              </div>
+            </div>
+            <div class="chips" role="group" aria-label="Filter by category">
+              ${categories.map((cat) => `<button class="chip" type="button" data-action="category" data-category="${escapeHTML(cat)}" aria-pressed="${state.category === cat}">${escapeHTML(cat)}</button>`).join("")}
+            </div>
+            <div class="controls">
+              <input class="input" type="search" name="search" placeholder="Search gifts or categories…" value="${escapeHTML(state.search)}" aria-label="Search gifts">
+              <select class="select" name="sort" aria-label="Sort gifts">
+                <option value="featured" ${state.sort === "featured" ? "selected" : ""}>Sort: Featured</option>
+                <option value="price-asc" ${state.sort === "price-asc" ? "selected" : ""}>Price: Low to High</option>
+                <option value="price-desc" ${state.sort === "price-desc" ? "selected" : ""}>Price: High to Low</option>
+                <option value="name" ${state.sort === "name" ? "selected" : ""}>Name: A–Z</option>
+              </select>
+              <button class="btn btn-outline" type="button" data-action="reset-filters">Reset</button>
+            </div>
+            <div id="registry-results" aria-live="polite">${renderRegistryResults(state)}</div>
+          </div>
+        </section>`;
+    }
+
+    function renderStory() {
+      return `
+        <section class="section section-alt" id="story">
+          <div class="container">
+            <p class="eyebrow">How We Got Here</p>
+            <h2>Our Story</h2>
+            <div class="timeline">
+              ${CONFIG.story.map((s) => `<div class="timeline-item"><span class="eyebrow">${escapeHTML(s.year)}</span><strong>${escapeHTML(s.title)}</strong><p class="card-desc">${escapeHTML(s.text)}</p></div>`).join("")}
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function renderDetails() {
+      return `
+        <section class="section" id="details">
+          <div class="container">
+            <p class="eyebrow">Celebration Guide</p>
+            <h2>Wedding Day Details</h2>
+            <div class="details-grid">
+              <div class="panel"><h3>Ceremony</h3><p><strong>${escapeHTML(CONFIG.ceremony.time)}</strong> · ${escapeHTML(CONFIG.ceremony.location)}</p><p class="card-desc">${escapeHTML(CONFIG.ceremony.notes)}</p></div>
+              <div class="panel"><h3>Reception</h3><p><strong>${escapeHTML(CONFIG.reception.time)}</strong> · ${escapeHTML(CONFIG.reception.location)}</p><p class="card-desc">${escapeHTML(CONFIG.reception.notes)}</p></div>
+              <div class="panel"><h3>Gift &amp; Transfer Note</h3><p class="note-box">${escapeHTML(CONFIG.paymentNote)}</p></div>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function renderFooter() {
+      return `
+        <footer class="site-footer">
+          <div class="container">
+            <p><strong>${escapeHTML(CONFIG.couple)}</strong> — ${escapeHTML(CONFIG.tagline)}</p>
+            <p>Questions or transfer details: <a href="mailto:${escapeHTML(CONFIG.email)}">${escapeHTML(CONFIG.email)}</a></p>
+          </div>
+        </footer>`;
+    }
+
+    function renderGiftModal(gift, options = {}) {
+      if (!gift) return "";
+      const isGroup = GiftModel.isGroupGift(gift);
+      const reserved = GiftModel.isReserved(gift.id);
+      const progress = GiftModel.getProgress(gift.id);
+      const existing = GiftModel.getReservation(gift.id);
+
+      const status = isGroup
+        ? `${GiftModel.formatMoney(progress.raised)} raised of ${GiftModel.formatMoney(progress.goal)} (${GiftModel.formatMoney(progress.remaining)} remaining)`
+        : GiftModel.formatMoney(gift.price);
+
+      const reservedNote = isGroup
+        ? "This fund has reached its goal. Thank you to everyone who contributed!"
+        : `Reserved by <strong>${escapeHTML(existing?.guestName || "a guest")}</strong>.`;
+
+      const form = `
+        <form data-action="submit-gift" data-id="${escapeHTML(gift.id)}" novalidate>
+          <div class="field"><label for="guest-name">Your Name</label><input class="input" id="guest-name" name="guestName" type="text" autocomplete="name" required></div>
+          ${isGroup ? `<div class="field"><label for="contrib-amount">Contribution (£, max ${progress.remaining})</label><input class="input" id="contrib-amount" name="amount" type="number" inputmode="numeric" min="1" max="${progress.remaining}" step="1" required></div>` : ""}
+          <div class="field"><label for="guest-message">Note for the Couple (optional)</label><textarea class="textarea" id="guest-message" name="message" rows="2"></textarea></div>
+          <p class="error-text" id="modal-error" role="alert"></p>
+          <p class="note-box">${escapeHTML(CONFIG.paymentNote)}</p>
+          <button class="btn btn-primary" type="submit">${isGroup ? "Record Contribution" : "Confirm Reservation"}</button>
+        </form>`;
+
+      return `
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <button class="modal-close" type="button" data-action="close-modal" aria-label="Close modal">✕</button>
+          <p class="eyebrow">${escapeHTML(gift.category)}</p>
+          <h2 class="modal-title" id="modal-title">${escapeHTML(gift.name)}</h2>
+          <p class="card-desc">${escapeHTML(gift.description)}</p>
+          <p class="price modal-price">${status}</p>
+          ${options.confirmation ? `<div class="note-box"><strong>Thank you!</strong> ${escapeHTML(options.confirmation)}</div>` : ""}
+          ${reserved ? (options.confirmation ? "" : `<div class="note-box">${reservedNote}</div>`) : form}
+        </div>`;
+    }
+
+    function renderToast(el, message) {
+      el.textContent = message || "";
+    }
+
+    // =========================================================================
+    // 3. CONTROLLER
+    // =========================================================================
+    const VALID_ROUTES = new Set(["#/home", "#/registry", "#/story", "#/details"]);
+    const currentRoute = () => (VALID_ROUTES.has(location.hash) ? location.hash : "#/home");
+    const appRoot = document.getElementById("app");
+    const modalRoot = document.getElementById("modal-root");
+    const toastRoot = document.getElementById("toast-root");
+
+    const ui = {
+      route: currentRoute(),
+      menuOpen: false,
+      category: "All",
+      search: "",
+      sort: "featured",
+      activeGiftId: null,
+      toastTimer: null
+    };
+
+    function showToast(msg) {
+      renderToast(toastRoot, msg);
+      clearTimeout(ui.toastTimer);
+      ui.toastTimer = setTimeout(() => renderToast(toastRoot, ""), 3400);
+    }
+
+    function renderApp() {
+      const body = ui.route === "#/story"
+        ? renderStory() + renderDetails()
+        : ui.route === "#/details"
+          ? renderDetails() + renderStory()
+          : ui.route === "#/registry"
+            ? renderRegistry(ui) + renderStory()
+            : renderHero() + renderRegistry(ui) + renderStory() + renderDetails();
+
+      appRoot.innerHTML = renderHeader(ui.route, ui.menuOpen) + `<main id="main">${body}</main>` + renderFooter();
+    }
+
+    function updateResults() {
+      const el = document.getElementById("registry-results");
+      if (el) el.innerHTML = renderRegistryResults(ui);
+    }
+
+    function openModal(id, opts = {}) {
+      ui.activeGiftId = id;
+      modalRoot.innerHTML = renderGiftModal(GiftModel.getById(id), opts);
+      modalRoot.hidden = false;
+      appRoot.inert = true;
+      modalRoot.querySelector("input, button")?.focus();
+    }
+
+    function closeModal() {
+      const id = ui.activeGiftId;
+      modalRoot.hidden = true;
+      modalRoot.innerHTML = "";
+      appRoot.inert = false;
+      ui.activeGiftId = null;
+      // Grid may have re-rendered, so find the opener by gift id
+      const opener = id && appRoot.querySelector(`[data-action="open-gift"][data-id="${CSS.escape(id)}"]:not(:disabled)`);
+      (opener || appRoot.querySelector("#registry .chip, .brand"))?.focus();
+    }
+
+    function syncRoute() {
+      if (!VALID_ROUTES.has(location.hash)) history.replaceState(null, "", "#/home");
+      ui.route = currentRoute();
+      ui.menuOpen = false;
+      renderApp();
+      if (ui.route === "#/home") window.scrollTo(0, 0);
+      else document.getElementById(ui.route.slice(2))?.scrollIntoView();
+    }
+
+    appRoot.addEventListener("click", (e) => {
+      const navLink = e.target.closest(".nav-link, .brand");
+      if (navLink && navLink.getAttribute("href") === location.hash) {
+        syncRoute(); // same-hash click does not fire hashchange
+        return;
+      }
+      if (navLink) { ui.menuOpen = false; return; }
+
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+      if (action === "toggle-menu") { ui.menuOpen = !ui.menuOpen; renderApp(); }
+      else if (action === "category") { ui.category = target.dataset.category; renderApp(); }
+      else if (action === "reset-filters") { ui.category = "All"; ui.search = ""; ui.sort = "featured"; renderApp(); }
+      else if (action === "open-gift") openModal(target.dataset.id);
+    });
+
+    appRoot.addEventListener("input", (e) => {
+      if (e.target.name === "search") { ui.search = e.target.value; updateResults(); }
+    });
+    appRoot.addEventListener("change", (e) => {
+      if (e.target.name === "sort") { ui.sort = e.target.value; updateResults(); }
+    });
+
+    modalRoot.addEventListener("click", (e) => {
+      if (e.target === modalRoot || e.target.closest('[data-action="close-modal"]')) closeModal();
+    });
+
+    modalRoot.addEventListener("submit", (e) => {
+      const form = e.target.closest('[data-action="submit-gift"]');
+      if (!form) return;
+      e.preventDefault();
+      const id = form.dataset.id;
+      const gift = GiftModel.getById(id);
+      const data = new FormData(form);
+      const guestName = String(data.get("guestName") || "");
+      const message = String(data.get("message") || "");
+
+      const result = GiftModel.isGroupGift(gift)
+        ? GiftModel.contribute(id, data.get("amount"), guestName, message)
+        : GiftModel.reserve(id, guestName, message);
+
+      if (!result.ok) {
+        // Show the error in place so typed values are preserved
+        form.querySelector("#modal-error").textContent = result.error;
+        return;
+      }
+      const label = GiftModel.isGroupGift(gift) ? "Your contribution has been recorded." : "Your reservation has been recorded.";
+      renderApp();
+      openModal(id, { confirmation: label });
+      showToast(label);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (modalRoot.hidden) return;
+      if (e.key === "Escape") return closeModal();
+      if (e.key === "Tab") {
+        const focusables = [...modalRoot.querySelectorAll("a[href], button:not(:disabled), input, select, textarea, [tabindex]:not([tabindex='-1'])")];
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    window.addEventListener("hashchange", syncRoute);
+    syncRoute();
+  </script>
+</body>
+</html>
