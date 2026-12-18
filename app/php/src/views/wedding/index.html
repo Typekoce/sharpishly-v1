@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A considered collection of wedding favours, made to make your celebration memorable.">
+<meta property="og:title" content="Ever After — Wedding Favours">
+<meta property="og:description" content="Thoughtful little keepsakes for a day worth remembering.">
+<meta name="theme-color" content="#f7f4ed">
+<title>Ever After — Wedding Favours</title>
+<style>
+@layer reset, tokens, base, layout, components, utilities, motion;
+@layer reset {
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body,h1,h2,h3,p,ul{margin:0}
+  button,input,select,textarea{font:inherit}
+  button,a{-webkit-tap-highlight-color:transparent}
+  img,svg{display:block;max-width:100%}
+}
+@layer tokens {
+  :root{
+    color-scheme:light;
+    --paper:oklch(97.2% .012 88);--surface:oklch(99% .008 88);
+    --ink:oklch(25% .025 155);--muted:oklch(48% .025 150);
+    --sage:oklch(52% .075 151);--sage-dark:oklch(39% .065 151);
+    --gold:oklch(70% .09 82);--line:color-mix(in oklch,var(--ink) 14%,transparent);
+    --soft:color-mix(in oklch,var(--sage) 10%,var(--paper));
+    --danger:oklch(52% .16 25);--shadow:0 18px 55px #292b2414;
+    --radius:1.25rem;--radius-sm:.75rem;--content:1180px;
+    --space:clamp(1rem,2.5vw,2rem);--ease:cubic-bezier(.2,.75,.25,1);
+    --display:Georgia,"Times New Roman",serif;
+    --body:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;--paper:oklch(20% .018 155);--surface:oklch(24% .02 155);
+    --ink:oklch(93% .015 88);--muted:oklch(73% .025 150);
+    --sage:oklch(72% .08 151);--sage-dark:oklch(78% .07 151);
+    --gold:oklch(77% .1 82);--line:color-mix(in oklch,var(--ink) 17%,transparent);
+    --soft:color-mix(in oklch,var(--sage) 12%,var(--paper));--shadow:0 18px 55px #0005;
+  }
+}
+@layer base {
+  body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6;min-width:320px}
+  a{color:inherit;text-decoration:none}
+  button{color:inherit}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  ::selection{background:var(--sage);color:white}
+  h1,h2,h3,.serif{font-family:var(--display);font-weight:400;line-height:1.05;letter-spacing:-.035em}
+  h1{font-size:clamp(3rem,8vw,7.4rem)}h2{font-size:clamp(2.2rem,5vw,4.4rem)}
+  h3{font-size:clamp(1.45rem,2.5vw,2rem)}
+  p{color:var(--muted)}
+  .eyebrow{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sage-dark);font-weight:700}
+}
+@layer layout {
+  .wrap{width:min(calc(100% - 2.5rem),var(--content));margin-inline:auto}
+  .site-header{position:sticky;top:0;z-index:20;background:color-mix(in oklch,var(--paper) 88%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .nav-row{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .brand{font-family:var(--display);font-size:1.75rem;letter-spacing:-.04em}
+  .brand span{color:var(--sage)}
+  .nav-links{display:flex;align-items:center;gap:clamp(.8rem,2vw,2rem)}
+  .nav-links a{font-size:.88rem;color:var(--muted);padding:.6rem 0;border-bottom:1px solid transparent}
+  .nav-links a[aria-current="page"],.nav-links a:hover{color:var(--ink);border-color:var(--sage)}
+  .nav-actions{display:flex;align-items:center;gap:.5rem}
+  .menu-toggle{display:none}
+  main{min-height:70vh}
+  .section{padding:clamp(4rem,8vw,7rem) 0}
+  .section-head{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:2rem}
+  .section-head p{max-width:38rem}
+  .hero{position:relative;overflow:hidden;padding:clamp(4.5rem,10vw,9rem) 0 5rem}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(2rem,6vw,6rem);align-items:center}
+  .hero-copy{position:relative;z-index:1}
+  .hero-copy h1{max-width:780px;margin:1rem 0 1.4rem}
+  .hero-copy h1 em{color:var(--sage);font-style:italic}
+  .hero-copy>p{max-width:34rem;font-size:1.08rem}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+  .hero-art{min-height:480px;position:relative;display:grid;place-items:center}
+  .hero-art::before{content:"";position:absolute;inset:8% 2%;border-radius:48% 52% 42% 58%;background:radial-gradient(ellipse at 35% 25%,color-mix(in oklch,var(--gold) 40%,transparent),transparent 55%),radial-gradient(ellipse at 70% 70%,color-mix(in oklch,var(--sage) 24%,transparent),transparent 60%);filter:blur(5px)}
+  .still-life{position:relative;width:min(100%,470px);aspect-ratio:1/1.08}
+  .still-life svg{width:100%;height:100%;filter:drop-shadow(0 24px 25px #25291c1b)}
+  .float-note{position:absolute;right:0;bottom:9%;padding:1rem 1.2rem;background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:var(--radius);font-family:var(--display);font-size:1.2rem;transform:rotate(3deg)}
+  .trust-strip{border-block:1px solid var(--line);padding:1.2rem 0}
+  .trust-inner{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;color:var(--muted);font-size:.82rem;letter-spacing:.04em}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+  .product-grid{container-type:inline-size}
+  .story-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(2rem,7vw,7rem);align-items:start}
+  .story-copy{max-width:45rem}
+  .timeline{border-left:1px solid var(--line);padding-left:1.5rem;display:grid;gap:1.5rem}
+  .timeline article{position:relative}.timeline article::before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--sage);left:-1.83rem;top:.45rem}
+  .details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .footer{background:var(--ink);color:var(--paper);padding:3.5rem 0}
+  .footer p{color:color-mix(in oklch,var(--paper) 70%,transparent)}
+}
+@layer components {
+  .btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.78rem 1.15rem;border:1px solid var(--sage);border-radius:999px;background:var(--sage);color:white;font-weight:650;font-size:.9rem;cursor:pointer;transition:transform .2s var(--ease),background .2s,border-color .2s}
+  .btn:hover{transform:translateY(-2px);background:var(--sage-dark);border-color:var(--sage-dark)}
+  .btn.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.secondary:hover{background:var(--soft);border-color:var(--sage)}
+  .btn.small{min-height:38px;padding:.5rem .85rem;font-size:.82rem}
+  .icon-btn{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--surface);display:grid;place-items:center;cursor:pointer}
+  .icon-btn:hover{background:var(--soft)}
+  .product-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s}
+  .product-card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+  .product-visual{height:260px;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--product-bg,var(--soft))}
+  .product-visual svg{width:76%;height:76%;transition:transform .5s var(--ease)}
+  .product-card:hover .product-visual svg{transform:scale(1.06) rotate(-2deg)}
+  .product-info{padding:1.2rem;display:grid;gap:.55rem}
+  .product-meta{display:flex;justify-content:space-between;gap:.8rem;align-items:center;font-size:.78rem;color:var(--muted)}
+  .product-info h3{font-size:1.55rem}
+  .price{font-variant-numeric:tabular-nums;font-weight:700;color:var(--sage-dark)}
+  .tag{display:inline-flex;align-items:center;padding:.25rem .6rem;border-radius:99px;background:var(--soft);color:var(--sage-dark);font-size:.72rem;font-weight:700}
+  .product-actions{display:flex;gap:.5rem;margin-top:.45rem}
+  .product-actions .btn{flex:1}
+  .toolbar{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(2,minmax(150px,.7fr));gap:.75rem;margin-bottom:1.5rem}
+  .field{display:grid;gap:.4rem}
+  .field label{font-size:.8rem;font-weight:700;color:var(--muted)}
+  input,select,textarea{width:100%;min-height:46px;padding:.7rem .85rem;border:1px solid var(--line);border-radius:.7rem;background:var(--surface);color:var(--ink)}
+  textarea{min-height:100px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--sage);outline-offset:2px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1.2rem,3vw,2rem);box-shadow:0 8px 30px #20261b08}
+  .swatch-row{display:flex;flex-wrap:wrap;gap:.55rem}
+  .swatch{width:35px;height:35px;border:3px solid var(--surface);outline:1px solid var(--line);border-radius:50%;cursor:pointer}
+  .swatch[aria-pressed="true"]{outline:2px solid var(--sage);outline-offset:2px}
+  .customizer{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:center}
+  .preview-box{min-height:330px;border-radius:var(--radius);background:var(--soft);display:grid;place-items:center;padding:2rem;position:relative;overflow:hidden}
+  .preview-favour{width:190px;height:230px;position:relative;display:grid;place-items:center;filter:drop-shadow(0 20px 15px #0002)}
+  .preview-favour .jar{width:130px;height:170px;border:3px solid color-mix(in oklch,var(--ink) 25%,transparent);border-radius:25px 25px 32px 32px;background:linear-gradient(110deg,#ffffffa8,#ffffff30 30%,#ffffff80 70%,#ffffff30);display:grid;place-items:center;position:relative}
+  .preview-favour .lid{position:absolute;top:17px;width:140px;height:28px;border-radius:7px;background:var(--lid,#b99a67);border:2px solid #0002}
+  .preview-favour .label{background:var(--label,#f7edda);color:#4a4439;padding:.7rem .6rem;text-align:center;width:105px;font-family:var(--display);font-size:1.05rem;line-height:1.1;transform:rotate(-2deg);border:1px solid #0001}
+  .preview-favour .twine{position:absolute;top:34px;width:2px;height:35px;background:#a88b62}
+  .summary-line{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+  .empty{grid-column:1/-1;text-align:center;padding:3rem 1rem;border:1px dashed var(--line);border-radius:var(--radius)}
+  .toast{position:fixed;right:1rem;bottom:1rem;z-index:60;max-width:min(360px,calc(100vw - 2rem));background:var(--ink);color:var(--paper);padding:1rem 1.2rem;border-radius:1rem;box-shadow:var(--shadow)}
+  dialog{width:min(560px,calc(100% - 2rem));max-height:min(88dvh,800px);border:1px solid var(--line);border-radius:1.3rem;background:var(--surface);color:var(--ink);padding:0;box-shadow:var(--shadow)}
+  dialog::backdrop{background:#171c18a6;backdrop-filter:blur(4px)}
+  .dialog-inner{padding:clamp(1.2rem,4vw,2rem)}
+  .dialog-head{display:flex;justify-content:space-between;align-items:start;gap:1rem;margin-bottom:1rem}
+  .capability-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+  .capability{border:1px solid var(--line);border-radius:.7rem;padding:.75rem;font-size:.8rem}
+  .capability strong{display:flex;align-items:center;gap:.45rem}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--sage);display:inline-block}
+  .dot.no{background:var(--danger)}
+  .notice{padding:1rem;border-left:3px solid var(--gold);background:var(--soft);border-radius:0 .7rem .7rem 0}
+  .hidden{display:none!important}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+}
+@layer utilities {
+  .muted{color:var(--muted)}.center{text-align:center}.mt-2{margin-top:2rem}.mb-1{margin-bottom:1rem}
+  .split{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .pill{border:1px solid var(--line);border-radius:99px;padding:.35rem .75rem;font-size:.75rem;color:var(--muted)}
+  .reading-progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);width:100%;transform:scaleX(0);transform-origin:left;z-index:50}
+}
+@layer motion {
+  @media(prefers-reduced-motion:no-preference){
+    .reveal{animation:rise .7s var(--ease) both}
+    @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @supports(animation-timeline:view()){
+      .reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 28%}
+    }
+  }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+}
+@supports(anchor-name:--nav-anchor){
+  .nav-actions .icon-btn{anchor-name:--theme-trigger}
+  #theme-pop{position-anchor:--theme-trigger;position-area:bottom span-right;margin-top:.5rem}
+}
+@supports selector(:has(*)){.field:has(input:focus-visible),.field:has(select:focus-visible){color:var(--sage-dark)}}
+@supports(container-type:inline-size){
+  @container (max-width:560px){.product-card .product-visual{height:210px}.product-info{padding:1rem}}
+}
+@supports not (container-type:inline-size){.product-grid .product-visual{min-height:220px}}
+@media(max-width:820px){
+  .hero-grid,.story-grid,.customizer{grid-template-columns:1fr}
+  .hero-art{min-height:360px;order:-1}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .nav-links{display:none;position:absolute;top:76px;left:0;right:0;background:var(--paper);padding:1rem 1.25rem 1.4rem;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch}
+  .nav-links.open{display:flex}.nav-links a{padding:.8rem}
+  .menu-toggle{display:grid}.nav-actions .desktop-only{display:none}
+  .grid,.details-grid{grid-template-columns:1fr}
+  .toolbar{grid-template-columns:1fr}
+  .section-head{display:block}.section-head p{margin-top:1rem}
+  .hero{padding-top:3rem}.hero-art{min-height:300px}
+  .trust-inner{justify-content:center;text-align:center}
+  .capability-list{grid-template-columns:1fr}
+}
+@media(min-width:1500px){.wrap{width:min(calc(100% - 5rem),1320px)}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main" id="skip">Skip to content</a>
+<div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="wrap nav-row">
+    <a class="brand" href="#/home" aria-label="Ever After home">ever<span>after</span>.</a>
+    <nav class="nav-links" id="nav-links" aria-label="Main navigation">
+      <a href="#/home" data-route="home">Home</a><a href="#/collection" data-route="collection">The collection</a>
+      <a href="#/atelier" data-route="atelier">Favour atelier</a><a href="#/story" data-route="story">Our approach</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn desktop-only" id="theme-button" aria-label="Change colour theme" title="Change theme">◐</button>
+      <button class="icon-btn" id="bag-button" aria-label="View your favour shortlist">♡ <span id="bag-count">0</span></button>
+      <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="footer">
+  <div class="wrap split" style="align-items:flex-start;flex-wrap:wrap">
+    <div><div class="brand">ever<span style="color:var(--gold)">after</span>.</div><p class="mt-2">Little keepsakes. Lasting memories.</p></div>
+    <div><p>Thoughtfully made for the moments<br>you'll carry with you.</p><p class="mt-2">hello@everafter.example</p></div>
+    <div><p>© <span id="year"></span> Ever After Studio</p><p>Made with care, for your kind of day.</p></div>
+  </div>
+</footer>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<dialog id="product-dialog" aria-labelledby="dialog-title"><div class="dialog-inner" id="dialog-content"></div></dialog>
+<dialog id="capability-dialog" aria-labelledby="cap-title"><div class="dialog-inner"><div class="dialog-head"><div><p class="eyebrow">Under the surface</p><h2 id="cap-title">Platform capabilities</h2></div><button class="icon-btn" data-close-dialog="capability-dialog" aria-label="Close">×</button></div><p class="muted mb-1">Enhancements are detected at runtime. Core browsing and customisation remain available without them.</p><div class="capability-list" id="capability-list"></div></div></dialog>
+<script type="module">
+/* =========================================================
+   EVER AFTER — native, single-file wedding favours studio
+   MVC: Model owns domain rules; View creates safe DOM; Controller
+   coordinates routing and user intent.
+   ========================================================= */
+
+/* ------------------------------ MODEL ------------------------------ */
+const CONFIG = Object.freeze({
+  brand: "Ever After",
+  currency: "GBP",
+  locale: "en-GB",
+  studioEmail: "hello@everafter.example",
+  minimumLeadWeeks: 6,
+  defaultTheme: "light"
+});
+
+const FAVOURS = [
+  {id:"honey-jar",name:"Wildflower honey jar",category:"Edible treats",price:3.8,lead:"3–4 weeks",description:"A little jar of golden, locally inspired sweetness, finished with a botanical paper seal.",materials:"Glass, honey, cotton twine",tags:["botanical","classic","personalised"],colour:"#e8c77b",popular:true},
+  {id:"candle",name:"Evening glow candle",category:"Keepsakes",price:5.5,lead:"4–5 weeks",description:"A softly scented soy-wax candle in a reusable amber glass vessel.",materials:"Soy wax, amber glass, cotton wick",tags:["cosy","minimal","keepsake"],colour:"#d5b89a",popular:true},
+  {id:"seed-paper",name:"Grow-with-love seed card",category:"Botanical",price:2.6,lead:"2–3 weeks",description:"Plantable paper embedded with a seasonal wildflower seed mix. A favour that keeps growing.",materials:"Recycled seed paper, paper sleeve",tags:["eco-conscious","botanical"],colour:"#a9b99b"},
+  {id:"macarons",name:"Petite celebration macarons",category:"Edible treats",price:3.2,lead:"2–3 weeks",description:"Two delicate almond meringue shells with a seasonal filling, boxed as a sweet thank-you.",materials:"Almond, seasonal filling, card box",tags:["sweet","colourful"],colour:"#d7a9a5"},
+  {id:"soap",name:"Olive & oat guest soap",category:"Keepsakes",price:3.4,lead:"3–4 weeks",description:"A gentle, artisan-style soap bar with a paper wrap and a simple personalised message.",materials:"Olive oil base, oat, paper wrap",tags:["natural","useful"],colour:"#c4c8a8"},
+  {id:"tea",name:"A moment of calm tea sachet",category:"Edible treats",price:2.9,lead:"2–3 weeks",description:"A fragrant loose-leaf tea portion in a recyclable pouch, made for a quiet moment after the celebrations.",materials:"Tea blend, recyclable pouch",tags:["thoughtful","botanical"],colour:"#c9b99c"},
+  {id:"mini-vase",name:"Bud vase keepsake",category:"Keepsakes",price:6.8,lead:"5–6 weeks",description:"A petite ceramic bud vase that brings a little reminder of your day to a windowsill.",materials:"Hand-finished ceramic",tags:["keepsake","minimal"],colour:"#c8b9a7"},
+  {id:"chocolate",name:"Wrapped artisan chocolate",category:"Edible treats",price:2.4,lead:"2–3 weeks",description:"A single-origin chocolate square in a custom sleeve, ideal for a place setting or favour table.",materials:"Chocolate, recyclable paper",tags:["classic","sweet"],colour:"#9d745d"},
+  {id:"lavender",name:"Lavender linen sachet",category:"Botanical",price:3.6,lead:"3–4 weeks",description:"Dried lavender tucked into a soft cotton-linen pouch with a keepsake tag.",materials:"Dried lavender, cotton-linen, ribbon",tags:["botanical","fragrant"],colour:"#b8a9c5"},
+  {id:"bookmark",name:"Pressed-flower bookmark",category:"Botanical",price:4.2,lead:"4–5 weeks",description:"A delicate botanical bookmark, finished with a silk-look tassel and your wedding date.",materials:"Laminated pressed flowers, tassel",tags:["personalised","keepsake"],colour:"#b5b99d"},
+  {id:"biscotti",name:"Almond & orange biscotti",category:"Edible treats",price:2.8,lead:"2–3 weeks",description:"A crisp, citrus-kissed biscuit pair presented in a clear compostable-style sleeve.",materials:"Almond, orange, food-safe sleeve",tags:["sweet","classic"],colour:"#d9b58a"},
+  {id:"matchbox",name:"Little spark matchbox",category:"Keepsakes",price:2.2,lead:"2–3 weeks",description:"A charming matchbox favour with a custom label, designed to accompany a candle or place setting.",materials:"Card matchbox, safety matches",tags:["minimal","personalised"],colour:"#d2a77f"}
+];
+
+const STORAGE_KEY = "everafter-favours-v1";
+const DEFAULTS = {version:1,theme:"light",favourites:[],shortlist:[],custom:{names:"Your names",date:"Your date",message:"A little something to remember our day",colour:"#b6c4ad",ribbon:"Sage"},enquiries:[]};
+
+const Store = (() => {
+  let data = structuredClone(DEFAULTS);
+  const listeners = new Set();
+  function load(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(raw){const parsed=JSON.parse(raw);if(parsed&&parsed.version===1)data={...structuredClone(DEFAULTS),...parsed};}
+    }catch(error){console.warn("Local preferences unavailable; using this session only.",error);}
+  }
+  function save(){
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));return true;}
+    catch(error){console.warn("Could not persist preferences.",error);return false;}
+  }
+  function update(mutator){
+    const next=structuredClone(data);mutator(next);data=next;save();listeners.forEach(fn=>fn(data));return data;
+  }
+  return {load,get:()=>data,update,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);}};
+})();
+
+const FavourModel = {
+  all:()=>FAVOURS,
+  get:id=>FAVOURS.find(item=>item.id===id),
+  search({query="",category="All",sort="featured"}={}){
+    const q=query.trim().toLocaleLowerCase(CONFIG.locale);
+    let items=FAVOURS.filter(item=>(category==="All"||item.category===category)&&
+      (!q||[item.name,item.description,item.category,...item.tags].join(" ").toLocaleLowerCase(CONFIG.locale).includes(q)));
+    if(sort==="price-low")items.sort((a,b)=>a.price-b.price);
+    if(sort==="price-high")items.sort((a,b)=>b.price-a.price);
+    if(sort==="name")items.sort((a,b)=>a.name.localeCompare(b.name,CONFIG.locale));
+    if(sort==="featured")items.sort((a,b)=>Number(b.popular)-Number(a.popular));
+    return items;
+  },
+  isFavourite:id=>Store.get().favourites.includes(id),
+  toggleFavourite(id){Store.update(s=>{s.favourites=s.favourites.includes(id)?s.favourites.filter(x=>x!==id):[...s.favourites,id];});},
+  isShortlisted:id=>Store.get().shortlist.includes(id),
+  toggleShortlist(id){Store.update(s=>{s.shortlist=s.shortlist.includes(id)?s.shortlist.filter(x=>x!==id):[...s.shortlist,id];});},
+  updateCustom(patch){Store.update(s=>{s.custom={...s.custom,...patch};});},
+  saveEnquiry(payload){
+    const clean={...payload,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:new Date().toISOString()};
+    Store.update(s=>{s.enquiries.push(clean);});return clean;
+  },
+  exportData(){return {app:"Ever After Favours",version:1,preferences:Store.get(),catalogue:FAVOURS};}
+};
+
+/* ------------------------------ VIEW ------------------------------ */
+const $ = (selector,root=document)=>root.querySelector(selector);
+const el=(tag,attrs={},...children)=>{
+  const node=document.createElement(tag);
+  Object.entries(attrs).forEach(([key,value])=>{
+    if(key==="class")node.className=value;
+    else if(key.startsWith("on"))throw new Error("Inline event attributes are not permitted.");
+    else if(key==="text")node.textContent=value;
+    else if(value!==null&&value!==undefined)node.setAttribute(key,String(value));
+  });
+  children.flat().forEach(child=>node.append(child instanceof Node?child:document.createTextNode(String(child))));
+  return node;
+};
+const money=value=>new Intl.NumberFormat(CONFIG.locale,{style:"currency",currency:CONFIG.currency}).format(value);
+const escapeText=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+
+/* Product art is original inline SVG, with no remote assets. */
+function productArt(item){
+  const palettes={"Edible treats":["#f3dfb9","#b98b55"],"Keepsakes":["#e4d9c9","#9c8069"],"Botanical":["#dfe7d7","#728d70"]};
+  const [bg,accent]=palettes[item.category]||palettes.Keepsakes;
+  const shapes={
+    "honey-jar":'<rect x="92" y="48" width="116" height="28" rx="7" fill="#b98b55"/><rect x="101" y="72" width="98" height="130" rx="22" fill="#d9a94e" stroke="#fff8" stroke-width="5"/><path d="M111 90h78v96h-78z" fill="#f6e7c7"/><path d="M150 90v96" stroke="#d3b98c"/><text x="150" y="137" text-anchor="middle" font-family="Georgia" font-size="17" fill="#6b5b3c">sweet</text><text x="150" y="157" text-anchor="middle" font-family="Georgia" font-size="12" fill="#6b5b3c">thanks</text>',
+    "candle":'<rect x="91" y="75" width="118" height="128" rx="18" fill="#b97848" opacity=".88"/><rect x="101" y="92" width="98" height="100" rx="10" fill="#f0dfc8"/><path d="M150 49c-17 22 12 26 0 42-15-12-14-25 0-42" fill="#d7a75e"/><path d="M150 84v20" stroke="#6e5543" stroke-width="3"/><text x="150" y="151" text-anchor="middle" font-family="Georgia" font-size="16" fill="#665548">a little</text><text x="150" y="170" text-anchor="middle" font-family="Georgia" font-size="16" fill="#665548">light</text>',
+    "seed-paper":'<path d="M84 45h132v166H84z" rx="8" fill="#f4eedc" stroke="#8b987f" stroke-width="3"/><path d="M150 74c-38 10-47 46-3 65 42-20 43-56 3-65z" fill="#91a77e"/><path d="M150 139v43m0-22-23-22m23 34 23-27" stroke="#607d61" stroke-width="4" fill="none"/><text x="150" y="197" text-anchor="middle" font-family="Georgia" font-size="13" fill="#566b55">let love grow</text>',
+    "macarons":'<ellipse cx="150" cy="158" rx="70" ry="35" fill="#d49c9d"/><ellipse cx="150" cy="144" rx="70" ry="33" fill="#e9c4b8"/><path d="M82 148q68 25 136 0" fill="none" stroke="#fff7" stroke-width="7"/><ellipse cx="150" cy="91" rx="65" ry="29" fill="#c8a6b5"/><ellipse cx="150" cy="80" rx="65" ry="29" fill="#e5c7d0"/><path d="M88 88q62 22 124 0" fill="none" stroke="#fff7" stroke-width="6"/>',
+    "soap":'<path d="M94 86q8-30 43-30h31q38 0 39 34l-9 93q-3 25-28 25h-44q-27 0-29-25z" fill="#c7c8a8" stroke="#fff" stroke-width="5"/><path d="M108 115h84v54h-84z" fill="#f1ead8"/><text x="150" y="139" text-anchor="middle" font-family="Georgia" font-size="16" fill="#68745d">olive</text><text x="150" y="157" text-anchor="middle" font-family="Georgia" font-size="12" fill="#68745d">& oat</text>',
+    "tea":'<path d="M95 58h110v145H95z" fill="#c9b99c" stroke="#fff" stroke-width="5"/><path d="M108 76h84v104h-84z" fill="#f0e8d8"/><path d="M150 76v104" stroke="#c4b18d"/><text x="150" y="125" text-anchor="middle" font-family="Georgia" font-size="19" fill="#75634d">slow</text><text x="150" y="148" text-anchor="middle" font-family="Georgia" font-size="19" fill="#75634d">down</text><path d="M204 58q24-17 28 4" stroke="#8b765b" stroke-width="3" fill="none"/>',
+    "mini-vase":'<path d="M126 59h48l-4 40q36 24 32 70-3 37-52 37t-52-37q-4-46 32-70z" fill="#c6b7a6" stroke="#fff" stroke-width="5"/><path d="M150 98v-50m0 27q-30-28-37-5m37 9q25-33 43-14" stroke="#71876b" stroke-width="4" fill="none"/><path d="M113 72l-12-8m91 0 12-9" stroke="#c6a0a0" stroke-width="8" stroke-linecap="round"/>',
+    "chocolate":'<rect x="83" y="62" width="134" height="145" rx="12" fill="#8b604b"/><path d="M95 75h110v118H95z" fill="#d8bd91"/><path d="M111 90h78v88h-78z" fill="#78503d"/><path d="M150 90v88m-39-44h78" stroke="#c59b70" stroke-width="3"/><text x="150" y="137" text-anchor="middle" font-family="Georgia" font-size="14" fill="#f2dfbf">cocoa</text>',
+    "lavender":'<path d="M92 95q58-26 116 0v93q-58 27-116 0z" fill="#c5b5c9" stroke="#fff" stroke-width="5"/><path d="M150 95v93" stroke="#fff8" stroke-width="3"/><path d="M150 99V52m0 29q-27-17-26-39m26 28q28-18 26-40" stroke="#71886d" stroke-width="4" fill="none"/><g fill="#9c83a9"><circle cx="124" cy="46" r="7"/><circle cx="136" cy="57" r="7"/><circle cx="175" cy="43" r="7"/><circle cx="164" cy="56" r="7"/></g>',
+    "bookmark":'<path d="M107 42h86v166l-43-28-43 28z" fill="#e7dfc9" stroke="#a2a98f" stroke-width="3"/><path d="M150 70c-34 15-31 47 0 65 31-18 34-50 0-65z" fill="#91a77e"/><path d="M150 135v38m0-20-20-21m20 32 20-24" stroke="#6b8769" stroke-width="3" fill="none"/><path d="M150 208v24" stroke="#b68b79" stroke-width="5"/>',
+    "biscotti":'<path d="M87 104q8-31 37-18l77 43q22 15 6 39l-10 17q-12 22-37 8l-63-43q-25-16-10-46z" fill="#d6ad77" stroke="#fff" stroke-width="5"/><path d="M110 100l-17 27m52-17-17 28m53-1-17 27" stroke="#f1d5a8" stroke-width="8"/><circle cx="129" cy="113" r="5" fill="#8d6847"/><circle cx="163" cy="137" r="5" fill="#8d6847"/>',
+    "matchbox":'<rect x="82" y="83" width="136" height="95" rx="8" fill="#c69a75"/><rect x="95" y="94" width="110" height="73" rx="5" fill="#f3e7d5"/><path d="M150 55v38" stroke="#8c654e" stroke-width="4"/><path d="M150 43c-16 16-8 26 0 27 14-8 15-20 0-27z" fill="#d5a45f"/><text x="150" y="135" text-anchor="middle" font-family="Georgia" font-size="16" fill="#735a48">the spark</text>'
+  };
+  return `<svg viewBox="0 0 300 250" role="img" aria-label="${escapeText(item.name)} illustration" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="250" rx="22" fill="${bg}"/><circle cx="42" cy="42" r="20" fill="${accent}" opacity=".18"/><circle cx="255" cy="202" r="35" fill="${accent}" opacity=".15"/>${shapes[item.id]||""}</svg>`;
+}
+
+const View = {
+  shell(content){const main=$("#main");main.replaceChildren(content);},
+  home(){
+    const section=el("section",{class:"hero wrap"});
+    const grid=el("div",{class:"hero-grid"});
+    const copy=el("div",{class:"hero-copy reveal"});
+    copy.append(el("p",{class:"eyebrow",text:"The little details make the day"}),el("h1",{}, "A favour to ",el("em",{},"remember.")),el("p",{text:"Thoughtful keepsakes and lovely little treats, chosen to make your celebration feel unmistakably yours. Explore the collection or create a first sketch in our favour atelier."}));
+    const actions=el("div",{class:"hero-actions"},el("a",{class:"btn",href:"#/collection"},"Explore the collection"),el("a",{class:"btn secondary",href:"#/atelier"},"Make it yours"));
+    copy.append(actions);
+    const art=el("div",{class:"hero-art","aria-hidden":"true"});
+    art.innerHTML=`<div class="still-life"><svg viewBox="0 0 470 510" xmlns="http://www.w3.org/2000/svg"><ellipse cx="236" cy="442" rx="172" ry="28" fill="#53634c" opacity=".12"/><path d="M65 410q-20-150 55-236 40-44 72 9-72 87-46 228z" fill="#9aaa8b"/><path d="M94 414q12-160 91-236m-73 134 53-55m-59 102 71-71" fill="none" stroke="#657e62" stroke-width="5"/><path d="M337 418q70-152 12-239-42-45-70 9 66 98 35 230z" fill="#b5c2a4"/><path d="M341 411q-8-151-61-223m52 123-43-58m54 103-62-69" fill="none" stroke="#71866c" stroke-width="5"/><rect x="151" y="235" width="167" height="181" rx="30" fill="#d5a94f" stroke="#fff" stroke-width="7"/><rect x="161" y="253" width="147" height="143" rx="18" fill="#f4e7c9"/><rect x="174" y="215" width="121" height="31" rx="7" fill="#a47b48"/><path d="M234 215v-50" stroke="#a47b48" stroke-width="4"/><path d="M234 172q-30-34-39-4 6 29 39 25 34 2 40-28-14-28-40 7z" fill="#9aaa8b"/><text x="234" y="315" text-anchor="middle" font-family="Georgia" font-size="25" fill="#59654e">with love</text><text x="234" y="344" text-anchor="middle" font-family="Georgia" font-size="15" fill="#7d765f">thank you</text><path d="M135 419q95 28 194 0" fill="none" stroke="#c3a77d" stroke-width="3"/></svg></div><div class="float-note">made for your moment ✳</div>`;
+    grid.append(copy,art);section.append(grid);
+    const strip=el("div",{class:"trust-strip"});strip.append(el("div",{class:"wrap trust-inner"},...["Small-batch feel","Personalised details","Thoughtful materials","Made for your celebration"].map(t=>el("span",{text:t}))));
+    return el("div",{},section,strip,this.featured());
+  },
+  featured(){
+    const section=el("section",{class:"section wrap"});
+    section.append(el("div",{class:"section-head"},el("div",{},el("p",{class:"eyebrow",text:"A few lovely ideas"}),el("h2",{text:"Favourites from the studio"})),el("a",{class:"btn secondary small",href:"#/collection"},"View all favours →")));
+    const grid=el("div",{class:"grid"});
+    FAVOURS.filter(x=>x.popular).forEach(item=>grid.append(this.productCard(item)));
+    section.append(grid);return section;
+  },
+  productCard(item){
+    const card=el("article",{class:"product-card reveal"});
+    const visual=el("div",{class:"product-visual","aria-hidden":"true"});visual.innerHTML=productArt(item);
+    const info=el("div",{class:"product-info"});
+    info.append(el("div",{class:"product-meta"},el("span",{text:item.category}),el("span",{class:"price",text:`From ${money(item.price)} / guest`})),el("h3",{text:item.name}),el("p",{text:item.description}),el("div",{class:"product-meta"},el("span",{class:"tag",text:item.lead+" lead time"})));
+    const actions=el("div",{class:"product-actions"},el("button",{class:"btn small","data-action":"details","data-id":item.id},"View details"),el("button",{class:"icon-btn","data-action":"shortlist","data-id":item.id,"aria-label":`${FavourModel.isShortlisted(item.id)?"Remove":"Add"} ${item.name} ${FavourModel.isShortlisted(item.id)?"from":"to"} shortlist`},FavourModel.isShortlisted(item.id)?"♥":"♡"));
+    info.append(actions);card.append(visual,info);return card;
+  },
+  collection(){
+    const page=el("section",{class:"section wrap"});
+    page.append(el("p",{class:"eyebrow",text:"The collection"}),el("h1",{text:"Little things, lovingly chosen."}),el("p",{class:"mb-1",text:"Browse thoughtful treats and keepsakes. Prices shown are indicative per guest; final details are confirmed in your enquiry."}));
+    const toolbar=el("div",{class:"toolbar"});
+    toolbar.append(el("div",{class:"field"},el("label",{for:"search"},"Search the collection"),el("input",{id:"search",type:"search",placeholder:"Try “botanical” or “candle”",autocomplete:"off"})),
+      el("div",{class:"field"},el("label",{for:"category"},"Category"),el("select",{id:"category"},...["All","Edible treats","Keepsakes","Botanical"].map(x=>el("option",{value:x,text:x})))),
+      el("div",{class:"field"},el("label",{for:"sort"},"Sort by"),el("select",{id:"sort"},...([["featured","Studio favourites"],["price-low","Price: low to high"],["price-high","Price: high to low"],["name","Name: A–Z"]]).map(([v,t])=>el("option",{value:v,text:t})))));
+    const status=el("p",{id:"result-count",class:"muted mb-1","aria-live":"polite"});
+    const grid=el("div",{class:"grid product-grid",id:"product-grid"});
+    page.append(toolbar,status,grid);this.fillProducts(grid,FavourModel.search());status.textContent=`Showing ${FAVOURS.length} considered ideas`;
+    return page;
+  },
+  fillProducts(grid,items){
+    grid.replaceChildren();
+    if(!items.length){grid.append(el("div",{class:"empty"},el("h3",{text:"No favours found just yet"}),el("p",{text:"Try another search or choose a different category."})));return;}
+    items.forEach(item=>grid.append(this.productCard(item)));
+  },
+  atelier(){
+    const custom=Store.get().custom;
+    const page=el("section",{class:"section wrap"});
+    page.append(el("p",{class:"eyebrow",text:"The favour atelier"}),el("h1",{text:"A little more you."}),el("p",{class:"mb-1",text:"Play with a simple favour label concept. Your choices are saved on this device, ready to revisit."}));
+    const layout=el("div",{class:"customizer"});
+    const controls=el("div",{class:"card"});
+    controls.append(el("h3",{text:"Your label details"}),el("p",{class:"mb-1",text:"A starting point for your stationery or packaging conversation."}));
+    const names=el("div",{class:"field mb-1"},el("label",{for:"custom-names"},"Names or initials"),el("input",{id:"custom-names",maxlength:"38",value:custom.names}));
+    const date=el("div",{class:"field mb-1"},el("label",{for:"custom-date"},"Wedding date"),el("input",{id:"custom-date",maxlength:"30",value:custom.date}));
+    const message=el("div",{class:"field mb-1"},el("label",{for:"custom-message"},"Short message"),el("textarea",{id:"custom-message",maxlength:"90"},custom.message));
+    controls.append(names,date,message,el("div",{class:"field mb-1"},el("label",{text:"Label colour"}),this.swatches(custom.colour)),el("div",{class:"field mb-1"},el("label",{for:"ribbon"},"Ribbon finish"),el("select",{id:"ribbon"},...["Sage","Ivory","Dusty rose","Gold"].map(x=>el("option",{value:x,text:x,selected:x===custom.ribbon})))),el("p",{class:"notice",text:"This is a visual concept only, not a print-ready proof. Final materials, colours and production details should be confirmed with your maker."}));
+    const preview=el("div",{class:"preview-box","aria-label":"Live favour label preview"});
+    preview.append(el("div",{class:"preview-favour",id:"preview-favour"},el("div",{class:"lid"}),el("div",{class:"twine"}),el("div",{class:"jar"},el("div",{class:"label",id:"preview-label"}))));
+    const previewWrap=el("div",{},el("p",{class:"eyebrow mb-1",text:"Live preview"}),preview,el("div",{class:"card mt-2"},el("div",{class:"split"},el("strong",{text:"Your concept"}),el("span",{class:"tag",text:"Saved locally"})),el("p",{id:"preview-summary",class:"muted mt-2"})));
+    layout.append(controls,previewWrap);page.append(layout);return page;
+  },
+  swatches(selected){
+    const row=el("div",{class:"swatch-row","aria-label":"Choose a label colour"});
+    ["#b6c4ad","#eee5d5","#d7aaa8","#c5a36d","#b9b0c8"].forEach(colour=>row.append(el("button",{type:"button",class:"swatch","data-action":"colour","data-colour":colour,"aria-label":`Choose ${colour} label colour`,"aria-pressed":String(selected===colour),style:`background:${colour}`})));
+    return row;
+  },
+  story(){
+    const page=el("section",{class:"section wrap"});
+    page.append(el("div",{class:"story-grid"},el("div",{},el("p",{class:"eyebrow",text:"Our approach"}),el("h1",{text:"The day is yours. The details should be too."})),el("div",{class:"story-copy"},el("p",{text:"We believe a wedding favour doesn't need to be grand to be meaningful. It might be something delicious, something useful, or a tiny keepsake that finds a place in everyday life long after the last dance."}),el("p",{class:"mt-2",text:"Ever After is a sample favour studio concept: a thoughtful starting point for couples shaping the finishing touches of their celebration. The collection is illustrative, and every order would be tailored around your guest list, date and style."}))));
+    const timeline=el("div",{class:"timeline mt-2"});
+    [["01 · Find your feeling","Start with the atmosphere of your day: relaxed garden gathering, candlelit dinner, or joyful summer party."],["02 · Choose a little something","Explore edible treats, botanical details and keepsakes that feel right for your guests."],["03 · Make it personal","Use the atelier to sketch names, dates, a short message and a colour direction."],["04 · Bring it together","Send an enquiry with your ideas. Confirm quantities, materials, allergens, timings and final pricing directly with your supplier."]].forEach(([title,copy])=>timeline.append(el("article",{},el("h3",{text:title}),el("p",{text:copy}))));
+    page.append(timeline,el("div",{class:"notice mt-2"},el("strong",{text:"A note on the catalogue"}),el("p",{text:"Products, descriptions, lead times and prices in this demo are illustrative only. They are not live stock, supplier quotes or guarantees."})));
+    return page;
+  },
+  shortlist(){
+    const page=el("section",{class:"section wrap"});
+    const selected=Store.get().shortlist.map(id=>FavourModel.get(id)).filter(Boolean);
+    page.append(el("p",{class:"eyebrow",text:"Your shortlist"}),el("h1",{text:"The ones you love."}),el("p",{class:"mb-1",text:"Keep a few ideas together while you shape your celebration."}));
+    const grid=el("div",{class:"grid"});
+    if(!selected.length)grid.append(el("div",{class:"empty"},el("h3",{text:"Your shortlist is waiting"}),el("p",{text:"Save a favour from the collection and it will appear here."}),el("a",{class:"btn mt-2",href:"#/collection"},"Browse favours")));
+    else selected.forEach(item=>grid.append(this.productCard(item)));
+    page.append(grid,el("div",{class:"mt-2"},el("a",{class:"btn",href:"#/enquiry"},"Enquire about these ideas")));
+    return page;
+  },
+  enquiry(){
+    const page=el("section",{class:"section wrap"});
+    page.append(el("p",{class:"eyebrow",text:"Let's talk details"}),el("h1",{text:"Tell us about your day."}),el("p",{class:"mb-1",text:"This demo stores your enquiry locally and does not send it to a supplier or process payment."}));
+    const form=el("form",{class:"card",id:"enquiry-form"});
+    const field=(id,label,type="text",required=true)=>el("div",{class:"field"},el("label",{for:id},label),el("input",{id,name:id,type,required: String(required),maxlength:"100"}));
+    form.append(field("guest-name","Your name"),field("email","Email address","email"),field("wedding-date","Wedding date","date"),field("guest-count","Approximate guest count","number"));
+    const notes=el("div",{class:"field mt-2"},el("label",{for:"enquiry-notes"},"What are you imagining?"),el("textarea",{id:"enquiry-notes",maxlength:"1000",placeholder:"Tell us about your style, favourite ideas or questions…"}));
+    form.append(notes,el("p",{class:"notice mt-2",text:"No payment is taken. This is a local prototype; use the export option in Settings to keep a copy of your enquiry data."}),el("button",{class:"btn mt-2",type:"submit"},"Save enquiry"));
+    page.append(form);return page;
+  },
+  settings(){
+    const page=el("section",{class:"section wrap"});
+    page.append(el("p",{class:"eyebrow",text:"Studio settings"}),el("h1",{text:"A few preferences."}));
+    const card=el("section",{class:"card mt-2"});
+    card.append(el("h3",{text:"Appearance"}),el("p",{text:"Choose a comfortable display mode."}),el("div",{class:"hero-actions"},...["light","dark","system"].map(t=>el("button",{class:"btn secondary","data-action":"theme","data-theme":t},t[0].toUpperCase()+t.slice(1)))));
+    const data=el("section",{class:"card mt-2"});
+    data.append(el("h3",{text:"Your data"}),el("p",{text:"Export your shortlist, atelier choices and locally saved enquiries as JSON."}),el("div",{class:"hero-actions"},el("button",{class:"btn","data-action":"export"},"Export my data"),el("button",{class:"btn secondary","data-action":"capabilities"},"Platform capabilities"),el("button",{class:"btn secondary","data-action":"clear"},"Reset local data")));
+    page.append(card,data);return page;
+  },
+  notFound(){return el("section",{class:"section wrap center"},el("p",{class:"eyebrow",text:"A little detour"}),el("h1",{text:"This page isn't in the collection."}),el("p",{text:"Let's take you back to the beginning."}),el("a",{class:"btn mt-2",href:"#/home"},"Return home"));},
+  detail(item){
+    const content=$("#dialog-content");content.replaceChildren();
+    const head=el("div",{class:"dialog-head"},el("div",{},el("p",{class:"eyebrow",text:item.category}),el("h2",{id:"dialog-title",text:item.name})),el("button",{class:"icon-btn","data-close-dialog":"product-dialog","aria-label":"Close details"},"×"));
+    const art=el("div",{class:"product-visual"});art.innerHTML=productArt(item);
+    content.append(head,art,el("p",{class:"mt-2",text:item.description}),el("div",{class:"summary-line"},el("span",{text:"Indicative price per guest"}),el("strong",{text:money(item.price)})),el("div",{class:"summary-line"},el("span",{text:"Typical lead time"}),el("strong",{text:item.lead})),el("div",{class:"summary-line"},el("span",{text:"Materials / details"}),el("strong",{text:item.materials})),el("p",{class:"muted mt-2",text:`Tags: ${item.tags.join(" · ")}`}),el("div",{class:"hero-actions"},el("button",{class:"btn","data-action":"shortlist","data-id":item.id},FavourModel.isShortlisted(item.id)?"Remove from shortlist":"Add to shortlist"),el("a",{class:"btn secondary",href:"#/enquiry"},"Ask about this favour")));
+    $("#product-dialog").showModal();
+  },
+  renderRoute(route){
+    const views={home:this.home,collection:this.collection,atelier:this.atelier,story:this.story,shortlist:this.shortlist,enquiry:this.enquiry,settings:this.settings};
+    const titles={home:"Wedding favours, thoughtfully chosen",collection:"The collection",atelier:"Favour atelier",story:"Our approach",shortlist:"Your shortlist",enquiry:"Make an enquiry",settings:"Studio settings"};
+    this.shell((views[route]||this.notFound).call(this));
+    document.title=`${titles[route]||"Page not found"} — ${CONFIG.brand}`;
+    document.querySelectorAll("[data-route]").forEach(link=>link.setAttribute("aria-current",link.dataset.route===route?"page":"false"));
+    $("#nav-links").classList.remove("open");$("#menu-toggle").setAttribute("aria-expanded","false");
+    if(route==="atelier")Controller.updatePreview();
+    if(route==="collection")Controller.bindCollection();
+    if(route==="enquiry")Controller.bindEnquiry();
+  }
+};
+
+/* ------------------------------ DOMAIN / MEDIA ------------------------------ */
+const Capabilities = [
+  ["View Transitions API",()=> "startViewTransition" in document,"Soft route changes"],
+  ["Scroll-driven animation",()=>CSS.supports("animation-timeline:scroll()"),"Reading progress enhancement"],
+  ["Container queries",()=>CSS.supports("container-type:inline-size"),"Responsive product cards"],
+  ["Container style queries",()=>CSS.supports("container-type:inline-size")&&CSS.supports("container-type:style"),"Context-aware component styling"],
+  ["CSS nesting",()=>CSS.supports("selector(&)"),"Organised component styles"],
+  ["@scope",()=>CSS.supports("selector(:scope)"),"Scoped styling enhancement"],
+  ["Anchor positioning",()=>CSS.supports("anchor-name:--a"),"Anchored contextual UI"],
+  ["Popover API",()=> "showPopover" in HTMLElement.prototype,"Native lightweight overlays"],
+  ["dialog",()=> "showModal" in HTMLDialogElement.prototype,"Accessible modal details"],
+  [":has()",()=>CSS.supports("selector(:has(*))"),"Parent-state styling"],
+  ["field-sizing",()=>CSS.supports("field-sizing:content"),"Content-sized fields"],
+  ["Trusted Types",()=> "trustedTypes" in window,"Trusted HTML policy support"],
+  ["Navigation API",()=> "navigation" in window,"Enhanced navigation interception"],
+  ["Web Animations API",()=> "animate" in Element.prototype,"State-driven motion"],
+  ["Canvas 2D",()=>!!document.createElement("canvas").getContext("2d"),"Optional drawing surface"],
+  ["Web Audio",()=> "AudioContext" in window||"webkitAudioContext" in window,"Optional user-initiated sound"],
+  ["Clipboard API",()=>!!navigator.clipboard?.writeText,"Copy interactions"],
+  ["Web Share API",()=>!!navigator.share,"Native share sheet"],
+  ["localStorage",()=>{try{const k="__ea_test";localStorage.setItem(k,"1");localStorage.removeItem(k);return true;}catch{return false;}},"Remember your local choices"]
+];
+
+const Controller = {
+  currentRoute:"home",
+  navigate(){
+    const raw=location.hash.replace(/^#\/?/,"").split("?")[0]||"home";
+    const route=["home","collection","atelier","story","shortlist","enquiry","settings"].includes(raw)?raw:"not-found";
+    const update=()=>View.renderRoute(route);
+    if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&this.currentRoute!==route){
+      document.startViewTransition(update);
+    }else update();
+    this.currentRoute=route;window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  },
+  bindCollection(){
+    const update=()=>{
+      const items=FavourModel.search({query:$("#search")?.value||"",category:$("#category")?.value||"All",sort:$("#sort")?.value||"featured"});
+      View.fillProducts($("#product-grid"),items);$("#result-count").textContent=`Showing ${items.length} of ${FAVOURS.length} considered ideas`;
+    };
+    $("#search").addEventListener("input",update);$("#category").addEventListener("change",update);$("#sort").addEventListener("change",update);
+  },
+  bindEnquiry(){
+    $("#enquiry-form").addEventListener("submit",event=>{
+      event.preventDefault();const form=event.currentTarget;
+      if(!form.reportValidity())return;
+      const payload={name:$("#guest-name").value.trim(),email:$("#email").value.trim(),date:$("#wedding-date").value,guestCount:Number($("#guest-count").value),notes:$("#enquiry-notes").value.trim(),shortlist:Store.get().shortlist};
+      if(payload.guestCount<1||payload.guestCount>2000){toast("Please enter a guest count between 1 and 2,000.");return;}
+      FavourModel.saveEnquiry(payload);form.reset();toast("Your enquiry has been saved on this device.");
+    });
+  },
+  updatePreview(){
+    const c=Store.get().custom;const label=$("#preview-label");if(!label)return;
+    label.replaceChildren(el("span",{text:c.names}),el("br"),el("span",{text:c.date}),el("br"),el("small",{text:c.message}));
+    $("#preview-favour .label").style.background=c.colour;
+    const lids={Sage:"#8d9d83",Ivory:"#e8dfcc","Dusty rose":"#bd8d91",Gold:"#b99a67"};
+    $("#preview-favour .lid").style.setProperty("--lid",lids[c.ribbon]||lids.Sage);
+    $("#preview-summary").textContent=`${c.names} · ${c.date} · ${c.ribbon} ribbon`;
+  },
+  handleAction(event){
+    const target=event.target.closest("[data-action],[data-close-dialog]");if(!target)return;
+    if(target.dataset.closeDialog){$("#"+target.dataset.closeDialog).close();return;}
+    const {action,id}=target.dataset;
+    if(action==="details"){const item=FavourModel.get(id);if(item)View.detail(item);}
+    if(action==="shortlist"){
+      FavourModel.toggleShortlist(id);$("#bag-count").textContent=Store.get().shortlist.length;
+      const dialogItem=FavourModel.get(id);
+      if($("#product-dialog").open&&dialogItem)View.detail(dialogItem);
+      else if(this.currentRoute==="shortlist")this.navigate();
+      else{target.textContent=FavourModel.isShortlisted(id)?"♥":"♡";toast(FavourModel.isShortlisted(id)?"Added to your shortlist":"Removed from your shortlist");}
+    }
+    if(action==="colour"){FavourModel.updateCustom({colour:target.dataset.colour});this.updatePreview();$("#main").querySelectorAll(".swatch").forEach(b=>b.setAttribute("aria-pressed",String(b===target)));}
+    if(action==="theme")this.setTheme(target.dataset.theme);
+    if(action==="export")this.exportData();
+    if(action==="capabilities")$("#capability-dialog").showModal();
+    if(action==="clear"){
+      if(confirm("Reset your shortlist, atelier choices and saved enquiries on this device?")){
+        Store.update(s=>Object.assign(s,structuredClone(DEFAULTS)));this.applyTheme();$("#bag-count").textContent="0";toast("Local data has been reset.");this.navigate();
+      }
+    }
+  },
+  setTheme(theme){
+    Store.update(s=>{s.theme=theme;});this.applyTheme();toast(`Display preference: ${theme}.`);
+  },
+  applyTheme(){
+    const choice=Store.get().theme;
+    const dark=choice==="dark"||(choice==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme=dark?"dark":"light";
+  },
+  exportData(){
+    const blob=new Blob([JSON.stringify(FavourModel.exportData(),null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);const a=el("a",{href:url,download:"ever-after-favours.json"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Your data export is ready.");
+  },
+  init(){
+    Store.load();this.applyTheme();$("#bag-count").textContent=Store.get().shortlist.length;
+    window.addEventListener("hashchange",()=>this.navigate());
+    $("#main").addEventListener("click",event=>this.handleAction(event));
+    $("#dialog-content").addEventListener("click",event=>this.handleAction(event));
+    $("#capability-dialog").addEventListener("click",event=>this.handleAction(event));
+    $("#menu-toggle").addEventListener("click",()=>{const open=$("#nav-links").classList.toggle("open");$("#menu-toggle").setAttribute("aria-expanded",String(open));$("#menu-toggle").setAttribute("aria-label",open?"Close navigation":"Open navigation");});
+    $("#bag-button").addEventListener("click",()=>location.hash="#/shortlist");
+    $("#theme-button").addEventListener("click",()=>location.hash="#/settings");
+    $("#main").addEventListener("input",event=>{
+      const id=event.target.id;const map={"custom-names":"names","custom-date":"date","custom-message":"message"};
+      if(map[id]){FavourModel.updateCustom({[map[id]]:event.target.value});this.updatePreview();}
+    });
+    $("#main").addEventListener("change",event=>{if(event.target.id==="ribbon"){FavourModel.updateCustom({ribbon:event.target.value});this.updatePreview();}});
+    $("#year").textContent=new Date().getFullYear();
+    const list=$("#capability-list");
+    Capabilities.forEach(([name,test,description])=>{
+      let supported=false;try{supported=!!test();}catch{}
+      list.append(el("div",{class:"capability"},el("strong",{},el("span",{class:`dot ${supported?"":"no"}`}),name),el("span",{class:"muted",text:`${supported?"Available":"Fallback"} · ${description}`})));
+    });
+    const progress=$("#reading-progress");
+    const updateProgress=()=>{const max=document.documentElement.scrollHeight-innerHeight;progress.style.transform=`scaleX(${max>0?scrollY/max:0})`;};
+    window.addEventListener("scroll",updateProgress,{passive:true});window.addEventListener("resize",updateProgress);
+    if("BroadcastChannel" in window){
+      const channel=new BroadcastChannel("everafter-favours");
+      Store.subscribe(()=>channel.postMessage({shortlist:Store.get().shortlist,theme:Store.get().theme}));
+      channel.addEventListener("message",event=>{
+        if(event.data?.shortlist){Store.update(s=>{s.shortlist=event.data.shortlist;});$("#bag-count").textContent=Store.get().shortlist.length;}
+      });
+    }
+    if(!location.hash)history.replaceState(null,"","#/home");
+    this.navigate();
+  }
+};
+
+let toastTimer;
+function toast(message){
+  const node=$("#toast");node.textContent=message;node.classList.remove("hidden");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.add("hidden"),3200);
+}
+
+Controller.init();
+</script>
+</body>
+</html>
