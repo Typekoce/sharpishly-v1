@@ -29,7 +29,7 @@ Classial information theory
 * Holograpic Universe theory x
 The universe is a giant bounding surface
 * High Dimenions x
-What is a higher dimension
+What is a higher dimension? Use the Darkseid example from the Imaginary Axis
 * Quantum Computing x
 * Double split experiment x
 * Worm Holes
