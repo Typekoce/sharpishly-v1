@@ -1,0 +1,76 @@
+
+
+## ROLE
+You are a senior front-end engineer and visual designer. Build a **single-file `index.html`** photography portfolio SPA using only native HTML, CSS and vanilla JavaScript (ES module in an inline `<script type="module">`). Use no libraries, frameworks, CDNs, external fonts, icon fonts, build steps or remote assets.
+
+## ASSUMPTIONS (state these at the top of your reply, then proceed)
+- No real photos are supplied. Use 12 placeholder "photographs" generated procedurally as inline SVG or canvas (gradients, light leaks, grain via SVG `feTurbulence`, silhouettes). Give each one a believable title, category, location, year and EXIF data (camera, lens, aperture, shutter, ISO).
+- Let the user add their own images through `<input type="file">` or drag-and-drop. Use `URL.createObjectURL()`, validate type and size, and revoke URLs when they are no longer needed.
+- The site is for one fictional photographer. Pick a name and a mood, such as dark, editorial and warm-amber on near-black.
+- The app must run from `file://`. That means hash routing (`#/`, `#/gallery`, `#/photo/:id`, `#/about`) with no History API dependency.
+
+## ARCHITECTURE DIRECTIVES (strict)
+1. **MVC inside one file.** Use three clearly labeled sections in the script.
+   - **Model:** `PhotoModel` holds the dataset, filtering, favorites and `localStorage` persistence. Wrap storage in `try/catch`, version the key, and parse defensively. It exposes `subscribe`, `getState` and small mutation methods.
+   - **View:** pure render functions built with `createElement`, `textContent` and `replaceChildren`. Never use `innerHTML` with dynamic data, and use no inline event attributes.
+   - **Controller:** one thin `Router` and one `App` controller. They map hash changes and delegated DOM events to model calls, then ask the view to re-render. Controllers hold no business logic.
+2. **DRY.** One photo schema, one `renderPhotoFigure()` reused by the carousel, grid and lightbox, and one `el()` DOM helper. Share the same CSS tokens across all components. Do not duplicate logic.
+3. **Anti-bloat.** Add no abstraction, file, layer or helper that the task doesn't directly need. Do not build a plugin system, a virtual DOM or a generic component framework.
+4. **Do Things That Don't Scale.** Hardcode the dataset in a plain array. Use simple imperative rendering. Re-render a whole view on state change if that is simpler. Don't add virtualization, workers, caching layers or build tooling.
+5. **Execution discipline.** Keep every required feature and edge case: unknown route (themed 404), empty states, an empty favorites list, a failed upload and corrupt storage.
+
+## FRONT PAGE REQUIREMENTS
+
+### A. Hero carousel (native, no library)
+- Use `scroll-snap-type: x mandatory` on a `<section aria-roledescription="carousel">`, with each slide a `<figure>`.
+- Include prev/next buttons, dot indicators (real `<button>`s with `aria-current`) and a slide counter in an `aria-live="polite"` region.
+- Support keyboard arrows, touch swipe (native scroll-snap) and optional autoplay. Autoplay must be off by default and have a visible pause/play button. It must also pause on hover, on focus and when the tab is hidden, and it must be disabled under `prefers-reduced-motion`.
+- Use `IntersectionObserver` to detect the active slide, instead of scroll-position math.
+- Add a subtle Ken Burns or parallax effect with `animation-timeline: view()`. Gate it with `@supports` and make sure it degrades cleanly.
+- Clicking a slide opens its photo detail route.
+
+### B. Advanced UI feature: "Light Table" lightbox
+Build one signature interaction, and build it well:
+- **Shared-element morph:** use `document.startViewTransition()` with a matching `view-transition-name` on the clicked image. Only the active image gets the name, to avoid duplicate-name errors. The image morphs from the grid or carousel into a full-screen `<dialog>` lightbox. Feature-detect it and fall back to a plain open.
+- **Loupe:** hold the pointer down, or press `L`, to show a circular magnifier that follows the pointer (Pointer Events). Make the image data-URL or SVG scale-safe.
+- **EXIF panel:** a `[popover]` anchored to an "Info" button with CSS Anchor Positioning (`anchor-name`, `position-anchor`, `position-area`). Provide a non-anchored fallback.
+- **Navigation:** `←` and `→` move between photos, `Esc` closes, and `F` toggles favorite. Photo ids are deep-linkable through `#/photo/:id`, so back and forward work.
+- Manage focus: move focus into the dialog when it opens and restore it to the trigger when it closes.
+
+### C. Supporting sections (keep minimal)
+- Header with nav, a skip link and a theme toggle (light, dark or system, persisted).
+- Gallery grid below the carousel, with category filter chips. Use `:has()` to reflect the selected chip. Store favorites in `localStorage`.
+- About and Contact sections. The contact form is validated natively with `:user-invalid`, `aria-describedby` and a success message. It sends nothing.
+- Footer.
+
+## CSS REQUIREMENTS
+- Use `@layer reset, tokens, base, layout, components, utilities;`.
+- Define colors as `oklch()` tokens and derive hover and border states with `color-mix()`.
+- Use `clamp()` for type and spacing, system font stacks only, and `text-wrap: balance`.
+- Make the layout mobile-first from 320 px with no horizontal overflow. Use `dvh` units, and use container queries for the photo card and grid.
+- Use `@starting-style` for dialog and popover entry animations.
+- Gate all motion behind `prefers-reduced-motion`.
+
+## ACCESSIBILITY (WCAG 2.2 AA)
+Use semantic landmarks, a logical heading order, visible `:focus-visible` rings, 44 px touch targets and AA contrast. Give every photo meaningful `alt` text, and make SVGs informative or `aria-hidden`. Announce route changes by updating `document.title` and moving focus to the `<h1>`.
+
+## SECURITY
+No `eval`, `new Function` or untrusted `innerHTML`. Escape anything user-supplied, such as upload filenames.
+
+## OUTPUT FORMAT (in this order)
+1. Assumptions (3–6 bullets).
+2. The **complete** `index.html` in one code block. It must have no TODOs, no truncation and no placeholder URLs.
+3. A brief explanation of how it maps to MVC (5 lines or fewer).
+4. How to run it: open the file directly, or `python3 -m http.server 5173`.
+5. A short manual QA checklist covering 320 px and 1440 px, keyboard-only use, reduced motion, deep links, back/forward, favorites persisting after reload, and no console errors or network requests.
+
+## ACCEPTANCE CRITERIA
+- [ ] One file, zero dependencies, runs offline.
+- [ ] A working carousel with keyboard, swipe, dots, pause and a live counter.
+- [ ] The Light Table lightbox with view-transition morph, loupe, anchored EXIF popover and deep links.
+- [ ] MVC is clearly separated, there is no duplicated logic, and there is no needless abstraction.
+- [ ] Every feature works if View Transitions, anchor positioning or scroll-driven animation is unsupported.
+- [ ] Safe storage handling and a themed 404.
+
+***
+
