@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11100e">
+<meta name="description" content="Elias Hart — independent photographer exploring light, landscape and the human condition.">
+<title>Elias Hart — Photography</title>
+
+<style>
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer reset {
+  *,*::before,*::after { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body,h1,h2,h3,p,figure { margin:0; }
+  button,input,textarea { font:inherit; }
+  button { cursor:pointer; }
+  img { display:block; max-width:100%; }
+  a { color:inherit; }
+}
+
+@layer tokens {
+  :root {
+    color-scheme:dark;
+    --bg:oklch(13% .012 65);
+    --surface:oklch(17% .014 65);
+    --surface-2:oklch(21% .016 65);
+    --text:oklch(94% .012 80);
+    --muted:oklch(68% .018 75);
+    --accent:oklch(75% .12 68);
+    --border:color-mix(in oklch,var(--text) 15%,transparent);
+    --hover:color-mix(in oklch,var(--accent) 17%,var(--surface));
+    --danger:oklch(68% .19 25);
+    --radius:5px;
+    --page: min(1440px,calc(100% - clamp(32px,8vw,144px)));
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+
+  [data-theme="light"] {
+    color-scheme:light;
+    --bg:oklch(96% .012 75);
+    --surface:oklch(99% .006 75);
+    --surface-2:oklch(93% .014 75);
+    --text:oklch(19% .018 65);
+    --muted:oklch(43% .025 65);
+    --accent:oklch(49% .13 56);
+    --border:color-mix(in oklch,var(--text) 18%,transparent);
+    --hover:color-mix(in oklch,var(--accent) 12%,var(--surface));
+  }
+}
+
+@layer base {
+  body {
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,
+      BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.65;
+    transition:background .3s,color .3s;
+  }
+
+  h1,h2,h3 {
+    line-height:1.12;
+    letter-spacing:-.045em;
+    text-wrap:balance;
+    font-weight:500;
+  }
+
+  h1 { font-size:clamp(3rem,8vw,7.5rem); }
+  h2 { font-size:clamp(2rem,4.5vw,4rem); }
+  h3 { font-size:clamp(1.15rem,2vw,1.5rem); }
+
+  p { color:var(--muted); }
+  button,a,input,textarea { -webkit-tap-highlight-color:transparent; }
+
+  button:focus-visible,a:focus-visible,
+  input:focus-visible,textarea:focus-visible {
+    outline:2px solid var(--accent);
+    outline-offset:4px;
+  }
+
+  ::selection { background:var(--accent);color:var(--bg); }
+
+  :focus:not(:focus-visible) { outline:none; }
+
+  @media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+      scroll-behavior:auto!important;
+      animation-duration:.01ms!important;
+      animation-iteration-count:1!important;
+      transition-duration:.01ms!important;
+    }
+  }
+}
+
+@layer layout {
+  .container { width:var(--page);margin-inline:auto; }
+  .section { padding-block:clamp(65px,10vw,145px); }
+  .section-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    gap:24px;
+    margin-bottom:42px;
+  }
+
+  .hero { padding-top:24px; }
+  .hero-copy { padding-block:clamp(55px,10vw,125px) 42px; }
+  .hero-copy h1 { max-width:950px; }
+  .hero-copy p { max-width:470px;margin-top:25px; }
+
+  .carousel {
+    display:flex;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    scrollbar-width:none;
+    border-radius:var(--radius);
+    background:var(--surface);
+  }
+  .carousel::-webkit-scrollbar { display:none; }
+  .slide {
+    flex:0 0 100%;
+    scroll-snap-align:center;
+    position:relative;
+    min-width:0;
+    height:clamp(300px,60vw,690px);
+    overflow:hidden;
+  }
+
+  .gallery-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(12px,2vw,28px);
+  }
+
+  .photo-card { min-width:0;container-type:inline-size; }
+  .photo-card img { width:100%;aspect-ratio:4/5;object-fit:cover; }
+
+  .about-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:clamp(35px,8vw,110px);
+  }
+
+  .contact-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+  }
+
+  @media(max-width:760px) {
+    .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .about-grid,.contact-grid { grid-template-columns:1fr; }
+    .section-heading { align-items:start;flex-direction:column; }
+  }
+
+  @media(max-width:420px) {
+    .gallery-grid { gap:12px; }
+  }
+}
+
+@layer components {
+  .header {
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:color-mix(in oklch,var(--bg) 91%,transparent);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+  }
+
+  .nav {
+    width:var(--page);
+    min-height:76px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+  }
+
+  .brand {
+    font-size:19px;
+    letter-spacing:-.04em;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+
+  .brand span { color:var(--accent); }
+
+  .nav-links {
+    display:flex;
+    align-items:center;
+    gap:clamp(12px,2.8vw,38px);
+  }
+
+  .nav-links a {
+    text-decoration:none;
+    font-size:12px;
+    color:var(--muted);
+    transition:color .2s;
+  }
+
+  .nav-links a:hover { color:var(--accent); }
+
+  .button {
+    min-height:44px;
+    padding:10px 19px;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--text);
+    border-radius:var(--radius);
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    text-decoration:none;
+    font-size:12px;
+    transition:background .2s,border-color .2s;
+  }
+
+  .button:hover { background:var(--hover);border-color:var(--accent); }
+  .button.primary { background:var(--accent);color:var(--bg);border-color:var(--accent); }
+  .button.primary:hover { filter:brightness(1.1); }
+
+  .icon-button {
+    width:44px;height:44px;
+    display:grid;place-items:center;
+    background:transparent;
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:50%;
+  }
+
+  .icon-button:hover { background:var(--hover); }
+
+  .eyebrow {
+    display:block;
+    color:var(--accent);
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.2em;
+    margin-bottom:17px;
+  }
+
+  .slide img {
+    width:100%;height:100%;
+    object-fit:cover;
+    filter:brightness(.76);
+    transition:transform 1s var(--ease);
+  }
+
+  .slide:hover img { transform:scale(1.025); }
+
+  @supports(animation-timeline:view()) {
+    .slide img {
+      animation:kenburns linear both;
+      animation-timeline:view();
+      animation-range:entry 0% exit 100%;
+    }
+    @keyframes kenburns {
+      from { transform:scale(1.08); }
+      to { transform:scale(1); }
+    }
+  }
+
+  .slide-content {
+    position:absolute;
+    inset:auto 0 0;
+    padding:clamp(25px,6vw,70px);
+    background:linear-gradient(transparent,oklch(8% .01 60 / .85));
+    pointer-events:none;
+  }
+
+  .slide-content h2 {
+    font-size:clamp(2rem,5vw,4.5rem);
+    max-width:700px;
+  }
+
+  .slide-content p { color:white;margin-top:12px; }
+
+  .carousel-controls {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-block:17px;
+  }
+
+  .carousel-actions { display:flex;gap:9px;align-items:center; }
+  .carousel-dots { display:flex;gap:8px;align-items:center; }
+  .dot {
+    border:0;
+    width:7px;height:7px;
+    border-radius:50%;
+    padding:0;
+    background:var(--muted);
+    min-width:7px;min-height:7px;
+  }
+  .dot[aria-current="true"] { background:var(--accent);width:22px;border-radius:10px; }
+
+  .photo-figure {
+    position:relative;
+    cursor:zoom-in;
+    overflow:hidden;
+    background:var(--surface-2);
+  }
+
+  .photo-figure img {
+    width:100%;height:100%;
+    object-fit:cover;
+    transition:transform .7s var(--ease);
+  }
+
+  .photo-figure:hover img { transform:scale(1.035); }
+
+  .photo-meta {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:start;
+    padding-top:13px;
+  }
+
+  .photo-meta h3 { font-size:15px;letter-spacing:-.02em; }
+  .photo-meta p { font-size:11px;margin-top:4px; }
+
+  .favorite {
+    color:var(--muted);
+    border:0;
+    background:transparent;
+    min-width:44px;
+    min-height:44px;
+    font-size:20px;
+  }
+
+  .favorite[aria-pressed="true"] { color:var(--accent); }
+
+  .filter-bar {
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-bottom:30px;
+  }
+
+  .filter-chip {
+    border:1px solid var(--border);
+    border-radius:30px;
+    padding:9px 16px;
+    min-height:44px;
+    background:transparent;
+    color:var(--muted);
+    font-size:11px;
+  }
+
+  .filter-chip[aria-pressed="true"] {
+    color:var(--bg);
+    background:var(--accent);
+    border-color:var(--accent);
+  }
+
+  .filter-bar:has(.filter-chip[aria-pressed="true"]) .filter-chip:not([aria-pressed="true"]):hover {
+    background:var(--hover);
+  }
+
+  .upload-zone {
+    border:1px dashed var(--border);
+    padding:clamp(25px,5vw,45px);
+    text-align:center;
+    border-radius:var(--radius);
+    margin-top:50px;
+    transition:border-color .2s,background .2s;
+  }
+
+  .upload-zone.dragover { border-color:var(--accent);background:var(--hover); }
+
+  .about-visual {
+    min-height:400px;
+    position:relative;
+    overflow:hidden;
+    background:var(--surface-2);
+  }
+
+  .about-visual img { width:100%;height:100%;object-fit:cover;position:absolute;inset:0; }
+
+  .contact-form { display:grid;gap:20px; }
+  .field { display:grid;gap:8px; }
+  .field label { font-size:11px;color:var(--muted); }
+  .field input,.field textarea {
+    width:100%;
+    min-height:48px;
+    background:var(--surface);
+    color:var(--text);
+    border:1px solid var(--border);
+    padding:12px;
+    border-radius:var(--radius);
+  }
+  .field textarea { min-height:125px;resize:vertical; }
+  .field :user-invalid { border-color:var(--danger); }
+
+  .field-error { font-size:11px;color:var(--danger); }
+  .status { min-height:24px;font-size:12px;color:var(--accent); }
+
+  footer {
+    border-top:1px solid var(--border);
+    padding-block:35px;
+  }
+
+  .footer-inner {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+
+  .lightbox {
+    width:100%;
+    height:100%;
+    max-width:none;
+    max-height:none;
+    margin:0;
+    padding:0;
+    border:0;
+    background:var(--bg);
+    color:var(--text);
+    overflow:hidden;
+  }
+
+  .lightbox::backdrop { background:oklch(5% .01 60 / .96); }
+
+  .lightbox[open] { display:grid;grid-template-rows:auto 1fr auto; }
+
+  .lightbox-top,.lightbox-bottom {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    padding:15px clamp(16px,4vw,55px);
+  }
+
+  .lightbox-top { border-bottom:1px solid var(--border); }
+  .lightbox-bottom { border-top:1px solid var(--border); }
+
+  .lightbox-stage {
+    position:relative;
+    display:grid;
+    place-items:center;
+    min-height:0;
+    overflow:hidden;
+    padding:15px;
+  }
+
+  .lightbox-image {
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+    user-select:none;
+    touch-action:pan-y;
+  }
+
+  .loupe {
+    display:none;
+    position:absolute;
+    width:180px;height:180px;
+    border:2px solid var(--accent);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:4;
+    background-repeat:no-repeat;
+    box-shadow:0 5px 35px #0008;
+  }
+
+  .loupe.active { display:block; }
+
+  .exif-panel {
+    position:fixed;
+    position-anchor:--info-trigger;
+    position-area:bottom span-right;
+    inset:auto;
+    margin:8px 15px;
+    width:min(310px,calc(100vw - 30px));
+    padding:22px;
+    background:var(--surface-2);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 15px 50px #0005;
+    z-index:50;
+  }
+
+  #info-trigger { anchor-name:--info-trigger; }
+
+  .exif-panel:not(:popover-open) { display:none; }
+  .exif-panel h3 { margin-bottom:15px; }
+  .exif-row {
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    border-bottom:1px solid var(--border);
+    padding:8px 0;
+    font-size:11px;
+  }
+  .exif-row span:first-child { color:var(--muted); }
+  .exif-row span:last-child { text-align:right; }
+
+  @supports not (position-anchor:--info-trigger) {
+    .exif-panel { position:fixed;top:75px;right:15px; }
+  }
+
+  dialog[open] { animation:dialog-in .3s var(--ease); }
+  @starting-style {
+    dialog[open] { opacity:0;transform:scale(.98); }
+    .exif-panel:popover-open { opacity:0;transform:translateY(-8px); }
+  }
+  @keyframes dialog-in { from { opacity:0; }to { opacity:1; } }
+
+  .empty-state {
+    padding:65px 20px;
+    text-align:center;
+    border:1px dashed var(--border);
+    border-radius:var(--radius);
+    grid-column:1/-1;
+  }
+
+  .empty-state p { margin:12px auto 20px;max-width:380px; }
+
+  .capability-list {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    margin-top:20px;
+  }
+
+  .capability {
+    background:var(--surface-2);
+    padding:12px;
+    border-radius:var(--radius);
+    font-size:11px;
+  }
+
+  .capability strong { display:block;color:var(--accent);margin-bottom:4px; }
+}
+
+@layer utilities {
+  .muted { color:var(--muted); }
+  .small { font-size:11px; }
+  .spacer { margin-top:25px; }
+  .hidden { display:none!important; }
+  .sr-only {
+    position:absolute;
+    width:1px;height:1px;
+    padding:0;margin:-1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;
+    border:0;
+  }
+
+  @media(max-width:600px) {
+    .nav-links a:nth-child(3) { display:none; }
+    .nav { min-height:66px; }
+    .capability-list { grid-template-columns:1fr; }
+  }
+}
+</style>
+</head>
+
+<body>
+
+<a class="sr-only" href="#main">Skip to content</a>
+
+<header class="header">
+  <nav class="nav" aria-label="Main navigation">
+    <a href="#/" class="brand">ELIAS <span>HART.</span></a>
+    <div class="nav-links">
+      <a href="#/">Home</a>
+      <a href="#/gallery">Gallery</a>
+      <a href="#/about">About</a>
+      <button class="icon-button" id="theme-toggle" aria-label="Toggle colour theme" title="Toggle theme">◐</button>
+    </div>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <div id="app"></div>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <a href="#/" class="brand">ELIAS <span>HART.</span></a>
+    <p class="small">Independent photography · Est. 2018</p>
+    <p class="small">© <span id="year"></span> Elias Hart</p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Light Table photograph viewer">
+  <div class="lightbox-top">
+    <div>
+      <strong id="lightbox-title">Photograph</strong>
+      <p id="lightbox-location" class="small"></p>
+    </div>
+    <div class="carousel-actions">
+      <button class="button" id="info-trigger" popovertarget="exif-panel">Info ⓘ</button>
+      <button class="icon-button" id="close-lightbox" aria-label="Close lightbox">✕</button>
+    </div>
+  </div>
+
+  <div class="lightbox-stage" id="lightbox-stage">
+    <img class="lightbox-image" id="lightbox-image" alt="">
+    <div class="loupe" id="loupe" aria-hidden="true"></div>
+  </div>
+
+  <div class="lightbox-bottom">
+    <button class="button" id="lightbox-prev">← Previous</button>
+    <span class="small muted" id="lightbox-count" aria-live="polite"></span>
+    <div class="carousel-actions">
+      <button class="button" id="lightbox-favorite">♡ Favourite</button>
+      <button class="button" id="lightbox-next">Next →</button>
+    </div>
+  </div>
+
+  <aside class="exif-panel" id="exif-panel" popover>
+    <h3>Image details</h3>
+    <div id="exif-content"></div>
+  </aside>
+</dialog>
+
+<input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden>
+
+<script type="module">
+
+/* =========================================================
+   1. MODEL — DATA, STATE, FILTERING AND PERSISTENCE
+   ========================================================= */
+
+const STORAGE_KEY = "elias-hart-portfolio-v1";
+const MAX_FILE_SIZE = 12 * 1024 * 1024;
+const MAX_UPLOADS = 30;
+
+const PhotoModel = (() => {
+
+  const categories = ["Landscape","Architecture","Portrait","Street","Nature"];
+
+  const records = [
+    ["01","Where the Earth Ends","Landscape","Faroe Islands",2025,"Sony A7R IV","FE 24-70mm f/2.8 GM","f/8","1/250s",100],
+    ["02","The Quiet Between","Street","Kyoto, Japan",2024,"Fujifilm X-T5","XF 35mm f/1.4","f/2","1/500s",400],
+    ["03","Concrete Dreams","Architecture","Berlin, Germany",2025,"Canon EOS R5","RF 15-35mm f/2.8","f/5.6","1/125s",200],
+    ["04","The Last Light","Landscape","Iceland",2023,"Nikon Z7 II","NIKKOR Z 24-70mm","f/11","1/60s",100],
+    ["05","Still Human","Portrait","London, England",2025,"Sony A7 IV","FE 85mm f/1.8","f/2","1/200s",320],
+    ["06","Blue Hour","Street","New York, USA",2024,"Leica M11","Summilux-M 50mm","f/1.4","1/125s",800],
+    ["07","A Different Silence","Nature","Dolomites, Italy",2023,"Canon EOS R6","RF 70-200mm","f/4","1/400s",200],
+    ["08","Lines of Memory","Architecture","Lisbon, Portugal",2025,"Fujifilm GFX 100S","GF 32-64mm","f/8","1/160s",100],
+    ["09","The Open Road","Landscape","Scottish Highlands",2024,"Nikon Z8","NIKKOR Z 14-30mm","f/9","1/100s",64],
+    ["10","After the Rain","Street","Manchester, England",2025,"Sony A7R IV","FE 35mm f/1.8","f/2.8","1/250s",400],
+    ["11","Wild Geometry","Nature","Norway",2024,"Canon EOS R5","RF 100-500mm","f/6.3","1/800s",320],
+    ["12","The Human Scale","Portrait","Paris, France",2023,"Leica Q3","Summilux 28mm","f/2","1/250s",200]
+  ];
+
+  const palettes = [
+    ["#17252c","#c28d65","#e8c5a1"],
+    ["#192c43","#d4a47c","#c7d5dc"],
+    ["#28282b","#b88b6c","#e2c7a4"],
+    ["#192b34","#d0a17a","#e3d5c5"],
+    ["#392a28","#d7a47f","#e8d8c9"],
+    ["#142b40","#e5a56c","#a4c4d6"],
+    ["#253b32","#c7a17c","#e0d6be"],
+    ["#3b3030","#d29b70","#e5d0b0"],
+    ["#25383c","#b28c71","#d8d0c3"],
+    ["#252b31","#c58b67","#dfc0a0"],
+    ["#243c37","#d4a47c","#e5dfc5"],
+    ["#392d30","#c58c75","#e6cdbb"]
+  ];
+
+  function makeArtwork(index) {
+    const [a,b,c] = palettes[index % palettes.length];
+    const shapes = [
+      `<path d="M0 520 L180 270 340 400 560 150 850 520Z" fill="${b}"/>
+       <path d="M300 520 L590 250 850 520Z" fill="${c}" opacity=".65"/>
+       <circle cx="670" cy="145" r="64" fill="#f1c78d"/>`,
+      `<path d="M0 0H850V520H0Z" fill="${a}"/>
+       <path d="M130 0V520M280 0V520M560 0V520M720 0V520" stroke="${c}" stroke-width="2" opacity=".5"/>
+       <path d="M0 370H850" stroke="${b}" stroke-width="100"/>`,
+      `<path d="M0 0H850V520H0Z" fill="${a}"/>
+       <path d="M110 520V120H300V520M350 520V50H570V520M620 520V180H760V520" fill="${b}"/>
+       <path d="M145 180H265M385 120H535M650 240H730" stroke="${c}" stroke-width="10"/>`,
+      `<path d="M0 340 Q210 250 410 330 T850 270V520H0Z" fill="${b}"/>
+       <path d="M0 420 Q240 350 430 420 T850 370V520H0Z" fill="${c}"/>
+       <circle cx="680" cy="130" r="55" fill="#f4c993"/>`,
+      `<circle cx="420" cy="220" r="110" fill="${b}"/>
+       <path d="M190 520 Q200 320 420 310 Q640 320 660 520Z" fill="${c}"/>
+       <path d="M360 215 Q420 160 485 220" fill="none" stroke="${a}" stroke-width="9"/>`,
+      `<path d="M0 0H850V520H0Z" fill="${a}"/>
+       <path d="M0 350 L850 220V520H0Z" fill="${b}"/>
+       <path d="M0 440L850 320" stroke="${c}" stroke-width="5"/>
+       <circle cx="680" cy="115" r="45" fill="#e9bc8e"/>`
+    ];
+
+    const scene = shapes[index % shapes.length];
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 520">
+      <defs>
+        <linearGradient id="g" x2="0" y2="1">
+          <stop stop-color="${a}"/>
+          <stop offset="1" stop-color="${b}"/>
+        </linearGradient>
+        <filter id="grain">
+          <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/>
+          <feColorMatrix type="saturate" values="0"/>
+          <feComponentTransfer>
+            <feFuncA type="table" tableValues="0 .12"/>
+          </feComponentTransfer>
+          <feBlend in="SourceGraphic" mode="soft-light"/>
+        </filter>
+        <radialGradient id="v">
+          <stop offset=".5" stop-color="white" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".55"/>
+        </radialGradient>
+      </defs>
+      <rect width="850" height="520" fill="url(#g)"/>
+      <g filter="url(#grain)">${scene}</g>
+      <rect width="850" height="520" fill="url(#v)"/>
+    </svg>`;
+
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  const photos = records.map((r,i) => ({
+    id:r[0],
+    title:r[1],
+    category:r[2],
+    location:r[3],
+    year:r[4],
+    camera:r[5],
+    lens:r[6],
+    aperture:r[7],
+    shutter:r[8],
+    iso:r[9],
+    src:makeArtwork(i),
+    alt:`Procedural fine-art illustration representing ${r[1]}, photographed in the visual style of ${r[2].toLowerCase()} photography at ${r[3]}.`,
+    uploaded:false
+  }));
+
+  let state = {
+    photos,
+    favorites:new Set(),
+    filter:"All",
+    favoritesOnly:false,
+    theme:"dark"
+  };
+
+  const subscribers = new Set();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+
+      const saved = JSON.parse(raw);
+      if (!saved || saved.version !== 1) return;
+
+      if (Array.isArray(saved.favorites)) {
+        state.favorites = new Set(saved.favorites.map(String));
+      }
+
+      if (["dark","light"].includes(saved.theme)) {
+        state.theme = saved.theme;
+      }
+    } catch {
+      state.favorites = new Set();
+      state.theme = "dark";
+    }
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({
+        version:1,
+        favorites:[...state.favorites],
+        theme:state.theme
+      }));
+    } catch {
+      notify("Your changes could not be saved in this browser.");
+    }
+  }
+
+  function notify(message="") {
+    subscribers.forEach(fn => fn(getState(),message));
+  }
+
+  function getState() {
+    return {
+      ...state,
+      photos:[...state.photos],
+      favorites:new Set(state.favorites)
+    };
+  }
+
+  function subscribe(fn) {
+    subscribers.add(fn);
+    return () => subscribers.delete(fn);
+  }
+
+  function filtered() {
+    return state.photos.filter(p =>
+      (state.filter === "All" || p.category === state.filter) &&
+      (!state.favoritesOnly || state.favorites.has(p.id))
+    );
+  }
+
+  function toggleFavorite(id) {
+    if (state.favorites.has(id)) state.favorites.delete(id);
+    else state.favorites.add(id);
+    persist();
+    notify("Favourite updated.");
+  }
+
+  function setFilter(filter) {
+    state.filter = filter;
+    state.favoritesOnly = false;
+    notify();
+  }
+
+  function toggleFavoritesOnly() {
+    state.favoritesOnly = !state.favoritesOnly;
+    state.filter = "All";
+    notify();
+  }
+
+  function setTheme(theme) {
+    state.theme = theme;
+    persist();
+    notify();
+  }
+
+  function addPhotos(files) {
+    const accepted = [];
+    const errors = [];
+
+    for (const file of files) {
+      if (!file.type.startsWith("image/") ||
+          !["image/jpeg","image/png","image/webp","image/gif","image/avif"].includes(file.type)) {
+        errors.push(`${file.name}: unsupported image format.`);
+        continue;
+      }
+
+      if (file.size > MAX_FILE_SIZE) {
+        errors.push(`${file.name}: exceeds the 12 MB limit.`);
+        continue;
+      }
+
+      if (state.photos.filter(p => p.uploaded).length + accepted.length >= MAX_UPLOADS) {
+        errors.push("The upload limit is 30 photographs.");
+        break;
+      }
+
+      const id = "upload-" + crypto.randomUUID();
+      const src = URL.createObjectURL(file);
+
+      accepted.push({
+        id,
+        title:file.name.replace(/\.[^.]+$/,"").slice(0,100) || "Untitled photograph",
+        category:"Personal",
+        location:"Personal collection",
+        year:new Date().getFullYear(),
+        camera:"User supplied",
+        lens:"Not recorded",
+        aperture:"—",
+        shutter:"—",
+        iso:"—",
+        src,
+        alt:`User-uploaded photograph: ${file.name.replace(/[<>]/g,"")}`,
+        uploaded:true
+      });
+    }
+
+    if (accepted.length) {
+      state.photos.push(...accepted);
+      notify(`${accepted.length} photograph(s) added.`);
+    }
+
+    return errors;
+  }
+
+  function removePhoto(id) {
+    const photo = state.photos.find(p => p.id === id);
+    if (!photo || !photo.uploaded) return;
+
+    URL.revokeObjectURL(photo.src);
+    state.photos = state.photos.filter(p => p.id !== id);
+    state.favorites.delete(id);
+    notify("Photograph removed.");
+  }
+
+  load();
+
+  return {
+    subscribe,getState,filtered,toggleFavorite,
+    setFilter,toggleFavoritesOnly,setTheme,
+    addPhotos,removePhoto,categories
+  };
+})();
+
+
+/* =========================================================
+   2. VIEW — SAFE DOM CREATION AND RENDERING
+   ========================================================= */
+
+const View = (() => {
+
+  const app = document.querySelector("#app");
+  const dialog = document.querySelector("#lightbox");
+
+  function el(tag,attrs={},children=[]) {
+    const node = document.createElement(tag);
+
+    for (const [key,value] of Object.entries(attrs)) {
+      if (key === "class") node.className = value;
+      else if (key === "text") node.textContent = value;
+      else if (key.startsWith("on")) continue;
+      else if (value !== null && value !== undefined) {
+        if (key === "ariaPressed" || key === "ariaCurrent") {
+          node.setAttribute(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),String(value));
+        } else {
+          node.setAttribute(key,String(value));
+        }
+      }
+    }
+
+    for (const child of Array.isArray(children) ? children : [children]) {
+      if (child instanceof Node) node.append(child);
+      else if (child !== null && child !== undefined) node.append(document.createTextNode(String(child)));
+    }
+
+    return node;
+  }
+
+  function photoFigure(photo,options={}) {
+    const figure = el("figure",{class:"photo-figure"});
+    const img = el("img",{
+      src:photo.src,
+      alt:photo.alt,
+      loading:options.eager ? "eager" : "lazy",
+      decoding:"async"
+    });
+
+    if (options.transition) img.style.viewTransitionName = "active-photo";
+
+    const link = el("a",{
+      href:`#/photo/${encodeURIComponent(photo.id)}`,
+      "aria-label":`Open ${photo.title} in Light Table`
+    },img);
+
+    figure.append(link);
+
+    if (options.meta !== false) {
+      const caption = el("figcaption",{class:"photo-meta"},[
+        el("div",{},[
+          el("h3",{text:photo.title}),
+          el("p",{text:`${photo.location} · ${photo.year}`})
+        ]),
+        el("button",{
+          class:"favorite",
+          type:"button",
+          "data-action":"favorite",
+          "data-id":photo.id,
+          "aria-label":`Toggle favourite for ${photo.title}`,
+          "aria-pressed":options.favorites?.has(photo.id) ? "true" : "false",
+          text:options.favorites?.has(photo.id) ? "♥" : "♡"
+        })
+      ]);
+      figure.append(caption);
+    }
+
+    return figure;
+  }
+
+  function slide(photo,index,total) {
+    const figure = el("figure",{class:"slide","data-slide":index});
+    const link = el("a",{
+      href:`#/photo/${encodeURIComponent(photo.id)}`,
+      "aria-label":`View ${photo.title}`
+    },el("img",{
+      src:photo.src,
+      alt:photo.alt,
+      loading:index === 0 ? "eager" : "lazy"
+    }));
+
+    figure.append(link);
+
+    figure.append(el("figcaption",{class:"slide-content"},[
+      el("span",{class:"eyebrow",text:`0${index+1} / 0${total}`}),
+      el("h2",{text:photo.title}),
+      el("p",{text:`${photo.category} · ${photo.location} · ${photo.year}`})
+    ]));
+
+    return figure;
+  }
+
+  function heading(kicker,title,description) {
+    return el("div",{class:"section-heading"},[
+      el("div",{},[
+        el("span",{class:"eyebrow",text:kicker}),
+        el("h2",{text:title}),
+        description ? el("p",{class:"spacer",text:description}) : null
+      ])
+    ]);
+  }
+
+  function empty(title,message,action) {
+    const box = el("div",{class:"empty-state"},[
+      el("h3",{text:title}),
+      el("p",{text:message})
+    ]);
+    if (action) box.append(action);
+    return box;
+  }
+
+  function gallery(photos,state) {
+    const section = el("section",{class:"section container",id:"gallery-section"});
+
+    section.append(heading("Selected work","The collection","A collection of moments, places and people."));
+
+    const filters = el("div",{class:"filter-bar","aria-label":"Photograph categories"});
+
+    const names = ["All",...PhotoModel.categories,"Personal"];
+
+    names.forEach(name => {
+      filters.append(el("button",{
+        class:"filter-chip",
+        type:"button",
+        "data-action":"filter",
+        "data-filter":name,
+        "aria-pressed":state.filter === name && !state.favoritesOnly ? "true" : "false",
+        text:name
+      }));
+    });
+
+    filters.append(el("button",{
+      class:"filter-chip",
+      type:"button",
+      "data-action":"favorites-filter",
+      "aria-pressed":state.favoritesOnly ? "true" : "false",
+      text:"♥ Favourites"
+    }));
+
+    section.append(filters);
+
+    const grid = el("div",{class:"gallery-grid"});
+
+    if (!photos.length) {
+      grid.append(empty(
+        state.favoritesOnly ? "No favourites yet" : "Nothing in this frame",
+        state.favoritesOnly
+          ? "Save photographs using the heart icon and they will appear here."
+          : "Try another category or add photographs to your collection."
+      ));
+    } else {
+      photos.forEach(photo => {
+        grid.append(photoFigure(photo,{favorites:state.favorites}));
+      });
+    }
+
+    section.append(grid);
+    return section;
+  }
+
+  function uploadSection() {
+    const zone = el("section",{
+      class:"upload-zone",
+      id:"upload-zone"
+    },[
+      el("span",{class:"eyebrow",text:"Your archive"}),
+      el("h3",{text:"Bring your own perspective."}),
+      el("p",{class:"spacer",text:"Add up to 30 local photographs. JPG, PNG, WebP, GIF and AVIF. Maximum 12 MB per image."}),
+      el("button",{
+        class:"button primary spacer",
+        type:"button",
+        "data-action":"upload",
+        text:"＋ Add photographs"
+      }),
+      el("p",{class:"small spacer",text:"Images remain in this browser session and are never uploaded."})
+    ]);
+    return zone;
+  }
+
+  function home(state) {
+    const photos = state.photos;
+    const root = el("div");
+
+    const hero = el("section",{class:"hero container"},[
+      el("div",{class:"hero-copy"},[
+        el("span",{class:"eyebrow",text:"Independent photographer · Manchester, UK"}),
+        el("h1",{text:"Stories told in light."}),
+        el("p",{text:"An ongoing study of landscapes, architecture and the quiet details of being human."}),
+        el("div",{class:"carousel-actions spacer"},[
+          el("a",{class:"button primary",href:"#/gallery",text:"Explore the collection"}),
+          el("a",{class:"button",href:"#/about",text:"Meet the photographer"})
+        ])
+      ])
+    ]);
+
+    const carousel = el("section",{
+      class:"carousel",
+      "aria-label":"Featured photographs",
+      "aria-roledescription":"carousel",
+      tabindex:"0",
+      id:"carousel"
+    });
+
+    const featured = photos.slice(0,Math.min(5,photos.length));
+
+    featured.forEach((photo,index) => carousel.append(slide(photo,index,featured.length)));
+
+    const dots = el("div",{class:"carousel-dots","aria-label":"Choose featured photograph"});
+
+    featured.forEach((photo,index) => {
+      dots.append(el("button",{
+        class:"dot",
+        type:"button",
+        "data-action":"slide",
+        "data-index":index,
+        "aria-label":`Show slide ${index+1}`,
+        "aria-current":index===0 ? "true" : "false"
+      }));
+    });
+
+    const controls = el("div",{class:"carousel-controls"},[
+      el("div",{class:"carousel-actions"},[
+        el("button",{class:"icon-button","data-action":"previous-slide","aria-label":"Previous photograph",text:"←"}),
+        el("button",{class:"icon-button","data-action":"next-slide","aria-label":"Next photograph",text:"→"}),
+        el("button",{class:"icon-button","data-action":"autoplay","aria-label":"Play carousel",text:"▶"})
+      ]),
+      el("div",{class:"small muted","aria-live":"polite",id:"slide-counter",text:`01 / ${String(featured.length).padStart(2,"0")}`}),
+      dots
+    ]);
+
+    hero.append(carousel,controls);
+    root.append(hero);
+    root.append(gallery(PhotoModel.filtered(),state));
+    root.append(uploadSection());
+
+    return root;
+  }
+
+  function about() {
+    const root = el("div",{class:"container section"});
+
+    root.append(heading("Behind the lens","A study of seeing","Photography is an exercise in attention."));
+
+    const grid = el("div",{class:"about-grid"});
+
+    grid.append(el("div",{class:"about-visual"},[
+      el("img",{src:statefulPortrait,alt:"Abstract warm-toned photographic portrait illustration representing Elias Hart"})
+    ]));
+
+    grid.append(el("div",{},[
+      el("span",{class:"eyebrow",text:"The photographer"}),
+      el("h2",{text:"Finding meaning in the ordinary."}),
+      el("p",{class:"spacer",text:"Elias Hart is a fictional independent photographer whose work explores the intersection of place, memory and human experience."}),
+      el("p",{class:"spacer",text:"From the changing light of remote landscapes to the intimate geometry of city streets, each image begins with a simple question: what is worth remembering?"}),
+      el("p",{class:"spacer",text:"Working across documentary, architectural and fine-art photography, the collection celebrates the beauty of paying attention."}),
+      el("a",{class:"button primary spacer",href:"#/gallery",text:"Explore the work"})
+    ]));
+
+    root.append(grid);
+
+    const contact = el("section",{class:"section",id:"contact"});
+    contact.append(heading("Get in touch","Let's talk","For print enquiries, collaborations and creative projects."));
+
+    const contactGrid = el("div",{class:"contact-grid"});
+
+    contactGrid.append(el("div",{},[
+      el("h3",{text:"Have a project in mind?"}),
+      el("p",{class:"spacer",text:"Use the form to prepare a local enquiry. This demonstration does not transmit or store your message."}),
+      el("p",{class:"spacer small",text:"Manchester · United Kingdom"})
+    ]));
+
+    const form = el("form",{class:"contact-form",id:"contact-form"});
+
+    const fields = [
+      ["name","Your name","text","Enter your name.","name"],
+      ["email","Email address","email","Enter a valid email address.","email"],
+      ["subject","Subject","text","What is your enquiry about?","off"]
+    ];
+
+    fields.forEach(([id,label,type,placeholder,autocomplete]) => {
+      const input = el("input",{
+        id,name:id,type,required:true,
+        placeholder,
+        autocomplete,
+        "aria-describedby":`${id}-error`
+      });
+
+      form.append(el("div",{class:"field"},[
+        el("label",{for:id,text:label}),
+        input,
+        el("span",{class:"field-error",id:`${id}-error`})
+      ]));
+    });
+
+    const message = el("textarea",{
+      id:"message",name:"message",required:true,
+      minlength:"10",maxlength:"2000",
+      placeholder:"Tell me a little about your project...",
+      "aria-describedby":"message-error"
+    });
+
+    form.append(el("div",{class:"field"},[
+      el("label",{for:"message",text:"Your message"}),
+      message,
+      el("span",{class:"field-error",id:"message-error"})
+    ]));
+
+    form.append(el("button",{class:"button primary",type:"submit",text:"Prepare enquiry →"}));
+    form.append(el("p",{class:"status",id:"form-status","aria-live":"polite"}));
+
+    contactGrid.append(form);
+    contact.append(contactGrid);
+    root.append(contact);
+
+    root.append(capabilities());
+
+    return root;
+  }
+
+  const statefulPortrait = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750">
+    <defs><linearGradient id="p" x2="1" y2="1"><stop stop-color="#263a40"/><stop offset="1" stop-color="#b9825f"/></linearGradient></defs>
+    <rect width="600" height="750" fill="url(#p)"/>
+    <circle cx="310" cy="250" r="115" fill="#d3a17e"/>
+    <path d="M100 750Q130 410 310 410Q500 410 530 750Z" fill="#252b30"/>
+    <circle cx="470" cy="130" r="110" fill="#e6c18e" opacity=".35"/>
+    </svg>`
+  );
+
+  function capabilities() {
+    const tests = [
+      ["View Transitions","startViewTransition" in document],
+      ["Scroll-driven animations",CSS.supports("animation-timeline","view()")],
+      ["Container queries",CSS.supports("container-type","inline-size")],
+      ["Anchor positioning",CSS.supports("position-anchor","--test")],
+      ["Popover API","showPopover" in HTMLElement.prototype],
+      ["Dialog API","HTMLDialogElement" in window],
+      [":has()",CSS.supports("selector(:has(*))")],
+      ["CSS nesting",CSS.supports("selector(&)")],
+      ["@scope",CSS.supports("selector(:scope)")],
+      ["Field sizing",CSS.supports("field-sizing","content")],
+      ["Trusted Types","trustedTypes" in window],
+      ["Navigation API","navigation" in window],
+      ["Web Animations","animate" in Element.prototype],
+      ["Canvas 2D",!!document.createElement("canvas").getContext("2d")],
+      ["Web Audio","AudioContext" in window],
+      ["Clipboard API",!!navigator.clipboard],
+      ["Web Share API","share" in navigator],
+      ["Local storage",storageAvailable()]
+    ];
+
+    const section = el("details",{class:"spacer"});
+    section.append(el("summary",{class:"button",text:"Platform capabilities"}));
+
+    const list = el("div",{class:"capability-list"});
+
+    tests.forEach(([name,active]) => {
+      list.append(el("div",{class:"capability"},[
+        el("strong",{text:`${active ? "✓" : "—"} ${name}`}),
+        el("span",{text:active ? "Available in this browser." : "Unavailable; graceful fallback enabled."})
+      ]));
+    });
+
+    section.append(list);
+    return section;
+  }
+
+  function storageAvailable() {
+    try {
+      const key="__eh_test";
+      localStorage.setItem(key,"1");
+      localStorage.removeItem(key);
+      return true;
+    } catch { return false; }
+  }
+
+  function notFound() {
+    return el("section",{class:"container section"},[
+      el("span",{class:"eyebrow",text:"404 · Out of frame"}),
+      el("h1",{text:"This moment is missing."}),
+      el("p",{class:"spacer",text:"The photograph or page you are looking for does not exist."}),
+      el("a",{class:"button primary spacer",href:"#/",text:"Return to the beginning"})
+    ]);
+  }
+
+  function render(route,state) {
+    document.documentElement.dataset.theme = state.theme;
+    app.replaceChildren();
+
+    let page;
+
+    if (route.name === "home") page = home(state);
+    else if (route.name === "gallery") {
+      page = el("div",{class:"container section"});
+      page.append(gallery(PhotoModel.filtered(),state),uploadSection());
+    }
+    else if (route.name === "about") page = about();
+    else page = notFound();
+
+    app.append(page);
+
+    const headingNode = app.querySelector("h1,h2");
+    if (headingNode) {
+      if (!headingNode.matches("h1")) {
+        headingNode.setAttribute("tabindex","-1");
+      }
+    }
+
+    document.title = ({
+      home:"Elias Hart — Photography",
+      gallery:"Gallery — Elias Hart",
+      about:"About — Elias Hart",
+      notFound:"Not Found — Elias Hart"
+    })[route.name] || "Elias Hart";
+
+    return headingNode;
+  }
+
+  function openLightbox(photo,photos,favorites) {
+    const image = document.querySelector("#lightbox-image");
+    image.src = photo.src;
+    image.alt = photo.alt;
+
+    const title = document.querySelector("#lightbox-title");
+    title.textContent = photo.title;
+
+    document.querySelector("#lightbox-location").textContent =
+      `${photo.location} · ${photo.year}`;
+
+    const index = photos.findIndex(p=>p.id===photo.id);
+
+    document.querySelector("#lightbox-count").textContent =
+      `${String(index+1).padStart(2,"0")} / ${String(photos.length).padStart(2,"0")}`;
+
+    const favorite = document.querySelector("#lightbox-favorite");
+    favorite.textContent = favorites.has(photo.id) ? "♥ Favourite" : "♡ Favourite";
+    favorite.setAttribute("aria-pressed",String(favorites.has(photo.id)));
+
+    const content = document.querySelector("#exif-content");
+    content.replaceChildren();
+
+    [
+      ["Camera",photo.camera],
+      ["Lens",photo.lens],
+      ["Aperture",photo.aperture],
+      ["Shutter",photo.shutter],
+      ["ISO",photo.iso],
+      ["Location",photo.location],
+      ["Year",photo.year]
+    ].forEach(([label,value]) => {
+      content.append(el("div",{class:"exif-row"},[
+        el("span",{text:label}),
+        el("span",{text:value})
+      ]));
+    });
+
+    return image;
+  }
+
+  return {el,photoFigure,render,openLightbox};
+})();
+
+
+/* =========================================================
+   3. CONTROLLER — ROUTING AND EVENT COORDINATION
+   ========================================================= */
+
+const Router = (() => {
+
+  function parse() {
+    const parts = location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
+
+    if (!parts.length) return {name:"home"};
+
+    if (parts[0] === "gallery" && parts.length === 1) return {name:"gallery"};
+    if (parts[0] === "about" && parts.length === 1) return {name:"about"};
+
+    if (parts[0] === "photo" && parts.length === 2) {
+      let id;
+      try { id = decodeURIComponent(parts[1]); }
+      catch { return {name:"notFound"}; }
+
+      return {name:"photo",id};
+    }
+
+    return {name:"notFound"};
+  }
+
+  function navigate(path,transition=true) {
+    const target = "#" + path;
+    if (location.hash === target) return;
+    location.hash = target;
+  }
+
+  window.addEventListener("hashchange",()=>App.routeChanged());
+
+  return {parse,navigate};
+})();
+
+
+const App = (() => {
+
+  const dialog = document.querySelector("#lightbox");
+  const carouselObserver = null;
+
+  let activePhoto = null;
+  let previousTrigger = null;
+  let activeSlide = 0;
+  let carouselObserverInstance = null;
+  let autoplayTimer = null;
+  let autoplay = false;
+  let autoplayPaused = false;
+  let unsubscribe = null;
+  let previousRoute = null;
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function currentPhoto() {
+    return PhotoModel.getState().photos.find(p=>p.id===activePhoto);
+  }
+
+  function allPhotos() {
+    return PhotoModel.getState().photos;
+  }
+
+  function stopAutoplay() {
+    clearInterval(autoplayTimer);
+    autoplayTimer = null;
+  }
+
+  function pauseAutoplay() {
+    autoplayPaused = true;
+    stopAutoplay();
+  }
+
+  function startAutoplay() {
+    if (reducedMotion.matches || !autoplay || autoplayPaused) return;
+
+    stopAutoplay();
+
+    autoplayTimer = setInterval(() => {
+      const slides = [...document.querySelectorAll(".slide")];
+      if (!slides.length || document.hidden) return;
+
+      activeSlide = (activeSlide+1)%slides.length;
+      slides[activeSlide].scrollIntoView({
+        behavior:reducedMotion.matches ? "instant" : "smooth",
+        inline:"start",
+        block:"nearest"
+      });
+    },5000);
+  }
+
+  function updateSlide(index) {
+    const slides = [...document.querySelectorAll(".slide")];
+    if (!slides.length) return;
+
+    activeSlide = Math.max(0,Math.min(index,slides.length-1));
+
+    document.querySelector("#slide-counter").textContent =
+      `${String(activeSlide+1).padStart(2,"0")} / ${String(slides.length).padStart(2,"0")}`;
+
+    document.querySelectorAll(".dot").forEach((dot,i) => {
+      dot.setAttribute("aria-current",String(i===activeSlide));
+    });
+  }
+
+  function setupCarousel() {
+    const carousel = document.querySelector("#carousel");
+    if (!carousel) return;
+
+    carouselObserverInstance?.disconnect();
+
+    const slides = [...carousel.querySelectorAll(".slide")];
+
+    if (!("IntersectionObserver" in window)) {
+      updateSlide(0);
+      return;
+    }
+
+    carouselObserverInstance = new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(e=>e.isIntersecting)
+        .sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+
+      if (visible) updateSlide(Number(visible.target.dataset.slide));
+    },{
+      root:carousel,
+      threshold:[.5,.7,.9]
+    });
+
+    slides.forEach(slide=>carouselObserverInstance.observe(slide));
+
+    carousel.addEventListener("keydown",event=>{
+      if (event.key==="ArrowRight") {
+        event.preventDefault();
+        moveSlide(1);
+      }
+      if (event.key==="ArrowLeft") {
+        event.preventDefault();
+        moveSlide(-1);
+      }
+    });
+
+    carousel.addEventListener("mouseenter",pauseAutoplay);
+    carousel.addEventListener("mouseleave",()=>{
+      autoplayPaused=false;
+      startAutoplay();
+    });
+
+    carousel.addEventListener("focusin",pauseAutoplay);
+    carousel.addEventListener("focusout",()=>{
+      autoplayPaused=false;
+      startAutoplay();
+    });
+  }
+
+  function moveSlide(direction) {
+    const slides = [...document.querySelectorAll(".slide")];
+    if (!slides.length) return;
+
+    const index = (activeSlide+direction+slides.length)%slides.length;
+    slides[index].scrollIntoView({
+      behavior:reducedMotion.matches?"instant":"smooth",
+      inline:"start",
+      block:"nearest"
+    });
+  }
+
+  function render() {
+    const route = Router.parse();
+    const state = PhotoModel.getState();
+
+    if (route.name === "photo") {
+      const photo = state.photos.find(p=>p.id===route.id);
+      if (!photo) {
+        if (dialog.open) dialog.close();
+        activePhoto=null;
+        const heading = View.render({name:"notFound"},state);
+        heading?.focus();
+        return;
+      }
+
+      openPhoto(photo,true);
+      return;
+    }
+
+    if (dialog.open) dialog.close();
+    activePhoto=null;
+
+    stopAutoplay();
+    carouselObserverInstance?.disconnect();
+
+    const heading = View.render(route,state);
+    heading?.focus({preventScroll:true});
+
+    if (route.name==="home") {
+      setupCarousel();
+      startAutoplay();
+    }
+  }
+
+  function routeChanged() {
+    const route = Router.parse();
+
+    if (route.name==="photo") {
+      const photo = allPhotos().find(p=>p.id===route.id);
+      if (photo) {
+        openPhoto(photo,false);
+        return;
+      }
+    }
+
+    render();
+  }
+
+  function openPhoto(photo,transition,trigger=null) {
+    if (!photo) return;
+
+    previousTrigger = trigger || previousTrigger ||
+      document.querySelector(`[data-id="${CSS.escape(photo.id)}"]`);
+
+    const photos = allPhotos();
+    const update = () => {
+      activePhoto=photo.id;
+      const image=View.openLightbox(photo,photos,PhotoModel.getState().favorites);
+
+      if (!dialog.open) dialog.showModal();
+
+      document.querySelector("#info-trigger").focus({preventScroll:true});
+
+      if (transition && image) {
+        image.style.viewTransitionName="active-photo";
+      }
+    };
+
+    if (transition && "startViewTransition" in document &&
+        !reducedMotion.matches && !dialog.open) {
+      const image = document.querySelector(
+        `a[href="#/photo/${CSS.escape(encodeURIComponent(photo.id))}"] img`
+      );
+
+      if (image) image.style.viewTransitionName="active-photo";
+
+      const vt = document.startViewTransition(update);
+      vt.finished.finally(()=>{
+        if (image) image.style.viewTransitionName="";
+      });
+    } else {
+      update();
+    }
+  }
+
+  function closePhoto() {
+    if (dialog.open) dialog.close();
+    Router.navigate(previousRoute || "/",false);
+  }
+
+  function movePhoto(direction) {
+    const photos=allPhotos();
+    const index=photos.findIndex(p=>p.id===activePhoto);
+    if (index<0 || !photos.length) return;
+
+    const next=photos[(index+direction+photos.length)%photos.length];
+    Router.navigate(`/photo/${encodeURIComponent(next.id)}`);
+  }
+
+  function togglePhotoFavorite() {
+    if (activePhoto) PhotoModel.toggleFavorite(activePhoto);
+  }
+
+  function openUpload() {
+    document.querySelector("#file-input").click();
+  }
+
+  function showErrors(errors) {
+    const status=document.querySelector("#upload-zone .small:last-child");
+    if (!status) return;
+    status.textContent=errors.length ? errors.join(" ") : "Photographs added successfully.";
+  }
+
+  function updateLoupe(event) {
+    const image=document.querySelector("#lightbox-image");
+    const loupe=document.querySelector("#loupe");
+    if (!image || !image.naturalWidth) return;
+
+    const rect=image.getBoundingClientRect();
+    const x=event.clientX-rect.left;
+    const y=event.clientY-rect.top;
+
+    if (x<0 || y<0 || x>rect.width || y>rect.height) {
+      loupe.classList.remove("active");
+      return;
+    }
+
+    const size=180;
+    const scale=2.5;
+
+    loupe.classList.add("active");
+    loupe.style.left=`${event.clientX-size/2}px`;
+    loupe.style.top=`${event.clientY-size/2}px`;
+    loupe.style.backgroundImage=`url("${image.src}")`;
+    loupe.style.backgroundSize=`${rect.width*scale}px ${rect.height*scale}px`;
+    loupe.style.backgroundPosition=`${-(x*scale-size/2)}px ${-(y*scale-size/2)}px`;
+  }
+
+  function setupLoupe() {
+    const stage=document.querySelector("#lightbox-stage");
+    if (!stage) return;
+
+    stage.addEventListener("pointerdown",event=>{
+      if (event.button!==0) return;
+      updateLoupe(event);
+    });
+
+    stage.addEventListener("pointermove",event=>{
+      if (event.buttons===1) updateLoupe(event);
+    });
+
+    ["pointerup","pointercancel","pointerleave"].forEach(type=>{
+      stage.addEventListener(type,()=>{
+        document.querySelector("#loupe").classList.remove("active");
+      });
+    });
+  }
+
+  function onClick(event) {
+    const button=event.target.closest("[data-action]");
+    if (!button) return;
+
+    const action=button.dataset.action;
+
+    if (action==="favorite") {
+      PhotoModel.toggleFavorite(button.dataset.id);
+    }
+
+    if (action==="filter") {
+      PhotoModel.setFilter(button.dataset.filter);
+    }
+
+    if (action==="favorites-filter") {
+      PhotoModel.toggleFavoritesOnly();
+    }
+
+    if (action==="upload") openUpload();
+
+    if (action==="previous-slide") moveSlide(-1);
+    if (action==="next-slide") moveSlide(1);
+
+    if (action==="slide") {
+      const slides=document.querySelectorAll(".slide");
+      slides[Number(button.dataset.index)]?.scrollIntoView({
+        behavior:reducedMotion.matches?"instant":"smooth",
+        inline:"start"
+      });
+    }
+
+    if (action==="autoplay") {
+      autoplay=!autoplay;
+      autoplayPaused=false;
+      button.textContent=autoplay?"Ⅱ":"▶";
+      button.setAttribute("aria-label",autoplay?"Pause carousel":"Play carousel");
+      autoplay?startAutoplay():stopAutoplay();
+    }
+  }
+
+  function onSubmit(event) {
+    if (event.target.id!=="contact-form") return;
+    event.preventDefault();
+
+    const form=event.target;
+    if (!form.reportValidity()) return;
+
+    document.querySelector("#form-status").textContent =
+      "Your enquiry has been validated locally. No message was sent.";
+
+    form.reset();
+  }
+
+  function init() {
+    unsubscribe=PhotoModel.subscribe((state,message)=>{
+      const route=Router.parse();
+
+      if (route.name==="photo") {
+        const photo=state.photos.find(p=>p.id===route.id);
+        if (!photo) {
+          Router.navigate("/");
+          return;
+        }
+        activePhoto=photo.id;
+        View.openLightbox(photo,state.photos,state.favorites);
+      } else {
+        const heading=View.render(route,state);
+        if (route.name==="home") {
+          setupCarousel();
+          startAutoplay();
+        }
+      }
+
+      if (message) {
+        const live=document.querySelector("#slide-counter");
+        if (live) live.textContent=message;
+      }
+    });
+
+    document.addEventListener("click",onClick);
+    document.addEventListener("submit",onSubmit);
+
+    document.querySelector("#theme-toggle").addEventListener("click",()=>{
+      const next=PhotoModel.getState().theme==="dark"?"light":"dark";
+      PhotoModel.setTheme(next);
+    });
+
+    document.querySelector("#file-input").addEventListener("change",event=>{
+      const errors=PhotoModel.addPhotos([...event.target.files]);
+      showErrors(errors);
+      event.target.value="";
+    });
+
+    const zone=document.querySelector("#app");
+
+    ["dragenter","dragover"].forEach(type=>{
+      zone.addEventListener(type,event=>{
+        if (!event.dataTransfer?.types.includes("Files")) return;
+        event.preventDefault();
+        document.querySelector("#upload-zone")?.classList.add("dragover");
+      });
+    });
+
+    ["dragleave","drop"].forEach(type=>{
+      zone.addEventListener(type,event=>{
+        if (type==="drop" && event.dataTransfer?.files.length) {
+          event.preventDefault();
+          const errors=PhotoModel.addPhotos([...event.dataTransfer.files]);
+          showErrors(errors);
+        }
+        document.querySelector("#upload-zone")?.classList.remove("dragover");
+      });
+    });
+
+    document.querySelector("#close-lightbox").addEventListener("click",closePhoto);
+
+    document.querySelector("#lightbox-prev").addEventListener("click",()=>movePhoto(-1));
+    document.querySelector("#lightbox-next").addEventListener("click",()=>movePhoto(1));
+    document.querySelector("#lightbox-favorite").addEventListener("click",togglePhotoFavorite);
+
+    dialog.addEventListener("close",()=>{
+      document.querySelector("#exif-panel").hidePopover?.();
+      document.querySelector("#loupe").classList.remove("active");
+      if (previousTrigger?.isConnected) previousTrigger.focus();
+      else document.querySelector("#main").focus();
+    });
+
+    setupLoupe();
+
+    dialog.addEventListener("keydown",event=>{
+      if (event.key==="ArrowRight") {
+        event.preventDefault();
+        movePhoto(1);
+      }
+      if (event.key==="ArrowLeft") {
+        event.preventDefault();
+        movePhoto(-1);
+      }
+      if (event.key.toLowerCase()==="f") {
+        event.preventDefault();
+        togglePhotoFavorite();
+      }
+      if (event.key.toLowerCase()==="l") {
+        event.preventDefault();
+        document.querySelector("#loupe").classList.toggle("active");
+      }
+    });
+
+    document.addEventListener("keydown",event=>{
+      if (event.key==="Escape" && dialog.open) {
+        // Native dialog Escape handling closes the dialog.
+      }
+    });
+
+    document.addEventListener("visibilitychange",()=>{
+      if (document.hidden) pauseAutoplay();
+      else {
+        autoplayPaused=false;
+        startAutoplay();
+      }
+    });
+
+    reducedMotion.addEventListener("change",()=>{
+      if (reducedMotion.matches) stopAutoplay();
+      else startAutoplay();
+    });
+
+    document.querySelector("#year").textContent=new Date().getFullYear();
+
+    render();
+  }
+
+  return {init,routeChanged};
+})();
+
+App.init();
+
+</script>
+</body>
+</html>
