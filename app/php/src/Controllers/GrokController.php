@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\GrokModel;
+use App\Services\InboxToJson;
+
 
 class GrokController extends BaseController
 {
@@ -14,6 +16,45 @@ class GrokController extends BaseController
     {
         parent::__construct();
         $this->model = new GrokModel();
+    }
+
+    public function inbox()
+    {
+        $table = <<<'TXT'
+                    ┌─────┬───────┬─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬────────────────────────────────┬────────────────────────┬────────────┐
+                    │ ID  ┆ FLAGS ┆ SUBJECT                                                                                                             ┆ FROM                           ┆ DATE                   ┆       SIZE │
+                    ╞═════╪═══════╪═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╪════════════════════════════════╪════════════════════════╪════════════╡
+                    │ 160 ┆ *     ┆ JobServe Job Application Confirmation JSAPPSUPPORT-TRINIT                                                           ┆ Apply.Online@apps.jobserve.com ┆ 2026-12-18 12:45+00:00 ┆  16.93 KiB │
+                    │ 159 ┆ *     ┆ JobServe Job Application Confirmation JS                                                                            ┆ Apply.Online@apps.jobserve.com ┆ 2026-12-18 12:45+00:00 ┆  16.94 KiB │
+                    │ 158 ┆ *     ┆ JobServe Job Application Confirmation JSMK504                                                                       ┆ Apply.Online@apps.jobserve.com ┆ 2026-12-18 12:45+00:00 ┆  16.87 KiB │
+                    │ 157 ┆ *     ┆ Job Opportunity - from Spectrum IT mysharpishly@gmail.com - Totaljobs - Suitable application for Senior Full Sta..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:43+00:00 ┆  89.30 KiB │
+                    │ 156 ┆       ┆ Re: Ad response to: Ad response to:Senior Full Stack Engineer /IVCH9V                                               ┆ Oliver Wilson                  ┆ 2026-12-18 12:43+00:00 ┆ 806.99 KiB │
+                    │ 155 ┆ *     ┆ Job Opportunity - from Spectrum IT Application from 'mysharpishly@gmail.com' for 'PHP Developer' BBBH19399_17973..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:43+00:00 ┆  89.31 KiB │
+                    │ 154 ┆ *     ┆ Re: Ad response to: Ad response to:PHP Developer /BBBH19399                                                         ┆ Adam Davies                    ┆ 2026-12-18 12:43+00:00 ┆ 806.99 KiB │
+                    │ 153 ┆ *     ┆ Application confirmation                                                                                            ┆ CV-Library                     ┆ 2026-12-18 12:43+00:00 ┆  52.14 KiB │
+                    │ 152 ┆ *     ┆ Application confirmation                                                                                            ┆ CV-Library                     ┆ 2026-12-18 12:43+00:00 ┆  52.33 KiB │
+                    │ 151 ┆ *     ┆ Job Opportunity - from Spectrum IT Application from 'mysharpishly@gmail.com' for 'Full Stack Developer - PHP / L..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:43+00:00 ┆  89.30 KiB │
+                    │ 150 ┆ *     ┆ Re: Ad response to: Ad response to:FullStack Developer – PHP / Laravel/BBBH19430                                    ┆ Ruby Calver                    ┆ 2026-12-18 12:43+00:00 ┆ 807.02 KiB │
+                    │ 149 ┆ *     ┆ Application confirmation                                                                                            ┆ CV-Library                     ┆ 2026-12-18 12:42+00:00 ┆  76.12 KiB │
+                    │ 148 ┆ *     ┆ Job Opportunity - from tankrec Thank you for your application | Tank Recruitment…                                   ┆ noreply@broadbean.net          ┆ 2026-12-18 12:42+00:00 ┆  10.75 KiB │
+                    │ 147 ┆ *     ┆ Job Opportunity - from Spectrum IT mysharpishly@gmail.com - Totaljobs - Suitable application for Full Stack Deve..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:41+00:00 ┆  89.30 KiB │
+                    │ 146 ┆ *     ┆ Re: Ad response to: Ad response to:Full Stack Developer AI /BBBH19294                                               ┆ Tom Rayner                     ┆ 2026-12-18 12:41+00:00 ┆ 806.98 KiB │
+                    │ 145 ┆ *     ┆ Job Opportunity - from Spectrum IT mysharpishly@gmail.com - Totaljobs - Suitable application for Senior PHP Engi..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:41+00:00 ┆  89.30 KiB │
+                    │ 144 ┆ *     ┆ Re: Ad response to: Ad response to:Senior PHP Engineer /BBBH18605                                                   ┆ Tom Rayner                     ┆ 2026-12-18 12:41+00:00 ┆ 806.98 KiB │
+                    │ 143 ┆ *     ┆ Paul, your application for Senior Full Stack Engineer has been sent                                                 ┆ Totaljobs                      ┆ 2026-12-18 12:41+00:00 ┆  93.31 KiB │
+                    │ 142 ┆ *     ┆ Paul, your application for Frontend TechLead – React and TypeScript has been sent                                   ┆ Totaljobs                      ┆ 2026-12-18 12:40+00:00 ┆  93.06 KiB │
+                    │ 141 ┆ *     ┆ Job Opportunity - from Spectrum IT mysharpishly@gmail.com - Totaljobs - Suitable application for Full Stack Deve..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:40+00:00 ┆  89.30 KiB │
+                    └─────┴───────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴────────────────────────────────┴────────────────────────┴────────────┘
+                    TXT;
+
+        $converter = new \App\Services\InboxToJson();
+        $rows = $converter->parseTable($table);
+
+        $this->json([
+            'method' => __FUNCTION__,
+            'count'  => count($rows),
+            'inbox'  => $rows,
+        ]);
     }
 
     public function ask(): void
