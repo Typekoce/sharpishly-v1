@@ -18,42 +18,22 @@ class GrokController extends BaseController
         $this->model = new GrokModel();
     }
 
-    public function inbox()
+    public function inbox(): void
     {
-        $table = <<<'TXT'
-                    ┌─────┬───────┬─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬────────────────────────────────┬────────────────────────┬────────────┐
-                    │ ID  ┆ FLAGS ┆ SUBJECT                                                                                                             ┆ FROM                           ┆ DATE                   ┆       SIZE │
-                    ╞═════╪═══════╪═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╪════════════════════════════════╪════════════════════════╪════════════╡
-                    │ 160 ┆ *     ┆ JobServe Job Application Confirmation JSAPPSUPPORT-TRINIT                                                           ┆ Apply.Online@apps.jobserve.com ┆ 2026-12-18 12:45+00:00 ┆  16.93 KiB │
-                    │ 159 ┆ *     ┆ JobServe Job Application Confirmation JS                                                                            ┆ Apply.Online@apps.jobserve.com ┆ 2026-12-18 12:45+00:00 ┆  16.94 KiB │
-                    │ 158 ┆ *     ┆ JobServe Job Application Confirmation JSMK504                                                                       ┆ Apply.Online@apps.jobserve.com ┆ 2026-12-18 12:45+00:00 ┆  16.87 KiB │
-                    │ 157 ┆ *     ┆ Job Opportunity - from Spectrum IT mysharpishly@gmail.com - Totaljobs - Suitable application for Senior Full Sta..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:43+00:00 ┆  89.30 KiB │
-                    │ 156 ┆       ┆ Re: Ad response to: Ad response to:Senior Full Stack Engineer /IVCH9V                                               ┆ Oliver Wilson                  ┆ 2026-12-18 12:43+00:00 ┆ 806.99 KiB │
-                    │ 155 ┆ *     ┆ Job Opportunity - from Spectrum IT Application from 'mysharpishly@gmail.com' for 'PHP Developer' BBBH19399_17973..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:43+00:00 ┆  89.31 KiB │
-                    │ 154 ┆ *     ┆ Re: Ad response to: Ad response to:PHP Developer /BBBH19399                                                         ┆ Adam Davies                    ┆ 2026-12-18 12:43+00:00 ┆ 806.99 KiB │
-                    │ 153 ┆ *     ┆ Application confirmation                                                                                            ┆ CV-Library                     ┆ 2026-12-18 12:43+00:00 ┆  52.14 KiB │
-                    │ 152 ┆ *     ┆ Application confirmation                                                                                            ┆ CV-Library                     ┆ 2026-12-18 12:43+00:00 ┆  52.33 KiB │
-                    │ 151 ┆ *     ┆ Job Opportunity - from Spectrum IT Application from 'mysharpishly@gmail.com' for 'Full Stack Developer - PHP / L..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:43+00:00 ┆  89.30 KiB │
-                    │ 150 ┆ *     ┆ Re: Ad response to: Ad response to:FullStack Developer – PHP / Laravel/BBBH19430                                    ┆ Ruby Calver                    ┆ 2026-12-18 12:43+00:00 ┆ 807.02 KiB │
-                    │ 149 ┆ *     ┆ Application confirmation                                                                                            ┆ CV-Library                     ┆ 2026-12-18 12:42+00:00 ┆  76.12 KiB │
-                    │ 148 ┆ *     ┆ Job Opportunity - from tankrec Thank you for your application | Tank Recruitment…                                   ┆ noreply@broadbean.net          ┆ 2026-12-18 12:42+00:00 ┆  10.75 KiB │
-                    │ 147 ┆ *     ┆ Job Opportunity - from Spectrum IT mysharpishly@gmail.com - Totaljobs - Suitable application for Full Stack Deve..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:41+00:00 ┆  89.30 KiB │
-                    │ 146 ┆ *     ┆ Re: Ad response to: Ad response to:Full Stack Developer AI /BBBH19294                                               ┆ Tom Rayner                     ┆ 2026-12-18 12:41+00:00 ┆ 806.98 KiB │
-                    │ 145 ┆ *     ┆ Job Opportunity - from Spectrum IT mysharpishly@gmail.com - Totaljobs - Suitable application for Senior PHP Engi..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:41+00:00 ┆  89.30 KiB │
-                    │ 144 ┆ *     ┆ Re: Ad response to: Ad response to:Senior PHP Engineer /BBBH18605                                                   ┆ Tom Rayner                     ┆ 2026-12-18 12:41+00:00 ┆ 806.98 KiB │
-                    │ 143 ┆ *     ┆ Paul, your application for Senior Full Stack Engineer has been sent                                                 ┆ Totaljobs                      ┆ 2026-12-18 12:41+00:00 ┆  93.31 KiB │
-                    │ 142 ┆ *     ┆ Paul, your application for Frontend TechLead – React and TypeScript has been sent                                   ┆ Totaljobs                      ┆ 2026-12-18 12:40+00:00 ┆  93.06 KiB │
-                    │ 141 ┆ *     ┆ Job Opportunity - from Spectrum IT mysharpishly@gmail.com - Totaljobs - Suitable application for Full Stack Deve..… ┆ noreply@broadbean.net          ┆ 2026-12-18 12:40+00:00 ┆  89.30 KiB │
-                    └─────┴───────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴────────────────────────────────┴────────────────────────┴────────────┘
-                    TXT;
+        $table = $this->postedTable();
 
-        $converter = new \App\Services\InboxToJson();
-        $rows = $converter->parseTable($table);
+        if ($table === '') {
+            $this->json(['success' => false, 'error' => 'Table is required.'], 422);
+            return;
+        }
+
+        $rows = (new InboxToJson())->parseTable($this->stripMarkdownLinks($table));
 
         $this->json([
-            'method' => __FUNCTION__,
-            'count'  => count($rows),
-            'inbox'  => $rows,
+            'success' => true,
+            'method'  => __FUNCTION__,
+            'count'   => count($rows),
+            'inbox'   => $rows,
         ]);
     }
 
@@ -69,7 +49,8 @@ class GrokController extends BaseController
         $this->requireTitle($input['title']);
 
         $this->respond(function () use ($input, $description) {
-            $pref = $input['pref'] ?? '';
+            // If the answer holds a Himalaya table, store it as JSON in `pref`
+            $pref = $this->inboxPrefToJson((string) ($input['pref'] ?? ''));
             $rawStatus = strtolower($input['status']);
             $allowedStatuses = ['pending', 'completed', 'error'];
 
@@ -95,39 +76,19 @@ class GrokController extends BaseController
 
     public function create(): void
     {
-        $debug = TRUE;
+        $input = $this->postInput();
+        $this->requireTitle($input['title']);
 
-        if($debug){
+        $this->respond(function () use ($input) {
+            $record = $this->model->saveRecord([
+                'title'       => $input['title'],
+                'description' => $input['description'],
+                'pref'        => $input['pref'],
+                'status'      => $input['status'] !== '' ? $input['status'] : 'pending',
+            ]);
 
-    
-            $conditions = array(
-                    'title'       => 'Test title',
-                    'description' => 'Description',
-                    'pref'        =>  'Test pref',
-                    'status'      => 'pending',
-            );
-
-            $rs = $this->model->update('grok',$conditions);
-
-            $this->json(['result' => $rs]);
-
-        } else {
-
-            $input = $this->postInput();
-            $this->requireTitle($input['title']);
-
-            $this->respond(function () use ($input) {
-                $record = $this->model->saveRecord([
-                    'title'       => $input['title'],
-                    'description' => $input['description'],
-                    'pref'        => $input['pref'],
-                    'status'      => $input['status'] !== '' ? $input['status'] : 'pending',
-                ]);
-
-                return ['record' => $record];
-            }, 'Unable to create record.');
-
-        }
+            return ['record' => $record];
+        }, 'Unable to create record.');
     }
 
     public function read(): void
@@ -169,6 +130,48 @@ class GrokController extends BaseController
                 'id'      => $id,
             ];
         }, 'Unable to delete record.');
+    }
+
+    /**
+     * If $pref contains a Himalaya box-drawing table, return it converted to JSON
+     * ({count, inbox}); otherwise (or on any failure) return $pref unchanged.
+     */
+    private function inboxPrefToJson(string $pref): string
+    {
+        if ($pref === '' || !preg_match('/┌[\s\S]*?┘/u', $pref, $m) || !str_contains($m[0], '┆')) {
+            return $pref;
+        }
+
+        try {
+            $converter = new InboxToJson();
+            $table     = $this->stripMarkdownLinks($m[0]);
+
+            if ($converter->parseTable($table) === []) {
+                return $pref;
+            }
+
+            return $converter->toJson($table);
+        } catch (\Throwable $e) {
+            $this->logger->error('Inbox JSON conversion failed: ' . $e->getMessage());
+            return $pref;
+        }
+    }
+
+    private function postedTable(): string
+    {
+        $table = trim((string) ($this->getPost()['table'] ?? ''));
+        if ($table !== '') {
+            return $table;
+        }
+
+        // Fallback: JSON request body
+        $body = json_decode((string) file_get_contents('php://input'), true);
+        return is_array($body) ? trim((string) ($body['table'] ?? '')) : '';
+    }
+
+    private function stripMarkdownLinks(string $text): string
+    {
+        return (string) preg_replace('/\[([^\]]*)\]\((?:mailto:)?[^)]*\)/', '$1', $text);
     }
 
     private function postInput(): array
