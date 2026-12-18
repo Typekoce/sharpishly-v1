@@ -21,11 +21,15 @@ Classical information theory treats information as strictly dependent on the phy
 # 2 Introduction and Background
 Classial information theory
 
+
+
 ## 1. Introduction and Background (~450–550 words)
 ### 1.1 Research Context and Background
 *Introduce the broader field and establish the current context of the topic.*
 * Holograpic Universe theory x
+The universe is a giant bounding surface
 * High Dimenions x
+What is a higher dimension
 * Quantum Computing x
 * Double split experiment x
 * Worm Holes
