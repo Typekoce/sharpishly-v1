@@ -12,9 +12,10 @@
 
 ## Abstract (~200–250 words)
 *Provide a concise summary of the research problem, core objectives, proposed methodology, and expected academic/practical contribution.*
-**[Drafting Guide -- Summerize your proposal]**
+**[Drafting Guide -- Summerise your proposal in one cohesive paragraph covering, problems, hypothesis, methods, and impact:]**
 Information can not be created or destoryed because it is indepenent of its medium
-Classical information theory treats information as strictly dependent on the physical substrate
+Classical information theory treats information as strictly dependent on the physical substrate, can we assume the destruction of the storage medium destroys the information too? However recent discoveries made in the field of theoretical high energy phyics  - most notably the Black Hole Information Paradox and the Holograpic Principle - points to that information manages to survive even under the most extreme conditions
+
 ---
 
 ## 1. Introduction and Background (~450–550 words)
