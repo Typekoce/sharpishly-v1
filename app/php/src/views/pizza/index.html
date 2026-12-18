@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-roast-accent="kiln">
+<html lang="en" data-theme="light" data-osteria-accent="terracotta">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="Alder & Kiln Roastery — Small-batch specialty coffee roaster, interactive brew dial-in workbench, and seasonal single-origin catalog." />
-  <title>Alder &amp; Kiln Roastery — Brew Bar &amp; Dial-In Workbench</title>
+  <meta name="description" content="Osteria Bellavista — Family-run Italian restaurant, hand-rolled pasta, wood-fired sourdough pizza, dough & oven lab, and takeaway basket." />
+  <title>Osteria Bellavista — Family-Run Italian Trattoria &amp; Kitchen</title>
   <style>
     /* ==========================================================================
-       ALDER & KILN ROASTERY — MODERN NATIVE CSS ARCHITECTURE
-       Organized with @layer, oklch() color spaces, color-mix(), container queries,
-       subgrid, scroll-driven animations, view transitions, and anchor positioning.
+       OSTERIA BELLAVISTA — MODERN NATIVE CSS ARCHITECTURE
+       @layer cascade, oklch() palette, color-mix(), @scope, container size &
+       style queries, subgrid, scroll-snap carousel, view transitions & anchor UI.
        ========================================================================== */
     @layer reset, tokens, base, layout, components, utilities, motion;
 
@@ -36,7 +36,7 @@
       body {
         margin: 0;
         min-height: 100dvh;
-        line-height: 1.55;
+        line-height: 1.58;
         font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         -webkit-font-smoothing: antialiased;
         text-rendering: optimizeLegibility;
@@ -59,11 +59,6 @@
       h1, h2, h3, h4, p, figure, blockquote, ul, ol, dl, dd {
         margin: 0;
       }
-
-      ul[class], ol[class] {
-        list-style: none;
-        padding: 0;
-      }
     }
 
     /* --------------------------------------------------------------------------
@@ -71,21 +66,20 @@
        -------------------------------------------------------------------------- */
     @layer tokens {
       :root {
-        /* Typography stacks */
-        --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+        --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
-        /* Fluid Type Scale */
+        /* Fluid Typography */
         --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
         --text-sm: clamp(0.875rem, 0.84rem + 0.2vw, 0.9375rem);
         --text-base: clamp(1rem, 0.96rem + 0.25vw, 1.0625rem);
-        --text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.3rem);
+        --text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.32rem);
         --text-xl: clamp(1.375rem, 1.2rem + 0.85vw, 1.75rem);
-        --text-2xl: clamp(1.85rem, 1.45rem + 1.8vw, 2.75rem);
-        --text-display: clamp(2.25rem, 1.7rem + 2.8vw, 3.6rem);
+        --text-2xl: clamp(1.85rem, 1.45rem + 1.8vw, 2.7rem);
+        --text-display: clamp(2.2rem, 1.65rem + 2.75vw, 3.55rem);
 
-        /* Fluid Spacing Scale */
+        /* Fluid Spacing */
         --space-2xs: clamp(0.25rem, 0.2rem + 0.15vw, 0.375rem);
         --space-xs: clamp(0.5rem, 0.45rem + 0.25vw, 0.625rem);
         --space-sm: clamp(0.75rem, 0.68rem + 0.35vw, 1rem);
@@ -93,78 +87,74 @@
         --space-lg: clamp(1.5rem, 1.3rem + 1vw, 2.25rem);
         --space-xl: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);
 
-        /* Geometry & Elevation */
+        /* Geometry */
         --radius-sm: 0.45rem;
         --radius-md: 0.85rem;
-        --radius-lg: 1.35rem;
+        --radius-lg: 1.3rem;
         --radius-pill: 999px;
 
-        /* Core Light Palette (Sunlit Parchment, Espresso Crema & Kiln Terracotta) */
-        --bg-canvas: oklch(97.2% 0.012 78);
-        --bg-surface: oklch(99.1% 0.007 80);
-        --bg-elevated: oklch(95.2% 0.018 75);
-        --bg-sunken: oklch(92.8% 0.021 74);
+        /* Sunlit Trattoria Palette (Warm Limestone, Olive Leaf & Brick Terracotta) */
+        --bg-canvas: oklch(97.3% 0.011 82);
+        --bg-surface: oklch(99.2% 0.006 82);
+        --bg-elevated: oklch(94.8% 0.016 78);
+        --bg-sunken: oklch(92.2% 0.02 76);
 
-        --ink-primary: oklch(23.5% 0.032 52);
-        --ink-secondary: oklch(41.5% 0.028 55);
-        --ink-muted: oklch(52.5% 0.022 58);
+        --ink-primary: oklch(22.5% 0.028 45);
+        --ink-secondary: oklch(40.5% 0.025 48);
+        --ink-muted: oklch(52.5% 0.02 52);
 
-        /* Accent Variants */
-        --accent-kiln: oklch(54.5% 0.145 43);
-        --accent-forest: oklch(46.5% 0.105 152);
-        --accent-plum: oklch(45.5% 0.125 18);
+        /* Culinary Accents */
+        --accent-terracotta: oklch(53.5% 0.155 36);
+        --accent-basil: oklch(46.5% 0.115 148);
+        --accent-barolo: oklch(43.5% 0.135 12);
 
-        --accent: var(--accent-kiln);
-        --accent-ink: oklch(98.5% 0.006 80);
+        --accent: var(--accent-terracotta);
+        --accent-ink: oklch(98.8% 0.005 82);
 
-        /* Semantic Status Colors */
-        --status-ok: oklch(51% 0.125 152);
-        --status-warn: oklch(62% 0.145 72);
-        --status-danger: oklch(52% 0.175 27);
+        --status-ok: oklch(50% 0.125 148);
+        --status-warn: oklch(63% 0.15 72);
+        --status-danger: oklch(52% 0.18 25);
 
-        /* Derived Tokens via color-mix() */
         --border-subtle: color-mix(in oklch, var(--ink-primary) 13%, transparent);
         --border-strong: color-mix(in oklch, var(--ink-primary) 26%, transparent);
-        --accent-soft: color-mix(in oklch, var(--accent) 13%, var(--bg-surface));
-        --accent-hover: color-mix(in oklch, var(--accent) 86%, black);
-        --focus-ring: color-mix(in oklch, var(--accent) 70%, white);
+        --accent-soft: color-mix(in oklch, var(--accent) 12%, var(--bg-surface));
+        --accent-hover: color-mix(in oklch, var(--accent) 85%, black);
 
         --shadow-sm: 0 1px 2px color-mix(in oklch, var(--ink-primary) 8%, transparent);
         --shadow-md: 0 10px 26px -8px color-mix(in oklch, var(--ink-primary) 14%, transparent);
         --shadow-lg: 0 22px 48px -12px color-mix(in oklch, var(--ink-primary) 22%, transparent);
 
-        --header-height: 4.25rem;
-        --container-max: 82rem;
+        --header-height: 4.35rem;
+        --container-max: 84rem;
       }
 
-      /* Roast Accent Switcher */
-      :root[data-roast-accent="kiln"] { --accent: var(--accent-kiln); }
-      :root[data-roast-accent="forest"] { --accent: var(--accent-forest); }
-      :root[data-roast-accent="plum"] { --accent: var(--accent-plum); }
+      :root[data-osteria-accent="terracotta"] { --accent: var(--accent-terracotta); }
+      :root[data-osteria-accent="basil"] { --accent: var(--accent-basil); }
+      :root[data-osteria-accent="barolo"] { --accent: var(--accent-barolo); }
 
-      /* Dark Mode Palette (Nocturnal Espresso Bar & Warm Copper) */
+      /* Candlelight Supper Mode */
       :root[data-theme="dark"] {
-        --bg-canvas: oklch(17.5% 0.018 52);
-        --bg-surface: oklch(21.5% 0.022 52);
-        --bg-elevated: oklch(25.5% 0.026 52);
-        --bg-sunken: oklch(14.5% 0.015 52);
+        --bg-canvas: oklch(16.8% 0.017 44);
+        --bg-surface: oklch(20.8% 0.021 44);
+        --bg-elevated: oklch(24.8% 0.025 44);
+        --bg-sunken: oklch(13.8% 0.014 44);
 
-        --ink-primary: oklch(94.2% 0.014 78);
-        --ink-secondary: oklch(79.5% 0.018 74);
-        --ink-muted: oklch(66.5% 0.018 70);
+        --ink-primary: oklch(94.5% 0.012 78);
+        --ink-secondary: oklch(79.5% 0.016 74);
+        --ink-muted: oklch(66.5% 0.016 70);
 
-        --accent-kiln: oklch(68.5% 0.145 48);
-        --accent-forest: oklch(66.5% 0.115 154);
-        --accent-plum: oklch(67.5% 0.135 16);
+        --accent-terracotta: oklch(68.5% 0.15 40);
+        --accent-basil: oklch(67% 0.125 150);
+        --accent-barolo: oklch(67% 0.14 14);
 
-        --accent-ink: oklch(16% 0.02 52);
-        --status-ok: oklch(68% 0.13 154);
-        --status-warn: oklch(74% 0.14 76);
-        --status-danger: oklch(66% 0.17 26);
+        --accent-ink: oklch(15.5% 0.02 44);
+        --status-ok: oklch(68% 0.13 150);
+        --status-warn: oklch(75% 0.145 75);
+        --status-danger: oklch(66% 0.175 25);
 
-        --shadow-sm: 0 1px 3px oklch(5% 0.01 50 / 0.45);
-        --shadow-md: 0 12px 28px -8px oklch(5% 0.01 50 / 0.6);
-        --shadow-lg: 0 24px 52px -12px oklch(4% 0.01 50 / 0.75);
+        --shadow-sm: 0 1px 3px oklch(4% 0.01 44 / 0.5);
+        --shadow-md: 0 12px 28px -8px oklch(4% 0.01 44 / 0.65);
+        --shadow-lg: 0 24px 52px -12px oklch(3% 0.01 44 / 0.8);
       }
 
       @media (prefers-contrast: more) {
@@ -184,11 +174,11 @@
         color: var(--ink-primary);
         font-size: var(--text-base);
         background-image:
-          radial-gradient(circle at 12% 8%, color-mix(in oklch, var(--accent) 7%, transparent) 0%, transparent 42%),
-          radial-gradient(circle at 88% 24%, color-mix(in oklch, var(--status-warn) 6%, transparent) 0%, transparent 38%);
+          radial-gradient(circle at 12% 8%, color-mix(in oklch, var(--accent) 7%, transparent) 0%, transparent 40%),
+          radial-gradient(circle at 88% 22%, color-mix(in oklch, var(--status-warn) 6%, transparent) 0%, transparent 38%);
       }
 
-      h1, h2, h3, .display-serif {
+      h1, h2, h3, .serif-heading {
         font-family: var(--font-serif);
         letter-spacing: -0.02em;
         line-height: 1.15;
@@ -206,10 +196,6 @@
         text-underline-offset: 0.2em;
       }
 
-      a:hover {
-        color: var(--accent-hover);
-      }
-
       :focus-visible {
         outline: 2.5px solid var(--accent);
         outline-offset: 3px;
@@ -221,7 +207,6 @@
         color: var(--accent-ink);
       }
 
-      /* Skip link */
       .skip-link {
         position: fixed;
         top: -100%;
@@ -230,10 +215,9 @@
         padding: var(--space-xs) var(--space-md);
         background: var(--accent);
         color: var(--accent-ink);
-        font-weight: 600;
+        font-weight: 700;
         border-radius: var(--radius-pill);
         text-decoration: none;
-        box-shadow: var(--shadow-md);
       }
 
       .skip-link:focus {
@@ -242,7 +226,7 @@
     }
 
     /* --------------------------------------------------------------------------
-       4. LAYOUT LAYER (Responsive Shell, Header, Scroll Progress, Grid)
+       4. LAYOUT LAYER
        -------------------------------------------------------------------------- */
     @layer layout {
       .app-shell {
@@ -256,7 +240,6 @@
         margin-inline: auto;
       }
 
-      /* Scroll-driven reading/exploration progress bar */
       .scroll-progress {
         position: fixed;
         top: 0;
@@ -266,7 +249,7 @@
         background: var(--accent);
         transform-origin: 0 50%;
         transform: scaleX(0);
-        z-index: 90;
+        z-index: 95;
         pointer-events: none;
       }
 
@@ -282,7 +265,6 @@
         to { transform: scaleX(1); }
       }
 
-      /* Sticky Glass Header */
       .site-header {
         position: sticky;
         top: 0;
@@ -345,7 +327,7 @@
         align-items: center;
         gap: 0.4rem;
         min-height: 2.5rem;
-        padding-inline: 0.9rem;
+        padding-inline: 0.85rem;
         border-radius: var(--radius-pill);
         text-decoration: none;
         font-size: var(--text-sm);
@@ -397,10 +379,9 @@
     }
 
     /* --------------------------------------------------------------------------
-       5. COMPONENTS LAYER (Scoped modules, Container Queries, Subgrid, Popovers)
+       5. COMPONENTS LAYER (Carousel, Scoped Menu, Subgrid, Checkout, Popovers)
        -------------------------------------------------------------------------- */
     @layer components {
-      /* Buttons & Pills */
       .btn {
         display: inline-flex;
         align-items: center;
@@ -427,6 +408,11 @@
         transform: translateY(1px);
       }
 
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
       .btn-primary {
         background: var(--accent);
         color: var(--accent-ink);
@@ -445,7 +431,6 @@
 
       .btn-ghost:hover {
         background: color-mix(in oklch, var(--ink-primary) 7%, transparent);
-        border-color: transparent;
       }
 
       .btn-sm {
@@ -461,10 +446,10 @@
         padding: 0.2rem 0.65rem;
         border-radius: var(--radius-pill);
         font-size: var(--text-xs);
-        font-weight: 600;
+        font-weight: 700;
         background: var(--accent-soft);
         color: var(--accent);
-        border: 1px solid color-mix(in oklch, var(--accent) 25%, transparent);
+        border: 1px solid color-mix(in oklch, var(--accent) 26%, transparent);
       }
 
       .badge-neutral {
@@ -485,89 +470,106 @@
         border-color: color-mix(in oklch, var(--status-warn) 32%, transparent);
       }
 
-      /* Hero Stage */
-      .hero-stage {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: var(--space-lg);
-        padding: var(--space-lg);
+      .badge-danger {
+        background: color-mix(in oklch, var(--status-danger) 15%, var(--bg-surface));
+        color: var(--status-danger);
+        border-color: color-mix(in oklch, var(--status-danger) 30%, transparent);
+      }
+
+      /* CSS Scroll-Snap Carousel */
+      .carousel-shell {
+        position: relative;
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-lg);
+        padding: var(--space-lg);
         box-shadow: var(--shadow-md);
-        position: relative;
-        overflow: hidden;
-      }
-
-      @media (min-width: 56rem) {
-        .hero-stage {
-          grid-template-columns: 1.2fr 0.9fr;
-          align-items: center;
-          padding: var(--space-xl);
-        }
-      }
-
-      .hero-copy {
         display: grid;
         gap: var(--space-md);
       }
 
-      .hero-copy h1 {
-        font-size: var(--text-display);
-      }
-
-      .hero-lead {
-        font-size: var(--text-lg);
-        color: var(--ink-secondary);
-      }
-
-      .hero-cta-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-sm);
-        padding-top: var(--space-2xs);
-      }
-
-      .hero-telemetry-strip {
+      .carousel-track {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-        gap: var(--space-sm);
-        padding-top: var(--space-sm);
-        border-top: 1px solid var(--border-subtle);
+        grid-auto-flow: column;
+        grid-auto-columns: 100%;
+        gap: var(--space-md);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+        border-radius: var(--radius-md);
       }
 
-      .metric-tile {
+      .carousel-track::-webkit-scrollbar {
+        display: none;
+      }
+
+      .carousel-slide {
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
         display: grid;
-        gap: 0.15rem;
-      }
-
-      .metric-tile dt {
-        font-size: var(--text-xs);
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--ink-muted);
-      }
-
-      .metric-tile dd {
-        font-family: var(--font-mono);
-        font-variant-numeric: tabular-nums;
-        font-size: var(--text-lg);
-        font-weight: 700;
-        color: var(--ink-primary);
-      }
-
-      .hero-visual-frame {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+        padding: var(--space-md);
         background: var(--bg-elevated);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
-        padding: var(--space-md);
-        display: grid;
-        gap: var(--space-xs);
-        justify-items: center;
+        align-items: center;
       }
 
-      /* @scope bounded Catalog & Coffee Card System with Container Queries & Subgrid */
-      @scope (.catalog-scope) {
+      @media (min-width: 54rem) {
+        .carousel-slide {
+          grid-template-columns: 1.15fr 0.85fr;
+          padding: var(--space-lg);
+        }
+      }
+
+      .carousel-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+      }
+
+      .carousel-dots {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .carousel-dot {
+        width: 2.25rem;
+        height: 2.25rem;
+        padding: 0;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-surface);
+        display: grid;
+        place-items: center;
+      }
+
+      .carousel-dot::after {
+        content: "";
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 50%;
+        background: var(--ink-muted);
+        transition: transform 160ms ease, background-color 160ms ease;
+      }
+
+      .carousel-dot[aria-selected="true"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .carousel-dot[aria-selected="true"]::after {
+        background: var(--accent);
+        transform: scale(1.25);
+      }
+
+      /* @scope Bounded Menu Catalog with Container Size & Style Queries + Subgrid */
+      @scope (.menu-scope) {
         :scope {
           display: grid;
           gap: var(--space-md);
@@ -575,7 +577,7 @@
 
         .filter-toolbar {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
           gap: var(--space-sm);
           padding: var(--space-md);
           background: var(--bg-surface);
@@ -584,38 +586,7 @@
           align-items: end;
         }
 
-        .field-group {
-          display: grid;
-          gap: 0.35rem;
-        }
-
-        .field-group label {
-          font-size: var(--text-xs);
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--ink-secondary);
-        }
-
-        .control-input {
-          width: 100%;
-          min-height: 2.65rem;
-          padding: 0.45rem 0.75rem;
-          border-radius: var(--radius-sm);
-          border: 1px solid var(--border-strong);
-          background: var(--bg-canvas);
-          color: var(--ink-primary);
-        }
-
-        .control-input:user-invalid {
-          border-color: var(--status-danger);
-        }
-
-        .control-input:user-valid {
-          border-color: var(--status-ok);
-        }
-
-        .coffee-grid {
+        .dish-grid {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
           gap: var(--space-md);
@@ -623,21 +594,18 @@
 
         .card-container {
           container-type: inline-size;
-          container-name: coffee-card;
+          container-name: dish-card;
           display: grid;
           grid-row: span 4;
         }
 
         @supports (grid-template-rows: subgrid) {
-          .coffee-grid {
-            grid-auto-rows: auto;
-          }
           .card-container {
             grid-template-rows: subgrid;
           }
         }
 
-        .coffee-card {
+        .dish-card {
           display: grid;
           grid-template-rows: auto 1fr auto auto;
           gap: var(--space-sm);
@@ -646,22 +614,21 @@
           border: 1px solid var(--border-subtle);
           border-radius: var(--radius-md);
           box-shadow: var(--shadow-sm);
-          transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+          transition: border-color 180ms ease, box-shadow 180ms ease;
         }
 
-        .coffee-card:hover {
+        .dish-card:hover {
           border-color: var(--accent);
           box-shadow: var(--shadow-md);
         }
 
-        /* :has() parent highlight when item is favorited */
-        .coffee-card:has([data-fav="true"]) {
+        .dish-card:has([data-fav="true"]) {
           border-color: color-mix(in oklch, var(--accent) 55%, var(--border-subtle));
           background: color-mix(in oklch, var(--accent) 4%, var(--bg-surface));
         }
 
-        @container coffee-card (min-width: 24rem) {
-          .coffee-card-header {
+        @container dish-card (min-width: 24rem) {
+          .card-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
@@ -669,18 +636,17 @@
           }
         }
 
-        /* Container Style Query for compact vs editorial card density */
         @container style(--card-density: compact) {
-          .coffee-card {
+          .dish-card {
             padding: var(--space-sm);
             gap: var(--space-xs);
           }
-          .tasting-notes-row {
+          .allergen-pills {
             display: none;
           }
         }
 
-        .tasting-notes-row {
+        .allergen-pills {
           display: flex;
           flex-wrap: wrap;
           gap: 0.35rem;
@@ -705,18 +671,41 @@
         }
       }
 
-      /* Brew Dial-In Workbench */
-      .workbench-grid {
+      .field-group {
         display: grid;
-        grid-template-columns: 1fr;
-        gap: var(--space-lg);
+        gap: 0.35rem;
       }
 
-      @media (min-width: 62rem) {
-        .workbench-grid {
-          grid-template-columns: 1.05fr 0.95fr;
-          align-items: start;
-        }
+      .field-group label {
+        font-size: var(--text-xs);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-secondary);
+      }
+
+      .control-input {
+        width: 100%;
+        min-height: 2.7rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-canvas);
+        color: var(--ink-primary);
+      }
+
+      .control-input:user-invalid {
+        border-color: var(--status-danger);
+      }
+
+      .control-input:user-valid {
+        border-color: var(--status-ok);
+      }
+
+      textarea.auto-grow {
+        field-sizing: content;
+        min-height: 4.5rem;
+        max-height: 12rem;
       }
 
       .panel-card {
@@ -729,41 +718,35 @@
         gap: var(--space-md);
       }
 
-      .slider-control {
+      .split-grid {
         display: grid;
-        gap: 0.35rem;
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
       }
 
-      .slider-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: var(--space-xs);
+      @media (min-width: 60rem) {
+        .split-grid {
+          grid-template-columns: 1.15fr 0.85fr;
+          align-items: start;
+        }
       }
 
-      .slider-header label {
-        font-weight: 600;
-        font-size: var(--text-sm);
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-sm);
       }
 
-      .slider-value {
-        font-family: var(--font-mono);
-        font-variant-numeric: tabular-nums;
-        font-size: var(--text-sm);
-        font-weight: 700;
-        color: var(--accent);
-      }
-
-      input[type="range"] {
-        width: 100%;
-        accent-color: var(--accent);
-        min-height: 2.25rem;
+      @media (min-width: 34rem) {
+        .form-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
       }
 
       .canvas-stage {
         position: relative;
         width: 100%;
-        aspect-ratio: 16 / 10;
+        aspect-ratio: 16 / 9;
         background: var(--bg-sunken);
         border-radius: var(--radius-md);
         border: 1px solid var(--border-subtle);
@@ -803,8 +786,23 @@
         font-size: var(--text-lg);
       }
 
-      /* Native <dialog> & [popover] with @starting-style and CSS Anchor Positioning */
-      dialog.roastery-dialog {
+      .payment-card-visual {
+        padding: var(--space-md);
+        border-radius: var(--radius-md);
+        background: linear-gradient(135deg, var(--accent), color-mix(in oklch, var(--accent) 52%, black));
+        color: var(--accent-ink);
+        display: grid;
+        gap: var(--space-sm);
+        box-shadow: var(--shadow-md);
+      }
+
+      .payment-methods-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      dialog.osteria-dialog {
         margin: auto;
         width: min(100% - 2rem, 38rem);
         max-height: 88dvh;
@@ -824,21 +822,20 @@
           display 220ms ease allow-discrete;
       }
 
-      dialog.roastery-dialog::backdrop {
-        background: oklch(12% 0.02 50 / 0.58);
+      dialog.osteria-dialog::backdrop {
+        background: oklch(10% 0.02 45 / 0.6);
         backdrop-filter: blur(4px);
       }
 
       @starting-style {
-        dialog.roastery-dialog[open] {
+        dialog.osteria-dialog[open] {
           opacity: 0;
           transform: translateY(10px) scale(0.98);
         }
       }
 
-      /* CSS Anchor Positioning for Brew Glossary / Extraction Popover */
       .anchor-trigger {
-        anchor-name: --extraction-help-btn;
+        anchor-name: --wine-pairing-btn;
       }
 
       .anchored-popover {
@@ -857,36 +854,16 @@
         z-index: 80;
       }
 
-      @supports (position-anchor: --extraction-help-btn) and (position-area: bottom span-left) {
+      @supports (position-anchor: --wine-pairing-btn) and (position-area: bottom span-left) {
         .anchored-popover {
           position: absolute;
           top: auto;
           right: auto;
-          position-anchor: --extraction-help-btn;
+          position-anchor: --wine-pairing-btn;
           position-area: bottom span-left;
           margin-top: 0.45rem;
           position-try-fallbacks: flip-block, flip-inline;
         }
-      }
-
-      textarea.auto-grow {
-        field-sizing: content;
-        min-height: 4.5rem;
-        max-height: 14rem;
-      }
-
-      .drop-zone {
-        border: 2px dashed var(--border-strong);
-        border-radius: var(--radius-md);
-        padding: var(--space-md);
-        text-align: center;
-        background: var(--bg-elevated);
-        transition: border-color 160ms ease, background-color 160ms ease;
-      }
-
-      .drop-zone.is-dragover {
-        border-color: var(--accent);
-        background: var(--accent-soft);
       }
 
       .toast-banner {
@@ -900,7 +877,7 @@
         background: var(--ink-primary);
         color: var(--bg-surface);
         font-size: var(--text-sm);
-        font-weight: 500;
+        font-weight: 600;
         box-shadow: var(--shadow-lg);
         display: none;
       }
@@ -968,7 +945,7 @@
     }
 
     /* --------------------------------------------------------------------------
-       7. MOTION & VIEW TRANSITIONS LAYER
+       7. MOTION LAYER
        -------------------------------------------------------------------------- */
     @layer motion {
       @media (prefers-reduced-motion: reduce) {
@@ -991,7 +968,6 @@
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Polite live region for screen reader announcements -->
   <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
@@ -999,119 +975,100 @@
     <!-- Persistent Header -->
     <header class="site-header">
       <div class="container header-inner">
-        <a href="#/overview" class="brand-lockup" data-route="/overview" aria-label="Alder & Kiln Roastery Home">
+        <a href="#/trattoria" class="brand-lockup" data-route="/trattoria" aria-label="Osteria Bellavista Home">
           <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true">
             <rect x="3" y="3" width="42" height="42" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
-            <path d="M24 11C17.5 11 13 16.8 13 24C13 31.2 17.5 37 24 37C30.5 37 35 31.2 35 24C35 16.8 30.5 11 24 11Z" stroke="var(--accent)" stroke-width="2.4"/>
-            <path d="M24 11.5C21.2 16.2 26.8 21.5 24 26.2C21.5 30.4 25.5 34.2 24 36.5" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12 28C12 21.5 17.5 16 24 16C30.5 16 36 21.5 36 28H12Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+            <path d="M9 28H39M24 12V16" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
           <span class="brand-title">
-            <strong>Alder &amp; Kiln</strong>
-            <span>Roastery &amp; Brew Bar</span>
+            <strong>Osteria Bellavista</strong>
+            <span>Cucina di Famiglia · Since 1998</span>
           </span>
         </a>
 
         <nav class="primary-nav" aria-label="Primary sections">
-          <a href="#/overview" class="nav-link" data-route="/overview">Roastery</a>
-          <a href="#/catalog" class="nav-link" data-route="/catalog">Beans &amp; Menu</a>
-          <a href="#/brew-lab" class="nav-link" data-route="/brew-lab">Brew Lab</a>
-          <a href="#/tray" class="nav-link" data-route="/tray">
-            Tasting Tray <span id="tray-count-badge" class="badge badge-neutral">0</span>
+          <a href="#/trattoria" class="nav-link" data-route="/trattoria">Trattoria</a>
+          <a href="#/menu" class="nav-link" data-route="/menu">Menu &amp; Cantina</a>
+          <a href="#/dough-lab" class="nav-link" data-route="/dough-lab">Dough &amp; Oven Lab</a>
+          <a href="#/basket" class="nav-link" data-route="/basket">
+            Basket <span id="basket-count-badge" class="badge badge-neutral">0</span>
           </a>
-          <a href="#/studio" class="nav-link" data-route="/studio">Studio &amp; System</a>
+          <a href="#/checkout" class="nav-link" data-route="/checkout">Checkout</a>
+          <a href="#/famiglia" class="nav-link" data-route="/famiglia">Famiglia &amp; System</a>
         </nav>
 
         <div class="header-actions">
           <button
             type="button"
             class="btn btn-sm anchor-trigger"
-            popovertarget="extraction-guide-popover"
-            aria-label="Extraction quick guide">
-            ? Extraction Guide
+            popovertarget="wine-guide-popover"
+            aria-label="Sommelier wine pairing guide">
+            Cantina Guide
           </button>
           <button
             type="button"
             id="theme-toggle-btn"
             class="btn btn-sm"
-            aria-label="Toggle light or dark appearance">
-            <span id="theme-toggle-label">Dark Bar</span>
+            aria-label="Toggle daylight or candlelight mode">
+            <span id="theme-toggle-label">Candlelight</span>
           </button>
         </div>
       </div>
     </header>
 
     <!-- CSS Anchor-Positioned Popover -->
-    <div id="extraction-guide-popover" popover="auto" class="anchored-popover">
+    <div id="wine-guide-popover" popover="auto" class="anchored-popover">
       <div class="stack-sm">
         <div class="between">
-          <strong>Specialty Extraction Targets</strong>
-          <button type="button" class="btn btn-ghost btn-sm" popovertarget="extraction-guide-popover" popovertargetaction="hide" aria-label="Close guide">✕</button>
+          <strong>Nonna’s Cantina Pairing Notes</strong>
+          <button type="button" class="btn btn-ghost btn-sm" popovertarget="wine-guide-popover" popovertargetaction="hide" aria-label="Close pairing guide">✕</button>
         </div>
-        <p class="small muted">
-          <strong>Ideal Filter Window:</strong> 18%–22% Extraction Yield at 1.25%–1.45% TDS.
-        </p>
-        <p class="small muted">
-          <strong>Under-extracted (&lt;18%):</strong> Sharp, sour, hollow finish. Try finer grind or hotter water.
-        </p>
-        <p class="small muted">
-          <strong>Over-extracted (&gt;22%):</strong> Dry, astringent, bitter. Coarsen grind or shorten contact time.
-        </p>
+        <p class="small muted"><strong>Ragù &amp; Tajarin:</strong> Barbera d’Alba Superiore — bright cherry &amp; supple tannins.</p>
+        <p class="small muted"><strong>Wood-Fired Pizza:</strong> Etna Rosso or Birra Artigianale — volcanic minerality.</p>
+        <p class="small muted"><strong>Frittura &amp; Crudo:</strong> Vermentino di Gallura — crisp citrus &amp; coastal salinity.</p>
       </div>
     </div>
 
-    <!-- Main Dynamic SPA Stage -->
+    <!-- Main SPA Stage -->
     <main id="main-content" class="container" tabindex="-1"></main>
 
     <!-- Footer -->
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="stack-sm">
-          <strong class="display-serif">Alder &amp; Kiln Roastery</strong>
+          <strong class="serif-heading">Osteria Bellavista</strong>
           <p class="small muted">
-            Small-batch drum roasting in Manchester’s Northern Quarter. Open daily 07:30–17:00 for filter flights, espresso service, and whole-bean refills.
+            Family-run Italian osteria led by the Bellavista family. Hand-rolled egg pasta every morning, 48-hour cold-fermented pizza dough, and regional cellar bottles.
           </p>
         </div>
         <div class="stack-sm">
-          <strong>Today’s Bar Dial-In</strong>
-          <p class="small mono">House Espresso: 18.5g in → 39g out · 29s · 93.5°C</p>
-          <p class="small mono">Batch Filter: 60g/L · Burundi Kayanza Washed</p>
+          <strong>Kitchen &amp; Oven Hours</strong>
+          <p class="small mono">Lunch Service: Tue–Sun 12:00–15:00</p>
+          <p class="small mono">Wood-Fired Supper: Tue–Sun 17:30–22:30</p>
         </div>
         <div class="stack-sm">
           <strong>Zero-Dependency Architecture</strong>
           <p class="small muted">
-            Built purely with native HTML5, modern CSS (<span class="mono">@layer</span>, <span class="mono">oklch()</span>, <span class="mono">@scope</span>, subgrid), and vanilla ES modules.
+            Pure native HTML5, modern CSS (<span class="mono">@layer</span>, <span class="mono">oklch()</span>, <span class="mono">@scope</span>, scroll-snap carousel), and vanilla ES modules.
           </p>
         </div>
       </div>
     </footer>
   </div>
 
-  <!-- Native Modal <dialog> for Bean Details & Custom Lot Creation -->
-  <dialog id="detail-dialog" class="roastery-dialog" aria-labelledby="dialog-title">
+  <!-- Native <dialog> for Dish Details & Payment Receipt -->
+  <dialog id="osteria-dialog" class="osteria-dialog" aria-labelledby="dialog-title">
     <div id="dialog-body" class="stack-md"></div>
   </dialog>
 
-  <!-- ========================================================================
-       VANILLA ES MODULE APPLICATION
-       Modular sections: Utils -> Data -> State -> Router -> Media/Canvas -> Render
-       ======================================================================== -->
   <script type="module">
     /* ========================================================================
-       MODULE 1: UTILITIES & CAPABILITY DETECTION
+       MODULE 1: UTILITIES, CARD VALIDATION & CAPABILITY DETECTION
        ======================================================================== */
-    const STORAGE_KEY = 'alder_kiln_spa_v1';
+    const STORAGE_KEY = 'osteria_bellavista_v1';
 
     const Utils = {
-      escapeAttr(value) {
-        return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;'
-        }[ch]));
-      },
-
       formatCurrency(amount) {
         try {
           return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(amount);
@@ -1157,6 +1114,36 @@
         return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       },
 
+      luhnCheck(cardDigits) {
+        const clean = cardDigits.replace(/\D/g, '');
+        if (clean.length < 13 || clean.length > 19) return false;
+        let sum = 0;
+        let alt = false;
+        for (let i = clean.length - 1; i >= 0; i--) {
+          let n = parseInt(clean[i], 10);
+          if (alt) {
+            n *= 2;
+            if (n > 9) n -= 9;
+          }
+          sum += n;
+          alt = !alt;
+        }
+        return sum % 10 === 0;
+      },
+
+      detectCardBrand(digits) {
+        const clean = digits.replace(/\D/g, '');
+        if (/^4/.test(clean)) return 'Visa';
+        if (/^(5[1-5]|2[2-7])/.test(clean)) return 'Mastercard';
+        if (/^3[47]/.test(clean)) return 'American Express';
+        return 'Debit / Credit Card';
+      },
+
+      formatCardNumber(raw) {
+        const digits = raw.replace(/\D/g, '').slice(0, 16);
+        return digits.replace(/(.{4})/g, '$1 ').trim();
+      },
+
       detectCapabilities() {
         const cssSupports = (prop, val) => {
           try {
@@ -1168,9 +1155,8 @@
 
         let storageOk = false;
         try {
-          const probe = '__ak_probe__';
-          localStorage.setItem(probe, '1');
-          localStorage.removeItem(probe);
+          localStorage.setItem('__ob_probe__', '1');
+          localStorage.removeItem('__ob_probe__');
           storageOk = true;
         } catch {
           storageOk = false;
@@ -1178,424 +1164,312 @@
 
         return [
           {
+            name: 'CSS Scroll Snap Carousel',
+            supported: cssSupports('scroll-snap-type', 'x mandatory'),
+            role: 'Drives smooth horizontal kitchen & tasting-menu slides with keyboard and button controls.'
+          },
+          {
             name: 'View Transitions API',
             supported: typeof document.startViewTransition === 'function',
-            role: 'Smoothly cross-fades and morphs route switches and catalog filter transitions.'
+            role: 'Cross-fades navigation between Trattoria, Menu, Dough Lab, Basket, and Checkout.'
           },
           {
             name: 'Scroll-Driven Animations',
             supported: cssSupports('animation-timeline', 'scroll()'),
-            role: 'Drives the top reading progress bar purely on the compositor thread.'
+            role: 'Animates the top scroll indicator directly via compositor scroll timeline.'
           },
           {
-            name: 'CSS Container Size Queries',
+            name: 'Container Size & Style Queries',
             supported: cssSupports('container-type', 'inline-size'),
-            role: 'Adapts coffee lot cards dynamically based on column width rather than viewport.'
+            role: 'Adapts dish cards dynamically to container width and compact/editorial density.'
           },
           {
-            name: 'CSS Container Style Queries',
-            supported: cssSupports('container-type', 'inline-size') && typeof CSSContainerRule !== 'undefined',
-            role: 'Switches card layout between editorial and compact density via --card-density.'
+            name: 'CSS Subgrid & @scope',
+            supported: cssSupports('grid-template-rows', 'subgrid') && typeof CSSScopeRule !== 'undefined',
+            role: 'Aligns dietary tags, prep notes, and action buttons inside scoped menu grids.'
           },
           {
-            name: 'CSS Subgrid',
-            supported: cssSupports('grid-template-rows', 'subgrid'),
-            role: 'Aligns tasting notes, elevation metadata, and action bars across grid rows.'
+            name: 'CSS Anchor Positioning & Popover',
+            supported: cssSupports('position-anchor', '--a') && HTMLElement.prototype.hasOwnProperty('popover'),
+            role: 'Positions Nonna’s Cantina Pairing popover beneath the header guide button.'
           },
           {
-            name: 'CSS @scope',
-            supported: typeof CSSScopeRule !== 'undefined',
-            role: 'Isolates catalog card and filter toolbar styling without leaking selectors.'
-          },
-          {
-            name: 'CSS Anchor Positioning',
-            supported: cssSupports('position-anchor', '--a'),
-            role: 'Tethers the Extraction Guide popover directly beneath its trigger button.'
-          },
-          {
-            name: 'Popover API & <dialog>',
-            supported: HTMLElement.prototype.hasOwnProperty('popover') && typeof HTMLDialogElement !== 'undefined',
-            role: 'Renders accessible top-layer tasting modals and light-dismiss guides natively.'
-          },
-          {
-            name: 'CSS :has() & field-sizing',
-            supported: cssSupports('selector(:has(*))') && cssSupports('field-sizing', 'content'),
-            role: 'Highlights favorited bean cards and auto-expands tasting note textareas.'
+            name: 'Native <dialog> & @starting-style',
+            supported: typeof HTMLDialogElement !== 'undefined',
+            role: 'Displays dish provenance modals and post-payment order receipts.'
           },
           {
             name: 'oklch() & color-mix()',
-            supported: cssSupports('color', 'oklch(60% 0.15 50)') && cssSupports('color', 'color-mix(in oklch, red, blue)'),
-            role: 'Generates perceptually uniform roast palettes and derived hover/border tints.'
-          },
-          {
-            name: 'Navigation API',
-            supported: 'navigation' in window && typeof window.navigation?.addEventListener === 'function',
-            role: 'Intercepts SPA route transitions alongside hash/History API fallbacks.'
+            supported: cssSupports('color', 'oklch(60% 0.15 40)') && cssSupports('color', 'color-mix(in oklch, red, blue)'),
+            role: 'Generates warm terracotta, basil, and barolo palettes with consistent contrast.'
           },
           {
             name: 'Canvas 2D & ResizeObserver',
             supported: !!document.createElement('canvas').getContext && typeof ResizeObserver !== 'undefined',
-            role: 'Powers the real-time pour-over extraction & thermal bed simulation.'
-          },
-          {
-            name: 'Web Audio API (Opt-In)',
-            supported: typeof (window.AudioContext || window.webkitAudioContext) !== 'undefined',
-            role: 'Synthesizes gentle optional brew timer chimes when enabled by the user.'
+            role: 'Simulates sourdough fermentation gas-rise and wood-fired hearth bake curves.'
           },
           {
             name: 'localStorage Persistence',
             supported: storageOk,
-            role: 'Persists saved brew dial-in recipes, favorite lots, and tasting tray items.'
+            role: 'Preserves basket orders, saved favourites, dough settings, and past receipts.'
           }
         ];
       }
     };
 
     /* ========================================================================
-       MODULE 2: CURATED ROASTERY DATASET (14 Specialty Coffee Lots & Menu Items)
+       MODULE 2: CURATED FAMILY OSTERIA MENU & CANTINA (12 Authentic Dishes)
        ======================================================================== */
-    const INITIAL_COFFEES = [
+    const MENU_ITEMS = [
       {
-        id: 'eth-gedeb-worka',
-        name: 'Worka Sakaro Halo',
-        origin: 'Ethiopia',
-        region: 'Gedeb, Yirgacheffe',
-        process: 'Washed',
-        roastLevel: 'Light',
-        elevationMasl: 2150,
-        varietal: '74110 & 74112',
-        priceBag: 15.50,
-        priceCup: 4.40,
-        bagWeightG: 250,
-        notes: ['Bergamot', 'White Peach', 'Jasmine'],
-        recommendedBrew: 'V60 Pour-Over',
-        doseG: 15,
-        waterG: 250,
-        tempC: 95,
-        grindMicrons: 620,
-        brewSeconds: 165,
-        roastDate: '2026-11-16',
-        score: 89.5,
-        story: 'Grown on high-altitude red volcanic clay in Worka Kebele and fermented for 48 hours in clear mountain spring water.'
+        id: 'dish-tajarin-ragu',
+        code: 'PRIMO · 01',
+        name: 'Tajarin al Ragù di Manzo',
+        course: 'Primi Piatti',
+        region: 'Piedmont / Emilia',
+        prepMinutes: 14,
+        price: 17.50,
+        badge: 'Nonna’s Sunday Recipe',
+        allergens: ['Gluten (00 Wheat)', 'Egg Yolk', 'Celery'],
+        options: ['Standard Plate', 'Large Sharing Bowl (+£4)', 'Gluten-Free Buckwheat'],
+        description: 'Paper-thin 30-yolk tagliolini cut by hand and tossed with slow-braised beef & Barolo ragù, aged Parmigiano Reggiano 24-month, and crispy sage.'
       },
       {
-        id: 'col-huila-pink-bourbon',
-        name: 'Finca El Mirador',
-        origin: 'Colombia',
-        region: 'Palestina, Huila',
-        process: 'Honey',
-        roastLevel: 'Light-Medium',
-        elevationMasl: 1850,
-        varietal: 'Pink Bourbon',
-        priceBag: 17.00,
-        priceCup: 4.80,
-        bagWeightG: 250,
-        notes: ['Blood Orange', 'Panela', 'Hibiscus'],
-        recommendedBrew: 'Kalita Wave',
-        doseG: 16,
-        waterG: 256,
-        tempC: 94,
-        grindMicrons: 660,
-        brewSeconds: 175,
-        roastDate: '2026-11-17',
-        score: 90.0,
-        story: 'Depulped with 60% mucilage intact and dried slowly over 18 days on shaded parabolic raised beds.'
+        id: 'dish-margherita-bufala',
+        code: 'FORNO · 02',
+        name: 'Margherita DOP & Bufala Campana',
+        course: 'Wood-Fired Pizza',
+        region: 'Campania',
+        prepMinutes: 11,
+        price: 15.00,
+        badge: '72-Hr Cold Ferment',
+        allergens: ['Gluten (Tipo 1)', 'Milk (Mozzarella)'],
+        options: ['12" Classic Wood-Fired', '14" Osteria Stretched', 'Folded Calzone Style'],
+        description: 'Crushed San Marzano tomatoes, creamy buffalo mozzarella added post-oven, fresh sweet basil, and cold-pressed Ligurian olive oil.'
       },
       {
-        id: 'ken-nyeri-gatomboya',
-        name: 'Gatomboya AA',
-        origin: 'Kenya',
-        region: 'Karatina, Nyeri',
-        process: 'Washed',
-        roastLevel: 'Light',
-        elevationMasl: 1920,
-        varietal: 'SL28 & SL34',
-        priceBag: 16.50,
-        priceCup: 4.60,
-        bagWeightG: 250,
-        notes: ['Blackcurrant', 'Rhubarb', 'Cane Sugar'],
-        recommendedBrew: 'V60 Pour-Over',
-        doseG: 15,
-        waterG: 245,
-        tempC: 96,
-        grindMicrons: 600,
-        brewSeconds: 160,
-        roastDate: '2026-11-15',
-        score: 89.25,
-        story: 'Double-washed using snowmelt from Mount Kenya, delivering sparkling phosphoric acidity and syrupy structure.'
+        id: 'dish-diavola-nduja',
+        code: 'FORNO · 03',
+        name: 'Calabrese ’Nduja & Fior di Latte',
+        course: 'Wood-Fired Pizza',
+        region: 'Calabria',
+        prepMinutes: 11,
+        price: 16.50,
+        badge: 'Spiced & Smoky',
+        allergens: ['Gluten (Tipo 1)', 'Milk'],
+        options: ['12" Classic Wood-Fired', '14" Osteria Stretched', 'Extra Hot Chilli Oil'],
+        description: 'Spread-cured Calabrian ’nduja sausage, fior di latte, charred sweet Tropea red onion, and a drizzle of wildflower honey.'
       },
       {
-        id: 'bra-mogiana-house',
-        name: 'Kiln Hearth Espresso',
-        origin: 'Brazil',
-        region: 'Alta Mogiana',
-        process: 'Natural',
-        roastLevel: 'Medium',
-        elevationMasl: 1220,
-        varietal: 'Yellow Catuai',
-        priceBag: 12.50,
-        priceCup: 3.60,
-        bagWeightG: 250,
-        notes: ['Roasted Hazelnut', 'Dark Cocoa', 'Toffee'],
-        recommendedBrew: 'Espresso',
-        doseG: 18.5,
-        waterG: 39,
-        tempC: 93,
-        grindMicrons: 290,
-        brewSeconds: 29,
-        roastDate: '2026-11-18',
-        score: 86.5,
-        story: 'Our flagship house espresso roast engineered for velvety crema, zero bitterness, and effortless sweetness in milk.'
+        id: 'dish-tonnato-vitello',
+        code: 'ANTIPASTO · 04',
+        name: 'Vitello Tonnato della Casa',
+        course: 'Antipasti',
+        region: 'Langhe, Piedmont',
+        prepMinutes: 8,
+        price: 12.50,
+        badge: 'Cold Starter',
+        allergens: ['Fish (Yellowfin Tuna)', 'Egg', 'Sulphites'],
+        options: ['Starter Portion', 'Antipasto Table Share (+£5)'],
+        description: 'Poached milk-fed veal loin sliced whisper-thin under a velvety caper, lemon, and tuna emulsion with Pantelleria caper berries.'
       },
       {
-        id: 'bdi-kayanza-heza',
-        name: 'Heza Washing Station',
-        origin: 'Burundi',
-        region: 'Kabarore, Kayanza',
-        process: 'Washed',
-        roastLevel: 'Light-Medium',
-        elevationMasl: 1880,
-        varietal: 'Red Bourbon',
-        priceBag: 14.50,
-        priceCup: 4.10,
-        bagWeightG: 250,
-        notes: ['Red Plum', 'Oolong Tea', 'Honeycomb'],
-        recommendedBrew: 'Batch Filter',
-        doseG: 18,
-        waterG: 300,
-        tempC: 94,
-        grindMicrons: 710,
-        brewSeconds: 190,
-        roastDate: '2026-11-17',
-        score: 88.25,
-        story: 'Produced by 420 smallholder farmers surrounding Heza station, celebrated for clarity and lingering floral sweetness.'
+        id: 'dish-burrata-pesca',
+        code: 'ANTIPASTO · 05',
+        name: 'Pugliese Burrata & Roasted Tomatoes',
+        course: 'Antipasti',
+        region: 'Puglia',
+        prepMinutes: 7,
+        price: 11.50,
+        badge: 'Vegetarian',
+        allergens: ['Milk', 'Gluten (Sourdough Crostini)'],
+        options: ['With Charred Sourdough', 'With Grilled Focaccia'],
+        description: 'Creamy stracciatella-filled burrata served over slow-roasted vine tomatoes, oregano oil, and toasted country sourdough.'
       },
       {
-        id: 'gtm-huehuetenango',
-        name: 'La Esperanza',
-        origin: 'Guatemala',
-        region: 'La Libertad, Huehuetenango',
-        process: 'Washed',
-        roastLevel: 'Medium',
-        elevationMasl: 1780,
-        varietal: 'Caturra & Pacamara',
-        priceBag: 14.00,
-        priceCup: 4.00,
-        bagWeightG: 250,
-        notes: ['Baked Apple', 'Almond Praline', 'Caramel'],
-        recommendedBrew: 'AeroPress',
-        doseG: 16,
-        waterG: 240,
-        tempC: 92,
-        grindMicrons: 580,
-        brewSeconds: 135,
-        roastDate: '2026-11-16',
-        score: 87.75,
-        story: 'Limestone soils and warm winds from the Tehuantepec plain give this lot balanced malic sweetness and plush body.'
+        id: 'dish-gnocchi-sorrentina',
+        code: 'PRIMO · 06',
+        name: 'Gnocchi alla Sorrentina al Forno',
+        course: 'Primi Piatti',
+        region: 'Campania',
+        prepMinutes: 15,
+        price: 16.00,
+        badge: 'Baked in Clay',
+        allergens: ['Gluten', 'Milk', 'Egg'],
+        options: ['Individual Casserole', 'Family Bake for Two (+£9)'],
+        description: 'Fluffy hand-rolled potato dumplings baked in a bubbling San Marzano tomato sauce with smoked provola and grated Grana Padano.'
       },
       {
-        id: 'cri-tarrazu-anaerobic',
-        name: 'Las Lajas Perla Negra',
-        origin: 'Costa Rica',
-        region: 'Sabanilla, Alajuela',
-        process: 'Natural',
-        roastLevel: 'Light-Medium',
-        elevationMasl: 1650,
-        varietal: 'Caturra',
-        priceBag: 18.00,
-        priceCup: 5.00,
-        bagWeightG: 250,
-        notes: ['Blackberry Jam', 'Cacao Nib', 'Cinnamon'],
-        recommendedBrew: 'Origami Dripper',
-        doseG: 15,
-        waterG: 240,
-        tempC: 92,
-        grindMicrons: 670,
-        brewSeconds: 165,
-        roastDate: '2026-11-14',
-        score: 89.75,
-        story: 'Whole cherries dried undisturbed until dark raisin-like hues develop, creating winey berry aromatics.'
+        id: 'dish-osso-buco-risotto',
+        code: 'SECONDO · 07',
+        name: 'Osso Buco alla Milanese & Saffron Risotto',
+        course: 'Secondi',
+        region: 'Lombardy',
+        prepMinutes: 18,
+        price: 24.50,
+        badge: 'Slow-Braised',
+        allergens: ['Milk', 'Celery', 'Sulphites'],
+        options: ['Classic Marrow Cut', 'Boneless Braised Shank'],
+        description: 'Four-hour braised veal shank with classic gremolata (lemon zest, garlic, parsley) alongside creamy Carnaroli risotto alla Milanese.'
       },
       {
-        id: 'rwa-nyamasheke',
-        name: 'Kanzu Lot 14',
-        origin: 'Rwanda',
-        region: 'Nyamasheke, Lake Kivu',
-        process: 'Honey',
-        roastLevel: 'Light',
-        elevationMasl: 1950,
-        varietal: 'Red Bourbon',
-        priceBag: 15.00,
-        priceCup: 4.30,
-        bagWeightG: 250,
-        notes: ['Mandarin', 'Apricot', 'Sweet Nougat'],
-        recommendedBrew: 'V60 Pour-Over',
-        doseG: 15.5,
-        waterG: 250,
-        tempC: 94,
-        grindMicrons: 640,
-        brewSeconds: 170,
-        roastDate: '2026-11-16',
-        score: 88.5,
-        story: 'Lake Kivu microclimates cool night temperatures rapidly, concentrating sucrose in the cherry.'
+        id: 'dish-branzino-acqua-pazza',
+        code: 'SECONDO · 08',
+        name: 'Branzino all’Acqua Pazza',
+        course: 'Secondi',
+        region: 'Amalfi Coast',
+        prepMinutes: 16,
+        price: 22.00,
+        badge: 'Coastal Catch',
+        allergens: ['Fish (Sea Bass)', 'Sulphites'],
+        options: ['Filleted with Skin', 'Whole Roasted (Bone-In)'],
+        description: 'Pan-seared sea bass poached gently in a fragrant broth of datterini tomatoes, Taggiasca olives, garlic, white wine, and parsley.'
       },
       {
-        id: 'col-decaf-ea',
-        name: 'Popayán Sugarcane Decaf',
-        origin: 'Colombia',
-        region: 'Cauca',
-        process: 'Natural EA Decaf',
-        roastLevel: 'Medium',
-        elevationMasl: 1750,
-        varietal: 'Castillo & Caturra',
-        priceBag: 13.50,
-        priceCup: 3.80,
-        bagWeightG: 250,
-        notes: ['Milk Chocolate', 'Stewed Pear', 'Brown Butter'],
-        recommendedBrew: 'Espresso',
-        doseG: 18.5,
-        waterG: 38,
-        tempC: 92,
-        grindMicrons: 300,
-        brewSeconds: 27,
-        roastDate: '2026-11-18',
-        score: 86.75,
-        story: 'Gently decaffeinated using naturally fermented ethyl acetate from local Colombian sugarcane.'
+        id: 'dish-tiramisu-classico',
+        code: 'DOLCE · 09',
+        name: 'Tiramisù del Nonno',
+        course: 'Dolci',
+        region: 'Treviso, Veneto',
+        prepMinutes: 5,
+        price: 8.50,
+        badge: 'House Savoiardi',
+        allergens: ['Egg', 'Milk', 'Gluten'],
+        options: ['Single Glass', 'Two-Spoon Sharing Glass'],
+        description: 'House-baked savoiardi biscuits soaked in dark espresso and a splash of Marsala, layered with whipped mascarpone and Valrhona cocoa.'
       },
       {
-        id: 'pan-boquete-geisha',
-        name: 'Volcán Barú Geisha',
-        origin: 'Panama',
-        region: 'Boquete, Chiriquí',
-        process: 'Washed',
-        roastLevel: 'Light',
-        elevationMasl: 2050,
-        varietal: 'Green-Tip Geisha',
-        priceBag: 24.00,
-        priceCup: 6.50,
-        bagWeightG: 150,
-        notes: ['Orange Blossom', 'Papaya', 'Lemongrass'],
-        recommendedBrew: 'V60 Pour-Over',
-        doseG: 14,
-        waterG: 235,
-        tempC: 95,
-        grindMicrons: 630,
-        brewSeconds: 155,
-        roastDate: '2026-11-15',
-        score: 91.5,
-        story: 'Micro-lot harvested from misty volcanic slopes; extraordinarily aromatic with silky tea-like poise.'
+        id: 'dish-cannoli-siciliani',
+        code: 'DOLCE · 10',
+        name: 'Cannoli Siciliani al Pistacchio',
+        course: 'Dolci',
+        region: 'Bronte, Sicily',
+        prepMinutes: 6,
+        price: 8.00,
+        badge: 'Filled to Order',
+        allergens: ['Milk', 'Gluten', 'Tree Nuts (Pistachio)'],
+        options: ['Pair of Crisp Shells', 'Box of Four (+£7)'],
+        description: 'Crisp pastry tubes piped to order with sweet sheep’s-milk ricotta, candied orange peel, and crushed green Bronte pistachios.'
       },
       {
-        id: 'ind-monsoon-malabar',
-        name: 'Alder Nocturne Blend',
-        origin: 'India & Brazil',
-        region: 'Chikmagalur / Cerrado',
-        process: 'Natural',
-        roastLevel: 'Medium-Dark',
-        elevationMasl: 1300,
-        varietal: 'Kent & Bourbon',
-        priceBag: 12.00,
-        priceCup: 3.50,
-        bagWeightG: 250,
-        notes: ['Molasses', 'Walnut', 'Smoked Vanilla'],
-        recommendedBrew: 'Moka Pot / Cafetière',
-        doseG: 20,
-        waterG: 300,
-        tempC: 91,
-        grindMicrons: 780,
-        brewSeconds: 240,
-        roastDate: '2026-11-18',
-        score: 85.5,
-        story: 'Developed slightly past first crack for low-acid richness, heavy crema, and comforting dark-roast depth.'
+        id: 'wine-barbera-alba',
+        code: 'CANTINA · 11',
+        name: 'Barbera d’Alba Superiore DOC',
+        course: 'Cantina & Drinks',
+        region: 'Piedmont (2022)',
+        prepMinutes: 3,
+        price: 36.00,
+        badge: '750 ml Bottle',
+        allergens: ['Sulphites'],
+        options: ['750 ml Bottle', '175 ml Large Glass (£9.50)'],
+        description: 'Ruby-garnet red from family-owned hillside vines; vibrant blackberry, violet, and savoury spice ideal with pasta and roasted meats.'
       },
       {
-        id: 'eth-guji-natural',
-        name: 'Hambela Wamena',
-        origin: 'Ethiopia',
-        region: 'Guji Zone, Oromia',
-        process: 'Natural',
-        roastLevel: 'Light',
-        elevationMasl: 2220,
-        varietal: 'Heirloom',
-        priceBag: 16.00,
-        priceCup: 4.50,
-        bagWeightG: 250,
-        notes: ['Wild Strawberry', 'Cacao', 'Lavender'],
-        recommendedBrew: 'Origami Dripper',
-        doseG: 15,
-        waterG: 250,
-        tempC: 93,
-        grindMicrons: 650,
-        brewSeconds: 168,
-        roastDate: '2026-11-17',
-        score: 89.0,
-        story: 'Shade-grown under indigenous acacia canopy and turned every 30 minutes on drying tables.'
+        id: 'wine-vermentino-gallura',
+        code: 'CANTINA · 12',
+        name: 'Vermentino di Gallura DOCG',
+        course: 'Cantina & Drinks',
+        region: 'Sardinia (2024)',
+        prepMinutes: 3,
+        price: 32.00,
+        badge: 'Chilled 750 ml',
+        allergens: ['Sulphites'],
+        options: ['750 ml Chilled Bottle', '175 ml Large Glass (£8.50)'],
+        description: 'Crisp granite-grown white with white peach, wild Mediterranean herbs, and a refreshing saline finish.'
+      }
+    ];
+
+    const CAROUSEL_SLIDES = [
+      {
+        id: 'slide-1',
+        eyebrow: 'Wood-Fired Forno · 485°C Oak & Birch',
+        title: '72-Hour Cold-Fermented Sourdough Pizza',
+        subtitle: 'Stone-milled Italian Tipo 1 flour, San Marzano DOP tomatoes, and fior di latte baked in 85 seconds for a blistered, digestible cornicione.',
+        ctaLabel: 'Order Margherita DOP (£15.00)',
+        ctaAction: { type: 'basket', itemId: 'dish-margherita-bufala', option: '12" Classic Wood-Fired' },
+        secondaryLabel: 'Inspect Dough & Oven Lab',
+        secondaryAction: { type: 'route', route: '/dough-lab' },
+        stats: [
+          { label: 'Fermentation', value: '72 Hours @ 4°C' },
+          { label: 'Dough Hydration', value: '66% Baker’s' },
+          { label: 'Deck Temp', value: '485°C Wood' }
+        ]
+      },
+      {
+        id: 'slide-2',
+        eyebrow: 'Morning Pasta Bench · Hand-Rolled',
+        title: 'Tajarin al Ragù di Manzo',
+        subtitle: 'Thirty egg yolks per kilo of flour rolled on a seasoned beechwood board and folded into slow-simmered Piedmontese beef ragù.',
+        ctaLabel: 'Add Tajarin to Basket (£17.50)',
+        ctaAction: { type: 'basket', itemId: 'dish-tajarin-ragu', option: 'Standard Plate' },
+        secondaryLabel: 'Explore Full Menu',
+        secondaryAction: { type: 'route', route: '/menu' },
+        stats: [
+          { label: 'Egg Yolks / kg', value: '30 Yolks' },
+          { label: 'Ragù Simmer', value: '5.5 Hours' },
+          { label: 'Cheese Aging', value: '24 Months' }
+        ]
+      },
+      {
+        id: 'slide-3',
+        eyebrow: 'Family Cantina & Takeaway',
+        title: 'Supper at Home or Table at the Osteria',
+        subtitle: 'Build a takeaway feast or reserve a table with instant order confirmation, dietary notes, and downloadable VAT receipts.',
+        ctaLabel: 'Open Basket & Checkout',
+        ctaAction: { type: 'route', route: '/basket' },
+        secondaryLabel: 'Browse Cantina Wines',
+        secondaryAction: { type: 'route', route: '/menu' },
+        stats: [
+          { label: 'Kitchen Style', value: '3 Generations' },
+          { label: 'Ingredients', value: 'DOP / Artisanal' },
+          { label: 'Service', value: 'Tue–Sun' }
+        ]
       }
     ];
 
     /* ========================================================================
-       MODULE 3: CENTRALIZED REACTIVE STATE STORE (EventTarget + Persistence)
+       MODULE 3: CENTRALIZED REACTIVE STORE (Basket, Checkout, Orders, Dough Lab)
        ======================================================================== */
-    class RoasteryStore extends EventTarget {
+    class OsteriaStore extends EventTarget {
       constructor() {
         super();
-        const saved = this.#loadPersisted();
+        const saved = this.#load();
         this.state = {
-          route: '/overview',
+          route: '/trattoria',
           theme: saved.theme ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-          roastAccent: saved.roastAccent ?? 'kiln',
+          osteriaAccent: saved.osteriaAccent ?? 'terracotta',
           cardDensity: saved.cardDensity ?? 'editorial',
-          audioChimes: saved.audioChimes ?? false,
-          coffees: saved.customCoffees?.length
-            ? [...INITIAL_COFFEES, ...saved.customCoffees]
-            : structuredClone(INITIAL_COFFEES),
-          favorites: new Set(saved.favorites ?? ['eth-gedeb-worka', 'bra-mogiana-house']),
-          tray: saved.tray ?? [
-            { coffeeId: 'eth-gedeb-worka', format: 'cup', qty: 1 },
-            { coffeeId: 'bra-mogiana-house', format: 'bag', qty: 1 }
+          activeSlide: 0,
+          favorites: new Set(saved.favorites ?? ['dish-tajarin-ragu', 'dish-margherita-bufala']),
+          basket: saved.basket ?? [
+            { itemId: 'dish-margherita-bufala', option: '12" Classic Wood-Fired', qty: 1 },
+            { itemId: 'dish-tiramisu-classico', option: 'Single Glass', qty: 1 }
           ],
+          promoCode: saved.promoCode ?? '',
+          fulfilment: saved.fulfilment ?? 'collection',
           filters: {
             search: '',
-            process: 'all',
-            roastLevel: 'all',
-            sortBy: 'score-desc',
+            course: 'all',
+            sortBy: 'featured',
             onlyFavorites: false
           },
-          brewLab: saved.brewLab ?? {
-            coffeeId: 'eth-gedeb-worka',
-            method: 'V60 Pour-Over',
-            doseG: 15,
-            waterG: 250,
-            tempC: 94,
-            grindMicrons: 620,
-            brewSeconds: 165,
-            isPouring: true
+          doughLab: saved.doughLab ?? {
+            flourGrams: 1000,
+            hydrationPct: 66,
+            levainPct: 18,
+            saltPct: 2.6,
+            ovenTempC: 480,
+            isRising: true
           },
-          savedRecipes: saved.savedRecipes ?? [
-            {
-              id: 'rec-morning-v60',
-              title: 'Crisp Morning V60 (1:16.7)',
-              coffeeName: 'Worka Sakaro Halo',
-              method: 'V60 Pour-Over',
-              doseG: 15,
-              waterG: 250,
-              tempC: 95,
-              grindMicrons: 620,
-              brewSeconds: 165,
-              ey: 20.1,
-              tds: 1.35
-            }
-          ]
+          orders: saved.orders ?? []
         };
-        this.#applyDocumentAppearance();
+        this.#applyAppearance();
       }
 
-      #loadPersisted() {
+      #load() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return {};
-          const parsed = JSON.parse(raw);
-          return parsed && typeof parsed === 'object' ? parsed : {};
+          return raw ? JSON.parse(raw) : {};
         } catch {
           return {};
         }
@@ -1603,50 +1477,44 @@
 
       #persist() {
         try {
-          const customCoffees = this.state.coffees.filter(
-            (c) => !INITIAL_COFFEES.some((base) => base.id === c.id)
-          );
-          const payload = {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
             version: 1,
             theme: this.state.theme,
-            roastAccent: this.state.roastAccent,
+            osteriaAccent: this.state.osteriaAccent,
             cardDensity: this.state.cardDensity,
-            audioChimes: this.state.audioChimes,
-            customCoffees,
             favorites: Array.from(this.state.favorites),
-            tray: this.state.tray,
-            brewLab: this.state.brewLab,
-            savedRecipes: this.state.savedRecipes
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            basket: this.state.basket,
+            promoCode: this.state.promoCode,
+            fulfilment: this.state.fulfilment,
+            doughLab: this.state.doughLab,
+            orders: this.state.orders
+          }));
         } catch {
-          // Graceful degradation in private browsing or quota-full environments
+          // Ignore storage restrictions
         }
       }
 
-      #applyDocumentAppearance() {
+      #applyAppearance() {
         document.documentElement.dataset.theme = this.state.theme;
-        document.documentElement.dataset.roastAccent = this.state.roastAccent;
+        document.documentElement.dataset.osteriaAccent = this.state.osteriaAccent;
       }
 
       emit(type = 'change', detail = {}) {
-        this.#applyDocumentAppearance();
+        this.#applyAppearance();
         this.#persist();
         this.dispatchEvent(new CustomEvent(type, { detail }));
       }
 
-      announce(message, showToast = false) {
+      announce(msg, showToast = false) {
         const announcer = document.getElementById('live-announcer');
         if (announcer) {
           announcer.textContent = '';
-          requestAnimationFrame(() => {
-            announcer.textContent = message;
-          });
+          requestAnimationFrame(() => { announcer.textContent = msg; });
         }
         if (showToast) {
           const toast = document.getElementById('toast-banner');
           if (toast) {
-            toast.textContent = message;
+            toast.textContent = msg;
             toast.classList.add('is-visible');
             clearTimeout(this._toastTimer);
             this._toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 3200);
@@ -1662,112 +1530,129 @@
       toggleTheme() {
         this.state.theme = this.state.theme === 'light' ? 'dark' : 'light';
         this.emit('appearance');
-        this.announce(`Switched to ${this.state.theme} bar appearance`, true);
+        this.announce(`Switched to ${this.state.theme === 'dark' ? 'Candlelight' : 'Daylight Trattoria'} mode`, true);
       }
 
-      setRoastAccent(accent) {
-        this.state.roastAccent = accent;
+      setOsteriaAccent(accent) {
+        this.state.osteriaAccent = accent;
         this.emit('appearance');
       }
 
       setCardDensity(density) {
         this.state.cardDensity = density;
-        this.emit('catalog');
+        this.emit('menu');
       }
 
       updateFilters(patch) {
         Object.assign(this.state.filters, patch);
-        this.emit('catalog');
+        this.emit('menu');
       }
 
-      toggleFavorite(coffeeId) {
-        if (this.state.favorites.has(coffeeId)) {
-          this.state.favorites.delete(coffeeId);
-          this.announce('Removed from saved favorites', true);
+      toggleFavorite(itemId) {
+        if (this.state.favorites.has(itemId)) {
+          this.state.favorites.delete(itemId);
+          this.announce('Removed from saved favourites', true);
         } else {
-          this.state.favorites.add(coffeeId);
-          this.announce('Saved to favorite beans', true);
+          this.state.favorites.add(itemId);
+          this.announce('Saved to menu favourites', true);
         }
-        this.emit('catalog');
+        this.emit('menu');
       }
 
-      addToTray(coffeeId, format = 'bag') {
-        const existing = this.state.tray.find(
-          (item) => item.coffeeId === coffeeId && item.format === format
+      addToBasket(itemId, option = null, qty = 1) {
+        const dish = MENU_ITEMS.find((m) => m.id === itemId);
+        if (!dish) return;
+        const resolvedOption = option || dish.options[0] || 'Standard';
+        const existing = this.state.basket.find(
+          (line) => line.itemId === itemId && line.option === resolvedOption
         );
         if (existing) {
-          existing.qty += 1;
+          existing.qty += qty;
         } else {
-          this.state.tray.push({ coffeeId, format, qty: 1 });
+          this.state.basket.push({ itemId, option: resolvedOption, qty });
         }
-        const coffee = this.state.coffees.find((c) => c.id === coffeeId);
-        this.emit('tray');
-        this.announce(`Added ${coffee?.name ?? 'coffee'} (${format}) to tasting tray`, true);
+        this.emit('basket');
+        this.announce(`Added ${dish.name} (${resolvedOption}) to basket`, true);
       }
 
-      updateTrayQty(index, delta) {
-        const item = this.state.tray[index];
-        if (!item) return;
-        item.qty += delta;
-        if (item.qty <= 0) {
-          this.state.tray.splice(index, 1);
+      updateBasketQty(index, delta) {
+        const line = this.state.basket[index];
+        if (!line) return;
+        line.qty += delta;
+        if (line.qty <= 0) {
+          this.state.basket.splice(index, 1);
         }
-        this.emit('tray');
+        this.emit('basket');
       }
 
-      clearTray() {
-        this.state.tray = [];
-        this.emit('tray');
-        this.announce('Tasting tray cleared', true);
+      removeBasketLine(index) {
+        this.state.basket.splice(index, 1);
+        this.emit('basket');
+        this.announce('Removed item from basket', true);
       }
 
-      updateBrewLab(patch) {
-        Object.assign(this.state.brewLab, patch);
-        this.emit('brewlab');
+      setPromoCode(code) {
+        this.state.promoCode = code.trim().toUpperCase();
+        this.emit('basket');
       }
 
-      loadCoffeeIntoLab(coffeeId) {
-        const coffee = this.state.coffees.find((c) => c.id === coffeeId);
-        if (!coffee) return;
-        this.state.brewLab = {
-          ...this.state.brewLab,
-          coffeeId: coffee.id,
-          method: coffee.recommendedBrew,
-          doseG: coffee.doseG,
-          waterG: coffee.waterG,
-          tempC: coffee.tempC,
-          grindMicrons: coffee.grindMicrons,
-          brewSeconds: coffee.brewSeconds
+      setFulfilment(method) {
+        this.state.fulfilment = method;
+        this.emit('basket');
+      }
+
+      getBasketTotals() {
+        const lines = this.state.basket.map((entry, idx) => {
+          const dish = MENU_ITEMS.find((m) => m.id === entry.itemId);
+          if (!dish) return null;
+          const lineTotal = dish.price * entry.qty;
+          return { entry, idx, dish, lineTotal };
+        }).filter(Boolean);
+
+        const subtotal = Utils.sumPrecise(lines.map((l) => l.lineTotal));
+        const promos = {
+          'FAMIGLIA10': 0.10,
+          'NONNA15': 0.15
         };
-        this.emit('brewlab');
+        const discountRate = promos[this.state.promoCode] ?? 0;
+        const discount = Number((subtotal * discountRate).toFixed(2));
+        const afterDiscount = Math.max(0, subtotal - discount);
+
+        const deliveryFee =
+          lines.length === 0 ? 0 :
+          this.state.fulfilment === 'collection' ? 0 :
+          this.state.fulfilment === 'table' ? 0 :
+          afterDiscount >= 45 ? 0 : 4.50;
+
+        const total = Number((afterDiscount + deliveryFee).toFixed(2));
+        const vatIncluded = Number((total - total / 1.2).toFixed(2));
+
+        return {
+          lines,
+          itemCount: Utils.sumPrecise(lines.map((l) => l.entry.qty)),
+          subtotal,
+          discountRate,
+          discount,
+          deliveryFee,
+          total,
+          vatIncluded
+        };
       }
 
-      saveCurrentRecipe(title, metrics) {
-        const coffee = this.state.coffees.find((c) => c.id === this.state.brewLab.coffeeId);
-        this.state.savedRecipes.unshift({
-          id: `rec-${Date.now()}`,
-          title: title.trim() || `${coffee?.name ?? 'Custom'} Dial-In`,
-          coffeeName: coffee?.name ?? 'House Lot',
-          method: this.state.brewLab.method,
-          doseG: this.state.brewLab.doseG,
-          waterG: this.state.brewLab.waterG,
-          tempC: this.state.brewLab.tempC,
-          grindMicrons: this.state.brewLab.grindMicrons,
-          brewSeconds: this.state.brewLab.brewSeconds,
-          ey: metrics.extractionYield,
-          tds: metrics.tds
-        });
-        this.emit('brewlab');
-        this.announce('Brew dial-in recipe saved to logbook', true);
+      completeOrder(orderRecord) {
+        this.state.orders.unshift(orderRecord);
+        this.state.basket = [];
+        this.state.promoCode = '';
+        this.emit('basket');
+        this.announce(`Payment authorized — Order ${orderRecord.orderNumber} confirmed`, true);
       }
 
-      addCustomCoffee(coffeeData) {
-        this.state.coffees.unshift(coffeeData);
-        this.emit('catalog');
-        this.announce(`Added ${coffeeData.name} to seasonal catalog`, true);
+      updateDoughLab(patch) {
+        Object.assign(this.state.doughLab, patch);
+        this.emit('doughlab');
       }
 
-      resetAllData() {
+      resetOsteriaData() {
         try {
           localStorage.removeItem(STORAGE_KEY);
         } catch {
@@ -1777,81 +1662,42 @@
       }
     }
 
-    const store = new RoasteryStore();
+    const store = new OsteriaStore();
 
     /* ========================================================================
-       MODULE 4: BREW EXTRACTION PHYSICS & OPTIONAL WEB AUDIO CHIME
+       MODULE 4: BAKER’S PERCENTAGE & WOOD-OVEN BAKE PHYSICS + CANVAS
        ======================================================================== */
-    function calculateExtractionMetrics(lab) {
-      const ratio = lab.waterG / Math.max(1, lab.doseG);
-      // Empirical specialty coffee extraction yield model (14% - 25%)
-      const tempFactor = (lab.tempC - 90) * 0.48;
-      const grindFactor = (680 - lab.grindMicrons) * 0.014;
-      const timeFactor = (lab.brewSeconds - 150) * 0.022;
-      const ratioFactor = (ratio - 16) * 0.35;
+    function calculateDoughMetrics(lab) {
+      const flour = lab.flourGrams;
+      const waterG = Math.round(flour * (lab.hydrationPct / 100));
+      const levainG = Math.round(flour * (lab.levainPct / 100));
+      const saltG = Number((flour * (lab.saltPct / 100)).toFixed(1));
+      const totalDoughG = Math.round(flour + waterG + levainG + saltG);
+      const pizzaBalls260g = Math.max(1, Math.round(totalDoughG / 260));
+      const estimatedBakeSeconds = Math.max(65, Math.min(240, Math.round(520 - (lab.ovenTempC - 300) * 1.4)));
 
-      const rawEy = 19.6 + tempFactor + grindFactor + timeFactor + ratioFactor;
-      const extractionYield = Math.max(12.5, Math.min(26.5, Number(rawEy.toFixed(1))));
-
-      // Liquid retained in coffee bed (~2.0g water per 1g dry coffee for filter, ~1.1g for espresso)
-      const isEspresso = ratio < 4;
-      const retentionFactor = isEspresso ? 1.1 : 2.05;
-      const beverageWeight = Math.max(lab.doseG * 0.8, lab.waterG - lab.doseG * retentionFactor);
-      const dissolvedSolidsG = lab.doseG * (extractionYield / 100);
-      const tds = Number(((dissolvedSolidsG / beverageWeight) * 100).toFixed(2));
-
-      let diagnosis = 'Sweet Spot — Balanced & Aromatic';
-      let statusTone = 'ok';
-      if (extractionYield < 18.0) {
-        diagnosis = 'Under-Extracted — Bright, Sharp, Thin';
-        statusTone = 'warn';
-      } else if (extractionYield > 22.2) {
-        diagnosis = 'Over-Extracted — Dry, Astringent Finish';
-        statusTone = 'warn';
-      }
+      let profileLabel = 'Classic Neapolitan / Canotto Balance';
+      if (lab.hydrationPct < 60) profileLabel = 'Crisp Roman / Traditional Teglia Base';
+      else if (lab.hydrationPct > 72) profileLabel = 'High-Hydration Open-Crumb Pan Dough';
 
       return {
-        ratio: ratio.toFixed(1),
-        extractionYield,
-        tds,
-        beverageWeight: Math.round(beverageWeight),
-        diagnosis,
-        statusTone
+        waterG,
+        levainG,
+        saltG,
+        totalDoughG,
+        pizzaBalls260g,
+        estimatedBakeSeconds,
+        profileLabel
       };
     }
 
-    function playGentleChime() {
-      if (!store.state.audioChimes) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      try {
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(528, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(792, ctx.currentTime + 0.18);
-        gain.gain.setValueAtTime(0.06, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.46);
-      } catch {
-        // Ignore audio context autoplay restrictions
-      }
-    }
-
-    /* ========================================================================
-       MODULE 5: RESOLUTION-AWARE CANVAS BREW EXTRACTION VISUALIZER
-       ======================================================================== */
-    class BrewCanvasController {
+    class DoughCanvasController {
       constructor(canvas) {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d');
         this.rafId = null;
         this.isVisible = true;
-        this.phase = 0;
+        this.pulse = 0;
 
         this.resizeObserver = new ResizeObserver(() => this.resize());
         this.resizeObserver.observe(canvas);
@@ -1888,8 +1734,8 @@
             return;
           }
           if (this.isVisible && !document.hidden) {
-            if (store.state.brewLab.isPouring) {
-              this.phase += 0.035;
+            if (store.state.doughLab.isRising) {
+              this.pulse += 0.04;
             }
             this.draw();
           }
@@ -1902,121 +1748,88 @@
         const { ctx, width: w, height: h } = this;
         if (!ctx || !w || !h) return;
 
-        const lab = store.state.brewLab;
-        const metrics = calculateExtractionMetrics(lab);
+        const lab = store.state.doughLab;
+        const metrics = calculateDoughMetrics(lab);
         const isDark = store.state.theme === 'dark';
 
         ctx.clearRect(0, 0, w, h);
-
-        // Background gradient
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-        bgGrad.addColorStop(0, isDark ? '#241c17' : '#f4ece1');
-        bgGrad.addColorStop(1, isDark ? '#18120f' : '#e8dccb');
-        ctx.fillStyle = bgGrad;
+        ctx.fillStyle = isDark ? '#1e1612' : '#f5ece1';
         ctx.fillRect(0, 0, w, h);
 
-        // Subtle Extraction Sweet-Spot Zone Chart on Left Half
-        const chartX = 24;
-        const chartY = 26;
-        const chartW = Math.min(w * 0.44, 240);
-        const chartH = h - 52;
+        // Left: Fermentation Vessel with Rising Sourdough Dome
+        const vx = 28;
+        const vy = 32;
+        const vw = Math.min(w * 0.42, 220);
+        const vh = h - 58;
 
-        ctx.strokeStyle = isDark ? 'rgba(255,245,235,0.16)' : 'rgba(60,40,25,0.16)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(chartX, chartY, chartW, chartH);
-
-        // Ideal Sweet Spot Box (EY 18-22%, TDS 1.25-1.45%)
-        const sweetX = chartX + chartW * 0.38;
-        const sweetW = chartW * 0.30;
-        const sweetY = chartY + chartH * 0.28;
-        const sweetH = chartH * 0.34;
-        ctx.fillStyle = isDark ? 'rgba(95, 185, 130, 0.22)' : 'rgba(55, 145, 92, 0.18)';
-        ctx.fillRect(sweetX, sweetY, sweetW, sweetH);
-        ctx.strokeStyle = isDark ? '#68c48d' : '#2f8554';
-        ctx.strokeRect(sweetX, sweetY, sweetW, sweetH);
-
-        ctx.fillStyle = isDark ? '#d9cfc3' : '#4a382b';
-        ctx.font = '600 10px ui-monospace, monospace';
-        ctx.fillText('IDEAL ZONE', sweetX + 6, sweetY + 14);
-        ctx.fillText('EY % →', chartX + chartW - 44, chartY + chartH - 6);
-        ctx.fillText('TDS ↑', chartX + 6, chartY + 13);
-
-        // Plot live brew coordinate dot
-        const normEy = Math.max(0.05, Math.min(0.95, (metrics.extractionYield - 13) / 13));
-        const normTds = Math.max(0.08, Math.min(0.92, (metrics.tds - 0.9) / 1.1));
-        const dotX = chartX + normEy * chartW;
-        const dotY = chartY + chartH - normTds * chartH;
-
-        ctx.beginPath();
-        ctx.arc(dotX, dotY, 7, 0, Math.PI * 2);
-        ctx.fillStyle = '#c85a28';
-        ctx.fill();
+        ctx.strokeStyle = isDark ? 'rgba(255,240,225,0.22)' : 'rgba(65,38,22,0.22)';
         ctx.lineWidth = 2;
-        ctx.strokeStyle = '#fff8f0';
+        ctx.beginPath();
+        ctx.roundRect(vx, vy, vw, vh, [8, 8, 18, 18]);
         ctx.stroke();
 
-        // Right Half: Animated Pour-Over Dripper & Carafe Simulation
-        const cx = w * 0.74;
-        const dripperTop = h * 0.18;
-        const dripperBottom = h * 0.54;
+        const riseBoost = store.state.doughLab.isRising ? Math.sin(this.pulse) * 6 : 0;
+        const hydrationScale = Math.min(0.82, Math.max(0.32, (lab.hydrationPct - 45) / 48));
+        const doughH = vh * hydrationScale + riseBoost;
+        const doughTopY = vy + vh - doughH;
 
-        // Animated gooseneck water stream
-        if (lab.isPouring) {
-          const sway = Math.sin(this.phase) * 14;
+        ctx.fillStyle = isDark ? 'rgba(225, 196, 158, 0.72)' : 'rgba(218, 184, 140, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(vx + 2, vy + vh - 2);
+        ctx.lineTo(vx + 2, doughTopY + 12);
+        ctx.quadraticCurveTo(vx + vw * 0.5, doughTopY - 14, vx + vw - 2, doughTopY + 12);
+        ctx.lineTo(vx + vw - 2, vy + vh - 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Fermentation gas bubbles
+        ctx.fillStyle = isDark ? 'rgba(255,250,245,0.35)' : 'rgba(92,55,28,0.22)';
+        for (let b = 0; b < 7; b++) {
+          const bx = vx + 22 + ((b * 37) % Math.max(30, vw - 44));
+          const by = vy + vh - 14 - ((b * 23) % Math.max(24, doughH - 18));
           ctx.beginPath();
-          ctx.moveTo(cx + sway * 0.6, 12);
-          ctx.quadraticCurveTo(cx + sway, dripperTop * 0.7, cx + sway * 0.8, dripperTop + 14);
-          ctx.strokeStyle = isDark ? 'rgba(165, 215, 245, 0.75)' : 'rgba(70, 145, 195, 0.72)';
-          ctx.lineWidth = 3;
-          ctx.stroke();
+          ctx.arc(bx, by, 2.5 + (b % 3), 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        // V60 Dripper Cone
+        // Right: Wood-Fired Oven Hearth & Thermal Glow
+        const ox = w * 0.56;
+        const oy = 32;
+        const ow = Math.max(120, w - ox - 28);
+        const oh = h - 58;
+
         ctx.beginPath();
-        ctx.moveTo(cx - 56, dripperTop);
-        ctx.lineTo(cx + 56, dripperTop);
-        ctx.lineTo(cx + 14, dripperBottom);
-        ctx.lineTo(cx - 14, dripperBottom);
+        ctx.moveTo(ox, oy + oh);
+        ctx.lineTo(ox, oy + oh * 0.45);
+        ctx.quadraticCurveTo(ox + ow * 0.5, oy - 16, ox + ow, oy + oh * 0.45);
+        ctx.lineTo(ox + ow, oy + oh);
         ctx.closePath();
-        ctx.fillStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.72)';
+        ctx.fillStyle = isDark ? '#2d1c14' : '#e6d3be';
         ctx.fill();
-        ctx.strokeStyle = isDark ? '#cbbba9' : '#5e493a';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = isDark ? '#d97745' : '#9c3d19';
+        ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // Coffee Grounds Bed (height scales with dose)
-        const bedRatio = Math.min(0.75, Math.max(0.25, lab.doseG / 30));
-        const bedTopY = dripperBottom - (dripperBottom - dripperTop) * bedRatio;
-        const bedHalfW = 14 + 42 * bedRatio;
+        // Flame core intensity scales with oven temperature (320°C - 500°C)
+        const heatNorm = Math.max(0.2, Math.min(1, (lab.ovenTempC - 300) / 200));
+        const flameFlicker = store.state.doughLab.isRising ? Math.cos(this.pulse * 1.6) * 5 : 0;
+        const flameR = (18 + heatNorm * 26) + flameFlicker;
+        const fx = ox + ow * 0.5;
+        const fy = oy + oh * 0.72;
+
+        const grad = ctx.createRadialGradient(fx, fy, 4, fx, fy, flameR * 1.4);
+        grad.addColorStop(0, '#fff3b0');
+        grad.addColorStop(0.5, '#f97316');
+        grad.addColorStop(1, 'rgba(185, 28, 28, 0)');
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.moveTo(cx - bedHalfW, bedTopY);
-        ctx.lineTo(cx + bedHalfW, bedTopY);
-        ctx.lineTo(cx + 14, dripperBottom);
-        ctx.lineTo(cx - 14, dripperBottom);
-        ctx.closePath();
-        ctx.fillStyle = '#5a3821';
+        ctx.arc(fx, fy, flameR * 1.4, 0, Math.PI * 2);
         ctx.fill();
 
-        // Glass Carafe & Brewed Coffee Level
-        const carafeTop = dripperBottom + 10;
-        const carafeBottom = h - 22;
-        ctx.beginPath();
-        ctx.roundRect(cx - 44, carafeTop, 88, carafeBottom - carafeTop, [6, 6, 16, 16]);
-        ctx.strokeStyle = isDark ? '#cbbba9' : '#5e493a';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        const fillLevel = Math.min(0.85, Math.max(0.2, lab.waterG / 400));
-        const liquidH = (carafeBottom - carafeTop - 6) * fillLevel;
-        ctx.fillStyle = isDark ? 'rgba(175, 92, 42, 0.78)' : 'rgba(130, 62, 24, 0.75)';
-        ctx.beginPath();
-        ctx.roundRect(cx - 41, carafeBottom - liquidH - 2, 82, liquidH, [2, 2, 13, 13]);
-        ctx.fill();
-
-        // Thermal badge
-        ctx.fillStyle = isDark ? '#f2e8dc' : '#2d2016';
+        ctx.fillStyle = isDark ? '#f8ede2' : '#2d1a10';
         ctx.font = '700 11px ui-monospace, monospace';
-        ctx.fillText(`${lab.tempC}°C · 1:${metrics.ratio}`, cx - 38, carafeBottom - 10);
+        ctx.fillText(`HYDRATION ${lab.hydrationPct}% · ${metrics.totalDoughG}g`, vx + 10, vy + 18);
+        ctx.fillText(`FORNO ${lab.ovenTempC}°C · ~${metrics.estimatedBakeSeconds}s BAKE`, ox + 12, oy + oh - 12);
       }
 
       destroy() {
@@ -2027,585 +1840,536 @@
     }
 
     /* ========================================================================
-       MODULE 6: SPA ROUTER (Navigation API + Hash/History Fallback + View Transitions)
+       MODULE 5: SPA ROUTER & VIEW TRANSITIONS
        ======================================================================== */
-    const VALID_ROUTES = new Set(['/overview', '/catalog', '/brew-lab', '/tray', '/studio']);
+    const VALID_ROUTES = new Set(['/trattoria', '/menu', '/dough-lab', '/basket', '/checkout', '/famiglia']);
 
     function parseRouteFromLocation() {
-      const rawHash = location.hash.replace(/^#/, '');
-      if (!rawHash || rawHash === '/') return '/overview';
-      const pathOnly = rawHash.split('?')[0];
-      return VALID_ROUTES.has(pathOnly) ? pathOnly : '/404';
+      const raw = location.hash.replace(/^#/, '');
+      if (!raw || raw === '/') return '/trattoria';
+      const clean = raw.split('?')[0];
+      return VALID_ROUTES.has(clean) ? clean : '/404';
     }
 
     function navigateTo(route, { push = true } = {}) {
       const target = VALID_ROUTES.has(route) ? route : '/404';
-      const commitUpdate = () => {
+      const commit = () => {
         if (push && location.hash !== `#${target}`) {
           history.pushState({ route: target }, '', `#${target}`);
         }
         store.setRoute(target);
-        updateDocumentTitle(target);
+        const titles = {
+          '/trattoria': 'Osteria Bellavista — Family-Run Italian Trattoria',
+          '/menu': 'Menu & Cantina — Osteria Bellavista',
+          '/dough-lab': 'Dough Hydration & Wood-Oven Lab — Osteria Bellavista',
+          '/basket': 'Shopping & Supper Basket — Osteria Bellavista',
+          '/checkout': 'Checkout & Payment Gateway — Osteria Bellavista',
+          '/famiglia': 'Famiglia Story & Platform Capabilities — Osteria Bellavista',
+          '/404': 'Table Not Found — Osteria Bellavista'
+        };
+        document.title = titles[target] ?? titles['/trattoria'];
         renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'instant' });
       };
 
       if (typeof document.startViewTransition === 'function' && !Utils.prefersReducedMotion()) {
-        document.startViewTransition(commitUpdate);
+        document.startViewTransition(commit);
       } else {
-        commitUpdate();
+        commit();
       }
     }
 
-    function updateDocumentTitle(route) {
-      const titles = {
-        '/overview': 'Alder & Kiln Roastery — Specialty Coffee & Brew Bar',
-        '/catalog': 'Beans & Menu — Alder & Kiln Roastery',
-        '/brew-lab': 'Interactive Brew Dial-In Lab — Alder & Kiln',
-        '/tray': 'Tasting Flight & Order Tray — Alder & Kiln',
-        '/studio': 'Roastery Studio & Browser Capabilities — Alder & Kiln',
-        '/404': 'Table Not Found — Alder & Kiln Roastery'
-      };
-      document.title = titles[route] ?? titles['/overview'];
-    }
-
     /* ========================================================================
-       MODULE 7: VIEW RENDERERS & NATIVE DIALOG CONTROLLERS
+       MODULE 6: DIALOGS (Dish Provenance & Payment Receipt)
        ======================================================================== */
-    let activeCanvasController = null;
-
-    function openCoffeeDetailDialog(coffee) {
-      const dialog = document.getElementById('detail-dialog');
+    function openDishDialog(dish) {
+      const dialog = document.getElementById('osteria-dialog');
       const body = document.getElementById('dialog-body');
       if (!dialog || !body) return;
 
-      const isFav = store.state.favorites.has(coffee.id);
+      let selectedOption = dish.options[0] || 'Standard';
+      const optSelect = Utils.el('select', {
+        id: 'dialog-dish-opt',
+        className: 'control-input',
+        onChange: (e) => { selectedOption = e.target.value; }
+      }, dish.options.map((o) => Utils.el('option', { value: o, textContent: o })));
 
       body.replaceChildren(
         Utils.el('div', { className: 'between' }, [
           Utils.el('div', { className: 'stack-sm' }, [
-            Utils.el('span', { className: 'badge', textContent: `${coffee.origin} · ${coffee.process}` }),
-            Utils.el('h2', { id: 'dialog-title', textContent: coffee.name })
+            Utils.el('span', { className: 'badge', textContent: `${dish.course} · ${dish.code}` }),
+            Utils.el('h2', { id: 'dialog-title', textContent: dish.name })
           ]),
           Utils.el('button', {
             type: 'button',
             className: 'btn btn-ghost btn-sm',
-            'aria-label': 'Close lot details',
             textContent: '✕ Close',
             onClick: () => dialog.close()
           })
         ]),
-        Utils.el('p', { className: 'muted', textContent: coffee.story }),
-        Utils.el('div', { className: 'cluster' }, coffee.notes.map((n) =>
-          Utils.el('span', { className: 'badge badge-neutral', textContent: n })
+        Utils.el('p', { className: 'muted', textContent: dish.description }),
+        Utils.el('div', { className: 'cluster' }, dish.allergens.map((a) =>
+          Utils.el('span', { className: 'badge badge-neutral', textContent: `Allergen: ${a}` })
         )),
         Utils.el('dl', { className: 'readout-grid' }, [
           Utils.el('div', { className: 'readout-box' }, [
-            Utils.el('span', { textContent: 'Region & Elevation' }),
-            Utils.el('strong', { textContent: `${coffee.region} (${coffee.elevationMasl}m)` })
+            Utils.el('span', { textContent: 'Regional Heritage' }),
+            Utils.el('strong', { textContent: dish.region })
           ]),
           Utils.el('div', { className: 'readout-box' }, [
-            Utils.el('span', { textContent: 'Varietal & Roast' }),
-            Utils.el('strong', { textContent: `${coffee.varietal} · ${coffee.roastLevel}` })
+            Utils.el('span', { textContent: 'Kitchen Prep' }),
+            Utils.el('strong', { textContent: `~${dish.prepMinutes} mins` })
           ]),
           Utils.el('div', { className: 'readout-box' }, [
-            Utils.el('span', { textContent: 'Cupping Score' }),
-            Utils.el('strong', { textContent: `${coffee.score} pts` })
-          ]),
-          Utils.el('div', { className: 'readout-box' }, [
-            Utils.el('span', { textContent: 'Bar Recipe' }),
-            Utils.el('strong', { textContent: `${coffee.doseG}g → ${coffee.waterG}g @ ${coffee.tempC}°C` })
+            Utils.el('span', { textContent: 'Price' }),
+            Utils.el('strong', { textContent: Utils.formatCurrency(dish.price) })
           ])
+        ]),
+        Utils.el('div', { className: 'field-group' }, [
+          Utils.el('label', { for: 'dialog-dish-opt', textContent: 'Choose Portion / Preparation' }),
+          optSelect
         ]),
         Utils.el('div', { className: 'cluster' }, [
           Utils.el('button', {
             type: 'button',
             className: 'btn btn-primary',
-            textContent: `Dial In in Brew Lab`,
+            textContent: `Add to Basket — ${Utils.formatCurrency(dish.price)}`,
             onClick: () => {
-              store.loadCoffeeIntoLab(coffee.id);
-              dialog.close();
-              navigateTo('/brew-lab');
-            }
-          }),
-          Utils.el('button', {
-            type: 'button',
-            className: 'btn',
-            textContent: `Add ${coffee.bagWeightG}g Bag (${Utils.formatCurrency(coffee.priceBag)})`,
-            onClick: () => {
-              store.addToTray(coffee.id, 'bag');
+              store.addToBasket(dish.id, selectedOption, 1);
               dialog.close();
             }
           }),
           Utils.el('button', {
             type: 'button',
             className: 'btn',
-            textContent: isFav ? '★ Saved in Favorites' : '☆ Save Favorite',
+            textContent: 'Open Basket',
             onClick: () => {
-              store.toggleFavorite(coffee.id);
-              openCoffeeDetailDialog(coffee);
+              dialog.close();
+              navigateTo('/basket');
             }
           })
         ])
       );
 
-      if (typeof dialog.showModal === 'function') {
-        if (!dialog.open) dialog.showModal();
-      } else {
-        dialog.setAttribute('open', '');
-      }
+      if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
     }
 
-    function openAddLotDialog() {
-      const dialog = document.getElementById('detail-dialog');
+    function openReceiptDialog(order) {
+      const dialog = document.getElementById('osteria-dialog');
       const body = document.getElementById('dialog-body');
       if (!dialog || !body) return;
 
-      const form = Utils.el('form', {
-        className: 'stack-md',
-        onSubmit: (e) => {
-          e.preventDefault();
-          const fd = new FormData(form);
-          const name = String(fd.get('name') || '').trim();
-          const origin = String(fd.get('origin') || '').trim();
-          if (!name || !origin) return;
-
-          const notesRaw = String(fd.get('notes') || 'Caramel, Citrus, Cocoa');
-          const notes = notesRaw.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 4);
-
-          store.addCustomCoffee({
-            id: `custom-${Date.now()}`,
-            name,
-            origin,
-            region: String(fd.get('region') || 'Micro-Lot').trim(),
-            process: String(fd.get('process') || 'Washed'),
-            roastLevel: String(fd.get('roastLevel') || 'Light-Medium'),
-            elevationMasl: Number(fd.get('elevation')) || 1800,
-            varietal: 'Single Varietal',
-            priceBag: Number(fd.get('priceBag')) || 15.0,
-            priceCup: 4.5,
-            bagWeightG: 250,
-            notes: notes.length ? notes : ['Sweet', 'Balanced'],
-            recommendedBrew: 'V60 Pour-Over',
-            doseG: 15,
-            waterG: 250,
-            tempC: 94,
-            grindMicrons: 630,
-            brewSeconds: 165,
-            roastDate: new Date().toISOString().slice(0, 10),
-            score: 88.5,
-            story: String(fd.get('story') || 'Custom roastery sample lot logged in the studio workbench.').trim()
-          });
-          dialog.close();
-        }
-      }, [
+      body.replaceChildren(
         Utils.el('div', { className: 'between' }, [
-          Utils.el('h2', { id: 'dialog-title', textContent: 'Log New Roastery Micro-Lot' }),
+          Utils.el('span', { className: 'badge badge-ok', textContent: 'Grazie · Payment Authorized' }),
           Utils.el('button', {
             type: 'button',
             className: 'btn btn-ghost btn-sm',
-            textContent: '✕',
+            textContent: '✕ Close',
             onClick: () => dialog.close()
           })
         ]),
-        Utils.el('div', { className: 'stack-sm' }, [
-          Utils.el('label', { for: 'lot-name', textContent: 'Lot / Farm Name *' }),
-          Utils.el('input', { id: 'lot-name', name: 'name', required: true, minlength: 2, className: 'control-input', placeholder: 'e.g., Finca La Palma Sidra' })
-        ]),
-        Utils.el('div', { className: 'stack-sm' }, [
-          Utils.el('label', { for: 'lot-origin', textContent: 'Origin Country *' }),
-          Utils.el('input', { id: 'lot-origin', name: 'origin', required: true, className: 'control-input', placeholder: 'e.g., Ecuador' })
-        ]),
-        Utils.el('div', { className: 'stack-sm' }, [
-          Utils.el('label', { for: 'lot-process', textContent: 'Processing Method' }),
-          Utils.el('select', { id: 'lot-process', name: 'process', className: 'control-input' }, [
-            Utils.el('option', { value: 'Washed', textContent: 'Washed' }),
-            Utils.el('option', { value: 'Natural', textContent: 'Natural' }),
-            Utils.el('option', { value: 'Honey', textContent: 'Honey' })
+        Utils.el('h2', { id: 'dialog-title', textContent: `Order ${order.orderNumber}` }),
+        Utils.el('p', {
+          className: 'small muted',
+          textContent: `${order.dateFormatted} · Guest: ${order.customerName} (${order.customerEmail})`
+        }),
+        Utils.el('dl', { className: 'readout-grid' }, [
+          Utils.el('div', { className: 'readout-box' }, [
+            Utils.el('span', { textContent: 'Payment Method' }),
+            Utils.el('strong', { textContent: order.paymentSummary })
+          ]),
+          Utils.el('div', { className: 'readout-box' }, [
+            Utils.el('span', { textContent: 'Gateway Auth' }),
+            Utils.el('strong', { textContent: order.authCode })
+          ]),
+          Utils.el('div', { className: 'readout-box' }, [
+            Utils.el('span', { textContent: 'Total Paid' }),
+            Utils.el('strong', { textContent: Utils.formatCurrency(order.total) })
           ])
         ]),
-        Utils.el('div', { className: 'stack-sm' }, [
-          Utils.el('label', { for: 'lot-notes', textContent: 'Tasting Notes (comma-separated)' }),
-          Utils.el('input', { id: 'lot-notes', name: 'notes', className: 'control-input', placeholder: 'Nectarine, Bergamot, Honey' })
-        ]),
-        Utils.el('div', { className: 'stack-sm' }, [
-          Utils.el('label', { for: 'lot-story', textContent: 'Roaster Cupping Notes (auto-expanding field)' }),
-          Utils.el('textarea', { id: 'lot-story', name: 'story', className: 'control-input auto-grow', placeholder: 'Describe aroma, acidity structure, and finish...' })
-        ]),
+        Utils.el('div', { className: 'stack-sm' }, order.items.map((item) =>
+          Utils.el('div', { className: 'between small' }, [
+            Utils.el('span', { textContent: `${item.qty}× ${item.name} (${item.option})` }),
+            Utils.el('strong', { className: 'mono', textContent: Utils.formatCurrency(item.lineTotal) })
+          ])
+        )),
         Utils.el('div', { className: 'cluster' }, [
-          Utils.el('button', { type: 'submit', className: 'btn btn-primary', textContent: 'Save Micro-Lot' }),
-          Utils.el('button', { type: 'button', className: 'btn', textContent: 'Cancel', onClick: () => dialog.close() })
+          Utils.el('button', {
+            type: 'button',
+            className: 'btn btn-primary',
+            textContent: 'Download Receipt (JSON)',
+            onClick: () => {
+              const blob = new Blob([JSON.stringify(order, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = Utils.el('a', { href: url, download: `${order.orderNumber}.json` });
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+          }),
+          Utils.el('button', {
+            type: 'button',
+            className: 'btn',
+            textContent: 'Back to Menu',
+            onClick: () => {
+              dialog.close();
+              navigateTo('/menu');
+            }
+          })
         ])
-      ]);
+      );
 
-      body.replaceChildren(form);
-      if (typeof dialog.showModal === 'function' && !dialog.open) {
-        dialog.showModal();
-      }
+      if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
     }
 
-    /* ------------------------------------------------------------------------
-       VIEW 1: ROASTERY OVERVIEW / HERO STAGE
-       ------------------------------------------------------------------------ */
-    function renderOverviewView() {
-      const totalLots = store.state.coffees.length;
-      const favCount = store.state.favorites.size;
-      const avgScore = (
-        Utils.sumPrecise(store.state.coffees.map((c) => c.score)) / totalLots
-      ).toFixed(1);
+    /* ========================================================================
+       MODULE 7: VIEWS (Carousel, Menu, Dough Lab, Basket, Checkout, Famiglia)
+       ======================================================================== */
+    let activeCanvasController = null;
+    let carouselTimer = null;
 
-      const heroSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      heroSvg.setAttribute('viewBox', '0 0 360 250');
-      heroSvg.setAttribute('role', 'img');
-      heroSvg.setAttribute('aria-label', 'Illustration of a brass pour-over kettle, fluted glass dripper, and steaming server');
-      heroSvg.innerHTML = `
-        <defs>
-          <linearGradient id="amberBrew" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="var(--ink-primary)" stop-opacity="0.92"/>
-          </linearGradient>
-        </defs>
-        <rect x="14" y="14" width="332" height="222" rx="18" fill="var(--bg-surface)" stroke="var(--border-subtle)" stroke-width="1.5"/>
-        <!-- Steam ribbons -->
-        <path d="M168 62 C162 48, 176 42, 170 28" stroke="var(--accent)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        <path d="M192 66 C198 50, 184 44, 190 30" stroke="var(--accent)" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.7"/>
-        <!-- Fluted Dripper -->
-        <polygon points="132,76 228,76 196,136 164,136" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.4"/>
-        <line x1="154" y1="76" x2="172" y2="136" stroke="var(--accent)" stroke-width="1.4" opacity="0.6"/>
-        <line x1="180" y1="76" x2="180" y2="136" stroke="var(--accent)" stroke-width="1.4" opacity="0.6"/>
-        <line x1="206" y1="76" x2="188" y2="136" stroke="var(--accent)" stroke-width="1.4" opacity="0.6"/>
-        <!-- Dripper Base Collar -->
-        <rect x="148" y="136" width="64" height="8" rx="4" fill="var(--ink-primary)"/>
-        <!-- Glass Server Carafe -->
-        <path d="M144 144 H216 L228 202 C230 210 223 216 215 216 H145 C137 216 130 210 132 202 Z" fill="none" stroke="var(--ink-primary)" stroke-width="2.4"/>
-        <!-- Handle -->
-        <path d="M219 156 H238 C245 156 248 162 246 170 L238 194 C236 199 231 202 226 202" fill="none" stroke="var(--ink-primary)" stroke-width="2.4" stroke-linecap="round"/>
-        <!-- Brewed Liquid -->
-        <path d="M137 182 H223 L227 202 C228 209 222 214 215 214 H145 C138 214 132 209 133 202 Z" fill="url(#amberBrew)"/>
-        <!-- Dial-in Scale Marks -->
-        <text x="34" y="44" fill="var(--ink-muted)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">ROAST BATCH #418</text>
-        <text x="34" y="214" fill="var(--ink-muted)" font-family="ui-monospace, monospace" font-size="11">RATIO 1:16.6 · 94°C</text>
-      `;
+    function buildSlideArt(index) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 380 230');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'Artisanal Italian trattoria illustration');
 
-      const featured = store.state.coffees.slice(0, 3);
+      if (index === 0) {
+        svg.innerHTML = `
+          <rect x="8" y="8" width="364" height="214" rx="14" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+          <!-- Wood-fired pizza pie -->
+          <circle cx="190" cy="116" r="68" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="5"/>
+          <circle cx="190" cy="116" r="54" fill="var(--accent)" opacity="0.22"/>
+          <circle cx="170" cy="102" r="9" fill="var(--accent)" opacity="0.7"/>
+          <circle cx="212" cy="108" r="8" fill="var(--accent)" opacity="0.7"/>
+          <circle cx="186" cy="136" r="9" fill="var(--accent)" opacity="0.7"/>
+          <circle cx="192" cy="114" r="6" fill="var(--status-ok)"/>
+          <text x="24" y="34" fill="var(--ink-muted)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">TIPO 1 SOURDOUGH · SAN MARZANO</text>
+        `;
+      } else if (index === 1) {
+        svg.innerHTML = `
+          <rect x="8" y="8" width="364" height="214" rx="14" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+          <!-- Rolling pin & pasta ribbons -->
+          <path d="M85 104 C130 78, 170 130, 215 104 C255 80, 285 124, 310 102" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M85 124 C130 98, 170 150, 215 124 C255 100, 285 144, 310 122" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+          <rect x="115" y="156" width="150" height="16" rx="8" fill="var(--ink-primary)"/>
+          <text x="24" y="34" fill="var(--ink-muted)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">30-YOLK TAJARIN · SFOGLIA A MANO</text>
+        `;
+      } else {
+        svg.innerHTML = `
+          <rect x="8" y="8" width="364" height="214" rx="14" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+          <!-- Wine carafe & glass -->
+          <path d="M135 66 H175 L186 112 C190 132, 182 165, 155 165 C128 165, 120 132, 124 112 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>
+          <path d="M225 96 H265 L258 134 C256 144, 250 148, 245 148 C240 148, 234 144, 232 134 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>
+          <line x1="245" y1="148" x2="245" y2="176" stroke="var(--ink-primary)" stroke-width="2.5"/>
+          <line x1="228" y1="176" x2="262" y2="176" stroke="var(--ink-primary)" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="24" y="34" fill="var(--ink-muted)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">CANTINA BELLAVISTA · DOC &amp; DOCG</text>
+        `;
+      }
+      return svg;
+    }
 
-      return Utils.el('div', { className: 'view-section' }, [
-        Utils.el('section', { className: 'hero-stage', 'aria-labelledby': 'hero-heading' }, [
-          Utils.el('div', { className: 'hero-copy' }, [
+    function renderTrattoriaView() {
+      clearInterval(carouselTimer);
+
+      const track = Utils.el('div', {
+        className: 'carousel-track',
+        role: 'region',
+        'aria-roledescription': 'carousel',
+        'aria-label': 'Osteria Signature Dishes and Kitchen Highlights'
+      });
+
+      const dotsContainer = Utils.el('div', { className: 'carousel-dots', role: 'tablist', 'aria-label': 'Slide selector' });
+
+      const goToSlide = (idx) => {
+        const count = CAROUSEL_SLIDES.length;
+        const normalized = ((idx % count) + count) % count;
+        store.state.activeSlide = normalized;
+        track.scrollTo({
+          left: normalized * (track.clientWidth + 16),
+          behavior: Utils.prefersReducedMotion() ? 'auto' : 'smooth'
+        });
+        dotsContainer.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+          dot.setAttribute('aria-selected', String(i === normalized));
+        });
+      };
+
+      CAROUSEL_SLIDES.forEach((slide, idx) => {
+        const slideNode = Utils.el('article', {
+          className: 'carousel-slide',
+          'aria-roledescription': 'slide',
+          'aria-label': `${idx + 1} of ${CAROUSEL_SLIDES.length}: ${slide.title}`
+        }, [
+          Utils.el('div', { className: 'stack-md' }, [
+            Utils.el('span', { className: 'badge', textContent: slide.eyebrow }),
+            Utils.el('h1', { style: 'font-size: var(--text-2xl);', textContent: slide.title }),
+            Utils.el('p', { className: 'muted', textContent: slide.subtitle }),
             Utils.el('div', { className: 'cluster' }, [
-              Utils.el('span', { className: 'badge', textContent: 'Freshly Roasted Every Tuesday & Friday' }),
-              Utils.el('span', { className: 'badge badge-neutral', textContent: 'Manchester · Northern Quarter' })
-            ]),
-            Utils.el('h1', {
-              id: 'hero-heading',
-              textContent: 'Precision small-batch roasting meets transparent brew craft.'
-            }),
-            Utils.el('p', {
-              className: 'hero-lead',
-              textContent: 'Explore single-origin harvests, dial in extraction yield and TDS in our interactive brew workbench, and build a custom tasting flight for the bar.'
-            }),
-            Utils.el('div', { className: 'hero-cta-row' }, [
-              Utils.el('a', {
-                href: '#/brew-lab',
+              Utils.el('button', {
+                type: 'button',
                 className: 'btn btn-primary',
-                'data-route': '/brew-lab',
-                textContent: 'Open Brew Dial-In Lab'
+                textContent: slide.ctaLabel,
+                onClick: () => {
+                  if (slide.ctaAction.type === 'basket') {
+                    store.addToBasket(slide.ctaAction.itemId, slide.ctaAction.option, 1);
+                  } else if (slide.ctaAction.type === 'route') {
+                    navigateTo(slide.ctaAction.route);
+                  }
+                }
               }),
-              Utils.el('a', {
-                href: '#/catalog',
+              Utils.el('button', {
+                type: 'button',
                 className: 'btn',
-                'data-route': '/catalog',
-                textContent: 'Browse Seasonal Beans'
+                textContent: slide.secondaryLabel,
+                onClick: () => {
+                  if (slide.secondaryAction.type === 'route') {
+                    navigateTo(slide.secondaryAction.route);
+                  }
+                }
               })
             ]),
-            Utils.el('dl', { className: 'hero-telemetry-strip' }, [
-              Utils.el('div', { className: 'metric-tile' }, [
-                Utils.el('dt', { textContent: 'Active Harvest Lots' }),
-                Utils.el('dd', { textContent: `${totalLots} Origins` })
-              ]),
-              Utils.el('div', { className: 'metric-tile' }, [
-                Utils.el('dt', { textContent: 'Mean Cupping Score' }),
-                Utils.el('dd', { textContent: `${avgScore} pts` })
-              ]),
-              Utils.el('div', { className: 'metric-tile' }, [
-                Utils.el('dt', { textContent: 'Saved Favorites' }),
-                Utils.el('dd', { textContent: `${favCount} Lots` })
+            Utils.el('dl', { className: 'readout-grid' }, slide.stats.map((st) =>
+              Utils.el('div', { className: 'readout-box' }, [
+                Utils.el('span', { textContent: st.label }),
+                Utils.el('strong', { textContent: st.value })
               ])
-            ])
+            ))
           ]),
-          Utils.el('figure', { className: 'hero-visual-frame' }, [
-            heroSvg,
-            Utils.el('figcaption', {
-              className: 'small muted',
-              textContent: 'Every bag includes origin traceability and calibrated pour-over parameters.'
+          Utils.el('div', {}, [buildSlideArt(idx)])
+        ]);
+
+        track.append(slideNode);
+
+        dotsContainer.append(Utils.el('button', {
+          type: 'button',
+          role: 'tab',
+          className: 'carousel-dot',
+          'aria-selected': String(idx === store.state.activeSlide),
+          'aria-label': `Slide ${idx + 1}: ${slide.title}`,
+          onClick: () => goToSlide(idx)
+        }));
+      });
+
+      let scrollTimer = null;
+      track.addEventListener('scroll', () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          if (!track.clientWidth) return;
+          const idx = Math.round(track.scrollLeft / track.clientWidth);
+          store.state.activeSlide = idx;
+          dotsContainer.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+            dot.setAttribute('aria-selected', String(i === idx));
+          });
+        }, 80);
+      }, { passive: true });
+
+      const carouselSection = Utils.el('section', { className: 'carousel-shell' }, [
+        track,
+        Utils.el('div', { className: 'carousel-controls' }, [
+          dotsContainer,
+          Utils.el('div', { className: 'cluster' }, [
+            Utils.el('button', {
+              type: 'button',
+              className: 'btn btn-sm',
+              'aria-label': 'Previous slide',
+              textContent: '← Prev',
+              onClick: () => goToSlide(store.state.activeSlide - 1)
+            }),
+            Utils.el('button', {
+              type: 'button',
+              className: 'btn btn-sm',
+              'aria-label': 'Next slide',
+              textContent: 'Next →',
+              onClick: () => goToSlide(store.state.activeSlide + 1)
             })
           ])
-        ]),
+        ])
+      ]);
 
-        Utils.el('section', { className: 'stack-md', 'aria-labelledby': 'featured-heading' }, [
+      if (!Utils.prefersReducedMotion()) {
+        let paused = false;
+        carouselSection.addEventListener('mouseenter', () => { paused = true; });
+        carouselSection.addEventListener('mouseleave', () => { paused = false; });
+        carouselSection.addEventListener('focusin', () => { paused = true; });
+        carouselSection.addEventListener('focusout', () => { paused = false; });
+        carouselTimer = setInterval(() => {
+          if (!paused && !document.hidden && store.state.route === '/trattoria') {
+            goToSlide(store.state.activeSlide + 1);
+          }
+        }, 6500);
+      }
+
+      const eveningFavorites = MENU_ITEMS.slice(0, 3);
+
+      return Utils.el('div', { className: 'view-section' }, [
+        carouselSection,
+        Utils.el('section', { className: 'stack-md', 'aria-labelledby': 'evening-picks-heading' }, [
           Utils.el('div', { className: 'between' }, [
             Utils.el('div', { className: 'stack-sm' }, [
-              Utils.el('h2', { id: 'featured-heading', textContent: 'This Week on the Pour-Over Bar' }),
-              Utils.el('p', { className: 'small muted', textContent: 'Select any lot to inspect full cupping notes or load its recipe directly into the Brew Lab.' })
+              Utils.el('h2', { id: 'evening-picks-heading', textContent: 'Tonight’s Family Table Highlights' }),
+              Utils.el('p', { className: 'small muted', textContent: 'Prepared fresh from family recipes for dine-in tables or collection from our kitchen pass.' })
             ]),
-            Utils.el('a', { href: '#/catalog', className: 'btn btn-sm', 'data-route': '/catalog', textContent: 'View Full Catalog →' })
+            Utils.el('a', { href: '#/menu', className: 'btn btn-sm', 'data-route': '/menu', textContent: 'Full Menu & Cantina →' })
           ]),
-          Utils.el('div', { className: 'catalog-scope' }, [
-            Utils.el('div', { className: 'coffee-grid' }, featured.map((c) => renderCoffeeCard(c)))
+          Utils.el('div', { className: 'menu-scope' }, [
+            Utils.el('div', { className: 'dish-grid' }, eveningFavorites.map((dish) => renderDishCard(dish)))
           ])
         ])
       ]);
     }
 
-    /* ------------------------------------------------------------------------
-       VIEW 2: BEANS & MENU CATALOG (Search, Filter, Sort, Subgrid, @scope)
-       ------------------------------------------------------------------------ */
-    function renderCoffeeCard(coffee) {
-      const isFav = store.state.favorites.has(coffee.id);
+    function renderDishCard(dish) {
+      const isFav = store.state.favorites.has(dish.id);
 
       return Utils.el('div', { className: 'card-container' }, [
-        Utils.el('article', { className: 'coffee-card' }, [
-          Utils.el('div', { className: 'coffee-card-header' }, [
+        Utils.el('article', { className: 'dish-card' }, [
+          Utils.el('div', { className: 'card-header' }, [
             Utils.el('div', { className: 'stack-sm' }, [
               Utils.el('div', { className: 'cluster' }, [
-                Utils.el('span', { className: 'badge', textContent: coffee.origin }),
-                Utils.el('span', { className: 'badge badge-neutral', textContent: coffee.process }),
-                Utils.el('span', { className: 'badge badge-neutral', textContent: coffee.roastLevel })
+                Utils.el('span', { className: 'badge', textContent: dish.course }),
+                Utils.el('span', { className: 'badge badge-neutral', textContent: dish.badge })
               ]),
-              Utils.el('h3', { textContent: coffee.name })
+              Utils.el('h3', { textContent: dish.name })
             ]),
             Utils.el('button', {
               type: 'button',
               className: 'btn btn-ghost btn-sm',
               'data-fav': String(isFav),
               'aria-pressed': String(isFav),
-              'aria-label': isFav ? `Remove ${coffee.name} from favorites` : `Save ${coffee.name} to favorites`,
+              'aria-label': isFav ? `Remove ${dish.name} from favourites` : `Save ${dish.name} to favourites`,
               textContent: isFav ? '★ Saved' : '☆ Save',
-              onClick: () => store.toggleFavorite(coffee.id)
+              onClick: () => store.toggleFavorite(dish.id)
             })
           ]),
           Utils.el('div', { className: 'stack-sm' }, [
-            Utils.el('p', { className: 'small muted', textContent: coffee.story }),
-            Utils.el('div', { className: 'tasting-notes-row' }, coffee.notes.map((note) =>
-              Utils.el('span', { className: 'badge badge-neutral', textContent: note })
+            Utils.el('p', { className: 'small muted', textContent: dish.description }),
+            Utils.el('div', { className: 'allergen-pills' }, dish.allergens.map((a) =>
+              Utils.el('span', { className: 'badge badge-neutral', textContent: a })
             ))
           ]),
           Utils.el('div', { className: 'card-meta-bar' }, [
-            Utils.el('span', { textContent: `${coffee.elevationMasl}m · ${coffee.score} pts` }),
-            Utils.el('strong', { textContent: `${Utils.formatCurrency(coffee.priceBag)} / ${coffee.bagWeightG}g` })
+            Utils.el('span', { textContent: `${dish.region} · ~${dish.prepMinutes}m` }),
+            Utils.el('strong', { style: 'font-size: var(--text-base);', textContent: Utils.formatCurrency(dish.price) })
           ]),
           Utils.el('div', { className: 'card-actions' }, [
             Utils.el('button', {
               type: 'button',
               className: 'btn btn-primary btn-sm',
-              textContent: 'Dial In',
-              onClick: () => {
-                store.loadCoffeeIntoLab(coffee.id);
-                navigateTo('/brew-lab');
-              }
+              textContent: 'Add to Basket',
+              onClick: () => store.addToBasket(dish.id, dish.options[0], 1)
             }),
             Utils.el('button', {
               type: 'button',
               className: 'btn btn-sm',
-              textContent: `+ Bag (${Utils.formatCurrency(coffee.priceBag)})`,
-              onClick: () => store.addToTray(coffee.id, 'bag')
-            }),
-            Utils.el('button', {
-              type: 'button',
-              className: 'btn btn-sm',
-              textContent: `+ Cup (${Utils.formatCurrency(coffee.priceCup)})`,
-              onClick: () => store.addToTray(coffee.id, 'cup')
-            }),
-            Utils.el('button', {
-              type: 'button',
-              className: 'btn btn-ghost btn-sm',
-              textContent: 'Details',
-              onClick: () => openCoffeeDetailDialog(coffee)
+              textContent: 'Allergens & Options',
+              onClick: () => openDishDialog(dish)
             })
           ])
         ])
       ]);
     }
 
-    function getFilteredCoffees() {
-      const { search, process, roastLevel, sortBy, onlyFavorites } = store.state.filters;
+    function renderMenuView() {
+      const { search, course, sortBy, onlyFavorites } = store.state.filters;
       const q = search.trim().toLowerCase();
 
-      const filtered = store.state.coffees.filter((c) => {
-        if (onlyFavorites && !store.state.favorites.has(c.id)) return false;
-        if (process !== 'all' && c.process !== process) return false;
-        if (roastLevel !== 'all' && c.roastLevel !== roastLevel) return false;
+      const filtered = MENU_ITEMS.filter((item) => {
+        if (onlyFavorites && !store.state.favorites.has(item.id)) return false;
+        if (course !== 'all' && item.course !== course) return false;
         if (q) {
-          const haystack = `${c.name} ${c.origin} ${c.region} ${c.process} ${c.notes.join(' ')}`.toLowerCase();
-          if (!haystack.includes(q)) return false;
+          const hay = `${item.name} ${item.course} ${item.region} ${item.description} ${item.allergens.join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
         return true;
+      }).sort((a, b) => {
+        if (sortBy === 'price-asc') return a.price - b.price;
+        if (sortBy === 'price-desc') return b.price - a.price;
+        return 0;
       });
-
-      const sorters = {
-        'score-desc': (a, b) => b.score - a.score,
-        'price-asc': (a, b) => a.priceBag - b.priceBag,
-        'price-desc': (a, b) => b.priceBag - a.priceBag,
-        'elevation-desc': (a, b) => b.elevationMasl - a.elevationMasl
-      };
-
-      return filtered.sort(sorters[sortBy] ?? sorters['score-desc']);
-    }
-
-    function renderCatalogView() {
-      const { search, process, roastLevel, sortBy, onlyFavorites } = store.state.filters;
-      const results = getFilteredCoffees();
-
-      const searchInput = Utils.el('input', {
-        id: 'catalog-search',
-        type: 'search',
-        className: 'control-input',
-        placeholder: 'Search origin, bergamot, berry...',
-        value: search,
-        onInput: (e) => store.updateFilters({ search: e.target.value })
-      });
-
-      const processSelect = Utils.el('select', {
-        id: 'catalog-process',
-        className: 'control-input',
-        onChange: (e) => store.updateFilters({ process: e.target.value })
-      }, [
-        Utils.el('option', { value: 'all', selected: process === 'all', textContent: 'All Processes' }),
-        Utils.el('option', { value: 'Washed', selected: process === 'Washed', textContent: 'Washed' }),
-        Utils.el('option', { value: 'Natural', selected: process === 'Natural', textContent: 'Natural' }),
-        Utils.el('option', { value: 'Honey', selected: process === 'Honey', textContent: 'Honey' }),
-        Utils.el('option', { value: 'Natural EA Decaf', selected: process === 'Natural EA Decaf', textContent: 'Sugarcane Decaf' })
-      ]);
-
-      const roastSelect = Utils.el('select', {
-        id: 'catalog-roast',
-        className: 'control-input',
-        onChange: (e) => store.updateFilters({ roastLevel: e.target.value })
-      }, [
-        Utils.el('option', { value: 'all', selected: roastLevel === 'all', textContent: 'All Roast Profiles' }),
-        Utils.el('option', { value: 'Light', selected: roastLevel === 'Light', textContent: 'Light' }),
-        Utils.el('option', { value: 'Light-Medium', selected: roastLevel === 'Light-Medium', textContent: 'Light-Medium' }),
-        Utils.el('option', { value: 'Medium', selected: roastLevel === 'Medium', textContent: 'Medium' }),
-        Utils.el('option', { value: 'Medium-Dark', selected: roastLevel === 'Medium-Dark', textContent: 'Medium-Dark' })
-      ]);
-
-      const sortSelect = Utils.el('select', {
-        id: 'catalog-sort',
-        className: 'control-input',
-        onChange: (e) => store.updateFilters({ sortBy: e.target.value })
-      }, [
-        Utils.el('option', { value: 'score-desc', selected: sortBy === 'score-desc', textContent: 'Cupping Score (High → Low)' }),
-        Utils.el('option', { value: 'elevation-desc', selected: sortBy === 'elevation-desc', textContent: 'Elevation (MASL)' }),
-        Utils.el('option', { value: 'price-asc', selected: sortBy === 'price-asc', textContent: 'Price (Low → High)' }),
-        Utils.el('option', { value: 'price-desc', selected: sortBy === 'price-desc', textContent: 'Price (High → Low)' })
-      ]);
-
-      const scopeWrapper = Utils.el('div', {
-        className: 'catalog-scope',
-        style: `--card-density: ${store.state.cardDensity};`
-      }, [
-        Utils.el('div', { className: 'filter-toolbar', role: 'search', 'aria-label': 'Filter coffee catalog' }, [
-          Utils.el('div', { className: 'field-group' }, [
-            Utils.el('label', { for: 'catalog-search', textContent: 'Search Notes & Origin' }),
-            searchInput
-          ]),
-          Utils.el('div', { className: 'field-group' }, [
-            Utils.el('label', { for: 'catalog-process', textContent: 'Process' }),
-            processSelect
-          ]),
-          Utils.el('div', { className: 'field-group' }, [
-            Utils.el('label', { for: 'catalog-roast', textContent: 'Roast Profile' }),
-            roastSelect
-          ]),
-          Utils.el('div', { className: 'field-group' }, [
-            Utils.el('label', { for: 'catalog-sort', textContent: 'Sort By' }),
-            sortSelect
-          ])
-        ]),
-        Utils.el('div', { className: 'between' }, [
-          Utils.el('div', { className: 'cluster' }, [
-            Utils.el('span', { className: 'small muted', textContent: `Showing ${results.length} of ${store.state.coffees.length} seasonal lots` }),
-            Utils.el('button', {
-              type: 'button',
-              className: 'btn btn-sm',
-              'aria-pressed': String(onlyFavorites),
-              textContent: onlyFavorites ? '★ Showing Favorites Only' : '☆ Filter Favorites Only',
-              onClick: () => store.updateFilters({ onlyFavorites: !onlyFavorites })
-            })
-          ]),
-          Utils.el('div', { className: 'cluster' }, [
-            Utils.el('button', {
-              type: 'button',
-              className: 'btn btn-sm',
-              textContent: store.state.cardDensity === 'editorial' ? 'Compact Cards' : 'Editorial Cards',
-              onClick: () => store.setCardDensity(store.state.cardDensity === 'editorial' ? 'compact' : 'editorial')
-            }),
-            Utils.el('button', {
-              type: 'button',
-              className: 'btn btn-primary btn-sm',
-              textContent: '+ Log Micro-Lot',
-              onClick: () => openAddLotDialog()
-            })
-          ])
-        ]),
-        results.length
-          ? Utils.el('div', { className: 'coffee-grid' }, results.map((c) => renderCoffeeCard(c)))
-          : Utils.el('div', { className: 'panel-card' }, [
-              Utils.el('h3', { textContent: 'No coffees match those exact filter parameters' }),
-              Utils.el('p', { className: 'muted', textContent: 'Try clearing the search term or resetting process and roast filters.' }),
-              Utils.el('button', {
-                type: 'button',
-                className: 'btn btn-primary',
-                textContent: 'Reset All Filters',
-                onClick: () => store.updateFilters({ search: '', process: 'all', roastLevel: 'all', onlyFavorites: false })
-              })
-            ])
-      ]);
 
       return Utils.el('div', { className: 'view-section' }, [
         Utils.el('div', { className: 'stack-sm' }, [
-          Utils.el('h1', { textContent: 'Seasonal Harvests & Brew Bar Menu' }),
-          Utils.el('p', { className: 'muted', textContent: 'Order freshly roasted whole-bean bags or cups brewed to order at our Northern Quarter bar.' })
+          Utils.el('h1', { textContent: 'Antipasti, Pasta, Wood-Fired Pizza & Cantina' }),
+          Utils.el('p', { className: 'muted', textContent: 'Search dishes or wines, filter by course, check allergen tags, and add straight to your order basket.' })
         ]),
-        scopeWrapper
+        Utils.el('div', {
+          className: 'menu-scope',
+          style: `--card-density: ${store.state.cardDensity};`
+        }, [
+          Utils.el('div', { className: 'filter-toolbar', role: 'search' }, [
+            Utils.el('div', { className: 'field-group' }, [
+              Utils.el('label', { for: 'menu-search', textContent: 'Search Menu & Cellar' }),
+              Utils.el('input', {
+                id: 'menu-search',
+                type: 'search',
+                className: 'control-input',
+                placeholder: 'Tajarin, burrata, Barbera, pistachio...',
+                value: search,
+                onInput: (e) => store.updateFilters({ search: e.target.value })
+              })
+            ]),
+            Utils.el('div', { className: 'field-group' }, [
+              Utils.el('label', { for: 'menu-course', textContent: 'Course' }),
+              Utils.el('select', {
+                id: 'menu-course',
+                className: 'control-input',
+                onChange: (e) => store.updateFilters({ course: e.target.value })
+              }, ['all', 'Antipasti', 'Primi Piatti', 'Wood-Fired Pizza', 'Secondi', 'Dolci', 'Cantina & Drinks'].map((c) =>
+                Utils.el('option', {
+                  value: c,
+                  selected: course === c,
+                  textContent: c === 'all' ? 'All Courses' : c
+                })
+              ))
+            ]),
+            Utils.el('div', { className: 'field-group' }, [
+              Utils.el('label', { for: 'menu-sort', textContent: 'Sort By' }),
+              Utils.el('select', {
+                id: 'menu-sort',
+                className: 'control-input',
+                onChange: (e) => store.updateFilters({ sortBy: e.target.value })
+              }, [
+                Utils.el('option', { value: 'featured', selected: sortBy === 'featured', textContent: 'Chef’s Order' }),
+                Utils.el('option', { value: 'price-asc', selected: sortBy === 'price-asc', textContent: 'Price (Low → High)' }),
+                Utils.el('option', { value: 'price-desc', selected: sortBy === 'price-desc', textContent: 'Price (High → Low)' })
+              ])
+            ])
+          ]),
+          Utils.el('div', { className: 'between' }, [
+            Utils.el('div', { className: 'cluster' }, [
+              Utils.el('span', { className: 'small muted', textContent: `Showing ${filtered.length} of ${MENU_ITEMS.length} menu items` }),
+              Utils.el('button', {
+                type: 'button',
+                className: 'btn btn-sm',
+                'aria-pressed': String(onlyFavorites),
+                textContent: onlyFavorites ? '★ Saved Favourites Only' : '☆ Filter Favourites Only',
+                onClick: () => store.updateFilters({ onlyFavorites: !onlyFavorites })
+              })
+            ]),
+            Utils.el('button', {
+              type: 'button',
+              className: 'btn btn-sm',
+              textContent: store.state.cardDensity === 'editorial' ? 'Compact Menu Cards' : 'Editorial Menu Cards',
+              onClick: () => store.setCardDensity(store.state.cardDensity === 'editorial' ? 'compact' : 'editorial')
+            })
+          ]),
+          Utils.el('div', { className: 'dish-grid' }, filtered.map((dish) => renderDishCard(dish)))
+        ])
       ]);
     }
 
-    /* ------------------------------------------------------------------------
-       VIEW 3: INTERACTIVE BREW DIAL-IN LAB & EXTRACTION SIMULATOR
-       ------------------------------------------------------------------------ */
-    function renderBrewLabView() {
-      const lab = store.state.brewLab;
-      const metrics = calculateExtractionMetrics(lab);
-      const selectedCoffee = store.state.coffees.find((c) => c.id === lab.coffeeId) ?? store.state.coffees[0];
-
+    function renderDoughLabView() {
+      const lab = store.state.doughLab;
+      const metrics = calculateDoughMetrics(lab);
       const canvas = Utils.el('canvas', {
-        'aria-label': `Live extraction plot showing ${metrics.extractionYield}% extraction yield and ${metrics.tds}% TDS`
+        'aria-label': `Dough fermentation and wood oven simulation at ${lab.hydrationPct}% hydration and ${lab.ovenTempC}°C`
       });
 
-      const recipeTitleInput = Utils.el('input', {
-        type: 'text',
-        className: 'control-input',
-        placeholder: `${selectedCoffee.name} Custom Dial-In`,
-        'aria-label': 'Recipe title'
-      });
-
-      const coffeeSelect = Utils.el('select', {
-        id: 'lab-coffee-select',
-        className: 'control-input',
-        onChange: (e) => store.loadCoffeeIntoLab(e.target.value)
-      }, store.state.coffees.map((c) =>
-        Utils.el('option', {
-          value: c.id,
-          selected: c.id === lab.coffeeId,
-          textContent: `${c.name} (${c.origin} · ${c.roastLevel})`
-        })
-      ));
-
-      const makeSlider = (id, label, unit, min, max, step, value, key) =>
-        Utils.el('div', { className: 'slider-control' }, [
-          Utils.el('div', { className: 'slider-header' }, [
-            Utils.el('label', { for: id, textContent: label }),
-            Utils.el('span', { className: 'slider-value', textContent: `${value}${unit}` })
+      const makeSlider = (id, label, unit, min, max, step, val, key) =>
+        Utils.el('div', { className: 'stack-sm' }, [
+          Utils.el('div', { className: 'between' }, [
+            Utils.el('label', { for: id, className: 'small', style: 'font-weight: 700;', textContent: label }),
+            Utils.el('span', { className: 'mono small', style: 'color: var(--accent); font-weight: 700;', textContent: `${val}${unit}` })
           ]),
           Utils.el('input', {
             id,
@@ -2613,324 +2377,515 @@
             min,
             max,
             step,
-            value,
-            onInput: (e) => store.updateBrewLab({ [key]: Number(e.target.value) })
+            value: val,
+            style: 'width: 100%; accent-color: var(--accent);',
+            onInput: (e) => store.updateDoughLab({ [key]: Number(e.target.value) })
           })
         ]);
 
       const view = Utils.el('div', { className: 'view-section' }, [
         Utils.el('div', { className: 'between' }, [
           Utils.el('div', { className: 'stack-sm' }, [
-            Utils.el('h1', { textContent: 'Pour-Over & Espresso Dial-In Lab' }),
-            Utils.el('p', { className: 'muted', textContent: 'Adjust dose, water mass, brew temperature, grind size, and contact time to target the 18%–22% specialty extraction sweet spot.' })
+            Utils.el('h1', { textContent: 'Baker’s Hydration & Wood-Oven Hearth Lab' }),
+            Utils.el('p', { className: 'muted', textContent: 'Adjust flour weight, water hydration, pasta/pizza starter ratio, and hearth temperature to inspect dough mass and bake duration.' })
           ]),
           Utils.el('button', {
             type: 'button',
             className: 'btn btn-sm',
-            textContent: lab.isPouring ? '⏸ Pause Pour Stream' : '▶ Resume Pour Stream',
-            onClick: () => store.updateBrewLab({ isPouring: !lab.isPouring })
+            textContent: lab.isRising ? '⏸ Pause Fermentation Pulse' : '▶ Resume Fermentation Pulse',
+            onClick: () => store.updateDoughLab({ isRising: !lab.isRising })
           })
         ]),
-
-        Utils.el('div', { className: 'workbench-grid' }, [
-          // Controls Column
-          Utils.el('section', { className: 'panel-card', 'aria-label': 'Brew parameters' }, [
-            Utils.el('div', { className: 'field-group' }, [
-              Utils.el('label', { for: 'lab-coffee-select', textContent: 'Selected Coffee Lot' }),
-              coffeeSelect
-            ]),
-            makeSlider('slider-dose', 'Dry Coffee Dose', 'g', 12, 30, 0.5, lab.doseG, 'doseG'),
-            makeSlider('slider-water', 'Brew Water Weight', 'g', 30, 500, 5, lab.waterG, 'waterG'),
-            makeSlider('slider-temp', 'Kettle Temperature', '°C', 86, 99, 0.5, lab.tempC, 'tempC'),
-            makeSlider('slider-grind', 'Burr Grind Size (Finer ← → Coarser)', ' µm', 250, 950, 10, lab.grindMicrons, 'grindMicrons'),
-            makeSlider('slider-time', 'Total Contact Time', 's', 20, 270, 5, lab.brewSeconds, 'brewSeconds'),
-            Utils.el('div', { className: 'cluster' }, [
-              Utils.el('button', {
-                type: 'button',
-                className: 'btn btn-sm',
-                textContent: 'Restore Lot Defaults',
-                onClick: () => store.loadCoffeeIntoLab(selectedCoffee.id)
-              })
-            ])
+        Utils.el('div', { className: 'split-grid' }, [
+          Utils.el('section', { className: 'panel-card' }, [
+            makeSlider('sl-flour', 'Tipo 1 / Semola Flour Base', 'g', 500, 3000, 100, lab.flourGrams, 'flourGrams'),
+            makeSlider('sl-hydr', 'Water Hydration', '%', 52, 82, 1, lab.hydrationPct, 'hydrationPct'),
+            makeSlider('sl-levain', 'Lievito Madre / Starter', '%', 8, 30, 1, lab.levainPct, 'levainPct'),
+            makeSlider('sl-salt', 'Fine Sea Salt', '%', 1.5, 3.5, 0.1, lab.saltPct, 'saltPct'),
+            makeSlider('sl-oven', 'Wood-Fired Deck Temperature', '°C', 320, 500, 5, lab.ovenTempC, 'ovenTempC')
           ]),
-
-          // Live Simulation & Readouts Column
-          Utils.el('section', { className: 'panel-card', 'aria-label': 'Extraction telemetry' }, [
+          Utils.el('section', { className: 'panel-card' }, [
             Utils.el('div', { className: 'canvas-stage' }, [canvas]),
             Utils.el('div', { className: 'between' }, [
-              Utils.el('span', {
-                className: `badge ${metrics.statusTone === 'ok' ? 'badge-ok' : 'badge-warn'}`,
-                textContent: metrics.diagnosis
-              }),
-              Utils.el('span', { className: 'small mono', textContent: `Ratio 1:${metrics.ratio}` })
+              Utils.el('span', { className: 'badge badge-ok', textContent: metrics.profileLabel }),
+              Utils.el('span', { className: 'mono small', textContent: `~${metrics.pizzaBalls260g} × 260g dough balls` })
             ]),
             Utils.el('div', { className: 'readout-grid' }, [
               Utils.el('div', { className: 'readout-box' }, [
-                Utils.el('span', { textContent: 'Extraction Yield' }),
-                Utils.el('strong', { textContent: `${metrics.extractionYield}%` })
+                Utils.el('span', { textContent: 'Water Needed' }),
+                Utils.el('strong', { textContent: `${metrics.waterG} g` })
               ]),
               Utils.el('div', { className: 'readout-box' }, [
-                Utils.el('span', { textContent: 'Strength (TDS)' }),
-                Utils.el('strong', { textContent: `${metrics.tds}%` })
+                Utils.el('span', { textContent: 'Starter / Levain' }),
+                Utils.el('strong', { textContent: `${metrics.levainG} g` })
               ]),
               Utils.el('div', { className: 'readout-box' }, [
-                Utils.el('span', { textContent: 'Net Cup Yield' }),
-                Utils.el('strong', { textContent: `${metrics.beverageWeight}g` })
-              ])
-            ]),
-            Utils.el('div', { className: 'stack-sm' }, [
-              Utils.el('strong', { className: 'small', textContent: 'Save Dial-In to Bar Logbook' }),
-              Utils.el('div', { className: 'cluster' }, [
-                recipeTitleInput,
-                Utils.el('button', {
-                  type: 'button',
-                  className: 'btn btn-primary',
-                  textContent: 'Save Recipe',
-                  onClick: () => {
-                    store.saveCurrentRecipe(recipeTitleInput.value, metrics);
-                    playGentleChime();
-                  }
-                })
+                Utils.el('span', { textContent: 'Total Dough Mass' }),
+                Utils.el('strong', { textContent: `${metrics.totalDoughG} g` })
+              ]),
+              Utils.el('div', { className: 'readout-box' }, [
+                Utils.el('span', { textContent: 'Est. Hearth Bake' }),
+                Utils.el('strong', { textContent: `${metrics.estimatedBakeSeconds}s` })
               ])
             ])
           ])
-        ]),
-
-        // Saved Recipes Logbook
-        Utils.el('section', { className: 'panel-card', 'aria-labelledby': 'logbook-heading' }, [
-          Utils.el('h2', { id: 'logbook-heading', textContent: `Saved Bar Dial-In Logbook (${store.state.savedRecipes.length})` }),
-          Utils.el('div', { className: 'coffee-grid' }, store.state.savedRecipes.map((rec) =>
-            Utils.el('article', { className: 'readout-box' }, [
-              Utils.el('strong', { textContent: rec.title }),
-              Utils.el('span', { textContent: `${rec.coffeeName} · ${rec.method}` }),
-              Utils.el('p', {
-                className: 'small mono',
-                textContent: `${rec.doseG}g → ${rec.waterG}g · ${rec.tempC}°C · ${rec.grindMicrons}µm · ${rec.brewSeconds}s`
-              }),
-              Utils.el('p', {
-                className: 'small mono',
-                textContent: `Result: ${rec.ey}% EY @ ${rec.tds}% TDS`
-              })
-            ])
-          ))
         ])
       ]);
 
       requestAnimationFrame(() => {
         if (activeCanvasController) activeCanvasController.destroy();
-        activeCanvasController = new BrewCanvasController(canvas);
+        activeCanvasController = new DoughCanvasController(canvas);
       });
 
       return view;
     }
 
-    /* ------------------------------------------------------------------------
-       VIEW 4: TASTING FLIGHT & ORDER TRAY
-       ------------------------------------------------------------------------ */
-    function renderTrayView() {
-      const lineItems = store.state.tray.map((entry, idx) => {
-        const coffee = store.state.coffees.find((c) => c.id === entry.coffeeId);
-        if (!coffee) return null;
-        const unitPrice = entry.format === 'bag' ? coffee.priceBag : coffee.priceCup;
-        const subtotal = unitPrice * entry.qty;
-        return { entry, idx, coffee, unitPrice, subtotal };
-      }).filter(Boolean);
-
-      const grandTotal = Utils.sumPrecise(lineItems.map((i) => i.subtotal));
+    function renderBasketView() {
+      const totals = store.getBasketTotals();
+      const promoInput = Utils.el('input', {
+        id: 'osteria-promo-input',
+        type: 'text',
+        className: 'control-input',
+        placeholder: 'Try FAMIGLIA10 or NONNA15',
+        value: store.state.promoCode
+      });
 
       return Utils.el('div', { className: 'view-section' }, [
         Utils.el('div', { className: 'between' }, [
           Utils.el('div', { className: 'stack-sm' }, [
-            Utils.el('h1', { textContent: 'Tasting Flight & Roastery Tray' }),
-            Utils.el('p', { className: 'muted', textContent: 'Prepare a counter brew bar flight or whole-bean collection order.' })
+            Utils.el('h1', { textContent: 'Your Osteria Basket' }),
+            Utils.el('p', { className: 'muted', textContent: 'Adjust dish quantities, choose collection or local delivery, apply family club codes, and proceed to checkout.' })
           ]),
-          lineItems.length > 0 && Utils.el('button', {
-            type: 'button',
-            className: 'btn btn-sm',
-            textContent: 'Clear Tray',
-            onClick: () => store.clearTray()
-          })
+          Utils.el('a', { href: '#/menu', className: 'btn btn-sm', 'data-route': '/menu', textContent: '← Add More Dishes' })
         ]),
 
-        lineItems.length === 0
+        totals.lines.length === 0
           ? Utils.el('div', { className: 'panel-card' }, [
-              Utils.el('h2', { textContent: 'Your tasting tray is currently empty' }),
-              Utils.el('p', { className: 'muted', textContent: 'Add single-origin pour-over cups or 250g whole-bean bags from the seasonal catalog.' }),
-              Utils.el('a', { href: '#/catalog', className: 'btn btn-primary', 'data-route': '/catalog', textContent: 'Explore Seasonal Beans' })
+              Utils.el('h2', { textContent: 'Your basket is currently empty' }),
+              Utils.el('p', { className: 'muted', textContent: 'Add wood-fired pizzas, hand-rolled tajarin, tiramisù, or cellar bottles from the menu.' }),
+              Utils.el('a', { href: '#/menu', className: 'btn btn-primary', 'data-route': '/menu', textContent: 'Browse Menu & Cantina' })
             ])
-          : Utils.el('div', { className: 'panel-card' }, [
-              ...lineItems.map(({ entry, idx, coffee, unitPrice, subtotal }) =>
-                Utils.el('div', { className: 'between', style: 'padding-block: 0.65rem; border-bottom: 1px solid var(--border-subtle);' }, [
-                  Utils.el('div', { className: 'stack-sm' }, [
-                    Utils.el('strong', { textContent: `${coffee.name} (${entry.format === 'bag' ? `${coffee.bagWeightG}g Whole Bean` : 'Fresh Brewed Cup'})` }),
-                    Utils.el('span', { className: 'small muted', textContent: `${coffee.origin} · ${Utils.formatCurrency(unitPrice)} each` })
-                  ]),
-                  Utils.el('div', { className: 'cluster' }, [
-                    Utils.el('button', {
-                      type: 'button',
-                      className: 'btn btn-sm',
-                      'aria-label': `Decrease quantity of ${coffee.name}`,
-                      textContent: '−',
-                      onClick: () => store.updateTrayQty(idx, -1)
-                    }),
-                    Utils.el('span', { className: 'mono', textContent: String(entry.qty) }),
-                    Utils.el('button', {
-                      type: 'button',
-                      className: 'btn btn-sm',
-                      'aria-label': `Increase quantity of ${coffee.name}`,
-                      textContent: '+',
-                      onClick: () => store.updateTrayQty(idx, 1)
-                    }),
-                    Utils.el('strong', { className: 'mono', style: 'min-width: 4.5rem; text-align: right;', textContent: Utils.formatCurrency(subtotal) })
+          : Utils.el('div', { className: 'split-grid' }, [
+              Utils.el('section', { className: 'panel-card', 'aria-label': 'Basket items' }, [
+                ...totals.lines.map(({ entry, idx, dish, lineTotal }) =>
+                  Utils.el('div', { className: 'between', style: 'padding-block: 0.75rem; border-bottom: 1px solid var(--border-subtle);' }, [
+                    Utils.el('div', { className: 'stack-sm' }, [
+                      Utils.el('strong', { textContent: dish.name }),
+                      Utils.el('span', { className: 'small muted', textContent: `Option: ${entry.option} · ${Utils.formatCurrency(dish.price)} each` })
+                    ]),
+                    Utils.el('div', { className: 'cluster' }, [
+                      Utils.el('button', {
+                        type: 'button',
+                        className: 'btn btn-sm',
+                        'aria-label': `Decrease quantity of ${dish.name}`,
+                        textContent: '−',
+                        onClick: () => store.updateBasketQty(idx, -1)
+                      }),
+                      Utils.el('span', { className: 'mono', textContent: String(entry.qty) }),
+                      Utils.el('button', {
+                        type: 'button',
+                        className: 'btn btn-sm',
+                        'aria-label': `Increase quantity of ${dish.name}`,
+                        textContent: '+',
+                        onClick: () => store.updateBasketQty(idx, 1)
+                      }),
+                      Utils.el('strong', { className: 'mono', style: 'min-width: 5.5rem; text-align: right;', textContent: Utils.formatCurrency(lineTotal) }),
+                      Utils.el('button', {
+                        type: 'button',
+                        className: 'btn btn-ghost btn-sm',
+                        'aria-label': `Remove ${dish.name}`,
+                        textContent: '✕',
+                        onClick: () => store.removeBasketLine(idx)
+                      })
+                    ])
                   ])
-                ])
-              ),
-              Utils.el('div', { className: 'between', style: 'padding-top: 0.5rem;' }, [
-                Utils.el('strong', { textContent: 'Estimated Bar & Retail Total' }),
-                Utils.el('strong', { className: 'mono', style: 'font-size: var(--text-xl);', textContent: Utils.formatCurrency(grandTotal) })
+                )
               ]),
-              Utils.el('div', { className: 'cluster' }, [
-                Utils.el('button', {
-                  type: 'button',
+
+              Utils.el('aside', { className: 'panel-card', 'aria-label': 'Order total' }, [
+                Utils.el('h2', { textContent: 'Order & Table Summary' }),
+                Utils.el('div', { className: 'field-group' }, [
+                  Utils.el('label', { for: 'fulfilment-select', textContent: 'Service Mode' }),
+                  Utils.el('select', {
+                    id: 'fulfilment-select',
+                    className: 'control-input',
+                    onChange: (e) => store.setFulfilment(e.target.value)
+                  }, [
+                    Utils.el('option', { value: 'collection', selected: store.state.fulfilment === 'collection', textContent: 'Kitchen Pass Collection (Free)' }),
+                    Utils.el('option', { value: 'table', selected: store.state.fulfilment === 'table', textContent: 'Pre-Order for Dining Room Table (Free)' }),
+                    Utils.el('option', { value: 'delivery', selected: store.state.fulfilment === 'delivery', textContent: 'Local Supper Delivery (Free over £45, else £4.50)' })
+                  ])
+                ]),
+                Utils.el('div', { className: 'field-group' }, [
+                  Utils.el('label', { for: 'osteria-promo-input', textContent: 'Family Club Code' }),
+                  Utils.el('div', { className: 'cluster' }, [
+                    promoInput,
+                    Utils.el('button', {
+                      type: 'button',
+                      className: 'btn btn-sm',
+                      textContent: 'Apply',
+                      onClick: () => {
+                        store.setPromoCode(promoInput.value);
+                        store.announce(store.state.promoCode ? `Promo ${store.state.promoCode} applied` : 'Promo cleared', true);
+                      }
+                    })
+                  ])
+                ]),
+                Utils.el('div', { className: 'stack-sm', style: 'border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;' }, [
+                  Utils.el('div', { className: 'between small' }, [
+                    Utils.el('span', { textContent: `Subtotal (${totals.itemCount} items)` }),
+                    Utils.el('span', { className: 'mono', textContent: Utils.formatCurrency(totals.subtotal) })
+                  ]),
+                  totals.discount > 0 && Utils.el('div', { className: 'between small', style: 'color: var(--status-ok);' }, [
+                    Utils.el('span', { textContent: `Discount (${store.state.promoCode})` }),
+                    Utils.el('span', { className: 'mono', textContent: `−${Utils.formatCurrency(totals.discount)}` })
+                  ]),
+                  Utils.el('div', { className: 'between small' }, [
+                    Utils.el('span', { textContent: 'Delivery / Service Fee' }),
+                    Utils.el('span', { className: 'mono', textContent: totals.deliveryFee === 0 ? 'FREE' : Utils.formatCurrency(totals.deliveryFee) })
+                  ]),
+                  Utils.el('div', { className: 'between', style: 'padding-top: 0.5rem; border-top: 1px solid var(--border-subtle);' }, [
+                    Utils.el('strong', { textContent: 'Total (incl. 20% UK VAT)' }),
+                    Utils.el('strong', { className: 'mono', style: 'font-size: var(--text-xl);', textContent: Utils.formatCurrency(totals.total) })
+                  ]),
+                  Utils.el('span', { className: 'small muted mono', textContent: `Includes ${Utils.formatCurrency(totals.vatIncluded)} VAT` })
+                ]),
+                Utils.el('a', {
+                  href: '#/checkout',
                   className: 'btn btn-primary',
-                  textContent: 'Copy Bar Order Slip',
-                  onClick: async () => {
-                    const summary = lineItems
-                      .map((i) => `${i.entry.qty}x ${i.coffee.name} [${i.entry.format}] — ${Utils.formatCurrency(i.subtotal)}`)
-                      .join('\n') + `\nTotal: ${Utils.formatCurrency(grandTotal)}`;
-                    try {
-                      await navigator.clipboard.writeText(summary);
-                      store.announce('Order slip copied to clipboard', true);
-                    } catch {
-                      store.announce('Clipboard unavailable; review summary on screen', true);
-                    }
-                  }
+                  'data-route': '/checkout',
+                  textContent: `Continue to Payment (${Utils.formatCurrency(totals.total)}) →`
                 })
               ])
             ])
       ]);
     }
 
-    /* ------------------------------------------------------------------------
-       VIEW 5: STUDIO, LOCAL TASTING PHOTO DROP & CAPABILITY INSPECTOR
-       ------------------------------------------------------------------------ */
-    function renderStudioView() {
-      const capabilities = Utils.detectCapabilities();
-      const previewImg = Utils.el('img', {
-        alt: 'Uploaded local coffee bag or latte art snapshot preview',
-        style: 'max-height: 14rem; border-radius: var(--radius-sm); display: none; margin-inline: auto;'
+    function renderCheckoutView() {
+      const totals = store.getBasketTotals();
+
+      if (totals.lines.length === 0) {
+        return Utils.el('div', { className: 'view-section' }, [
+          Utils.el('div', { className: 'panel-card' }, [
+            Utils.el('h1', { textContent: 'Checkout' }),
+            Utils.el('p', { className: 'muted', textContent: 'Your basket is currently empty. Add dishes or cellar bottles from the menu first.' }),
+            Utils.el('div', { className: 'cluster' }, [
+              Utils.el('a', { href: '#/menu', className: 'btn btn-primary', 'data-route': '/menu', textContent: 'Browse Menu' }),
+              store.state.orders.length > 0 && Utils.el('button', {
+                type: 'button',
+                className: 'btn',
+                textContent: `View Latest Receipt (${store.state.orders[0].orderNumber})`,
+                onClick: () => openReceiptDialog(store.state.orders[0])
+              })
+            ])
+          ])
+        ]);
+      }
+
+      let payMethod = 'card';
+      let processing = false;
+
+      const cardNumDisplay = Utils.el('div', { className: 'mono', style: 'font-size: var(--text-lg); letter-spacing: 0.08em;', textContent: '•••• •••• •••• ••••' });
+      const cardNameDisplay = Utils.el('span', { className: 'small', textContent: 'OSPITE / GUEST' });
+      const cardBrandBadge = Utils.el('span', { className: 'badge', style: 'background: rgba(255,255,255,0.2); color: inherit; border-color: rgba(255,255,255,0.3);', textContent: 'BELLAVISTA PAY' });
+      const errorAlert = Utils.el('div', { role: 'alert', className: 'badge badge-danger', style: 'display: none; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm);' });
+
+      const cardNumInput = Utils.el('input', {
+        id: 'pay-number',
+        type: 'text',
+        inputmode: 'numeric',
+        autocomplete: 'cc-number',
+        className: 'control-input mono',
+        placeholder: '4532 0151 1283 0366',
+        maxlength: 19,
+        onInput: (e) => {
+          const fmt = Utils.formatCardNumber(e.target.value);
+          e.target.value = fmt;
+          cardNumDisplay.textContent = fmt || '•••• •••• •••• ••••';
+          cardBrandBadge.textContent = Utils.detectCardBrand(fmt);
+        }
       });
 
-      const handleLocalImage = (file) => {
-        if (!file || !file.type.startsWith('image/')) {
-          store.announce('Please select a valid local image file', true);
-          return;
+      const cardHolderInput = Utils.el('input', {
+        id: 'pay-holder',
+        type: 'text',
+        autocomplete: 'cc-name',
+        className: 'control-input',
+        placeholder: 'Sofia Bellavista',
+        onInput: (e) => {
+          cardNameDisplay.textContent = (e.target.value.trim() || 'OSPITE / GUEST').toUpperCase();
         }
-        if (previewImg.dataset.objectUrl) {
-          URL.revokeObjectURL(previewImg.dataset.objectUrl);
+      });
+
+      const expiryInput = Utils.el('input', {
+        id: 'pay-exp',
+        type: 'text',
+        inputmode: 'numeric',
+        autocomplete: 'cc-exp',
+        className: 'control-input mono',
+        placeholder: '11/28',
+        maxlength: 5,
+        onInput: (e) => {
+          const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+          e.target.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
         }
-        const url = URL.createObjectURL(file);
-        previewImg.dataset.objectUrl = url;
-        previewImg.src = url;
-        previewImg.style.display = 'block';
-        store.announce(`Loaded local tasting photo: ${file.name}`, true);
+      });
+
+      const cvcInput = Utils.el('input', {
+        id: 'pay-cvc',
+        type: 'password',
+        inputmode: 'numeric',
+        autocomplete: 'cc-csc',
+        className: 'control-input mono',
+        placeholder: '714',
+        maxlength: 4
+      });
+
+      const cardBox = Utils.el('div', { className: 'stack-md' }, [
+        Utils.el('div', { className: 'payment-card-visual' }, [
+          Utils.el('div', { className: 'between' }, [
+            Utils.el('strong', { textContent: 'OSTERIA GATEWAY · SANDBOX' }),
+            cardBrandBadge
+          ]),
+          cardNumDisplay,
+          Utils.el('div', { className: 'between' }, [
+            cardNameDisplay,
+            Utils.el('span', { className: 'small mono', textContent: '3DS2 READY' })
+          ])
+        ]),
+        Utils.el('div', { className: 'field-group' }, [
+          Utils.el('label', { for: 'pay-holder', textContent: 'Cardholder Name' }),
+          cardHolderInput
+        ]),
+        Utils.el('div', { className: 'field-group' }, [
+          Utils.el('label', { for: 'pay-number', textContent: 'Card Number (Test Luhn card: 4532 0151 1283 0366)' }),
+          cardNumInput
+        ]),
+        Utils.el('div', { className: 'form-row-2' }, [
+          Utils.el('div', { className: 'field-group' }, [
+            Utils.el('label', { for: 'pay-exp', textContent: 'Expiry (MM/YY)' }),
+            expiryInput
+          ]),
+          Utils.el('div', { className: 'field-group' }, [
+            Utils.el('label', { for: 'pay-cvc', textContent: 'CVC' }),
+            cvcInput
+          ])
+        ])
+      ]);
+
+      const altBox = Utils.el('div', { className: 'readout-box', style: 'display: none;' }, [
+        Utils.el('span', { textContent: 'Instant Settlement Mode' }),
+        Utils.el('strong', { textContent: 'Confirmed Immediately in Sandbox' }),
+        Utils.el('p', { className: 'small muted', textContent: 'Generates a verified order number and downloadable VAT receipt without entering card details.' })
+      ]);
+
+      const btnCard = Utils.el('button', { type: 'button', className: 'btn btn-sm btn-primary', textContent: 'Card Gateway', onClick: () => selectMethod('card') });
+      const btnBank = Utils.el('button', { type: 'button', className: 'btn btn-sm', textContent: 'Instant Bank Pay', onClick: () => selectMethod('bank') });
+      const btnTable = Utils.el('button', { type: 'button', className: 'btn btn-sm', textContent: 'Pay at Table / Pass', onClick: () => selectMethod('table') });
+
+      const selectMethod = (m) => {
+        payMethod = m;
+        cardBox.style.display = m === 'card' ? 'grid' : 'none';
+        altBox.style.display = m === 'card' ? 'none' : 'grid';
+        btnCard.className = `btn btn-sm ${m === 'card' ? 'btn-primary' : ''}`;
+        btnBank.className = `btn btn-sm ${m === 'bank' ? 'btn-primary' : ''}`;
+        btnTable.className = `btn btn-sm ${m === 'table' ? 'btn-primary' : ''}`;
       };
 
-      const fileInput = Utils.el('input', {
-        type: 'file',
-        accept: 'image/*',
-        className: 'sr-only',
-        id: 'local-photo-input',
-        onChange: (e) => handleLocalImage(e.target.files?.[0])
+      const paySubmitBtn = Utils.el('button', {
+        type: 'submit',
+        className: 'btn btn-primary',
+        textContent: `Complete Order — ${Utils.formatCurrency(totals.total)}`
       });
 
-      const dropZone = Utils.el('div', {
-        className: 'drop-zone stack-sm',
-        onDragover: (e) => {
+      const form = Utils.el('form', {
+        className: 'panel-card',
+        novalidate: true,
+        onSubmit: (e) => {
           e.preventDefault();
-          dropZone.classList.add('is-dragover');
-        },
-        onDragleave: () => dropZone.classList.remove('is-dragover'),
-        onDrop: (e) => {
-          e.preventDefault();
-          dropZone.classList.remove('is-dragover');
-          handleLocalImage(e.dataTransfer?.files?.[0]);
+          if (processing) return;
+
+          const fd = new FormData(form);
+          const customerName = String(fd.get('customerName') || '').trim();
+          const customerEmail = String(fd.get('customerEmail') || '').trim();
+          const address = String(fd.get('address') || '').trim();
+
+          const fail = (msg) => {
+            errorAlert.textContent = msg;
+            errorAlert.style.display = 'block';
+            store.announce(msg, false);
+          };
+
+          if (customerName.length < 2) return fail('Please enter your name for the order.');
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) return fail('Please enter a valid email address for your receipt.');
+          if (store.state.fulfilment === 'delivery' && address.length < 4) {
+            return fail('Please enter a delivery street address or postcode.');
+          }
+
+          let paymentSummary = 'Pay at Osteria Table / Pass';
+          if (payMethod === 'card') {
+            const digits = cardNumInput.value.replace(/\D/g, '');
+            if (!Utils.luhnCheck(digits)) {
+              return fail('Invalid card number (Luhn checksum failed). Use 4532 0151 1283 0366 or switch payment tab.');
+            }
+            if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiryInput.value)) {
+              return fail('Please enter a valid expiry date in MM/YY format.');
+            }
+            if (cvcInput.value.replace(/\D/g, '').length < 3) {
+              return fail('Please enter a 3- or 4-digit security code.');
+            }
+            paymentSummary = `${Utils.detectCardBrand(digits)} •••• ${digits.slice(-4)}`;
+          } else if (payMethod === 'bank') {
+            paymentSummary = 'Instant Open Banking Transfer';
+          }
+
+          errorAlert.style.display = 'none';
+          processing = true;
+          paySubmitBtn.disabled = true;
+          paySubmitBtn.textContent = 'Processing Payment Authorization...';
+
+          setTimeout(() => {
+            const order = {
+              orderNumber: `OB-${Math.floor(100000 + Math.random() * 900000)}`,
+              authCode: `AUTH-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+              dateFormatted: new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date()),
+              customerName,
+              customerEmail,
+              address,
+              fulfilment: store.state.fulfilment,
+              paymentSummary,
+              items: totals.lines.map((l) => ({
+                name: l.dish.name,
+                option: l.entry.option,
+                qty: l.entry.qty,
+                lineTotal: l.lineTotal
+              })),
+              subtotal: totals.subtotal,
+              discount: totals.discount,
+              deliveryFee: totals.deliveryFee,
+              total: totals.total
+            };
+
+            store.completeOrder(order);
+            renderCurrentView();
+            openReceiptDialog(order);
+          }, 600);
         }
       }, [
-        Utils.el('strong', { textContent: 'Local Tasting Journal Photo Preview (Zero-Upload, Local Object URL)' }),
-        Utils.el('p', { className: 'small muted', textContent: 'Drag and drop a photo of your pour-over bed or roast bag here, or choose a local file. Nothing leaves your browser.' }),
-        Utils.el('div', {}, [
-          Utils.el('label', { for: 'local-photo-input', className: 'btn btn-sm', textContent: 'Choose Local Photo' }),
-          fileInput
+        Utils.el('h2', { textContent: '1. Guest & Dietary Details' }),
+        errorAlert,
+        Utils.el('div', { className: 'form-row-2' }, [
+          Utils.el('div', { className: 'field-group' }, [
+            Utils.el('label', { for: 'chk-guest-name', textContent: 'Full Name *' }),
+            Utils.el('input', { id: 'chk-guest-name', name: 'customerName', required: true, autocomplete: 'name', className: 'control-input', placeholder: 'Elena Bellavista' })
+          ]),
+          Utils.el('div', { className: 'field-group' }, [
+            Utils.el('label', { for: 'chk-guest-email', textContent: 'Email for Receipt *' }),
+            Utils.el('input', { id: 'chk-guest-email', name: 'customerEmail', type: 'email', required: true, autocomplete: 'email', className: 'control-input', placeholder: 'guest@example.co.uk' })
+          ])
         ]),
-        previewImg
+        Utils.el('div', { className: 'field-group' }, [
+          Utils.el('label', { for: 'chk-guest-addr', textContent: 'Delivery Address / Preferred Arrival Time' }),
+          Utils.el('input', { id: 'chk-guest-addr', name: 'address', autocomplete: 'street-address', className: 'control-input', placeholder: 'e.g., 19:30 Collection or Manchester Address' })
+        ]),
+        Utils.el('div', { className: 'field-group' }, [
+          Utils.el('label', { for: 'chk-allergies', textContent: 'Allergies & Kitchen Notes (auto-expanding)' }),
+          Utils.el('textarea', { id: 'chk-allergies', name: 'notes', className: 'control-input auto-grow', placeholder: 'e.g., Nut allergy at table, extra chilli oil on the side...' })
+        ]),
+        Utils.el('h2', { textContent: '2. Payment Gateway' }),
+        Utils.el('div', { className: 'payment-methods-tabs' }, [btnCard, btnBank, btnTable]),
+        cardBox,
+        altBox,
+        paySubmitBtn
       ]);
 
       return Utils.el('div', { className: 'view-section' }, [
         Utils.el('div', { className: 'stack-sm' }, [
-          Utils.el('h1', { textContent: 'Roastery Studio & Browser Platform Inspector' }),
-          Utils.el('p', { className: 'muted', textContent: 'Customize roastery accent palettes, export/reset local data, and inspect live native web platform support.' })
+          Utils.el('h1', { textContent: 'Osteria Checkout & Payment Gateway' }),
+          Utils.el('p', { className: 'muted', textContent: 'Client-side payment gateway simulation with Luhn validation, instant order receipts, and JSON export.' })
+        ]),
+        Utils.el('div', { className: 'split-grid' }, [
+          form,
+          Utils.el('aside', { className: 'panel-card' }, [
+            Utils.el('h2', { textContent: 'Basket Manifest' }),
+            ...totals.lines.map((l) =>
+              Utils.el('div', { className: 'between small' }, [
+                Utils.el('span', { textContent: `${l.entry.qty}× ${l.dish.name} (${l.entry.option})` }),
+                Utils.el('strong', { className: 'mono', textContent: Utils.formatCurrency(l.lineTotal) })
+              ])
+            ),
+            Utils.el('div', { className: 'between', style: 'border-top: 1px solid var(--border-subtle); padding-top: 0.65rem;' }, [
+              Utils.el('strong', { textContent: 'Total Due' }),
+              Utils.el('strong', { className: 'mono', style: 'font-size: var(--text-xl);', textContent: Utils.formatCurrency(totals.total) })
+            ])
+          ])
+        ])
+      ]);
+    }
+
+    function renderFamigliaView() {
+      const capabilities = Utils.detectCapabilities();
+
+      return Utils.el('div', { className: 'view-section' }, [
+        Utils.el('div', { className: 'stack-sm' }, [
+          Utils.el('h1', { textContent: 'Famiglia Heritage, Past Orders & Platform Inspector' }),
+          Utils.el('p', { className: 'muted', textContent: 'Customize osteria accents, inspect past order receipts, and check active browser platform capabilities.' })
         ]),
 
-        Utils.el('section', { className: 'panel-card', 'aria-labelledby': 'appearance-heading' }, [
-          Utils.el('h2', { id: 'appearance-heading', textContent: 'Appearance & Sensory Preferences' }),
+        Utils.el('section', { className: 'panel-card' }, [
+          Utils.el('h2', { textContent: 'Dining Room Accent Palette' }),
           Utils.el('div', { className: 'cluster' }, [
             Utils.el('button', {
               type: 'button',
-              className: `btn btn-sm ${store.state.roastAccent === 'kiln' ? 'btn-primary' : ''}`,
-              textContent: 'Kiln Terracotta',
-              onClick: () => store.setRoastAccent('kiln')
+              className: `btn btn-sm ${store.state.osteriaAccent === 'terracotta' ? 'btn-primary' : ''}`,
+              textContent: 'Brick Terracotta',
+              onClick: () => store.setOsteriaAccent('terracotta')
             }),
             Utils.el('button', {
               type: 'button',
-              className: `btn btn-sm ${store.state.roastAccent === 'forest' ? 'btn-primary' : ''}`,
-              textContent: 'Cascara Botanical',
-              onClick: () => store.setRoastAccent('forest')
+              className: `btn btn-sm ${store.state.osteriaAccent === 'basil' ? 'btn-primary' : ''}`,
+              textContent: 'Genovese Basil',
+              onClick: () => store.setOsteriaAccent('basil')
             }),
             Utils.el('button', {
               type: 'button',
-              className: `btn btn-sm ${store.state.roastAccent === 'plum' ? 'btn-primary' : ''}`,
-              textContent: 'Cherry Pulp Plum',
-              onClick: () => store.setRoastAccent('plum')
-            }),
-            Utils.el('button', {
-              type: 'button',
-              className: 'btn btn-sm',
-              'aria-pressed': String(store.state.audioChimes),
-              textContent: store.state.audioChimes ? '🔔 Brew Chimes: On' : '🔕 Brew Chimes: Muted',
-              onClick: () => {
-                store.state.audioChimes = !store.state.audioChimes;
-                store.emit('appearance');
-                if (store.state.audioChimes) playGentleChime();
-              }
-            })
-          ]),
-          dropZone,
-          Utils.el('div', { className: 'cluster' }, [
-            Utils.el('button', {
-              type: 'button',
-              className: 'btn btn-sm',
-              textContent: 'Export Roastery JSON Backup',
-              onClick: () => {
-                const blob = new Blob([JSON.stringify(store.state.savedRecipes, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = Utils.el('a', { href: url, download: 'alder-kiln-recipes.json' });
-                a.click();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-              }
+              className: `btn btn-sm ${store.state.osteriaAccent === 'barolo' ? 'btn-primary' : ''}`,
+              textContent: 'Barolo Cellar',
+              onClick: () => store.setOsteriaAccent('barolo')
             }),
             Utils.el('button', {
               type: 'button',
               className: 'btn btn-sm',
-              textContent: 'Reset Local Roastery Data',
-              onClick: () => store.resetAllData()
+              textContent: 'Reset All Local Data',
+              onClick: () => store.resetOsteriaData()
             })
           ])
         ]),
 
-        Utils.el('section', { className: 'panel-card', 'aria-labelledby': 'cap-heading' }, [
+        store.state.orders.length > 0 && Utils.el('section', { className: 'panel-card' }, [
+          Utils.el('h2', { textContent: `Order Receipts (${store.state.orders.length})` }),
+          ...store.state.orders.map((ord) =>
+            Utils.el('div', { className: 'between', style: 'padding-block: 0.5rem; border-bottom: 1px solid var(--border-subtle);' }, [
+              Utils.el('div', { className: 'stack-sm' }, [
+                Utils.el('strong', { textContent: `${ord.orderNumber} · ${ord.paymentSummary}` }),
+                Utils.el('span', { className: 'small muted', textContent: `${ord.dateFormatted} · ${ord.customerName}` })
+              ]),
+              Utils.el('div', { className: 'cluster' }, [
+                Utils.el('strong', { className: 'mono', textContent: Utils.formatCurrency(ord.total) }),
+                Utils.el('button', {
+                  type: 'button',
+                  className: 'btn btn-sm',
+                  textContent: 'Open Receipt',
+                  onClick: () => openReceiptDialog(ord)
+                })
+              ])
+            ])
+          )
+        ]),
+
+        Utils.el('section', { className: 'panel-card' }, [
           Utils.el('div', { className: 'between' }, [
-            Utils.el('h2', { id: 'cap-heading', textContent: 'Native Web Platform Capability Inspector' }),
+            Utils.el('h2', { textContent: 'Native Web Platform Capability Inspector' }),
             Utils.el('span', {
               className: 'badge badge-ok',
               textContent: `${capabilities.filter((c) => c.supported).length} / ${capabilities.length} Active`
@@ -2940,9 +2895,9 @@
             Utils.el('table', { className: 'cap-table' }, [
               Utils.el('thead', {}, [
                 Utils.el('tr', {}, [
-                  Utils.el('th', { textContent: 'Platform Capability' }),
+                  Utils.el('th', { textContent: 'Capability' }),
                   Utils.el('th', { textContent: 'Status' }),
-                  Utils.el('th', { textContent: 'Role in Alder & Kiln SPA' })
+                  Utils.el('th', { textContent: 'Role in Osteria Bellavista SPA' })
                 ])
               ]),
               Utils.el('tbody', {}, capabilities.map((cap) =>
@@ -2965,17 +2920,14 @@
 
     function renderNotFoundView() {
       return Utils.el('section', { className: 'panel-card' }, [
-        Utils.el('span', { className: 'badge badge-warn', textContent: '404 · Roast Batch Not Found' }),
-        Utils.el('h1', { textContent: 'That table isn’t on today’s floor plan.' }),
-        Utils.el('p', { className: 'muted', textContent: 'Head back to the main brew bar or explore our current single-origin lineup.' }),
-        Utils.el('div', { className: 'cluster' }, [
-          Utils.el('a', { href: '#/overview', className: 'btn btn-primary', 'data-route': '/overview', textContent: 'Return to Roastery' })
-        ])
+        Utils.el('span', { className: 'badge badge-warn', textContent: '404 · Tavolo Non Trovato' }),
+        Utils.el('h1', { textContent: 'That table isn’t in the dining room tonight.' }),
+        Utils.el('a', { href: '#/trattoria', className: 'btn btn-primary', 'data-route': '/trattoria', textContent: 'Back to Trattoria' })
       ]);
     }
 
     /* ========================================================================
-       MODULE 8: ROOT RENDER ORCHESTRATION & EVENT WIRING
+       MODULE 8: ROOT RENDER ORCHESTRATION
        ======================================================================== */
     function syncHeaderChrome() {
       const currentRoute = store.state.route;
@@ -2989,13 +2941,13 @@
 
       const themeLabel = document.getElementById('theme-toggle-label');
       if (themeLabel) {
-        themeLabel.textContent = store.state.theme === 'light' ? 'Dark Bar' : 'Daylight Bar';
+        themeLabel.textContent = store.state.theme === 'light' ? 'Candlelight' : 'Daylight';
       }
 
-      const trayBadge = document.getElementById('tray-count-badge');
-      if (trayBadge) {
-        const count = Utils.sumPrecise(store.state.tray.map((item) => item.qty));
-        trayBadge.textContent = String(count);
+      const basketBadge = document.getElementById('basket-count-badge');
+      if (basketBadge) {
+        const totals = store.getBasketTotals();
+        basketBadge.textContent = String(totals.itemCount);
       }
     }
 
@@ -3003,19 +2955,23 @@
       const main = document.getElementById('main-content');
       if (!main) return;
 
-      if (activeCanvasController && store.state.route !== '/brew-lab') {
+      if (activeCanvasController && store.state.route !== '/dough-lab') {
         activeCanvasController.destroy();
         activeCanvasController = null;
+      }
+      if (store.state.route !== '/trattoria') {
+        clearInterval(carouselTimer);
       }
 
       syncHeaderChrome();
 
       const viewMap = {
-        '/overview': renderOverviewView,
-        '/catalog': renderCatalogView,
-        '/brew-lab': renderBrewLabView,
-        '/tray': renderTrayView,
-        '/studio': renderStudioView,
+        '/trattoria': renderTrattoriaView,
+        '/menu': renderMenuView,
+        '/dough-lab': renderDoughLabView,
+        '/basket': renderBasketView,
+        '/checkout': renderCheckoutView,
+        '/famiglia': renderFamigliaView,
         '/404': renderNotFoundView
       };
 
@@ -3023,7 +2979,6 @@
       main.replaceChildren(renderFn());
     }
 
-    // Delegated SPA link clicks
     document.addEventListener('click', (e) => {
       const link = e.target.closest('a[data-route]');
       if (!link) return;
@@ -3032,37 +2987,35 @@
       navigateTo(link.dataset.route);
     });
 
-    // Theme toggle button
     document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
       store.toggleTheme();
     });
 
-    // Store listeners
     store.addEventListener('appearance', () => {
       syncHeaderChrome();
-      if (store.state.route === '/brew-lab' || store.state.route === '/studio') {
+      if (store.state.route === '/dough-lab' || store.state.route === '/famiglia') {
         renderCurrentView();
       }
     });
-    store.addEventListener('catalog', () => {
-      if (store.state.route === '/catalog' || store.state.route === '/overview') {
+    store.addEventListener('menu', () => {
+      if (store.state.route === '/menu' || store.state.route === '/trattoria') {
         renderCurrentView();
       }
     });
-    store.addEventListener('tray', () => {
+    store.addEventListener('basket', () => {
       syncHeaderChrome();
-      if (store.state.route === '/tray') renderCurrentView();
+      if (store.state.route === '/basket' || store.state.route === '/checkout') {
+        renderCurrentView();
+      }
     });
-    store.addEventListener('brewlab', () => {
-      if (store.state.route === '/brew-lab') renderCurrentView();
+    store.addEventListener('doughlab', () => {
+      if (store.state.route === '/dough-lab') renderCurrentView();
     });
 
-    // Browser Back/Forward & Navigation API
     window.addEventListener('popstate', () => {
       navigateTo(parseRouteFromLocation(), { push: false });
     });
 
-    // Initial Boot
     navigateTo(parseRouteFromLocation(), { push: false });
   </script>
 </body>
