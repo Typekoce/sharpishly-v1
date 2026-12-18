@@ -1,0 +1,61 @@
+You are a senior front-end engineer. Build a single-file `index.html` Single Page Application for a wedding gift registry website. It must look professional, elegant, and polished.
+
+## Assumptions (state these at the top of your response, then proceed)
+- Vanilla HTML/CSS/JS only. No frameworks, no build step, no npm. One file: index.html (CSS in <style>, JS in <script type="module"> or a single <script>).
+- No backend. Gift data lives in a JS array in the Model. Reservations persist in localStorage.
+- Payment is not processed. "Contribute" and "Reserve" actions record intent and show a confirmation. A manual payment note (e.g. bank transfer or payment-link placeholder) is displayed.
+- Placeholder couple names, date, and venue are defined once in a single config object.
+- Images use Unsplash-style placeholder URLs or CSS gradients, with alt text.
+
+## Architecture (strict MVC inside the one file)
+Organize the script into clearly labeled sections:
+
+1. MODEL
+   - `CONFIG`: couple names, date, venue, RSVP/contact email, payment instructions.
+   - `GIFTS`: array of {id, name, description, price, category, image, goal (optional, for group gifts)}.
+   - `GiftModel`: methods getAll(), getById(id), filter(category, search), sort(by), reserve(id, guestName, message), contribute(id, amount, guestName), isReserved(id), getProgress(id). Persist state to localStorage through ONE shared load/save helper.
+   - All business logic (filtering, totals, progress, validation) lives here only.
+
+2. VIEW
+   - Pure render functions that return HTML strings or update DOM from data passed in: renderHeader, renderHero, renderRegistry, renderGiftCard, renderGiftModal, renderStory, renderDetails, renderFooter, renderToast.
+   - One reusable `renderGiftCard` and one reusable modal. No duplicated markup.
+   - Views contain no business logic and never touch localStorage.
+
+3. CONTROLLER
+   - A small hash-based router (#/home, #/registry, #/story, #/details) mapping routes to views.
+   - Thin event handlers using event delegation (one listener on the app root, using data-action attributes).
+   - Controllers only call Model methods, then ask the View to re-render.
+
+## Pages / Sections
+- Home: full-width hero with couple names, date, venue, and a "View Registry" button.
+- Registry: responsive grid of gift cards with search, category filter, sort (price, name), and a "Reserved" badge. Group-gift cards show a progress bar.
+- Gift modal: details, a reserve/contribute form (name, optional message, amount for group gifts), validation, and a confirmation state.
+- Our Story: short narrative and timeline.
+- Details: ceremony and reception info, plus the payment note.
+- Footer: contact and a thank-you note.
+
+## Design Requirements
+- Elegant, minimal aesthetic: a neutral ivory background, a muted sage or dusty-gold accent, and charcoal text.
+- A serif display font (Playfair Display or Cormorant Garamond) for headings and a clean sans-serif (Inter or Lato) for body, loaded via a single Google Fonts link with system-font fallbacks.
+- Define colors, spacing, and radii as CSS custom properties once and reuse them.
+- Mobile-first and responsive (CSS Grid/Flexbox, fluid type with clamp()).
+- Sticky nav with a mobile hamburger menu, smooth transitions, and subtle hover states.
+- Accessibility: semantic HTML, labeled form fields, visible focus states, aria attributes on the modal (focus trap, Esc to close), sufficient color contrast, and prefers-reduced-motion support.
+- Include basic <meta> tags: viewport, description, and Open Graph title.
+
+## Edge Cases to Handle
+- Empty search results show a friendly empty state.
+- Already reserved gifts cannot be reserved again, and the button is disabled.
+- Contribution amount must be positive and must not exceed the remaining goal.
+- Invalid or unknown hash route falls back to home.
+- Corrupt or missing localStorage data falls back to defaults without errors.
+- Escape all user-entered text before rendering (prevent XSS).
+
+## Constraints
+- Do not duplicate logic or markup. Do not add abstractions, libraries, or files that aren't required.
+- No placeholder "lorem ipsum" in the final output; write realistic sample copy.
+- Seed 10-12 sample gifts across 3-4 categories (e.g. Kitchen, Home, Experiences, Honeymoon Fund).
+- Keep the full file clean, commented only where useful, and under roughly 600 lines.
+
+## Output
+Return only: (1) a short list of assumptions, (2) the complete index.html in one code block, and (3) a 3-line note on how to edit the CONFIG and GIFTS data.
