@@ -50,6 +50,8 @@ Classical information theory treats information as strictly dependent on the phy
 * Marshall Mc Luhan
 * Lateral Thinking
 * Burn book capture heat, smoke, etc
+* Nils Bohr
+* Black Holes do not lead to another dimension
 
 ### 1.2 Problem Statement
 *Clearly define the specific issue, challenge, or unresolved question motivating this study.*
