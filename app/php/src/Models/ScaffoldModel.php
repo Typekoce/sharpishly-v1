@@ -501,6 +501,69 @@ class ScaffoldModel extends BaseModel
             ],
             // grok end
 
+
+	   // oracle start
+'oracle_workers' => [
+    'id'            => 'INT AUTO_INCREMENT PRIMARY KEY',
+    'person_number' => 'VARCHAR(64) NOT NULL UNIQUE',
+    'full_name'     => 'VARCHAR(255) DEFAULT NULL',
+    'department'    => 'VARCHAR(128) DEFAULT NULL',
+    'status'        => "VARCHAR(50) DEFAULT 'active'",
+    'created_at'    => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+],
+
+'oracle_requirements' => [
+    'id'                   => 'INT AUTO_INCREMENT PRIMARY KEY',
+    'team'                 => 'VARCHAR(100) NOT NULL',
+    'hcm_module'           => 'VARCHAR(100) NOT NULL',
+    'title'                => 'VARCHAR(255) NOT NULL',
+    'problem_statement'    => 'TEXT NOT NULL',
+    'proposed_solution'    => 'TEXT NULL',
+    'automation_candidate' => 'TINYINT(1) DEFAULT 0',
+    'status'               => "VARCHAR(50) DEFAULT 'analysed'",
+    'created_at'           => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+],
+
+'oracle_config' => [
+    'id'           => 'INT AUTO_INCREMENT PRIMARY KEY',
+    'module'       => 'VARCHAR(100) NOT NULL',
+    'config_key'   => 'VARCHAR(150) NOT NULL',
+    'config_value' => 'LONGTEXT NULL',
+    'created_at'   => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+],
+
+'oracle_incidents' => [
+    'id'            => 'INT AUTO_INCREMENT PRIMARY KEY',
+    'incident_code' => 'VARCHAR(64) NOT NULL',
+    'symptom'       => 'TEXT NOT NULL',
+    'root_cause'    => 'VARCHAR(150) NOT NULL',
+    'owner'         => 'VARCHAR(150) NOT NULL',
+    'status'        => "VARCHAR(50) DEFAULT 'open'",
+    'resolution'    => 'TEXT NULL',
+    'created_at'    => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+],
+
+'oracle_releases' => [
+    'id'                => 'INT AUTO_INCREMENT PRIMARY KEY',
+    'release_cycle'     => 'VARCHAR(32) NOT NULL',
+    'title'             => 'VARCHAR(255) NOT NULL',
+    'hcm_module'        => 'VARCHAR(100) NOT NULL',
+    'impact_level'      => "VARCHAR(20) NOT NULL",
+    'regression_suite'  => 'VARCHAR(100) DEFAULT NULL',
+    'regression_status' => "VARCHAR(50) DEFAULT 'pending'",
+    'adopt_ai_feature'  => 'TINYINT(1) DEFAULT 0',
+    'created_at'        => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+],
+
+'oracle_audit_log' => [
+    'id'         => 'INT AUTO_INCREMENT PRIMARY KEY',
+    'action'     => 'VARCHAR(100) NOT NULL',
+    'source'     => 'VARCHAR(150) NOT NULL',
+    'detail'     => 'LONGTEXT NULL',
+    'created_at' => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+],
+	   // oracle end
+
         ];
     }
 }
