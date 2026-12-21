@@ -22,6 +22,7 @@ CSS_FILES=(
     build/css/hcm.css
     build/css/grok.css
     build/css/portfolio.css
+    build/css/oracle.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -49,6 +50,7 @@ JS_FILES=(
     build/javascript/controllers/himalaya_controller.js
     build/javascript/controllers/hcm_controller.js
     build/javascript/controllers/grok_controller.js
+    build/javascript/controllers/oracle_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js

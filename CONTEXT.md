@@ -5536,8 +5536,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
-
-
-
 ```
 
+## 5. Oracle HCM & AI Module (`OracleController` / `OracleModel`) — Review & Patch Checklist
+
+### Alignment & Safe Utilities
+- **Payload Alignment:** Frontend expects `cited_policy`, `escalation`, `draft_payload`, `ai_service`, `recommended`, and `kpis.audit_errors` from the second `OracleModel` version, built with `Object.create(RenderController)`, `app.item()`, and `replaceChildren()`.
+- **Confirmed XSS Safety:** `app.item(tag, className, text)` assigns `el.textContent = text`, so rendering server strings inside `<pre>` blocks via `app.item()` is safe from HTML injection.
+
+### Frontend Fixes Required Before Smoke-Testing
+- **Missing CSS (`oracle.css`):** Define and load `oracle.css` scoped under `#oracle` so inactive tab panels hide properly:
+  ```css
+  #oracle .oracle-panel { display: none; }
+  #oracle .oracle-panel.is-active { display: block; }
+  #oracle .oracle-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  #oracle .oracle-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
+  ```
+- **Unhandled Promise Rejections & Inline Errors:** Wrap async handlers in an `_run(boxId, fn)` helper with `try/catch` to render `.oracle-error` inline when network errors or non-JSON `500` responses occur after `_withSpinner` cleans up; add result boxes to requirements, diagnostics, and releases; replace `alert()` calls with inline `.oracle-error` nodes.
+  ```javascript
+  async _run(boxId, fn) {
+      try { await fn(); }
+      catch (err) {
+          app.el(boxId)?.replaceChildren(app.item('p', 'oracle-error', err?.message || 'Request failed.'));
+      }
+  },
+  ```
+- **Targeted Refreshes & Re-init:** Refresh only the modified list/panel instead of calling `loadAll()` (four-endpoint refetch + `#oracle-status` spinner) on every submit; reset the sync preset textarea on re-initialization (not only on first `bindEvents`); populate module `<select>` options dynamically from `overview.modules` rather than hardcoding; verify `app.get('oracle/reports?domain=...')` preserves query strings through the router.
+- **Accessibility:** Add `role="tab"`, `aria-selected`, and explicit `<label>` elements rather than relying solely on placeholders.
+
+### Pending `OracleModel` Patch (Apply Before Smoke-Testing)
+- **Upsert:** Deduplicate/upsert existing rows by `id` instead of inserting duplicates (prevents repeated incidents in the diagnostics list).
+- **Multi-Shape Worker Lookup & Field Allow-List:** Support looking up workers staged via CSV presets (not only JSON objects) and return an allow-listed subset of worker fields instead of dumping full `assignment_meta`.
+- **Audit Severity:** Log RCA runs as `WARN` rather than `ERROR` so `kpis.audit_errors` is not inflated by routine root-cause analysis.
+- **Report Domains:** Implement distinct aggregations for `workforce`, `absence`, `payroll`, and `integrations` in `OracleModel` (or remove unused dropdown options).
