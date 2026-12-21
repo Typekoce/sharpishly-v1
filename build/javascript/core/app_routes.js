@@ -14,7 +14,8 @@ const pages = {
         jobs: () =>JobApplyController.index(),
         audio: () =>AudioController.index(),
         hcm: () =>HcmController.index(),
-        grok: () =>GrokController.init()
+        grok: () =>GrokController.init(),
+        oracle: () =>OracleController.init()
     };
 
     for (const page in pages) {
