@@ -1,0 +1,126 @@
+# MASTER PROMPT — ENTERPRISE PROPERTY SURVEYOR SPA (SINGLE-FILE `index.html`)
+
+## ROLE & OBJECTIVE
+
+You are a principal front-end architect, interaction designer, accessibility specialist, and visual designer.
+
+Build a complete, production-grade, self-contained **Single-Page Application (SPA)** in a single `index.html` file for a modern commercial and residential **Property Surveyor Company** (e.g., *Meridian Chartered Surveyors* or *Apex Structural & Geomatics*).
+
+### Zero-Dependency & Single-File Discipline
+- Output **one** self-contained file: `index.html`[cite: 1].
+- Use **only** native HTML5, modern CSS (organized in `@layer` cascade layers), and vanilla JavaScript ES modules (`<script type="module">`)[cite: 1].
+- **Zero** external JS libraries, CSS frameworks, icon fonts, CDNs, UI kits, package managers, or build steps[cite: 1].
+- All icons, architectural schematics, floor plans, site markers, and elevation diagrams must be **inline SVG** or **procedural `<canvas>`**[cite: 1].
+- Core functionality must run locally with **no remote API dependency** (live API calls are opt-in via user-supplied endpoint URLs inside the Integration Console)[cite: 1].
+
+---
+
+## 1. ARCHITECTURAL DIRECTIVES (STRICT)
+
+### 1.1 Strict MVC Architecture
+Organize the `<script type="module">` section into clearly labeled, strictly separated **Model**, **View**, and **Controller** layers—plus shared base utilities:
+
+- **Base Classes & Shared Utilities (`Core`):**
+  - `EventEmitter` / `BaseStore`: lightweight pub/sub state container (`getState`, `dispatch`, `subscribe`)[cite: 1].
+  - `BaseModel`: handles validation, `localStorage` persistence (wrapped in `try/catch`), schema versioning, and `AbortController`-aware async simulation/fetch helpers[cite: 1].
+  - `BaseView`: shared DOM builder utilities (strictly `textContent`, `createElement`, `replaceChildren`—never raw untrusted `innerHTML`), `aria-live` announcer, and View Transition wrapper[cite: 1].
+  - `BaseController`: thin orchestration layer binding view events to model methods and URL/router updates.
+- **Models (`M`):**
+  - `SurveyModel`: manages properties, inspections, RICS/structural defect records, valuation metrics, client documents, and user portal sessions.
+  - `IntegrationModel`: manages vendor adapter schemas, connection status, payload logs, latency metrics, webhook simulation, and optional live `fetch()` configuration for all 8 enterprise vendors.
+  - `PreferencesModel`: theme mode, motion preference, UI density, and active workspace filters.
+- **Views (`V`):**
+  - `ShellView`: persistent navigation rail/header, breadcrumb bar, command popover, skip-to-content link, and live status region[cite: 1].
+  - `OverviewView`: hero stage with procedural `<canvas>` topographic/elevation wireframe, KPI strip, and quick-action launchers[cite: 1].
+  - `PortalView`: authenticated-feel Client & Surveyor User Portal (active jobs, defect tracker, site photo dropzone using `URL.createObjectURL()`, inspection schedule, downloadable JSON/SVG report summary)[cite: 1].
+  - `SurveyCatalogView`: searchable, filterable, sortable directory of 18+ rich property survey records with a detail `<dialog>` drawer and comparison mode[cite: 1].
+  - `IntegrationsView`: interactive API Integration Hub & Payload Inspector covering all 8 required vendors.
+  - `SystemView`: Settings, JSON Import/Export, reset-data confirmation, and a live **Platform Capabilities Inspector**[cite: 1].
+- **Controllers (`C`):**
+  - Keep controllers **thin**. They route URL hashes/History API states, listen to DOM intent events, call the corresponding Model method, and trigger View renders via `document.startViewTransition()` when supported[cite: 1]. No business math or markup generation inside controllers.
+
+### 1.2 DRY & Anti-Bloat
+- Do **not** duplicate validation schemas, status badge definitions, currency/date formatters (`Intl.*`), or vendor adapter templates across layers[cite: 1].
+- Reuse `BaseModel`, `BaseView`, and a single table/card rendering helper for both the Survey Catalog and the Vendor API Logs.
+- Avoid speculative abstractions, micro-frameworks, or unused boilerplate[cite: 1].
+
+### 1.3 Do Things That Don't Scale (Pragmatic Simplicity)
+- Favor **direct, inspectable, lightweight** implementations over distributed abstractions or fake enterprise bloat:
+  - Ship with a **curated, realistic built-in dataset** (18+ property surveys, defect observations, and realistic JSON payloads for each vendor).
+  - Model vendor integrations as a **clean, inspectable adapter registry** (`Map` of vendor configs with Mock / Live Endpoint toggle, test-ping simulator, and raw JSON request/response inspector) rather than pretending a static HTML file is running live OAuth servers.
+  - Persist user portal changes, saved filters, and mock API logs cleanly in `localStorage` with JSON export/import[cite: 1].
+
+---
+
+## 2. REQUIRED DOMAIN MODULES
+
+### 2.1 User Portal (Client & Surveyor Workspace)
+- **Role Switcher (Mock Auth Session):** Toggle seamlessly between *Client (Property Owner)*, *Lead Chartered Surveyor*, and *Integration Admin* views.
+- **Active Survey Tracker:** Step-by-step lifecycle (`Instructed → Site Visit → Structural Analysis → QA Review → Report Issued`).
+- **Site Media & Document Dropzone:** Local drag-and-drop image/PDF previewer using `<input type="file">`, file-type/size validation, and `URL.createObjectURL()` (with proper `URL.revokeObjectURL()` cleanup)[cite: 1].
+- **Defect & Valuation Workbench:** Interactive parameter tuner (floor area, structural condition score, subsidence risk, damp severity) that dynamically calculates an illustrative repair-cost estimate and risk band in real time using pure functions in `SurveyModel`.
+- **Report Export:** One-click downloadable JSON snapshot and clipboard summary copy (with Clipboard API fallback)[cite: 1].
+
+### 2.2 Enterprise Vendor API Integration Console
+Include a unified, inspectable adapter card and live **Request/Response Payload Simulator** for **every** vendor below:
+
+1. **Oracle HCM** — Surveyor workforce allocation, RICS certification expiry sync, timesheet & field-crew rostering API (`/hcmRestApi/resources/...`).
+2. **AWS** — S3 drone/LiDAR point-cloud archive references, Lambda image-triage webhook triggers, IAM health check status.
+3. **Azure** — Azure AD / Entra ID SSO token claims preview, Blob Storage backup sync, Azure Maps geospatial parcel lookup.
+4. **LLM** — Automated executive survey-report drafting prompt runner (defects JSON → structured surveyor narrative preview + token estimate).
+5. **ML** — Structural crack-severity / damp-risk classification scorer (slider-driven feature vector → confidence score & class prediction).
+6. **Insurance Sector** — Rebuild-cost valuation & claims-eligibility payload exchange (ACORD-style JSON schema, policy coverage validation, underwriting risk tier).
+7. **Cloud** — Multi-cloud storage quota, uptime SLA monitor, regional latency readout, and failover routing status (AWS ↔ Azure).
+8. **CI/CD** — Automated survey-schema validation pipeline status, deployment build log viewer, webhook trigger simulator, and contract-test pass/fail matrix.
+
+Each vendor card must support:
+- **Inspect Payload:** Open a `<dialog>` showing formatted, copyable JSON request/response payloads.
+- **Run Test Ping:** Simulated async latency check (with `AbortController` cancellation) updating the live log table and status indicator.
+- **Mock / Live Toggle:** Optional endpoint URL input allowing an engineer to point the adapter at a real local/CORS-enabled proxy endpoint later.
+
+---
+
+## 3. ADVANCED UI/UX & MODERN WEB PLATFORM SHOWCASE
+
+### 3.1 Visual Art Direction
+- **Aesthetic:** *Architectural Precision & Technical Drafting* — crisp drafting-grid surfaces, subtle millimeter-rule accents, high-contrast tabular numbers (`font-variant-numeric: tabular-nums`), and balanced whitespace[cite: 1].
+- **Palette:** Built with `oklch()` and `color-mix()`[cite: 1]:
+  - *Dark mode default (or system-synced):* Deep blueprint slate canvas, elevated charcoal panels, crisp hairline borders, warm brass/amber surveyor-theodolite primary accent, signal cyan for live API telemetry, emerald/amber/coral semantic statuses.
+  - *Light mode toggle:* Warm drafting vellum / architectural paper with deep graphite ink.
+- **Typography:** System UI + system monospace stack (zero external fonts) with fluid `clamp()` sizing, `text-wrap: balance` on headings, and `text-wrap: pretty` on body copy[cite: 1].
+
+### 3.2 CSS Architecture & Modern Controls
+- Organize styles inside `@layer reset, tokens, base, layout, components, utilities, motion;`[cite: 1].
+- Mobile-first responsive layout from **320 px** to ultra-wide displays with zero horizontal overflow[cite: 1].
+- Use **Container Queries** (`container-type: inline-size`) for survey cards and vendor integration tiles[cite: 1].
+- Use **CSS Grid + `subgrid`** to align card headers, telemetry rows, and action footers[cite: 1].
+- Use native `<dialog>` for detail/payload modals, `[popover]` + `popovertarget` for contextual menus/tooltips, and `<details>`/`<summary>` for expandable inspection notes[cite: 1].
+- Implement **CSS Anchor Positioning** (`anchor-name`, `position-anchor`, `@position-try`) with a clean absolute-positioning fallback[cite: 1].
+- Use **View Transitions API** (`document.startViewTransition()`) for route switches, role changes, and modal morphs (feature-detected, respecting `prefers-reduced-motion: reduce`)[cite: 1].
+- Use **Scroll-Driven Animations** (`animation-timeline: scroll()`) for a subtle drafting progress bar behind `@supports`[cite: 1].
+
+### 3.3 Graphics & Canvas
+- **Hero `<canvas>`:** Interactive, resolution-aware (`devicePixelRatio` + `ResizeObserver`) topographic contour / structural elevation grid that subtly responds to pointer movement and pauses automatically via `IntersectionObserver` when off-screen[cite: 1].
+- **Inline `<svg>`:** Clean custom logo mark, minimalist monoline iconography, and a dynamic risk-radar / defect-distribution chart rendered from live model data[cite: 1].
+
+### 3.4 Accessibility & Performance
+- Target **WCAG 2.2 AA**: semantic landmarks (`<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>`), skip-to-content link, visible `:focus-visible` rings, keyboard-operable dialogs/popovers, `aria-live="polite"` status announcements, and 44×44 px minimum touch targets[cite: 1].
+- Never convey status by color alone (always pair with icons/text labels)[cite: 1].
+- Strictly avoid untrusted `innerHTML` injection; batch DOM updates and use event delegation on lists/tables[cite: 1].
+
+---
+
+## 4. PLATFORM CAPABILITIES INSPECTOR
+
+In the System/Settings view, include a compact **Platform Capabilities Inspector** that detects and reports (`Active`, `Degraded`, or `Unavailable`) using `CSS.supports()` and feature detection[cite: 1]:
+- View Transitions API, Scroll-driven Animations, Container Queries, CSS Nesting, `@scope`, Anchor Positioning, Popover API, `<dialog>`, `:has()`, `field-sizing`, Navigation API, Web Animations API, Canvas 2D, Clipboard API, Web Share API, and `localStorage`[cite: 1].
+
+---
+
+## 5. OUTPUT REQUIREMENTS
+
+Deliver in this exact order:
+1. A **one-paragraph product concept** and a brief statement of **architectural assumptions** (e.g., mock vendor auth/adapters in client-side `index.html`, no live backend secrets)[cite: 1].
+2. The **complete, runnable `index.html` file** — zero truncation, zero `TODO`s, zero placeholders, zero external URLs[cite: 1].
+3. A **concise engineering summary** explaining the MVC separation, DRY reuse, modern platform features used, and fallbacks[cite: 1].
+4. **Local run instructions** (direct `file://` open and `python3 -m http.server 5173`) and a **manual QA checklist** covering 320 px mobile, keyboard-only navigation, reduced motion, deep links, portal role switching, and all 8 vendor integrations[cite: 1].
