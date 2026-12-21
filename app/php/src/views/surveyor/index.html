@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Chartered Surveyors</title>
+<style>
+@layer reset, tokens, base, layout, components, utilities, motion;
+@layer reset{*{box-sizing:border-box;margin:0}}
+@layer tokens{
+:root{color-scheme:dark;--bg:oklch(22% .035 250);--panel:oklch(27% .025 250);--ink:oklch(94% .01 240);--brass:oklch(79% .13 80);--cyan:oklch(80% .11 210);--ok:oklch(78% .14 155);--warn:oklch(82% .14 75);--bad:oklch(72% .17 30);--line:color-mix(in oklch,var(--ink) 18%,transparent)}
+:root[data-theme=light]{color-scheme:light;--bg:oklch(96% .015 90);--panel:oklch(99% .008 90);--ink:oklch(27% .025 260);--brass:oklch(48% .1 70);--cyan:oklch(46% .09 225);--ok:oklch(45% .11 155);--warn:oklch(48% .1 65);--bad:oklch(48% .17 30)}}
+@layer base{
+body{background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 32px;color:var(--ink);font:1rem/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance;line-height:1.15}h1{font-size:clamp(1.8rem,5vw,3.4rem)}p{text-wrap:pretty}
+a{color:var(--brass)}pre{overflow:auto;font-size:.8rem;background:var(--bg);padding:.75rem;max-height:14rem}
+button,input,select,.btn{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:3px;min-height:44px;min-width:44px;padding:.4rem .75rem;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--brass)}:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}}
+@layer layout{
+header{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.75rem 1rem;background:var(--panel);border-bottom:2px solid var(--brass)}
+nav{display:flex;flex-wrap:wrap;gap:.25rem;margin-inline-start:auto}nav a{padding:.6rem .7rem;min-height:44px;color:var(--ink)}nav a[aria-current]{border-bottom:3px solid var(--brass)}
+main,footer{max-width:80rem;margin:auto;padding:1rem;display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))}}
+@layer components{
+.card{background:var(--panel);border:1px solid var(--line);padding:1rem;display:grid;gap:.5rem;align-content:start;container-type:inline-size;min-width:0}
+.grid>.card{grid-row:span 3;grid-template-rows:subgrid}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+@container (min-width:24rem){.card .row{justify-content:space-between}}
+.hero{position:relative;min-height:18rem;display:grid;align-content:end;padding:1.5rem;border:1px solid var(--line);isolation:isolate}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.Low{color:var(--ok)}.Moderate{color:var(--warn)}.High{color:var(--bad)}
+dialog{margin:auto;width:min(42rem,94vw);max-height:90vh;background:var(--panel);color:var(--ink);border:1px solid var(--brass);padding:1rem}dialog::backdrop{background:#0009}
+table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:.4rem;border-bottom:1px solid var(--line);text-align:start;overflow-wrap:anywhere}
+.drop{border:2px dashed var(--brass);padding:1rem}img{max-width:100%;height:7rem;object-fit:cover}
+ol{padding-inline-start:1.5rem}[aria-current=step]{font-weight:700;color:var(--brass)}}
+@layer utilities{.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--panel);z-index:9}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@layer motion{
+@supports (animation-timeline:scroll()){.progress{position:fixed;inset:0 0 auto;height:4px;background:var(--cyan);transform-origin:left;animation:grow linear;animation-timeline:scroll()}@keyframes grow{from{transform:scaleX(0)}}}
+@media (prefers-reduced-motion:reduce){.progress{display:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a><div class="progress" aria-hidden="true"></div>
+<header>
+<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="17" cy="12" r="7"/><path d="M17 2v20M7 12h20M17 19 8 33M17 19l9 14"/></svg>
+<strong>Meridian Chartered Surveyors</strong><nav aria-label="Main"></nav></header>
+<main id="main" tabindex="-1"></main>
+<footer><small>Demonstration data. Estimates are illustrative and are not a RICS valuation.</small></footer>
+<div id="live" class="sr" aria-live="polite"></div>
+<dialog aria-label="Details"></dialog>
+<script type="module">
+/* ===== CORE ===== */
+class Store{#subs=new Set;constructor(s){this.state=s}getState(){return this.state}dispatch(patch){Object.assign(this.state,patch);this.#subs.forEach(f=>f(this.state))}subscribe(f){this.#subs.add(f);return()=>this.#subs.delete(f)}}
+class BaseModel extends Store{
+ constructor(key,defaults){let saved={};try{const s=JSON.parse(localStorage.getItem(key));if(s?.v===1)saved=s.data}catch{}super({...structuredClone(defaults),...saved});this.subscribe(data=>{try{localStorage.setItem(key,JSON.stringify({v:1,data}))}catch{}})}
+ wait(ms,signal){return new Promise((ok,no)=>{const t=setTimeout(ok,ms);signal.addEventListener('abort',()=>{clearTimeout(t);no(signal.reason)},{once:true})})}}
+const gbp=new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0});
+const STAGES=['Instructed','Site Visit','Structural Analysis','QA Review','Report Issued'];
+const ICON={Low:'● Low',Moderate:'▲ Moderate',High:'■ High'};
+
+/* ===== MODEL ===== */
+const PROPS=`12 Barton Road, Stretford|Residential|1930|118|7|Rising damp to rear wall
+4 Mill Lane, Lymm|Residential|1885|164|5|Roof spread and slipped slates
+Unit 7 Trafford Park|Commercial|1974|1200|4|Corroded cladding fixings
+22 King Street, Manchester|Commercial|1902|860|6|Spalling stone cornice
+9 Orchard Close, Sale|Residential|1998|96|8|Failed window seals
+The Old Forge, Knutsford|Residential|1790|210|3|Stepped cracking at gable
+31 Deansgate Mews|Commercial|2006|430|8|Ponding on flat roof
+17 Moss Vale, Urmston|Residential|1938|104|6|Condensation and mould
+Canal Wharf Block B|Commercial|2015|2400|9|Sealant deterioration
+5 Victoria Terrace, Buxton|Residential|1866|142|4|Chimney lean
+88 Chester Road|Commercial|1960|690|5|Concrete carbonation
+2 Elm Grove, Didsbury|Residential|1912|188|7|Timber decay to sill
+Foundry House, Salford|Commercial|1878|1500|3|Lintel failure
+46 Park Avenue, Hale|Residential|1955|132|7|Drain root ingress
+Kingsway Retail Parade|Commercial|1988|980|6|Parapet cracking
+11 Heather Way, Wigan|Residential|2020|88|9|Minor shrinkage cracks
+Station Court, Stockport|Commercial|1995|1100|7|Curtain wall leaks
+63 Bridge Street, Bolton|Residential|1895|121|4|Subsidence movement`.split('\n').map((l,i)=>{const [name,type,year,area,score,defect]=l.split('|');return{id:'MS-'+(101+i),name,type,year:+year,area:+area,score:+score,defect,stage:i%5}});
+const estimate=({area,score,subsidence,damp})=>{const cost=Math.round(area*((10-score)*38+subsidence*55+damp*22));const index=(10-score)+subsidence*.8+damp*.5;return{cost,band:index>11?'High':index>6?'Moderate':'Low'}};
+const bandOf=p=>estimate({...p,subsidence:p.score<5?5:2,damp:3}).band;
+class SurveyModel extends BaseModel{
+ constructor(){super('mcs.survey',{role:'Client',job:'MS-101',stages:{},tune:{area:120,score:6,subsidence:2,damp:3}})}
+ find(id){return PROPS.find(p=>p.id===id)}
+ stage(id){return this.state.stages[id]??this.find(id).stage}
+ advance(){const id=this.state.job;this.dispatch({stages:{...this.state.stages,[id]:Math.min(4,this.stage(id)+1)}})}
+ query({q='',type='',sort='id'}){return PROPS.filter(p=>(!type||p.type===type)&&(p.name+p.defect+p.id).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>sort==='score'?a.score-b.score:sort==='area'?b.area-a.area:a.id.localeCompare(b.id))}
+ report(){const p=this.find(this.state.job);return{...p,stage:STAGES[this.stage(p.id)],workbench:this.state.tune,estimate:estimate(this.state.tune)}}}
+const survey=new SurveyModel;
+const V=(name,path,req,res)=>[name,{name,path,req,res}];
+const VENDORS=new Map([
+V('Oracle HCM','/hcmRestApi/resources/latest/workers',()=>({q:'RICS certification',fields:'roster,timesheets'}),()=>({surveyor:'A. Shah',ricsExpiry:'2027-03-31',crew:'North-2',hours:37.5})),
+V('AWS','/s3/lidar + /lambda/triage',()=>({bucket:'mcs-pointclouds',key:survey.state.job+'/scan.laz'}),()=>({archived:true,lambda:'image-triage queued',iam:'healthy'})),
+V('Azure','/entra/token + /maps/parcel',()=>({scope:'openid profile',parcel:survey.state.job}),()=>({claims:{roles:[survey.state.role],tid:'demo-tenant'},blobSync:'complete',parcel:{lat:53.45,lon:-2.35}})),
+V('LLM','/v1/report-draft',()=>({defects:[survey.report().defect],workbench:survey.state.tune}),()=>{const r=survey.report(),t=`Executive summary: ${r.name} (built ${r.year}) shows ${r.defect.toLowerCase()}. Illustrative repair cost ${gbp.format(r.estimate.cost)}; risk ${r.estimate.band}. A surveyor must verify this draft.`;return{narrative:t,estimatedTokens:Math.ceil(t.length/4)}}),
+V('ML','/v1/classify',()=>({features:survey.state.tune}),()=>{const t=survey.state.tune,s=(t.damp+t.subsidence+10-t.score)/29;return{class:t.subsidence>t.damp?'structural crack':'damp',severity:estimate(t).band,confidence:+(.55+Math.abs(s-.5)*.8).toFixed(2)}}),
+V('Insurance','/acord/valuation',()=>({PolicyNumber:'DEMO-001',Property:survey.state.job,SumInsured:400000}),()=>{const r=survey.report(),rebuild=r.area*2100;return{rebuildCost:rebuild,coverageAdequate:rebuild<=400000,claimEligibility:'subject to loss adjuster',riskTier:r.estimate.band}}),
+V('Cloud','/monitor/status',()=>({providers:['AWS','Azure']}),()=>({quotaUsed:{AWS:'62%',Azure:'41%'},sla:'99.95%',latencyMs:{london:18,dublin:27},failover:'AWS primary, Azure standby'})),
+V('CI/CD','/pipelines/survey-schema',()=>({event:'webhook',ref:'main'}),()=>({schema:'pass',contracts:{'survey.v1':'pass','claim.v1':'pass','worker.v1':'fail'},log:['install ok','validate ok','contract worker.v1: missing ricsExpiry','deploy blocked']}))]);
+class IntegrationModel extends BaseModel{
+ constructor(){super('mcs.api',{urls:{},live:{},logs:[],status:{}});this.pending=new Map}
+ exchange(n){const v=VENDORS.get(n);return{request:{method:'POST',path:v.path,body:v.req()},response:{simulated:true,status:200,body:v.res()}}}
+ async ping(n){const c=new AbortController,t0=performance.now();this.pending.set(n,c);let result;
+  try{if(this.state.live[n]){const u=new URL(this.state.urls[n]);if(!/^https?:$/.test(u.protocol))throw 0;const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(this.exchange(n).request.body),signal:AbortSignal.any([c.signal,AbortSignal.timeout(8000)])});result='HTTP '+r.status+(r.ok?' OK':' failed')}else{await this.wait(400+Math.random()*900,c.signal);result='Mock OK'}}
+  catch{result=c.signal.aborted?'Cancelled':'Failed: check URL and CORS'}
+  this.pending.delete(n);const row=[new Date().toLocaleTimeString('en-GB'),n,result,Math.round(performance.now()-t0)+' ms'];this.dispatch({logs:[row,...this.state.logs].slice(0,20),status:{...this.state.status,[n]:result}});return row}}
+const api=new IntegrationModel,prefs=new BaseModel('mcs.prefs',{theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark',q:'',type:'',sort:'id'});
+
+/* ===== VIEW ===== */
+function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs))k.startsWith('data-')||k.startsWith('aria-')||['for','list','role','open'].includes(k)?e.setAttribute(k,v):e[k]=v;e.append(...kids.flat());return e}
+const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog');
+const say=t=>$('#live').textContent=t;
+const morph=f=>document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(f):f();
+const btn=(label,act,id='')=>h('button',{type:'button','data-act':act,'data-id':id},label);
+const card=(...k)=>h('section',{className:'card'},k);
+const table=(head,rows)=>h('div',{style:'overflow-x:auto'},h('table',{},h('thead',{},h('tr',{},head.map(t=>h('th',{scope:'col'},t)))),h('tbody',{},rows.map(r=>h('tr',{},r.map(c=>h('td',{},c)))))));
+const badge=b=>h('span',{className:b},ICON[b]+' risk');
+const select=(name,label,opts,val)=>h('label',{},label+' ',h('select',{name},opts.map(([v,t])=>h('option',{value:v,selected:v===val},t))));
+const show=(...k)=>{dlg.replaceChildren(...k.flat(),btn('Close','close'));if(!dlg.open)dlg.showModal()};
+function chart(){const ns='http://www.w3.org/2000/svg',el=(t,a,text='')=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);e.textContent=text;return e};const s=el('svg',{viewBox:'0 0 300 100',role:'img','aria-label':'Portfolio risk distribution'});['Low','Moderate','High'].forEach((b,i)=>{const n=PROPS.filter(p=>bandOf(p)===b).length;s.append(el('text',{x:0,y:22+i*32,fill:'currentColor','font-size':13},ICON[b]),el('rect',{x:90,y:9+i*32,width:n*10,height:18,fill:`var(--${['ok','warn','bad'][i]})`}),el('text',{x:96+n*10,y:22+i*32,fill:'currentColor','font-size':13},n))});return s}
+let stopHero=()=>{};
+function hero(){const c=h('canvas',{'aria-hidden':'true'}),x=c.getContext('2d');let mx=.6,my=.4,t=0,raf=0,seen=false;const still=matchMedia('(prefers-reduced-motion: reduce)');
+ const draw=()=>{const w=c.clientWidth,H=c.clientHeight,d=devicePixelRatio;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d)}if(c.height!==Math.round(H*d))c.height=Math.round(H*d);x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,H);x.strokeStyle=getComputedStyle(c).color;x.globalAlpha=.35;for(let i=0;i<16;i++){x.beginPath();for(let p=0;p<=w+8;p+=8){const lift=60*Math.exp(-(((p/w-mx)*4)**2))*(1-Math.abs(i/16-my));x.lineTo(p,i*H/14+Math.sin(p/70+i*.5+t)*9-lift)}x.stroke()}};
+ const loop=()=>{t+=.008;draw();raf=seen&&!still.matches?requestAnimationFrame(loop):0};
+ const ro=new ResizeObserver(draw),io=new IntersectionObserver(([e])=>{seen=e.isIntersecting;cancelAnimationFrame(raf);loop()});
+ const box=h('div',{className:'hero'},c,h('h1',{},'Know the building before you commit'),h('p',{},'Chartered building, structural and valuation surveys across the North West.'),h('p',{},h('a',{href:'#/portal'},'Open your portal'),' or ',h('a',{href:'#/catalog'},'browse surveys')));
+ box.onpointermove=e=>{const r=box.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;if(!raf)draw()};ro.observe(c);io.observe(c);stopHero=()=>{cancelAnimationFrame(raf);ro.disconnect();io.disconnect()};return box}
+const files=[];
+const gallery=()=>h('ul',{id:'files',className:'grid'},files.map((f,i)=>h('li',{},f.type.startsWith('image/')?h('img',{src:f.url,alt:f.name}):h('a',{href:f.url,target:'_blank'},'Open PDF'),h('p',{},f.name),btn('Remove','remove',i))));
+const result=()=>{const e=estimate(survey.state.tune);return h('p',{id:'est'},`Repair estimate ${gbp.format(e.cost)} · `,badge(e.band))};
+const views={
+ overview:()=>[hero(),h('div',{className:'grid'},[['Surveys',PROPS.length],['Open jobs',PROPS.filter(p=>survey.stage(p.id)<4).length],['High risk',PROPS.filter(p=>bandOf(p)==='High').length]].map(([a,b])=>card(h('h2',{},String(b)),h('p',{},a),h('span')))),card(h('h2',{},'Portfolio risk'),chart())],
+ portal:()=>{const{role,job,tune}=survey.state,at=survey.stage(job);return[h('h1',{},role+' portal'),h('div',{className:'row'},select('role','Role',['Client','Lead Chartered Surveyor','Integration Admin'].map(r=>[r,r]),role),select('job','Survey',PROPS.map(p=>[p.id,p.id+' '+p.name]),job)),
+  card(h('h2',{},'Progress'),h('ol',{},STAGES.map((s,i)=>h('li',i===at?{'aria-current':'step'}:{},(i<at?'✓ ':'')+s))),role==='Lead Chartered Surveyor'&&at<4?btn('Advance stage','advance'):'',h('p',{},'Defect: '+survey.find(job).defect),h('p',{},'Site inspection: '+(at<2?'Tue 12 January 2027, 10:00':'completed'))),
+  card(h('h2',{},'Defect and valuation workbench'),[['area','Floor area m²',40,2500],['score','Condition (10 is best)',1,10],['subsidence','Subsidence risk',0,10],['damp','Damp severity',0,10]].map(([name,l,min,max])=>h('label',{},`${l}: `,h('output',{},String(tune[name])),h('br'),h('input',{type:'range',name,min,max,value:tune[name]}))),result(),h('div',{className:'row'},btn('Download JSON','download'),btn('Copy summary','copy'))),
+  card(h('h2',{},'Site photos and documents'),h('label',{className:'drop'},'Drop or choose JPG, PNG, WebP or PDF, up to 10 MB. Files stay in this tab.',h('input',{type:'file',multiple:true,accept:'image/jpeg,image/png,image/webp,application/pdf'})),gallery()),
+  role==='Integration Admin'?h('a',{href:'#/integrations'},'Open integration console'):'']},
+ catalog:()=>{const{q,type,sort}=prefs.state;return[h('h1',{},'Survey catalogue'),h('div',{className:'row'},h('input',{type:'search',name:'q',value:q,placeholder:'Search address or defect','aria-label':'Search surveys'}),select('type','Type',[['','All'],['Residential','Residential'],['Commercial','Commercial']],type),select('sort','Sort',[['id','Reference'],['score','Worst condition'],['area','Largest']],sort),btn('Compare selected','compare')),h('div',{id:'results',className:'grid'},cards())]},
+ integrations:()=>[h('h1',{},'Integrations'),h('p',{},'Responses are simulated unless Live is ticked. Never put secrets in an endpoint URL.'),h('div',{className:'grid'},[...VENDORS.values()].map(({name,path})=>card(h('h2',{},name),h('div',{},h('p',{},path),h('p',{},'Status: '+(api.state.status[name]??'Not tested')),h('input',{type:'url',name:'url','data-id':name,value:api.state.urls[name]??'',placeholder:'https://localhost/proxy','aria-label':name+' endpoint URL'}),h('label',{},h('input',{type:'checkbox',name:'live','data-id':name,checked:!!api.state.live[name]}),' Live')),h('div',{className:'row'},btn('Inspect payload','inspect',name),btn('Test ping','ping',name),btn('Cancel','cancel',name))))),card(h('h2',{},'Request log'),h('div',{id:'log'},table(['Time','Vendor','Result','Latency'],api.state.logs)))],
+ system:()=>[h('h1',{},'Settings'),card(h('div',{className:'row'},btn('Switch light or dark','theme'),btn('Export data','export'),h('label',{},'Import data ',h('input',{type:'file',name:'import',accept:'.json'})),btn('Reset data','reset'))),card(h('h2',{},'Platform capabilities'),table(['Feature','Status'],capabilities()))]};
+const cards=()=>{const list=survey.query(prefs.state);return list.length?list.map(p=>card(h('h2',{},p.name),h('p',{},`${p.id} · ${p.type} · ${p.area} m² · `,badge(bandOf(p))),h('div',{className:'row'},h('a',{className:'btn',href:'#/catalog/'+p.id},'Details'),h('label',{},h('input',{type:'checkbox',name:'cmp',value:p.id}),' Compare')))):[h('p',{},'No surveys match. Clear the search or choose All.')]};
+const facts=p=>[['Reference',p.id],['Address',p.name],['Built',p.year],['Area m²',p.area],['Condition',p.score+'/10'],['Defect',p.defect],['Stage',STAGES[survey.stage(p.id)]]];
+function capabilities(){const c=s=>CSS.supports(s),sel=s=>c(`selector(${s})`);let ls=false;try{localStorage.setItem('t','1');localStorage.removeItem('t');ls=true}catch{}
+ return Object.entries({'View Transitions':!!document.startViewTransition,'Scroll-driven animations':c('animation-timeline:scroll()'),'Container queries':c('container-type:inline-size'),'CSS nesting':sel('&'),'@scope':'CSSScopeRule'in window,'Anchor positioning':c('anchor-name:--a'),'Popover API':'popover'in HTMLElement.prototype,'dialog':'HTMLDialogElement'in window,':has()':sel(':has(a)'),'field-sizing':c('field-sizing:content'),'Navigation API':'navigation'in window,'Web Animations':'animate'in Element.prototype,'Canvas 2D':!!h('canvas').getContext('2d'),'Clipboard API':!!navigator.clipboard,'Web Share':!!navigator.share,'localStorage':ls}).map(([k,v])=>[k,v?'✓ Active':'✕ Unavailable'])}
+
+/* ===== CONTROLLER ===== */
+const NAV=['overview','portal','catalog','integrations','system'];
+const route=()=>{const[,a,b]=location.hash.split('/');return[NAV.includes(a)?a:'overview',b]};
+function render(){const[page,id]=route();stopHero();if(dlg.open)dlg.close();
+ $('nav').replaceChildren(...NAV.map(n=>h('a',{href:'#/'+n,...(n===page&&{'aria-current':'page'})},n[0].toUpperCase()+n.slice(1))));
+ main.replaceChildren(...views[page]());say(page+' view');
+ const p=id&&survey.find(id);if(p)show(h('h2',{},p.name),table(['Field','Value'],facts(p)),h('details',{},h('summary',{},'Inspection note'),h('p',{},`${p.defect}. Further opening-up may be needed.`)))}
+addEventListener('hashchange',()=>{if(location.hash!=='#main')morph(render)});
+const download=(name,data)=>{const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));h('a',{href:url,download:name}).click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+const copy=async text=>{try{await navigator.clipboard.writeText(text);say('Copied')}catch{show(h('p',{},'Select and copy this text:'),h('pre',{tabIndex:0},text))}};
+let shown='';
+const actions={
+ close:()=>{dlg.close();if(route()[1])location.hash='#/catalog'},
+ advance:()=>{survey.advance();morph(render)},
+ download:()=>download(survey.state.job+'.json',survey.report()),
+ copy:()=>{const r=survey.report();copy(`${r.id} ${r.name}: ${r.stage}. Estimate ${gbp.format(r.estimate.cost)}, ${r.estimate.band} risk.`)},
+ copyjson:()=>copy(shown),
+ remove:i=>{URL.revokeObjectURL(files.splice(i,1)[0].url);$('#files').replaceWith(gallery())},
+ compare:()=>{const ids=[...document.querySelectorAll('[name=cmp]:checked')].map(e=>e.value);if(ids.length<2||ids.length>3)return show(h('p',{},'Tick two or three surveys to compare.'));const cols=ids.map(i=>facts(survey.find(i)));show(table(['Field',...ids],cols[0].map(([k],r)=>[k,...cols.map(c=>c[r][1])])))},
+ inspect:n=>{const x=api.exchange(n);shown=JSON.stringify(x,null,2);show(h('h2',{},n),Object.entries(x).map(([k,v])=>[h('h3',{},k),h('pre',{tabIndex:0},JSON.stringify(v,null,2))]),btn('Copy JSON','copyjson'))},
+ ping:async n=>{if(api.pending.has(n))return;say('Testing '+n);const row=await api.ping(n);say(n+': '+row[2]);if(route()[0]==='integrations'){const y=scrollY;render();scrollTo(0,y);document.querySelector(`[data-act=ping][data-id="${n}"]`).focus()}},
+ cancel:n=>api.pending.get(n)?.abort(),
+ theme:()=>{prefs.dispatch({theme:prefs.state.theme==='dark'?'light':'dark'});applyTheme()},
+ export:()=>download('meridian-data.json',{v:1,survey:survey.state,prefs:prefs.state}),
+ reset:()=>show(h('p',{},'Delete all saved changes, endpoints and logs in this browser?'),btn('Delete data','wipe')),
+ wipe:()=>{try{['survey','api','prefs'].forEach(k=>localStorage.removeItem('mcs.'+k))}catch{}location.reload()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)actions[b.dataset.act](b.dataset.id)});
+dlg.addEventListener('cancel',()=>{if(route()[1])location.hash='#/catalog'});
+document.addEventListener('input',({target:t})=>{
+ if(t.type==='range'){survey.dispatch({tune:{...survey.state.tune,[t.name]:+t.value}});t.parentNode.querySelector('output').textContent=t.value;$('#est').replaceWith(result())}
+ if(t.name==='q'){prefs.dispatch({q:t.value});$('#results').replaceChildren(...cards())}});
+function addFiles(list){for(const f of list){if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)||f.size>1e7){say(f.name+' rejected: wrong type or over 10 MB');alert(f.name+' was not added. Use JPG, PNG, WebP or PDF under 10 MB.');continue}files.push({name:f.name,type:f.type,url:URL.createObjectURL(f)})}$('#files')?.replaceWith(gallery())}
+document.addEventListener('change',async({target:t})=>{const{name}=t;
+ if(name==='role'||name==='job'){survey.dispatch({[name]:t.value});morph(render)}
+ else if(name==='type'||name==='sort'){prefs.dispatch({[name]:t.value});$('#results').replaceChildren(...cards())}
+ else if(name==='url')api.dispatch({urls:{...api.state.urls,[t.dataset.id]:t.value}})
+ else if(name==='live')api.dispatch({live:{...api.state.live,[t.dataset.id]:t.checked}})
+ else if(name==='import'){try{const d=JSON.parse(await t.files[0].text()),s=d.survey;if(d.v!==1||!survey.find(s.job)||!Object.keys(survey.state.tune).every(k=>Number.isFinite(s.tune[k]))||typeof s.role!=='string')throw 0;survey.dispatch({job:s.job,role:s.role,tune:s.tune,stages:Object.fromEntries(Object.entries(s.stages).filter(([k,v])=>survey.find(k)&&STAGES[v]))});say('Data imported');alert('Data imported.')}catch{alert('That file is not a valid Meridian export.')}}
+ else if(t.type==='file')addFiles(t.files)});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();if(route()[0]==='portal')addFiles(e.dataTransfer.files)});
+addEventListener('pagehide',e=>{if(!e.persisted)files.forEach(f=>URL.revokeObjectURL(f.url))});
+$('.skip').onclick=e=>{e.preventDefault();main.focus()};
+const applyTheme=()=>document.documentElement.dataset.theme=prefs.state.theme;
+applyTheme();render();
+</script>
+</body>
+</html>
