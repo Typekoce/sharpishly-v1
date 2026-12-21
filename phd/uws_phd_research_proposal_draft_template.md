@@ -60,6 +60,7 @@ What is a higher dimension? Use the Darkseid example from the Imaginary Axis
 * Burn book capture heat, smoke, etc
 * Nils Bohr
 * Black Holes do not lead to another dimension
+* Luicano floridi
 
 ### 1.2 Problem Statement
 *Clearly define the specific issue, challenge, or unresolved question motivating this study.*
