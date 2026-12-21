@@ -1,0 +1,201 @@
+<div id="oracle" class="oracle-workspace">
+    <header class="oracle-header">
+        <div>
+            <h2>Oracle HCM &amp; AI Operations</h2>
+            <p class="text-muted" id="oracle-role-label">Application Engineer – Oracle HCM and AI (1074381)</p>
+        </div>
+        <div id="oracle-status"></div>
+    </header>
+
+    <section id="oracle-kpis" class="oracle-kpi-grid"></section>
+
+    <nav class="oracle-tabs" aria-label="Oracle HCM Modules">
+        <button type="button" class="oracle-tab is-active" data-oracle-tab="overview">Overview &amp; Worker Lookup</button>
+        <button type="button" class="oracle-tab" data-oracle-tab="triage">AI Triage &amp; Automation</button>
+        <button type="button" class="oracle-tab" data-oracle-tab="sync">Integration Sync &amp; Reports</button>
+        <button type="button" class="oracle-tab" data-oracle-tab="requirements">Requirements &amp; Config</button>
+        <button type="button" class="oracle-tab" data-oracle-tab="diagnostics">Diagnostics &amp; Releases</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW & WORKER LOOKUP -->
+    <section class="oracle-panel is-active" data-oracle-panel="overview">
+        <div class="oracle-card">
+            <h3>Active HCM Modules &amp; Auth Status</h3>
+            <div id="oracle-modules-list" class="oracle-pill-row"></div>
+            <p id="oracle-auth-reminder" class="text-muted"></p>
+        </div>
+
+        <div class="oracle-card">
+            <h3>Worker Record Lookup (<code>GET /php/oracle/user/{id}</code>)</h3>
+            <form id="oracle-worker-form" class="oracle-inline-form">
+                <input type="text" id="oracle-worker-id" placeholder="e.g. WRK-1001" required />
+                <button type="submit">Lookup Worker</button>
+            </form>
+            <div id="oracle-worker-result"></div>
+        </div>
+
+        <div class="oracle-grid-2">
+            <div class="oracle-card">
+                <h3>Recent Integration Workflows</h3>
+                <div id="oracle-recent-workflows"></div>
+            </div>
+            <div class="oracle-card">
+                <h3>Recent Jobs</h3>
+                <div id="oracle-recent-jobs"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 2: AI TRIAGE & AUTOMATION -->
+    <section class="oracle-panel" data-oracle-panel="triage">
+        <div class="oracle-grid-2">
+            <div class="oracle-card">
+                <h3>Colleague Request Triage (<code>POST /php/oracle/triage</code>)</h3>
+                <div class="oracle-pill-row">
+                    <button type="button" data-oracle-sample="leave">Sample: Leave Carryover</button>
+                    <button type="button" data-oracle-sample="pay">Sample: Pay Dispute</button>
+                    <button type="button" data-oracle-sample="transfer">Sample: Org Transfer</button>
+                </div>
+                <form id="oracle-triage-form" class="oracle-stack-form">
+                    <input type="text" id="oracle-triage-worker" placeholder="Worker ID (optional, e.g. WRK-1001)" />
+                    <textarea id="oracle-triage-prompt" rows="3" placeholder="Enter colleague HR or payroll request..." required></textarea>
+                    <button type="submit">Triage Request</button>
+                </form>
+                <div id="oracle-triage-result"></div>
+            </div>
+
+            <div class="oracle-card">
+                <h3>Trigger HCM Automation (<code>POST /php/oracle/automate</code>)</h3>
+                <form id="oracle-automate-form" class="oracle-stack-form">
+                    <input type="text" id="oracle-automate-workflow" placeholder="Workflow ID (e.g. ABSENCE_CARRYOVER_SYNC)" required />
+                    <textarea id="oracle-automate-context" rows="3" placeholder='{"departmentId":"DEPT-ENG","dryRun":true}'></textarea>
+                    <button type="submit">Queue Automation</button>
+                </form>
+                <div id="oracle-automate-result"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 3: INTEGRATION SYNC & WORKFORCE REPORTS -->
+    <section class="oracle-panel" data-oracle-panel="sync">
+        <div class="oracle-grid-2">
+            <div class="oracle-card">
+                <h3>Stage &amp; Validate Sync Payload (<code>POST /php/oracle/sync</code>)</h3>
+                <form id="oracle-sync-form" class="oracle-stack-form">
+                    <div class="oracle-inline-form">
+                        <input type="text" id="oracle-sync-source" value="HCM-Sync" placeholder="Source System" />
+                        <select id="oracle-sync-preset">
+                            <option value="valid-assignment">Preset: Valid Assignment JSON</option>
+                            <option value="bad-comp">Preset: Invalid Compensation JSON</option>
+                            <option value="csv-absence">Preset: Absence CSV Extract</option>
+                        </select>
+                    </div>
+                    <textarea id="oracle-sync-payload" rows="5" required></textarea>
+                    <button type="submit">Validate &amp; Stage</button>
+                </form>
+                <div id="oracle-sync-result"></div>
+            </div>
+
+            <div class="oracle-card">
+                <h3>Workforce Insights Report (<code>GET /php/oracle/reports</code>)</h3>
+                <div class="oracle-inline-form">
+                    <select id="oracle-report-domain">
+                        <option value="workforce">Workforce</option>
+                        <option value="absence">Absence</option>
+                        <option value="payroll">Payroll</option>
+                        <option value="integrations">Integrations</option>
+                    </select>
+                    <button type="button" id="oracle-report-btn">Generate Report</button>
+                </div>
+                <div id="oracle-report-result"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 4: REQUIREMENTS & MODULE CONFIG -->
+    <section class="oracle-panel" data-oracle-panel="requirements">
+        <div class="oracle-grid-2">
+            <div class="oracle-card">
+                <h3>Capture Business Requirement (<code>POST /php/oracle/requirements</code>)</h3>
+                <form id="oracle-req-form" class="oracle-stack-form">
+                    <div class="oracle-inline-form">
+                        <input type="text" id="oracle-req-team" value="HR" placeholder="Stakeholder Team (HR, Payroll, Tech)" />
+                        <select id="oracle-req-module">
+                            <option value="Core HR">Core HR</option>
+                            <option value="Absence">Absence</option>
+                            <option value="Compensation">Compensation</option>
+                            <option value="Payroll">Payroll</option>
+                            <option value="Journeys / AI">Journeys / AI</option>
+                        </select>
+                    </div>
+                    <input type="text" id="oracle-req-title" placeholder="Requirement title" required />
+                    <textarea id="oracle-req-problem" rows="2" placeholder="Problem statement..." required></textarea>
+                    <textarea id="oracle-req-solution" rows="2" placeholder="Proposed solution (leave blank for auto-suggestion)"></textarea>
+                    <label class="oracle-checkbox">
+                        <input type="checkbox" id="oracle-req-auto" checked />
+                        <span>Automation candidate</span>
+                    </label>
+                    <button type="submit">Save Requirement</button>
+                </form>
+                <div id="oracle-req-list"></div>
+            </div>
+
+            <div class="oracle-card">
+                <h3>Apply Module Configuration (<code>POST /php/oracle/configure</code>)</h3>
+                <form id="oracle-cfg-form" class="oracle-stack-form">
+                    <select id="oracle-cfg-module">
+                        <option value="Core HR">Core HR</option>
+                        <option value="Absence">Absence</option>
+                        <option value="Compensation">Compensation</option>
+                        <option value="Payroll">Payroll</option>
+                        <option value="Journeys / AI">Journeys / AI</option>
+                    </select>
+                    <input type="text" id="oracle-cfg-key" placeholder="Config key (e.g. carryover_cutoff_days)" required />
+                    <input type="text" id="oracle-cfg-value" placeholder="Config value (e.g. 30)" required />
+                    <button type="submit">Apply Configuration</button>
+                </form>
+                <div id="oracle-cfg-result"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 5: DIAGNOSTICS & QUARTERLY RELEASES -->
+    <section class="oracle-panel" data-oracle-panel="diagnostics">
+        <div class="oracle-grid-2">
+            <div class="oracle-card">
+                <h3>Incident Root-Cause Analysis (<code>POST /php/oracle/diagnostics</code>)</h3>
+                <form id="oracle-diag-form" class="oracle-stack-form">
+                    <input type="text" id="oracle-diag-code" placeholder="Incident code (optional, e.g. INC-401)" />
+                    <textarea id="oracle-diag-symptom" rows="3" placeholder="Describe symptom (e.g. 401 OAuth token expired on Fusion REST)" required></textarea>
+                    <button type="submit">Run RCA</button>
+                </form>
+                <div id="oracle-diag-list"></div>
+            </div>
+
+            <div class="oracle-card">
+                <h3>Quarterly Release Assessment (<code>POST /php/oracle/releases</code>)</h3>
+                <form id="oracle-rel-form" class="oracle-stack-form">
+                    <div class="oracle-inline-form">
+                        <input type="text" id="oracle-rel-cycle" value="26D" placeholder="Cycle (e.g. 26D)" />
+                        <select id="oracle-rel-impact">
+                            <option value="Low">Low Impact</option>
+                            <option value="Medium" selected>Medium Impact</option>
+                            <option value="High">High Impact</option>
+                        </select>
+                    </div>
+                    <input type="text" id="oracle-rel-title" placeholder="Feature title" required />
+                    <div class="oracle-inline-form">
+                        <input type="text" id="oracle-rel-module" value="Core HR" placeholder="HCM Module" />
+                        <input type="text" id="oracle-rel-suite" value="REG-CORE-01" placeholder="Regression Suite" />
+                    </div>
+                    <label class="oracle-checkbox">
+                        <input type="checkbox" id="oracle-rel-ai" />
+                        <span>Adopt Oracle AI capability</span>
+                    </label>
+                    <button type="submit">Record Assessment</button>
+                </form>
+                <div id="oracle-rel-list"></div>
+            </div>
+        </div>
+    </section>
+</div>
