@@ -71,50 +71,60 @@ class GrokController extends BaseController
             return ['record' => $record];
         }, 'Unable to save record.');
     }
-
-    private function saveInboxJson(string $pref): void
-    {
-        $decoded = json_decode($pref, true);
-        if (!is_array($decoded) || !isset($decoded['inbox'])) {
-            if ($pref !== '') {
-                $this->logger->warning('Skipped saving inbox.json: pref did not decode to an inbox JSON object.');
-            }
-            return;
+private function saveInboxJson(string $pref): void
+{
+    $decoded = json_decode($pref, true);
+    if (!is_array($decoded) || !isset($decoded['inbox'])) {
+        if ($pref !== '') {
+            $this->logger->warning('Skipped saving inbox snapshot: pref did not decode to an inbox JSON object.');
         }
-
-        $rootDir = defined('PROJECT_ROOT') ? PROJECT_ROOT : dirname(__DIR__, 3);
-        $storageDir = $rootDir . '/storage/himalaya/inbox';
-        $target = $storageDir . '/inbox.json';
-        $tmp = null;
-
-        try {
-            if (!is_dir($storageDir) && !mkdir($storageDir, 0775, true) && !is_dir($storageDir)) {
-                throw new \RuntimeException("Unable to create inbox storage directory: {$storageDir}");
-            }
-
-            $json = json_encode(
-                $decoded,
-                JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
-            );
-
-            $tmp = $target . '.tmp.' . bin2hex(random_bytes(4));
-
-            if (file_put_contents($tmp, $json . PHP_EOL, LOCK_EX) === false) {
-                throw new \RuntimeException("Unable to write temp inbox JSON: {$tmp}");
-            }
-
-            @chmod($tmp, 0664);
-
-            if (!rename($tmp, $target)) {
-                throw new \RuntimeException("Unable to move inbox JSON to: {$target}");
-            }
-        } catch (\Throwable $e) {
-            if ($tmp !== null && is_file($tmp)) {
-                @unlink($tmp);
-            }
-            throw new \RuntimeException('Failed saving inbox JSON: ' . $e->getMessage(), 0, $e);
-        }
+        return;
     }
+
+    $rootDir = defined('PROJECT_ROOT') ? PROJECT_ROOT : dirname(__DIR__, 3);
+    $storageDir = $rootDir . '/storage/himalaya/inbox';
+    $timestamp = gmdate('Y_m_d_H_i_s');
+    $target = $storageDir . "/inbox_{$timestamp}.json";
+    $tmp = null;
+
+    try {
+        if (!is_dir($storageDir) && !mkdir($storageDir, 0775, true) && !is_dir($storageDir)) {
+            throw new \RuntimeException("Unable to create inbox storage directory: {$storageDir}");
+        }
+
+        // Avoid collisions if two requests land within the same second.
+        if (file_exists($target)) {
+            $suffix = 1;
+            do {
+                $candidate = $storageDir . "/inbox_{$timestamp}_{$suffix}.json";
+                $suffix++;
+            } while (file_exists($candidate));
+            $target = $candidate;
+        }
+
+        $json = json_encode(
+            $decoded,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+        );
+
+        $tmp = $target . '.tmp.' . bin2hex(random_bytes(4));
+
+        if (file_put_contents($tmp, $json . PHP_EOL, LOCK_EX) === false) {
+            throw new \RuntimeException("Unable to write temp inbox JSON: {$tmp}");
+        }
+
+        @chmod($tmp, 0664);
+
+        if (!rename($tmp, $target)) {
+            throw new \RuntimeException("Unable to move inbox JSON to: {$target}");
+        }
+    } catch (\Throwable $e) {
+        if ($tmp !== null && is_file($tmp)) {
+            @unlink($tmp);
+        }
+        throw new \RuntimeException('Failed saving inbox JSON: ' . $e->getMessage(), 0, $e);
+    }
+}
 
     public function index(): void
     {
