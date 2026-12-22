@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tight Fist</title><link rel="icon" href="data:,">
+<style>
+:root{--bg-canvas:#F4F7F5;--bg-surface:#FFF;--primary-emerald:#0D6E52;--primary-hover:#09523D;--accent-gold:#F59E0B;--accent-coral:#E11D48;--text-main:#111827;--text-muted:#6B7280;--border-subtle:#E5E7EB}
+*{box-sizing:border-box}body{margin:0;background:var(--bg-canvas);color:var(--text-main);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:2;background:var(--primary-emerald);color:#fff;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header b{font-size:22px;letter-spacing:-.04em;margin-right:8px}header .sp{margin-left:auto}
+main{max-width:1100px;margin:auto;padding:16px}h2,h3{margin:8px 0;line-height:1.2}
+button,input,select{font:inherit;padding:8px 12px;border:1px solid var(--border-subtle);border-radius:8px;background:var(--bg-surface);color:var(--text-main);max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.p{background:var(--primary-emerald);color:#fff;border-color:var(--primary-emerald)}.p:hover:enabled{background:var(--primary-hover)}
+header button{background:none;color:#fff;border-color:transparent}header [aria-current]{background:var(--primary-hover)}:focus-visible{outline:3px solid var(--accent-gold);outline-offset:2px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.price{font-size:26px;font-weight:800;color:var(--primary-emerald)}.price s{font-size:14px;color:var(--text-muted);font-weight:400}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:#FEF3C7;color:#78350F}.badge.r{background:#FFE4E6;color:#9F1239}
+.muted{color:var(--text-muted)}.err{color:var(--accent-coral)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.line{display:flex;justify-content:space-between;gap:12px;width:100%}.total{border-top:2px dashed var(--text-muted);font-weight:800;font-size:19px;padding-top:6px}
+dialog{border:0;border-radius:12px;padding:18px;width:min(460px,94vw);max-height:92vh;color:inherit}dialog::backdrop{background:#0008}
+#cart{margin:0 0 0 auto;height:100%;max-height:100%;border-radius:0}
+label{display:block;margin:6px 0}progress{width:100%;accent-color:var(--primary-emerald)}
+.spin{width:44px;height:44px;margin:30px auto;border:5px solid var(--border-subtle);border-top-color:var(--primary-emerald);border-radius:50%;animation:s .7s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="app"><header></header><main></main><dialog id="cart" aria-label="Basket"></dialog><dialog id="modal" aria-label="Details"></dialog></div>
+<script>
+"use strict";
+const KEY='tightfist-v1';
+const day=n=>{const d=new Date(Date.now()+n*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const pence=v=>Math.round((parseFloat(v)||0)*100);
+
+function fixtures(){
+  const D=(id,name,shop,cat,was,now,exp,stack=true,voucher='')=>({id,name,shop,cat,was,now,exp:day(exp),stack,voucher});
+  const W=(id,type,name,o)=>({id,type,name,active:true,shop:'',owner:'m1',assign:'',bal:0,rate:0,...o});
+  return {
+    deals:[
+      D('d1','Weekly family grocery box','Tesco','Groceries',5200,4100,9),
+      D('d2','Coffee beans, 1kg','Sainsbury’s','Groceries',1800,1200,3),
+      D('d3','Vitamin and skincare bundle','Boots','Groceries',3600,2400,20,true,'w6'),
+      D('d4','Wireless earbuds','Currys','Tech',8999,5999,14,true,'w4'),
+      D('d5','4K streaming stick','Currys','Tech',5999,3999,2,false),
+      D('d6','Dinner for two','Pizza Express','Dining',4800,2900,30),
+      D('d7','Family takeaway voucher','Nando’s','Dining',4000,3200,6),
+      D('d8','Broadband, one month','Virgin Media','Bills',4500,2800,25,false),
+      D('d9','Energy top-up with rebate','Octopus Energy','Bills',6000,5400,40),
+      D('d10','Return rail fare','Trainline','Travel',7400,4900,5),
+      D('d11','Coastal hotel night','Premier Inn','Travel',8900,6900,18),
+      D('d12','Easter egg preorder','Tesco','Groceries',1500,900,-1)],
+    wallet:[
+      W('w1','loyalty','Tesco Clubcard',{shop:'Tesco',rate:5,bal:650,tier:'Clubcard Prices',code:'634004812299017'}),
+      W('w2','loyalty','Nectar',{shop:'Sainsbury’s',rate:3,bal:420,tier:'Blue',code:'98263001445120'}),
+      W('w3','loyalty','Boots Advantage',{shop:'Boots',rate:4,bal:900,tier:'Member',code:'6331740028851'}),
+      W('r1','reward','Amex Cashback',{rate:1.25,bal:1240}),
+      W('r2','reward','Chase 1%',{rate:1,bal:380}),
+      W('r3','reward','TopCashback',{rate:2,bal:760,active:false}),
+      W('w4','voucher','SAVE15',{code:'SAVE15',pct:15,min:4000,exp:day(30),single:true,clipped:false}),
+      W('w5','voucher','Free delivery',{code:'FREEDEL',delivery:true,min:1500,exp:day(60),single:false,clipped:true}),
+      W('w6','voucher','£5 off Boots',{code:'BOOTS5',off:500,shop:'Boots',min:2000,exp:day(12),single:true,clipped:false}),
+      W('w7','voucher','Summer 20',{code:'SUMMER20',pct:20,min:0,exp:day(-40),single:true,clipped:true}),
+      W('g1','gift','£25 Currys gift card',{shop:'Currys',bal:2500,exp:day(300)})],
+    members:[{id:'m1',name:'Sam',role:'Admin',limit:80000,approve:false,over:10000},{id:'m2',name:'Alex',role:'Member',limit:30000,approve:true,over:7500},{id:'m3',name:'Robin',role:'Junior/Restricted',limit:4000,approve:true,over:1500}],
+    house:{name:'The Henderson Household',budget:100000,pool:{loyalty:true,gift:true,reward:false}},
+    methods:[{id:'c1',label:'Visa debit ending 4242',exp:'12/29'}],
+    active:'m1',cart:{},useRewards:true,orders:[]
+  };
+}
+
+class TightFistModel{
+  constructor(){
+    this.s=fixtures();
+    try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.deals&&x.wallet&&x.members&&x.orders)this.s=x}catch(e){}
+  }
+  save(){try{localStorage.setItem(KEY,JSON.stringify(this.s))}catch(e){}}
+  reset(){this.s=fixtures();this.save()}
+  member(id=this.s.active){return this.s.members.find(m=>m.id===id)}
+  expired(x){return !!x.exp&&x.exp<day(0)}
+  canUse(w){const m=this.member();if(!w.active||w.used||this.expired(w))return false;if(w.assign&&w.assign!==m.id)return false;return true}
+  canSpend(w){return this.canUse(w)&&(this.s.house.pool[w.type]||w.owner===this.s.active||w.assign===this.s.active)}
+  deals(q,cat,sort){
+    const pct=d=>1-d.now/d.was;
+    return this.s.deals.filter(d=>(cat==='All'||d.cat===cat)&&(d.name+' '+d.shop).toLowerCase().includes(q.toLowerCase()))
+      .sort((a,b)=>this.expired(a)-this.expired(b)||(sort==='stack'?b.stack-a.stack:sort==='exp'?a.exp.localeCompare(b.exp):0)||pct(b)-pct(a));
+  }
+  qty(id,n){const d=this.s.deals.find(x=>x.id===id);if(!d||this.expired(d))return;const q=Math.min(9,(this.s.cart[id]||0)+n);q>0?this.s.cart[id]=q:delete this.s.cart[id];this.save()}
+  quote(){
+    const lines=this.s.deals.filter(d=>this.s.cart[d.id]&&!this.expired(d)).map(d=>({...d,q:this.s.cart[d.id]}));
+    const was=sum(lines,l=>l.was*l.q),sub=sum(lines,l=>l.now*l.q),fee=sub&&sub<4000?399:0;
+    const rem={},disc={};lines.forEach(l=>{rem[l.shop]=(rem[l.shop]||0)+l.now*l.q;disc[l.shop]=(disc[l.shop]||0)+(l.stack?l.now*l.q:0)});
+    let total=sub+fee;const applied=[];
+    const scope=(map,shop)=>shop?map[shop]||0:sum(Object.values(map),x=>x);
+    const take=(kind,w,amt,shop)=>{
+      amt=Math.min(Math.round(amt),total);if(amt<=0)return;
+      if(!w.delivery){const base=scope(rem,shop),f=base?Math.max(0,1-amt/base):0;
+        for(const k in rem)if(!shop||k===shop){rem[k]=Math.round(rem[k]*f);disc[k]=Math.min(disc[k],rem[k])}}
+      total-=amt;applied.push({kind,id:w.id,name:w.name,amt});
+    };
+    const vouchers=this.s.wallet.filter(w=>w.type==='voucher'&&w.clipped&&this.canUse(w)&&sub&&scope(disc,w.shop)>=w.min)
+      .map(w=>{const b=scope(disc,w.shop);return{w,v:w.delivery?fee:w.pct?b*w.pct/100:Math.min(w.off,b)}}).sort((a,b)=>b.v-a.v);
+    if(vouchers[0])take('voucher',vouchers[0].w,vouchers[0].v,vouchers[0].w.shop);
+    const loyal=this.s.wallet.filter(w=>w.type==='loyalty'&&this.canUse(w));
+    loyal.forEach(w=>take('tier',w,scope(disc,w.shop)*w.rate/100,w.shop));
+    if(this.s.useRewards){
+      loyal.filter(w=>this.canSpend(w)).forEach(w=>take('points',w,Math.min(w.bal,scope(rem,w.shop)),w.shop));
+      for(const type of['gift','reward'])this.s.wallet.filter(w=>w.type===type&&this.canSpend(w)).forEach(w=>take(type,w,Math.min(w.bal,w.shop?scope(rem,w.shop):total),w.shop));
+    }
+    const by=k=>sum(applied.filter(a=>k.includes(a.kind)),a=>a.amt);
+    const card=this.s.wallet.filter(w=>w.type==='reward'&&this.canUse(w)).sort((a,b)=>b.rate-a.rate)[0];
+    const points=loyal.map(w=>({id:w.id,amt:Math.round((rem[w.shop]||0)*.01)})).filter(p=>p.amt);
+    return{lines,was,sub,fee,total,applied,dealSave:was-sub,voucher:by(['voucher']),tier:by(['tier']),redeemed:by(['points','gift','reward']),
+      cashback:card?Math.round(total*card.rate/100):0,cardId:card&&card.id,points,earned:sum(points,p=>p.amt)};
+  }
+  spent(id){const m=day(0).slice(0,7);return sum(this.s.orders.filter(o=>(!id||o.member===id)&&o.date.startsWith(m)),o=>o.total)}
+  guard(q){
+    const m=this.member(),r=[];
+    if(q.total&&this.spent(m.id)+q.total>m.limit)r.push(m.name+' would exceed their monthly limit');
+    if(m.approve&&q.total>m.over)r.push('This order is over '+m.name+'’s approval threshold');
+    if(q.total&&this.spent()+q.total>this.s.house.budget)r.push('The household would exceed its monthly budget');
+    return r;
+  }
+  luhn(n){return /^\d{13,19}$/.test(n)&&[...n].reverse().reduce((t,c,i)=>{let d=+c*(i%2+1);return t+(d>9?d-9:d)},0)%10===0}
+  checkPayment(p,total){
+    if(!total)return'';
+    if(p.method==='wallet')return'';
+    if(!p.method)return'Choose a payment method.';
+    if(p.method==='new'){
+      if(!this.luhn(p.number.replace(/\s/g,'')))return'Check the card number.';
+      const x=p.exp.match(/^(0[1-9]|1[0-2])\/(\d\d)$/);
+      if(!x||'20'+x[2]+'-'+x[1]<day(0).slice(0,7))return'Enter a future expiry as MM/YY.';
+    }
+    return /^\d{3,4}$/.test(p.cvv)?'':'Enter the 3 or 4 digit CVV.';
+  }
+  pay(method){
+    const q=this.quote();if(!q.lines.length)return null;
+    const find=id=>this.s.wallet.find(w=>w.id===id);
+    q.applied.forEach(a=>{const w=find(a.id);if(['points','gift','reward'].includes(a.kind))w.bal-=a.amt;if(a.kind==='voucher'&&w.single)w.used=true});
+    q.points.forEach(p=>find(p.id).bal+=p.amt);
+    const o={...q,id:'TF'+Date.now().toString(36).toUpperCase(),date:day(0),member:this.s.active,method:q.total?method:'Covered by rewards',cleared:false};
+    this.s.orders.unshift(o);this.s.cart={};this.save();return o;
+  }
+  clear(id){const o=this.s.orders.find(x=>x.id===id);if(!o||o.cleared)return;const w=this.s.wallet.find(x=>x.id===o.cardId);if(w)w.bal+=o.cashback;o.cleared=true;this.save()}
+  toggle(id,key){const w=this.s.wallet.find(x=>x.id===id);w[key]=!w[key];this.save()}
+  addItem(f){
+    const name=f.name.trim(),code=f.code.trim(),v=pence(f.value);
+    if(!name)return'Enter a name.';
+    if(f.type!=='gift'&&!code)return'Enter a card number or voucher code.';
+    if(f.type!=='loyalty'&&v<=0)return'Enter a value above £0.';
+    if(f.type==='voucher'&&f.exp&&f.exp<day(0))return'That expiry date has passed.';
+    this.s.wallet.push({id:'u'+Date.now(),type:f.type,name,code,shop:f.shop,active:true,owner:this.s.active,assign:'',rate:0,tier:'Member',
+      bal:f.type==='voucher'?0:v,off:v,min:pence(f.min),exp:f.exp,single:!f.reuse,clipped:true});
+    this.save();return'';
+  }
+  setMember(id,k,v){const m=this.member(id);m[k]=k==='approve'?v:k==='role'?v:Math.max(0,pence(v));this.save()}
+  addMember(name){if(!name.trim())return;this.s.members.push({id:'m'+Date.now(),name:name.trim(),role:'Member',limit:20000,approve:true,over:5000});this.save()}
+  set(k,v){if(k==='active'||k==='useRewards')this.s[k]=v;else if(k==='name')this.s.house.name=v.trim()||this.s.house.name;else if(k==='budget')this.s.house.budget=Math.max(0,pence(v));else this.s.house.pool[k]=v;this.save()}
+  assign(id,v){this.s.wallet.find(w=>w.id===id).assign=v;this.save()}
+  stats(){const o=this.s.orders;return{saved:sum(o,x=>x.dealSave+x.voucher+x.tier),pending:sum(o.filter(x=>!x.cleared),x=>x.cashback),cleared:sum(o.filter(x=>x.cleared),x=>x.cashback),
+    vouchers:this.s.wallet.filter(w=>w.type==='voucher'&&w.active&&!w.used&&!this.expired(w)).length}}
+}
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const formatMoney=p=>'£'+(p/100).toFixed(2);
+const renderBadge=(t,c='')=>`<span class="badge ${c}">${esc(t)}</span>`;
+const renderCard=h=>`<article class="card">${h}</article>`;
+const btn=(a,label,id='',cls='',extra='')=>`<button type="button" class="${cls}" data-a="${a}" data-id="${id}" ${extra}>${label}</button>`;
+const opts=(list,sel)=>list.map(([v,t])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t)}</option>`).join('');
+const row=(a,b,c='')=>`<div class="line ${c}"><span>${a}</span><span>${b}</span></div>`;
+const breakdown=q=>q.lines.map(l=>row(`${l.q} × ${esc(l.name)}`,formatMoney(l.was*l.q))).join('')+row('Deal savings','−'+formatMoney(q.dealSave))+(q.fee?row('Delivery',formatMoney(q.fee)):'')+q.applied.map(a=>row(esc(a.name)+({tier:' discount',points:' points',reward:' cashback'}[a.kind]||''),'−'+formatMoney(a.amt))).join('')+row('Final net payable',formatMoney(q.total),'total');
+
+class TightFistView{
+  $(s){return document.querySelector(s)}
+  header(s,saved,tab){
+    this.$('header').innerHTML=`<b>Tight Fist</b><nav aria-label="Main">${[['home','Deals'],['wallet','My Wallet'],['family','Family Hub'],['portal','Portal']].map(([v,t])=>btn('tab',t,v,'',v===tab?'aria-current="page"':'')).join('')}</nav>
+    <span class="sp">Saved <strong>${formatMoney(saved)}</strong></span><select data-c="active" aria-label="Active shopper">${opts(s.members.map(m=>[m.id,m.name]),s.active)}</select>${btn('cart',`Basket (${sum(Object.values(s.cart),x=>x)})`,'','p')}`;
+  }
+  home(ui){return`<h2>Today’s deals</h2><div class="row"><input type="search" data-q value="${esc(ui.q)}" placeholder="Search deals or shops" aria-label="Search deals">
+    <select data-c="sort" aria-label="Sort">${opts([['save','Highest Savings %'],['stack','Stackable First'],['exp','Expiring Soon']],ui.sort)}</select></div>
+    <p class="row">${['All','Groceries','Tech','Dining','Bills','Travel'].map(c=>btn('cat',c,c,c===ui.cat?'p':'',`aria-pressed="${c===ui.cat}"`)).join('')}</p><div id="feed" class="grid" aria-live="polite"></div>`}
+  feed(list,s,m){
+    this.$('#feed').innerHTML=list.map(d=>{
+      const out=m.expired(d),v=s.wallet.find(w=>w.id===d.voucher),cards=s.wallet.filter(w=>w.type==='loyalty'&&w.shop===d.shop).map(w=>w.name);
+      return renderCard(`${renderBadge(out?'Expired':`Save ${Math.round(100-d.now/d.was*100)}%`,'r')}<h3>${esc(d.name)}</h3><span class="muted">${esc(d.shop)}, ends ${d.exp}</span><span class="price">${formatMoney(d.now)} <s>${formatMoney(d.was)}</s></span>
+      ${renderBadge(d.stack?'Stacks with vouchers and loyalty':'Instant deal only')}<span class="muted">${esc(cards.join(', ')||'Pay with any reward card')}</span>
+      <div class="row">${btn('add','Add to Basket',d.id,'p',out?'disabled':'')}${v?btn('clip',v.used?'Voucher used':v.clipped?'Clipped '+esc(v.code):'Clip Voucher '+esc(v.code),v.id,'',v.used||v.clipped||out||m.expired(v)?'disabled':''):''}</div>`)}).join('')||'<p>No deals match. Try another search or choose All.</p>';
+  }
+  wallet(s,m){
+    const groups=[['loyalty','Loyalty cards'],['reward','Cashback and reward cards'],['voucher','Promo vouchers'],['gift','Gift cards']];
+    return groups.map(([t,h])=>`<h2>${h}</h2><div class="grid">${s.wallet.filter(w=>w.type===t).map(w=>renderCard(`<h3>${esc(w.name)}</h3>
+      ${w.used?renderBadge('Used','r'):m.expired(w)?renderBadge('Expired','r'):renderBadge(w.active?'Active':'Inactive')}
+      <span class="muted">${esc(t==='loyalty'?`${w.tier} tier, ${w.rate}% off at ${w.shop||'no linked shop'}`:t==='reward'?(w.rate?w.rate+'% cashback':'Cashback balance'):t==='voucher'?`${w.code}: ${w.delivery?'free delivery':w.pct?w.pct+'% off':formatMoney(w.off)+' off'}, min ${formatMoney(w.min)}, ${w.single?'single use':'reusable'}${w.exp?', ends '+w.exp:''}`:w.shop||'Any shop')}</span>
+      ${t!=='voucher'?`<span class="price">${formatMoney(w.bal)}</span>`:''}<div class="row">${btn('toggle',w.active?'Deactivate':'Activate',w.id)}
+      ${t==='voucher'&&!w.used&&!m.expired(w)?btn('clip',w.clipped?'Unclip':'Clip',w.id):''}${t==='loyalty'?btn('code','Show barcode',w.id):''}</div>`)).join('')||'<p>Nothing here yet. Add one below.</p>'}</div>`).join('')+
+    `<h2>Add to wallet</h2><form data-f="add" class="card"><div class="row"><select name="type" aria-label="Type">${opts([['loyalty','Loyalty card'],['voucher','Voucher'],['gift','Gift card']],'voucher')}</select><input name="name" placeholder="Name" aria-label="Name"><input name="code" placeholder="Card number or code" aria-label="Card number or code">
+    <input name="value" type="number" step="0.01" min="0" placeholder="Value or balance £" aria-label="Value or balance in pounds"><input name="min" type="number" step="0.01" min="0" placeholder="Minimum spend £" aria-label="Minimum spend in pounds"><select name="shop" aria-label="Shop">${opts([['','Any shop'],...[...new Set(s.deals.map(d=>d.shop))].map(x=>[x,x])],'')}</select>
+    <label>Expires <input name="exp" type="date"></label><label><input name="reuse" type="checkbox"> Reusable</label></div><button class="p">Add to wallet</button><p class="err" role="alert"></p></form>`;
+  }
+  family(s,m){
+    const who=[['','Anyone'],...s.members.map(x=>[x.id,x.name])];
+    const num=(c,id,v,t)=>`<label>${t} £ <input type="number" min="0" step="1" data-c="${c}" data-id="${id}" value="${v/100}"></label>`;
+    return`<h2>${esc(s.house.name)}</h2><div class="card"><label>Household name <input data-c="name" value="${esc(s.house.name)}"></label>${num('budget','',s.house.budget,'Monthly household budget')}
+    ${[['loyalty','loyalty points'],['gift','gift card balances'],['reward','cashback']].map(([k,t])=>`<label><input type="checkbox" data-c="${k}" ${s.house.pool[k]?'checked':''}> Pool ${t} across the family</label>`).join('')}</div>
+    <h2>Members</h2><div class="grid">${s.members.map(x=>renderCard(`<h3>${esc(x.name)}</h3><select data-c="role" data-id="${x.id}" aria-label="Role">${opts(['Admin','Member','Junior/Restricted'].map(r=>[r,r]),x.role)}</select>${num('limit',x.id,x.limit,'Monthly limit')}
+    <label><input type="checkbox" data-c="approve" data-id="${x.id}" ${x.approve?'checked':''}> Require Admin Approval over</label>${num('over',x.id,x.over,'Threshold')}<span class="muted">Spent this month: ${formatMoney(m.spent(x.id))}</span>`)).join('')}</div>
+    <form data-f="member" class="row"><p><input name="name" placeholder="New member’s name" aria-label="New member’s name"> <button class="p">Add member</button></p></form>
+    <h2>Who can use each reward card</h2><div class="card">${s.wallet.filter(w=>w.type==='reward'||w.type==='gift').map(w=>`<label>${esc(w.name)} <select data-c="assign" data-id="${w.id}">${opts(who,w.assign)}</select></label>`).join('')}</div>`;
+  }
+  portal(s,st,spent){
+    return`<h2>Your savings</h2><div class="grid">${[['Lifetime savings',formatMoney(st.saved)],['Pending cashback',formatMoney(st.pending)],['Cleared cashback',formatMoney(st.cleared)],['Active vouchers',st.vouchers]].map(([t,v])=>renderCard(`<span>${t}</span><span class="price">${v}</span>`)).join('')}</div>
+    <p>Family budget this month: ${formatMoney(spent)} of ${formatMoney(s.house.budget)} ${spent>s.house.budget?renderBadge('Over budget','r'):''}<progress max="${s.house.budget||1}" value="${spent}"></progress></p>
+    <h2>Order history</h2><div class="grid">${s.orders.map(o=>renderCard(`<h3>${o.id}</h3><span class="muted">${o.date}, ${esc((s.members.find(x=>x.id===o.member)||{}).name)}, ${esc(o.method)}</span>${row('Original retail total',formatMoney(o.was))}${breakdown(o)}
+    <span>Earned ${formatMoney(o.cashback)} cashback and ${formatMoney(o.earned)} in points</span>${o.cleared?renderBadge('Cashback cleared'):btn('clear','Simulate cashback clearing',o.id)}`)).join('')||'<p>No orders yet. Add a deal to your basket to start saving.</p>'}</div>
+    <footer><p>${btn('reset','Reset Demo Data')}</p></footer>`;
+  }
+  cart(s,q){
+    this.$('#cart').innerHTML=`<div class="row">${btn('close','Close')}<h2>Basket</h2></div>${q.lines.length?q.lines.map(l=>row(esc(l.name),`${btn('less','−',l.id,'','aria-label="Remove one"')} ${l.q} ${btn('add','+',l.id,'','aria-label="Add one"')}`)).join('')+
+    `<label><input type="checkbox" data-c="useRewards" ${s.useRewards?'checked':''}> Spend points, gift cards and cashback</label>${breakdown(q)}<p>${btn('checkout','Check out','','p')}</p>`:'<p>Your basket is empty. Add a deal to see how it stacks.</p>'}`;
+  }
+  modal(h){const d=this.$('#modal');d.innerHTML=h;if(!d.open)d.showModal()}
+  checkout(s,q,reasons,member){
+    const field=(n,t,extra)=>`<label>${t} <input name="${n}" inputmode="numeric" ${extra}></label>`;
+    this.modal(`<form data-f="pay" novalidate><h2>Pay as ${esc(member.name)}</h2>${breakdown(q)}${q.total?`<label>Payment method <select name="method" data-c="method">${opts([...s.methods.map(c=>[c.id,c.label]),['new','New debit or credit card'],['wallet','Apple Pay / Google Pay (simulated)']],s.methods[0].id)}</select></label>
+    <div data-new hidden>${field('number','Card number','autocomplete="cc-number"')}${field('exp','Expiry MM/YY','autocomplete="cc-exp" maxlength="5"')}</div><div data-cvv>${field('cvv','CVV','type="password" maxlength="4"')}</div>`:'<p>100% covered by rewards and gift cards.</p>'}
+    ${reasons.length?`<div class="card"><strong class="err">Approval needed</strong>${reasons.map(r=>`<span>${esc(r)}</span>`).join('')}<label>Admin PIN (demo: 1234) <input name="pin" type="password" inputmode="numeric"></label></div>`:''}
+    <p class="err" role="alert"></p><button class="p">${q.total?'Pay '+formatMoney(q.total):'Complete order'}</button> ${btn('close','Cancel')}</form>`);
+  }
+}
+
+class TightFistController{
+  constructor(m,v){
+    this.m=m;this.v=v;this.ui={tab:'home',q:'',cat:'All',sort:'save'};this.busy=false;
+    const app=v.$('#app');
+    app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)this.click(b.dataset.a,b.dataset.id,b)});
+    app.addEventListener('change',e=>{const t=e.target;if(t.dataset.c)this.change(t.dataset.c,t.type==='checkbox'?t.checked:t.value,t.dataset.id)});
+    app.addEventListener('input',e=>{if(e.target.matches('[data-q]')){this.ui.q=e.target.value;this.feed()}});
+    app.addEventListener('submit',e=>{e.preventDefault();this.submit(e.target)});
+    v.$('#modal').addEventListener('cancel',e=>{if(this.busy)e.preventDefault()});
+    document.addEventListener('keydown',e=>{if(this.busy&&e.key==='Escape')e.preventDefault()});
+    this.render();
+  }
+  feed(){const u=this.ui;this.v.feed(this.m.deals(u.q,u.cat,u.sort),this.m.s,this.m)}
+  render(){
+    const{m,v,ui}=this,s=m.s,st=m.stats();
+    v.header(s,st.saved,ui.tab);
+    v.$('main').innerHTML=ui.tab==='home'?v.home(ui):ui.tab==='wallet'?v.wallet(s,m):ui.tab==='family'?v.family(s,m):v.portal(s,st,m.spent());
+    if(ui.tab==='home')this.feed();
+    v.cart(s,m.quote());
+  }
+  click(a,id,el){
+    const{m,v}=this;
+    if(this.busy)return;
+    if(a==='cart')return v.$('#cart').showModal();
+    if(a==='close')return el.closest('dialog').close();
+    if(a==='checkout'){const q=m.quote();return v.checkout(m.s,q,m.guard(q),m.member())}
+    if(a==='code'){const w=m.s.wallet.find(x=>x.id===id);let x=0;const bars=[...w.code].map((c,i)=>{const n=c.charCodeAt(0),r=`<rect x="${x}" width="${1+n%3}" height="60"/>`;x+=3+n%3+(i%2);return r+`<rect x="${x-1}" width="1" height="60"/>`}).join('');
+      return v.modal(`<h2>${esc(w.name)}</h2><svg viewBox="-4 0 ${x+8} 60" width="100%" role="img" aria-label="Simulated barcode">${bars}</svg><p>${esc(w.code)}<br><span class="muted">Simulated barcode, not scannable.</span></p>${btn('close','Close')}`)}
+    if(a==='reset'){if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Press again to erase your changes';return}m.reset()}
+    if(a==='tab')this.ui.tab=id;
+    if(a==='cat')this.ui.cat=id;
+    if(a==='add')m.qty(id,1);
+    if(a==='less')m.qty(id,-1);
+    if(a==='clip')m.toggle(id,'clipped');
+    if(a==='toggle')m.toggle(id,'active');
+    if(a==='clear')m.clear(id);
+    this.render();
+  }
+  change(k,val,id){
+    if(k==='method'){const f=this.v.$('#modal form');f.querySelector('[data-new]').hidden=val!=='new';f.querySelector('[data-cvv]').hidden=val==='wallet';return}
+    if(k==='sort')this.ui.sort=val;
+    else if(k==='assign')this.m.assign(id,val);
+    else if(['role','limit','over','approve'].includes(k))this.m.setMember(id,k,val);
+    else this.m.set(k,val);
+    this.render();
+  }
+  submit(form){
+    const f=Object.fromEntries(new FormData(form)),say=t=>form.querySelector('[role=alert]').textContent=t,{m,v}=this;
+    if(form.dataset.f==='member'){m.addMember(f.name);return this.render()}
+    if(form.dataset.f==='add'){const err=m.addItem(f);return err?say(err):this.render()}
+    if(this.busy)return;
+    const q=m.quote(),err=m.checkPayment(f,q.total)||(m.guard(q).length&&f.pin!=='1234'?'Enter the Admin PIN to approve this order.':'');
+    if(err)return say(err);
+    const card=m.s.methods.find(c=>c.id===f.method);
+    const method=card?card.label:f.method==='new'?'Card ending '+f.number.replace(/\s/g,'').slice(-4):'Apple / Google Pay';
+    this.busy=true;v.modal('<div class="spin"></div><p role="status">Authorising payment…</p>');
+    setTimeout(()=>{
+      const o=m.pay(method);this.busy=false;this.render();v.$('#cart').close();
+      v.modal(`<h2>Payment complete</h2><p>${o.id}, ${o.date}, ${esc(o.method)}</p>${row('Original retail total',formatMoney(o.was))}${breakdown(o)}<p>Earned ${formatMoney(o.cashback)} pending cashback and ${formatMoney(o.earned)} in points.</p>${btn('close','Done','','p')}`);
+    },1200);
+  }
+}
+new TightFistController(new TightFistModel(),new TightFistView());
+</script></body></html>

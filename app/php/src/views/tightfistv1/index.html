@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tight Fist — Smart Savings, Wallet &amp; Family Checkout</title>
+  <style>
+    :root {
+      --bg-canvas: #F4F7F5;
+      --bg-surface: #FFFFFF;
+      --primary-emerald: #0D6E52;
+      --primary-hover: #09523D;
+      --primary-tint: #E6F4EF;
+      --accent-gold: #F59E0B;
+      --accent-gold-tint: #FEF3C7;
+      --accent-coral: #E11D48;
+      --accent-coral-tint: #FFE4E6;
+      --text-main: #111827;
+      --text-muted: #6B7280;
+      --border-subtle: #E5E7EB;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+      --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.08);
+      --shadow-lg: 0 20px 50px rgba(17, 24, 39, 0.16);
+      --drawer-w: 440px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--primary-emerald);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-emerald);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-canvas);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-tab[aria-selected="true"] {
+      background: var(--bg-surface);
+      color: var(--primary-emerald);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .savings-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-gold-tint);
+      color: #92400E;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .shopper-select {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .cart-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background: var(--primary-emerald);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .cart-btn:hover { background: var(--primary-hover); }
+
+    .cart-count {
+      background: var(--accent-gold);
+      color: #111827;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: -0.025em;
+    }
+
+    .page-subtitle {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Filters & Controls */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      font-size: 0.92rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .pill.active {
+      background: var(--primary-emerald);
+      border-color: var(--primary-emerald);
+      color: #fff;
+    }
+
+    .sort-select {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* Grid & Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .merchant {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary-emerald);
+    }
+
+    .card-title {
+      margin: 2px 0 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-emerald { background: var(--primary-tint); color: var(--primary-emerald); }
+    .badge-gold { background: var(--accent-gold-tint); color: #92400E; }
+    .badge-coral { background: var(--accent-coral-tint); color: #9F1239; }
+    .badge-muted { background: #F3F4F6; color: #4B5563; }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .price-now {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .price-was {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover { background: #F9FAFB; }
+
+    .btn-primary {
+      background: var(--primary-emerald);
+      border-color: var(--primary-emerald);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-soft {
+      background: var(--primary-tint);
+      border-color: transparent;
+      color: var(--primary-emerald);
+    }
+
+    .btn-danger {
+      background: var(--accent-coral-tint);
+      border-color: transparent;
+      color: #9F1239;
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary-emerald);
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.warn { background: var(--accent-gold); }
+    .progress-fill.over { background: var(--accent-coral); }
+
+    /* Forms & Tables */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-weight: 500;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    th {
+      background: #F9FAFB;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    /* Slide-Over Cart Drawer */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(17, 24, 39, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(var(--drawer-w), 100vw);
+      z-index: 70;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header, .drawer-footer {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-footer {
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 0;
+      flex-direction: column;
+      align-items: stretch;
+      background: #F9FAFB;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cart-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .breakdown-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .breakdown-row.saving { color: var(--primary-emerald); font-weight: 600; }
+    .breakdown-row.total {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 8px;
+      margin-top: 2px;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    /* Modals */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(17, 24, 39, 0.56);
+    }
+
+    .modal-wrap.open { display: flex; }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .barcode-box {
+      background: #111827;
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .barcode-bars {
+      height: 64px;
+      margin: 12px auto;
+      max-width: 320px;
+      background: repeating-linear-gradient(
+        90deg,
+        #fff 0px, #fff 3px,
+        transparent 3px, transparent 5px,
+        #fff 5px, #fff 9px,
+        transparent 9px, transparent 11px,
+        #fff 11px, #fff 12px,
+        transparent 12px, transparent 16px
+      );
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid var(--primary-tint);
+      border-top-color: var(--primary-emerald);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 12px auto;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 95;
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .notice {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+    }
+
+    .notice-warn {
+      background: var(--accent-coral-tint);
+      border-color: rgba(225, 29, 72, 0.28);
+      color: #881337;
+    }
+
+    .notice-ok {
+      background: var(--primary-tint);
+      border-color: rgba(13, 110, 82, 0.25);
+      color: var(--primary-hover);
+    }
+
+    .portal-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="cart-backdrop" class="backdrop" aria-hidden="true"></div>
+  <aside id="cart-drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Shopping Basket"></aside>
+
+  <div id="modal-wrap" class="modal-wrap" role="dialog" aria-modal="true" aria-hidden="true">
+    <div id="modal-card" class="modal-card"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "tight_fist_state_v1";
+      const TODAY_ISO = "2026-12-22";
+
+      const DEFAULT_SEED = () => ({
+        activeView: "home",
+        filters: {
+          search: "",
+          category: "All",
+          sort: "savings"
+        },
+        deals: [
+          {
+            id: "deal-tesco-shop",
+            merchant: "Tesco Groceries",
+            title: "Weekly Pantry & Fresh Bundle",
+            description: "Clubcard instant price-lock plus 5% eligible basket cashback.",
+            category: "Groceries",
+            retailPrice: 84.00,
+            dealPrice: 72.00,
+            stackable: true,
+            expires: "2027-01-18",
+            voucherHint: "SAVE15",
+            cashbackRate: 0.05
+          },
+          {
+            id: "deal-octo-tariff",
+            merchant: "Octopus Energy",
+            title: "Smart Grid Credit Top-Up",
+            description: "Direct debit bill credit rebate for verified households.",
+            category: "Bills",
+            retailPrice: 120.00,
+            dealPrice: 105.00,
+            stackable: true,
+            expires: "2027-02-10",
+            voucherHint: "FREEDEL",
+            cashbackRate: 0.03
+          },
+          {
+            id: "deal-nvme-ssd",
+            merchant: "Scan Computers",
+            title: "2TB NVMe Gen4 Workstation Drive",
+            description: "Flash price drop with loyalty tier multiplier.",
+            category: "Tech",
+            retailPrice: 149.99,
+            dealPrice: 119.99,
+            stackable: true,
+            expires: "2026-12-30",
+            voucherHint: "SAVE15",
+            cashbackRate: 0.04
+          },
+          {
+            id: "deal-dishoom-box",
+            merchant: "Dishoom At Home",
+            title: "Feast Box for Four + Chai Kit",
+            description: "Mid-week dining bundle with free chilled courier.",
+            category: "Dining",
+            retailPrice: 68.00,
+            dealPrice: 54.00,
+            stackable: false,
+            expires: "2026-12-28",
+            voucherHint: null,
+            cashbackRate: 0.02
+          },
+          {
+            id: "deal-lner-rail",
+            merchant: "LNER Advance",
+            title: "Return Rail Pass (Manchester–London)",
+            description: "Advance fare bundle eligible for reward card cashback.",
+            category: "Travel",
+            retailPrice: 132.00,
+            dealPrice: 112.00,
+            stackable: true,
+            expires: "2027-03-15",
+            voucherHint: "GIFT25",
+            cashbackRate: 0.06
+          },
+          {
+            id: "deal-boots-care",
+            merchant: "Boots Pharmacy",
+            title: "Winter Skincare & Vitamins Pack",
+            description: "Advantage Card double-points event on selected lines.",
+            category: "Groceries",
+            retailPrice: 46.00,
+            dealPrice: 36.80,
+            stackable: true,
+            expires: "2027-01-05",
+            voucherHint: "SAVE15",
+            cashbackRate: 0.05
+          }
+        ],
+        wallet: {
+          loyaltyCards: [
+            {
+              id: "lc-tesco",
+              name: "Tesco Clubcard",
+              provider: "Retail Loyalty",
+              tier: "Gold",
+              points: 1840,
+              discountRate: 0.04,
+              code: "6340198821045",
+              ownerId: "m-claire",
+              active: true
+            },
+            {
+              id: "lc-nectar",
+              name: "Nectar Card",
+              provider: "Grocery & Travel",
+              tier: "Standard",
+              points: 920,
+              discountRate: 0.02,
+              code: "9826100441928",
+              ownerId: "m-paul",
+              active: true
+            },
+            {
+              id: "lc-boots",
+              name: "Boots Advantage",
+              provider: "Health & Beauty",
+              tier: "Plus",
+              points: 610,
+              discountRate: 0.03,
+              code: "5044918273610",
+              ownerId: "m-leo",
+              active: false
+            }
+          ],
+          cashbackCards: [
+            {
+              id: "cb-amex",
+              name: "Amex Cashback Everyday",
+              provider: "American Express",
+              rate: 0.05,
+              pendingBalance: 14.50,
+              clearedBalance: 42.00,
+              ownerId: "m-claire",
+              active: true
+            },
+            {
+              id: "cb-chase",
+              name: "Chase 1% Round-Up",
+              provider: "Chase UK",
+              rate: 0.01,
+              pendingBalance: 3.20,
+              clearedBalance: 18.75,
+              ownerId: "m-paul",
+              active: true
+            },
+            {
+              id: "cb-top",
+              name: "TopCashback Boost",
+              provider: "Portal Rebate",
+              rate: 0.03,
+              pendingBalance: 9.40,
+              clearedBalance: 15.00,
+              ownerId: "m-leo",
+              active: false
+            }
+          ],
+          vouchers: [
+            {
+              id: "v-save15",
+              code: "SAVE15",
+              label: "£15 off £60+ stackable baskets",
+              kind: "percent_or_fixed",
+              amount: 15.00,
+              minSpend: 60.00,
+              expires: "2027-02-28",
+              singleUse: true,
+              used: false,
+              active: true
+            },
+            {
+              id: "v-freedel",
+              code: "FREEDEL",
+              label: "£6 courier & service rebate",
+              kind: "fixed",
+              amount: 6.00,
+              minSpend: 20.00,
+              expires: "2027-01-31",
+              singleUse: false,
+              used: false,
+              active: true
+            },
+            {
+              id: "v-expired",
+              code: "WINTER10",
+              label: "Expired seasonal voucher",
+              kind: "fixed",
+              amount: 10.00,
+              minSpend: 30.00,
+              expires: "2026-10-01",
+              singleUse: true,
+              used: false,
+              active: true
+            }
+          ],
+          giftCards: [
+            {
+              id: "gc-retail25",
+              name: "Multi-Store E-Gift Card",
+              balance: 25.00,
+              initialBalance: 25.00,
+              expires: "2027-12-31",
+              ownerId: "m-claire",
+              active: true
+            },
+            {
+              id: "gc-home40",
+              name: "Household & Rail Rebate Card",
+              balance: 40.00,
+              initialBalance: 40.00,
+              expires: "2027-08-15",
+              ownerId: "m-paul",
+              active: true
+            }
+          ]
+        },
+        family: {
+          name: "The Henderson Household",
+          pooledPerks: true,
+          monthlyBudget: 650.00,
+          approvalThreshold: 120.00,
+          activeMemberId: "m-claire",
+          members: [
+            {
+              id: "m-claire",
+              name: "Claire Henderson",
+              role: "Admin",
+              monthlyLimit: 350.00,
+              spentThisMonth: 112.00
+            },
+            {
+              id: "m-paul",
+              name: "Paul Henderson",
+              role: "Member",
+              monthlyLimit: 220.00,
+              spentThisMonth: 94.00
+            },
+            {
+              id: "m-leo",
+              name: "Leo Henderson",
+              role: "Junior/Restricted",
+              monthlyLimit: 75.00,
+              spentThisMonth: 48.00
+            }
+          ]
+        },
+        paymentMethods: [
+          { id: "pm-visa", label: "Debit •••• 4242 (Exp 08/29)", type: "card" },
+          { id: "pm-apple", label: "Apple Pay / Google Pay Express", type: "wallet" }
+        ],
+        cart: [
+          { dealId: "deal-tesco-shop", qty: 1 }
+        ],
+        ledger: {
+          lifetimeSavings: 148.60,
+          orders: [
+            {
+              id: "ORD-8041",
+              date: "2026-12-11",
+              shopperName: "Claire Henderson",
+              retailTotal: 110.00,
+              dealSavings: 14.00,
+              voucherCode: "FREEDEL",
+              voucherDiscount: 6.00,
+              loyaltyDiscount: 3.60,
+              giftCardUsed: 15.00,
+              paidTotal: 71.40,
+              cashbackEarned: 4.32,
+              method: "Debit •••• 4242",
+              items: ["Weekly Pantry & Fresh Bundle"]
+            }
+          ]
+        }
+      });
+
+      class TightFistModel {
+        constructor() {
+          this.state = this.loadState();
+        }
+
+        loadState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return DEFAULT_SEED();
+            const parsed = JSON.parse(raw);
+            return Object.assign(DEFAULT_SEED(), parsed);
+          } catch (_) {
+            return DEFAULT_SEED();
+          }
+        }
+
+        saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+          } catch (_) {
+            // Storage quota fallback: keep in-memory state intact
+          }
+        }
+
+        resetDemoData() {
+          this.state = DEFAULT_SEED();
+          this.saveState();
+          return this.getSnapshot();
+        }
+
+        getSnapshot() {
+          return JSON.parse(JSON.stringify(this.state));
+        }
+
+        setView(view) {
+          const allowed = ["home", "wallet", "family", "portal"];
+          if (allowed.includes(view)) {
+            this.state.activeView = view;
+            this.saveState();
+          }
+        }
+
+        setFilters(patch) {
+          this.state.filters = Object.assign({}, this.state.filters, patch);
+          this.saveState();
+        }
+
+        setActiveMember(memberId) {
+          if (this.state.family.members.some((m) => m.id === memberId)) {
+            this.state.family.activeMemberId = memberId;
+            this.saveState();
+          }
+        }
+
+        getActiveMember() {
+          return (
+            this.state.family.members.find((m) => m.id === this.state.family.activeMemberId) ||
+            this.state.family.members[0]
+          );
+        }
+
+        getFilteredDeals() {
+          const { search, category, sort } = this.state.filters;
+          const q = search.trim().toLowerCase();
+          const list = this.state.deals.filter((d) => {
+            const matchCat = category === "All" || d.category === category;
+            const matchText =
+              !q ||
+              d.title.toLowerCase().includes(q) ||
+              d.merchant.toLowerCase().includes(q) ||
+              d.description.toLowerCase().includes(q);
+            return matchCat && matchText;
+          });
+
+          const savingsPct = (d) => (d.retailPrice - d.dealPrice) / Math.max(d.retailPrice, 0.01);
+
+          return list.sort((a, b) => {
+            if (sort === "stackable") return Number(b.stackable) - Number(a.stackable) || savingsPct(b) - savingsPct(a);
+            if (sort === "expiring") return a.expires.localeCompare(b.expires);
+            return savingsPct(b) - savingsPct(a);
+          });
+        }
+
+        addToCart(dealId) {
+          const deal = this.state.deals.find((d) => d.id === dealId);
+          if (!deal) return false;
+          const existing = this.state.cart.find((item) => item.dealId === dealId);
+          if (existing) existing.qty += 1;
+          else this.state.cart.push({ dealId, qty: 1 });
+          this.saveState();
+          return true;
+        }
+
+        updateCartQty(dealId, delta) {
+          const idx = this.state.cart.findIndex((item) => item.dealId === dealId);
+          if (idx === -1) return;
+          const nextQty = this.state.cart[idx].qty + delta;
+          if (nextQty <= 0) this.state.cart.splice(idx, 1);
+          else this.state.cart[idx].qty = nextQty;
+          this.saveState();
+        }
+
+        clipVoucherForDeal(dealId) {
+          const deal = this.state.deals.find((d) => d.id === dealId);
+          if (!deal || !deal.voucherHint) return { ok: false, message: "No stackable voucher hint on this deal." };
+          const v = this.state.wallet.vouchers.find((item) => item.code === deal.voucherHint);
+          if (!v) return { ok: false, message: "Voucher code not found." };
+          if (this.isVoucherExpired(v)) return { ok: false, message: `${v.code} has expired.` };
+          v.active = true;
+          v.used = false;
+          this.saveState();
+          return { ok: true, message: `Voucher ${v.code} clipped and active.` };
+        }
+
+        isVoucherExpired(voucher) {
+          return voucher.expires < TODAY_ISO;
+        }
+
+        toggleWalletItem(collection, id) {
+          const list = this.state.wallet[collection];
+          if (!list) return;
+          const item = list.find((x) => x.id === id);
+          if (item) {
+            item.active = !item.active;
+            this.saveState();
+          }
+        }
+
+        addLoyaltyCard({ name, provider, tier, code, discountRate, ownerId }) {
+          const rate = Math.min(Math.max(Number(discountRate) || 0.02, 0.01), 0.15);
+          this.state.wallet.loyaltyCards.push({
+            id: "lc-" + Date.now(),
+            name: name.trim(),
+            provider: provider.trim() || "Retail Loyalty",
+            tier: tier.trim() || "Member",
+            points: 100,
+            discountRate: rate,
+            code: code.trim() || String(Math.floor(1000000000000 + Math.random() * 8999999999999)),
+            ownerId: ownerId || this.state.family.activeMemberId,
+            active: true
+          });
+          this.saveState();
+        }
+
+        addVoucher({ code, label, amount, minSpend, expires, singleUse }) {
+          const normalized = code.trim().toUpperCase();
+          if (!normalized) return;
+          this.state.wallet.vouchers.push({
+            id: "v-" + Date.now(),
+            code: normalized,
+            label: label.trim() || "Custom promo voucher",
+            kind: "fixed",
+            amount: Math.max(Number(amount) || 5, 0),
+            minSpend: Math.max(Number(minSpend) || 0, 0),
+            expires: expires || "2027-06-30",
+            singleUse: Boolean(singleUse),
+            used: false,
+            active: true
+          });
+          this.saveState();
+        }
+
+        addGiftCard({ name, balance, expires, ownerId }) {
+          const bal = Math.max(Number(balance) || 0, 0);
+          this.state.wallet.giftCards.push({
+            id: "gc-" + Date.now(),
+            name: name.trim() || "Gift Card",
+            balance: bal,
+            initialBalance: bal,
+            expires: expires || "2027-12-31",
+            ownerId: ownerId || this.state.family.activeMemberId,
+            active: true
+          });
+          this.saveState();
+        }
+
+        togglePooledPerks() {
+          this.state.family.pooledPerks = !this.state.family.pooledPerks;
+          this.saveState();
+        }
+
+        updateFamilySettings({ monthlyBudget, approvalThreshold }) {
+          this.state.family.monthlyBudget = Math.max(Number(monthlyBudget) || 100, 50);
+          this.state.family.approvalThreshold = Math.max(Number(approvalThreshold) || 0, 0);
+          this.saveState();
+        }
+
+        updateMemberLimit(memberId, limit) {
+          const member = this.state.family.members.find((m) => m.id === memberId);
+          if (member) {
+            member.monthlyLimit = Math.max(Number(limit) || 0, 0);
+            this.saveState();
+          }
+        }
+
+        getEligibleWalletItemsForMember(memberId) {
+          const pooled = this.state.family.pooledPerks;
+          const loyaltyCards = this.state.wallet.loyaltyCards.filter(
+            (c) => c.active && (pooled || c.ownerId === memberId)
+          );
+          const cashbackCards = this.state.wallet.cashbackCards.filter(
+            (c) => c.active && (pooled || c.ownerId === memberId)
+          );
+          const giftCards = this.state.wallet.giftCards.filter(
+            (c) => c.active && c.balance > 0 && c.expires >= TODAY_ISO && (pooled || c.ownerId === memberId)
+          );
+          const vouchers = this.state.wallet.vouchers.filter(
+            (v) => v.active && !v.used && !this.isVoucherExpired(v)
+          );
+          return { loyaltyCards, cashbackCards, giftCards, vouchers };
+        }
+
+        computeStackingQuote() {
+          const member = this.getActiveMember();
+          const lines = this.state.cart
+            .map((entry) => {
+              const deal = this.state.deals.find((d) => d.id === entry.dealId);
+              if (!deal) return null;
+              return {
+                deal,
+                qty: entry.qty,
+                retailSubtotal: deal.retailPrice * entry.qty,
+                dealSubtotal: deal.dealPrice * entry.qty,
+                dealSavings: (deal.retailPrice - deal.dealPrice) * entry.qty
+              };
+            })
+            .filter(Boolean);
+
+          const retailTotal = lines.reduce((sum, l) => sum + l.retailSubtotal, 0);
+          const afterDeals = lines.reduce((sum, l) => sum + l.dealSubtotal, 0);
+          const dealSavings = retailTotal - afterDeals;
+
+          const stackableSubtotal = lines
+            .filter((l) => l.deal.stackable)
+            .reduce((sum, l) => sum + l.dealSubtotal, 0);
+
+          const { loyaltyCards, cashbackCards, giftCards, vouchers } =
+            this.getEligibleWalletItemsForMember(member.id);
+
+          // Step 2: Best eligible clipped voucher
+          const eligibleVouchers = vouchers
+            .filter((v) => stackableSubtotal >= v.minSpend)
+            .sort((a, b) => b.amount - a.amount);
+          const bestVoucher = eligibleVouchers[0] || null;
+          const voucherDiscount = bestVoucher
+            ? Math.min(bestVoucher.amount, stackableSubtotal)
+            : 0;
+
+          const afterVoucher = Math.max(afterDeals - voucherDiscount, 0);
+
+          // Step 3: Best linked loyalty card discount (applied to stackable remainder)
+          const bestLoyalty = loyaltyCards
+            .slice()
+            .sort((a, b) => b.discountRate - a.discountRate)[0] || null;
+          const loyaltyBase = Math.max(stackableSubtotal - voucherDiscount, 0);
+          const loyaltyDiscount = bestLoyalty
+            ? Number((loyaltyBase * bestLoyalty.discountRate).toFixed(2))
+            : 0;
+
+          const afterLoyalty = Math.max(afterVoucher - loyaltyDiscount, 0);
+
+          // Step 4: Gift card / pooled cashback credit
+          const giftCardAvailable = giftCards.reduce((sum, g) => sum + g.balance, 0);
+          const giftCardUsed = Number(Math.min(giftCardAvailable, afterLoyalty).toFixed(2));
+          const netPayable = Number(Math.max(afterLoyalty - giftCardUsed, 0).toFixed(2));
+
+          const activeCashbackRate = cashbackCards.reduce((sum, c) => sum + c.rate, 0);
+          const estimatedCashback = Number((netPayable * Math.min(activeCashbackRate, 0.12)).toFixed(2));
+
+          const totalSavings = Number((dealSavings + voucherDiscount + loyaltyDiscount + giftCardUsed).toFixed(2));
+
+          // Family guardrails
+          const remainingAllowance = Math.max(member.monthlyLimit - member.spentThisMonth, 0);
+          const exceedsAllowance = netPayable > remainingAllowance;
+          const requiresApproval =
+            this.state.family.approvalThreshold > 0 && netPayable > this.state.family.approvalThreshold;
+
+          return {
+            lines,
+            retailTotal,
+            dealSavings,
+            bestVoucher,
+            voucherDiscount,
+            bestLoyalty,
+            loyaltyDiscount,
+            giftCards,
+            giftCardUsed,
+            netPayable,
+            totalSavings,
+            estimatedCashback,
+            member,
+            remainingAllowance,
+            exceedsAllowance,
+            requiresApproval,
+            isZeroTotal: lines.length > 0 && netPayable === 0
+          };
+        }
+
+        static isValidCardNumber(raw) {
+          const digits = String(raw || "").replace(/\D/g, "");
+          if (digits.length < 13 || digits.length > 19) return false;
+          let sum = 0;
+          let doubleIt = false;
+          for (let i = digits.length - 1; i >= 0; i--) {
+            let n = Number(digits[i]);
+            if (doubleIt) {
+              n *= 2;
+              if (n > 9) n -= 9;
+            }
+            sum += n;
+            doubleIt = !doubleIt;
+          }
+          return sum % 10 === 0;
+        }
+
+        completeCheckout({ paymentMethodLabel, adminApproved }) {
+          const quote = this.computeStackingQuote();
+          if (quote.lines.length === 0) return { ok: false, error: "Basket is empty." };
+          if (quote.exceedsAllowance && !adminApproved) {
+            return { ok: false, error: "Spend exceeds active member monthly allowance." };
+          }
+          if (quote.requiresApproval && !adminApproved) {
+            return { ok: false, error: "Admin approval required for this basket total." };
+          }
+
+          // Deduct single-use voucher
+          if (quote.bestVoucher && quote.bestVoucher.singleUse) {
+            const v = this.state.wallet.vouchers.find((x) => x.id === quote.bestVoucher.id);
+            if (v) v.used = true;
+          }
+
+          // Deduct gift card balances deterministically
+          let remainingGc = quote.giftCardUsed;
+          for (const gc of quote.giftCards) {
+            if (remainingGc <= 0) break;
+            const target = this.state.wallet.giftCards.find((x) => x.id === gc.id);
+            if (!target) continue;
+            const take = Math.min(target.balance, remainingGc);
+            target.balance = Number((target.balance - take).toFixed(2));
+            remainingGc = Number((remainingGc - take).toFixed(2));
+          }
+
+          // Credit pending cashback to first active cashback card
+          const cbTarget = this.state.wallet.cashbackCards.find((c) => c.active);
+          if (cbTarget && quote.estimatedCashback > 0) {
+            cbTarget.pendingBalance = Number((cbTarget.pendingBalance + quote.estimatedCashback).toFixed(2));
+          }
+
+          // Update member monthly spend & ledger
+          const member = this.getActiveMember();
+          member.spentThisMonth = Number((member.spentThisMonth + quote.netPayable).toFixed(2));
+          this.state.ledger.lifetimeSavings = Number(
+            (this.state.ledger.lifetimeSavings + quote.totalSavings).toFixed(2)
+          );
+
+          const order = {
+            id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+            date: TODAY_ISO,
+            shopperName: member.name,
+            retailTotal: quote.retailTotal,
+            dealSavings: quote.dealSavings,
+            voucherCode: quote.bestVoucher ? quote.bestVoucher.code : "None",
+            voucherDiscount: quote.voucherDiscount,
+            loyaltyDiscount: quote.loyaltyDiscount,
+            giftCardUsed: quote.giftCardUsed,
+            paidTotal: quote.netPayable,
+            cashbackEarned: quote.estimatedCashback,
+            method: quote.isZeroTotal ? "100% Rewards / Gift Card" : paymentMethodLabel,
+            items: quote.lines.map((l) => `${l.deal.title} ×${l.qty}`)
+          };
+
+          this.state.ledger.orders.unshift(order);
+          this.state.cart = [];
+          this.saveState();
+          return { ok: true, order };
+        }
+      }
+
+      class TightFistView {
+        static formatMoney(val) {
+          return "£" + Number(val || 0).toFixed(2);
+        }
+
+        static escapeHtml(str) {
+          return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        static renderBadge(text, tone = "emerald") {
+          return `<span class="badge badge-${tone}">${this.escapeHtml(text)}</span>`;
+        }
+
+        renderTopbar(state, quote) {
+          const cartCount = state.cart.reduce((sum, item) => sum + item.qty, 0);
+          const tabs = [
+            { id: "home", label: "Deals" },
+            { id: "wallet", label: "My Wallet" },
+            { id: "family", label: "Family Hub" },
+            { id: "portal", label: "Portal" }
+          ];
+
+          return `
+            <header class="topbar">
+              <div class="topbar-inner">
+                <div class="brand">
+                  <span class="brand-mark">TF</span>
+                  <span>Tight Fist</span>
+                </div>
+                <nav class="nav-tabs" role="tablist" aria-label="Primary sections">
+                  ${tabs
+                    .map(
+                      (t) => `<button class="nav-tab" role="tab" data-nav="${t.id}" aria-selected="${
+                        state.activeView === t.id
+                      }">${t.label}</button>`
+                    )
+                    .join("")}
+                </nav>
+                <div class="topbar-actions">
+                  <span class="savings-pill">Saved: ${TightFistView.formatMoney(state.ledger.lifetimeSavings)}</span>
+                  <select class="shopper-select" data-action="switch-shopper" aria-label="Active shopper">
+                    ${state.family.members
+                      .map(
+                        (m) => `<option value="${m.id}" ${
+                          m.id === state.family.activeMemberId ? "selected" : ""
+                        }>${TightFistView.escapeHtml(m.name)} (${m.role.split("/")[0]})</option>`
+                      )
+                      .join("")}
+                  </select>
+                  <button class="cart-btn" data-action="open-cart" aria-label="Open shopping basket">
+                    <span>Basket</span>
+                    <span class="cart-count">${cartCount}</span>
+                    <span>${TightFistView.formatMoney(quote.netPayable)}</span>
+                  </button>
+                </div>
+              </div>
+            </header>
+          `;
+        }
+
+        renderDealCard(deal) {
+          const pct = Math.round(((deal.retailPrice - deal.dealPrice) / deal.retailPrice) * 100);
+          return `
+            <article class="card">
+              <div class="card-top">
+                <div>
+                  <div class="merchant">${TightFistView.escapeHtml(deal.merchant)}</div>
+                  <h3 class="card-title">${TightFistView.escapeHtml(deal.title)}</h3>
+                </div>
+                ${TightFistView.renderBadge(`-${pct}%`, "emerald")}
+              </div>
+              <p class="card-desc">${TightFistView.escapeHtml(deal.description)}</p>
+              <div class="price-row">
+                <span class="price-now">${TightFistView.formatMoney(deal.dealPrice)}</span>
+                <span class="price-was">${TightFistView.formatMoney(deal.retailPrice)}</span>
+              </div>
+              <div class="meta-line">
+                ${
+                  deal.stackable
+                    ? TightFistView.renderBadge("Stackable", "gold")
+                    : TightFistView.renderBadge("Standalone", "muted")
+                }
+                <span>+${Math.round(deal.cashbackRate * 100)}% cashback</span>
+                <span>• Exp ${deal.expires}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-primary" data-action="add-to-cart" data-deal-id="${deal.id}">Add to Basket</button>
+                ${
+                  deal.voucherHint
+                    ? `<button class="btn btn-soft" data-action="clip-voucher" data-deal-id="${deal.id}">Clip ${deal.voucherHint}</button>`
+                    : ""
+                }
+              </div>
+            </article>
+          `;
+        }
+
+        renderHomeView(state, deals) {
+          const categories = ["All", "Groceries", "Tech", "Dining", "Bills", "Travel"];
+          return `
+            <section>
+              <div class="page-header">
+                <div>
+                  <h1 class="page-title">Smart Deal Feed</h1>
+                  <p class="page-subtitle">Instant discounts auto-stack with eligible vouchers, loyalty tiers, and pooled family credit.</p>
+                </div>
+              </div>
+              <div class="controls-bar">
+                <input class="search-input" type="search" placeholder="Search merchants, groceries, rail, tech..." value="${TightFistView.escapeHtml(
+                  state.filters.search
+                )}" data-filter="search" aria-label="Search deals" />
+                <div class="pill-row">
+                  ${categories
+                    .map(
+                      (c) => `<button class="pill ${state.filters.category === c ? "active" : ""}" data-filter="category" data-value="${c}">${c}</button>`
+                    )
+                    .join("")}
+                </div>
+                <select class="sort-select" data-filter="sort" aria-label="Sort deals">
+                  <option value="savings" ${state.filters.sort === "savings" ? "selected" : ""}>Highest Savings %</option>
+                  <option value="stackable" ${state.filters.sort === "stackable" ? "selected" : ""}>Stackable First</option>
+                  <option value="expiring" ${state.filters.sort === "expiring" ? "selected" : ""}>Expiring Soon</option>
+                </select>
+              </div>
+              <div class="grid-3">
+                ${
+                  deals.length
+                    ? deals.map((d) => this.renderDealCard(d)).join("")
+                    : `<div class="card"><p class="card-desc">No deals match your current filter.</p></div>`
+                }
+              </div>
+            </section>
+          `;
+        }
+
+        renderWalletView(state) {
+          const { loyaltyCards, cashbackCards, vouchers, giftCards } = state.wallet;
+          const memberMap = Object.fromEntries(state.family.members.map((m) => [m.id, m.name]));
+
+          return `
+            <section>
+              <div class="page-header">
+                <div>
+                  <h1 class="page-title">Loyalty &amp; Voucher Wallet</h1>
+                  <p class="page-subtitle">Manage active cards, validate promo codes, and inspect gift card balances.</p>
+                </div>
+              </div>
+
+              <div class="grid-3" style="margin-bottom: 22px;">
+                <form class="card" data-form="add-loyalty">
+                  <h3 class="card-title">Add Loyalty Card</h3>
+                  <label class="field">Name <input name="name" required placeholder="e.g. Sainsbury's" /></label>
+                  <label class="field">Provider <input name="provider" placeholder="Retail Loyalty" /></label>
+                  <div class="form-grid">
+                    <label class="field">Tier <input name="tier" placeholder="Gold" /></label>
+                    <label class="field">Stack Rate <input name="discountRate" type="number" step="0.01" min="0.01" max="0.15" value="0.03" /></label>
+                  </div>
+                  <label class="field">Card Number <input name="code" placeholder="Barcode digits" /></label>
+                  <button class="btn btn-primary" type="submit">Save Loyalty Card</button>
+                </form>
+
+                <form class="card" data-form="add-voucher">
+                  <h3 class="card-title">Add Promo Voucher</h3>
+                  <label class="field">Code <input name="code" required placeholder="e.g. SAVE20" /></label>
+                  <label class="field">Description <input name="label" placeholder="£20 off £80+" /></label>
+                  <div class="form-grid">
+                    <label class="field">Value (£) <input name="amount" type="number" step="0.5" min="1" value="10" required /></label>
+                    <label class="field">Min Spend (£) <input name="minSpend" type="number" step="1" min="0" value="40" /></label>
+                  </div>
+                  <div class="form-grid">
+                    <label class="field">Expires <input name="expires" type="date" value="2027-06-30" required /></label>
+                    <label class="field">Usage
+                      <select name="singleUse">
+                        <option value="true">Single-use</option>
+                        <option value="false">Reusable</option>
+                      </select>
+                    </label>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Add Voucher</button>
+                </form>
+
+                <form class="card" data-form="add-giftcard">
+                  <h3 class="card-title">Add Gift Card</h3>
+                  <label class="field">Card Name <input name="name" required placeholder="e.g. John Lewis E-Card" /></label>
+                  <div class="form-grid">
+                    <label class="field">Balance (£) <input name="balance" type="number" step="0.01" min="1" value="30" required /></label>
+                    <label class="field">Expires <input name="expires" type="date" value="2027-12-31" required /></label>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Store Gift Card</button>
+                </form>
+              </div>
+
+              <div class="grid-2" style="margin-bottom: 18px;">
+                <div class="card">
+                  <h3 class="card-title">Supermarket &amp; Retail Loyalty Cards</h3>
+                  ${loyaltyCards
+                    .map(
+                      (c) => `
+                    <div class="cart-item">
+                      <div class="card-top">
+                        <div>
+                          <strong>${TightFistView.escapeHtml(c.name)}</strong>
+                          <div class="card-desc">${TightFistView.escapeHtml(c.provider)} • ${c.points} pts • ${Math.round(
+                            c.discountRate * 100
+                          )}% stack • ${TightFistView.escapeHtml(memberMap[c.ownerId] || "Shared")}</div>
+                        </div>
+                        ${TightFistView.renderBadge(c.active ? "Active" : "Paused", c.active ? "emerald" : "muted")}
+                      </div>
+                      <div class="card-actions">
+                        <button class="btn btn-sm btn-soft" data-action="show-barcode" data-card-id="${c.id}">Barcode / QR</button>
+                        <button class="btn btn-sm" data-action="toggle-wallet" data-collection="loyaltyCards" data-id="${c.id}">${
+                          c.active ? "Disable" : "Enable"
+                        }</button>
+                      </div>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+
+                <div class="card">
+                  <h3 class="card-title">Cashback &amp; Reward Cards</h3>
+                  ${cashbackCards
+                    .map(
+                      (c) => `
+                    <div class="cart-item">
+                      <div class="card-top">
+                        <div>
+                          <strong>${TightFistView.escapeHtml(c.name)}</strong>
+                          <div class="card-desc">${Math.round(c.rate * 100)}% rate • Pending ${TightFistView.formatMoney(
+                            c.pendingBalance
+                          )} • Cleared ${TightFistView.formatMoney(c.clearedBalance)}</div>
+                        </div>
+                        ${TightFistView.renderBadge(c.active ? "Active" : "Paused", c.active ? "gold" : "muted")}
+                      </div>
+                      <div class="card-actions">
+                        <button class="btn btn-sm" data-action="toggle-wallet" data-collection="cashbackCards" data-id="${c.id}">${
+                          c.active ? "Disable" : "Enable"
+                        }</button>
+                      </div>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="card">
+                  <h3 class="card-title">Promo Vouchers</h3>
+                  ${vouchers
+                    .map((v) => {
+                      const expired = v.expires < TODAY_ISO;
+                      const statusTone = v.used ? "muted" : expired ? "coral" : v.active ? "emerald" : "muted";
+                      const statusLabel = v.used ? "Used" : expired ? "Expired" : v.active ? "Ready" : "Inactive";
+                      return `
+                        <div class="cart-item">
+                          <div class="card-top">
+                            <div>
+                              <strong>${TightFistView.escapeHtml(v.code)}</strong> — ${TightFistView.formatMoney(v.amount)} off
+                              <div class="card-desc">${TightFistView.escapeHtml(v.label)} • Min ${TightFistView.formatMoney(
+                                v.minSpend
+                              )} • Exp ${v.expires} • ${v.singleUse ? "Single-use" : "Reusable"}</div>
+                            </div>
+                            ${TightFistView.renderBadge(statusLabel, statusTone)}
+                          </div>
+                          <div class="card-actions">
+                            <button class="btn btn-sm" data-action="toggle-wallet" data-collection="vouchers" data-id="${v.id}" ${
+                              expired || v.used ? "disabled" : ""
+                            }>${v.active ? "Disable" : "Enable"}</button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>
+
+                <div class="card">
+                  <h3 class="card-title">Gift Cards</h3>
+                  ${giftCards
+                    .map(
+                      (g) => `
+                    <div class="cart-item">
+                      <div class="card-top">
+                        <div>
+                          <strong>${TightFistView.escapeHtml(g.name)}</strong>
+                          <div class="card-desc">Balance ${TightFistView.formatMoney(g.balance)} of ${TightFistView.formatMoney(
+                            g.initialBalance
+                          )} • Exp ${g.expires}</div>
+                        </div>
+                        ${TightFistView.renderBadge(g.balance > 0 ? "Active" : "Empty", g.balance > 0 ? "emerald" : "muted")}
+                      </div>
+                      <div class="card-actions">
+                        <button class="btn btn-sm" data-action="toggle-wallet" data-collection="giftCards" data-id="${g.id}">${
+                          g.active ? "Disable" : "Enable"
+                        }</button>
+                      </div>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+            </section>
+          `;
+        }
+
+        renderFamilyView(state) {
+          const fam = state.family;
+          const totalSpent = fam.members.reduce((sum, m) => sum + m.spentThisMonth, 0);
+          const pct = Math.min(Math.round((totalSpent / Math.max(fam.monthlyBudget, 1)) * 100), 100);
+
+          return `
+            <section>
+              <div class="page-header">
+                <div>
+                  <h1 class="page-title">${TightFistView.escapeHtml(fam.name)}</h1>
+                  <p class="page-subtitle">Configure pooled rewards, member spending limits, and admin approval thresholds.</p>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-bottom: 20px;">
+                <div class="card">
+                  <h3 class="card-title">Household Budget &amp; Pooling</h3>
+                  <div class="breakdown-row">
+                    <span>Monthly Spend</span>
+                    <strong>${TightFistView.formatMoney(totalSpent)} / ${TightFistView.formatMoney(fam.monthlyBudget)}</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill ${pct > 90 ? "over" : pct > 70 ? "warn" : ""}" style="width: ${pct}%"></div>
+                  </div>
+                  <div class="card-actions">
+                    <button class="btn btn-soft" data-action="toggle-pooled">
+                      Perks Mode: ${fam.pooledPerks ? "Pooled Household" : "Individual Only"}
+                    </button>
+                  </div>
+                </div>
+
+                <form class="card" data-form="family-settings">
+                  <h3 class="card-title">Guardrail Thresholds</h3>
+                  <div class="form-grid">
+                    <label class="field">Monthly Budget (£)
+                      <input name="monthlyBudget" type="number" step="10" value="${fam.monthlyBudget}" />
+                    </label>
+                    <label class="field">Approval Over (£)
+                      <input name="approvalThreshold" type="number" step="5" value="${fam.approvalThreshold}" />
+                    </label>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Update Rules</button>
+                </form>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Member</th>
+                      <th>Role</th>
+                      <th>Spent This Month</th>
+                      <th>Monthly Limit (£)</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${fam.members
+                      .map(
+                        (m) => `
+                      <tr>
+                        <td><strong>${TightFistView.escapeHtml(m.name)}</strong> ${
+                          m.id === fam.activeMemberId ? TightFistView.renderBadge("Active Shopper", "emerald") : ""
+                        }</td>
+                        <td>${TightFistView.escapeHtml(m.role)}</td>
+                        <td>${TightFistView.formatMoney(m.spentThisMonth)}</td>
+                        <td><input type="number" step="5" min="0" value="${m.monthlyLimit}" data-member-limit="${m.id}" style="width: 100px; padding: 6px 8px; border: 1px solid var(--border-subtle); border-radius: 6px;" /></td>
+                        <td><button class="btn btn-sm" data-action="switch-shopper-btn" data-member-id="${m.id}">Shop As</button></td>
+                      </tr>
+                    `
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          `;
+        }
+
+        renderPortalView(state) {
+          const pendingCashback = state.wallet.cashbackCards.reduce((s, c) => s + c.pendingBalance, 0);
+          const clearedCashback = state.wallet.cashbackCards.reduce((s, c) => s + c.clearedBalance, 0);
+          const activeVouchers = state.wallet.vouchers.filter(
+            (v) => v.active && !v.used && v.expires >= TODAY_ISO
+          ).length;
+          const totalSpent = state.family.members.reduce((s, m) => s + m.spentThisMonth, 0);
+          const budgetPct = Math.min(Math.round((totalSpent / Math.max(state.family.monthlyBudget, 1)) * 100), 100);
+
+          return `
+            <section>
+              <div class="page-header">
+                <div>
+                  <h1 class="page-title">Savings Portal &amp; Ledger</h1>
+                  <p class="page-subtitle">Itemized receipts, cashback status, and household allowance tracking.</p>
+                </div>
+              </div>
+
+              <div class="kpi-grid">
+                <div class="card">
+                  <span class="kpi-label">Lifetime Savings</span>
+                  <span class="kpi-value" style="color: var(--primary-emerald);">${TightFistView.formatMoney(
+                    state.ledger.lifetimeSavings
+                  )}</span>
+                </div>
+                <div class="card">
+                  <span class="kpi-label">Pending Cashback</span>
+                  <span class="kpi-value">${TightFistView.formatMoney(pendingCashback)}</span>
+                </div>
+                <div class="card">
+                  <span class="kpi-label">Cleared Cashback</span>
+                  <span class="kpi-value">${TightFistView.formatMoney(clearedCashback)}</span>
+                </div>
+                <div class="card">
+                  <span class="kpi-label">Active Vouchers</span>
+                  <span class="kpi-value">${activeVouchers}</span>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom: 20px;">
+                <div class="breakdown-row">
+                  <strong>Monthly Family Budget Progress</strong>
+                  <span>${TightFistView.formatMoney(totalSpent)} / ${TightFistView.formatMoney(state.family.monthlyBudget)} (${budgetPct}%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill ${budgetPct > 90 ? "over" : budgetPct > 70 ? "warn" : ""}" style="width: ${budgetPct}%"></div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Date &amp; Shopper</th>
+                      <th>Retail</th>
+                      <th>Stacked Discounts</th>
+                      <th>Gift Card</th>
+                      <th>Paid</th>
+                      <th>Rewards</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${state.ledger.orders
+                      .map(
+                        (o) => `
+                      <tr>
+                        <td><strong>${TightFistView.escapeHtml(o.id)}</strong><div class="card-desc">${TightFistView.escapeHtml(
+                          o.items.join(", ")
+                        )}</div></td>
+                        <td>${o.date}<div class="card-desc">${TightFistView.escapeHtml(o.shopperName)}</div></td>
+                        <td>${TightFistView.formatMoney(o.retailTotal)}</td>
+                        <td>Deal -${TightFistView.formatMoney(o.dealSavings)}<br/>Voucher (${o.voucherCode}) -${TightFistView.formatMoney(
+                          o.voucherDiscount
+                        )}<br/>Loyalty -${TightFistView.formatMoney(o.loyaltyDiscount)}</td>
+                        <td>-${TightFistView.formatMoney(o.giftCardUsed)}</td>
+                        <td><strong>${TightFistView.formatMoney(o.paidTotal)}</strong><div class="card-desc">${TightFistView.escapeHtml(
+                          o.method
+                        )}</div></td>
+                        <td>${TightFistView.renderBadge("+" + TightFistView.formatMoney(o.cashbackEarned), "gold")}</td>
+                      </tr>
+                    `
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+
+              <footer class="portal-footer">
+                <span class="card-desc">All state persists locally via <code>localStorage</code>.</span>
+                <button class="btn btn-danger" data-action="reset-demo">Reset Demo Data</button>
+              </footer>
+            </section>
+          `;
+        }
+
+        renderApp(state, deals, quote) {
+          const app = document.getElementById("app");
+          let body = "";
+          if (state.activeView === "wallet") body = this.renderWalletView(state);
+          else if (state.activeView === "family") body = this.renderFamilyView(state);
+          else if (state.activeView === "portal") body = this.renderPortalView(state);
+          else body = this.renderHomeView(state, deals);
+
+          app.innerHTML = `
+            ${this.renderTopbar(state, quote)}
+            <main class="container">${body}</main>
+          `;
+        }
+
+        renderDrawer(state, quote) {
+          const drawer = document.getElementById("cart-drawer");
+          const itemsHtml = quote.lines.length
+            ? quote.lines
+                .map(
+                  (l) => `
+                <div class="cart-item">
+                  <div class="card-top">
+                    <div>
+                      <strong>${TightFistView.escapeHtml(l.deal.title)}</strong>
+                      <div class="card-desc">${TightFistView.escapeHtml(l.deal.merchant)} • ${
+                        l.deal.stackable ? "Stackable" : "Standalone"
+                      }</div>
+                    </div>
+                    <strong>${TightFistView.formatMoney(l.dealSubtotal)}</strong>
+                  </div>
+                  <div class="card-actions">
+                    <button class="btn btn-sm" data-action="cart-qty" data-deal-id="${l.deal.id}" data-delta="-1">−</button>
+                    <span style="padding: 4px 8px; font-weight: 700;">${l.qty}</span>
+                    <button class="btn btn-sm" data-action="cart-qty" data-deal-id="${l.deal.id}" data-delta="1">+</button>
+                  </div>
+                </div>
+              `
+                )
+                .join("")
+            : `<p class="card-desc">Your basket is empty. Add deals from the feed to test auto-stacking.</p>`;
+
+          const guardrailNotice = quote.exceedsAllowance
+            ? `<div class="notice notice-warn"><strong>Allowance Alert:</strong> Basket (${TightFistView.formatMoney(
+                quote.netPayable
+              )}) exceeds ${TightFistView.escapeHtml(quote.member.name)}'s remaining allowance (${TightFistView.formatMoney(
+                quote.remainingAllowance
+              )}). Admin override required at checkout.</div>`
+            : quote.requiresApproval
+            ? `<div class="notice notice-warn"><strong>Approval Rule:</strong> Totals over ${TightFistView.formatMoney(
+                state.family.approvalThreshold
+              )} require Admin confirmation.</div>`
+            : "";
+
+          drawer.innerHTML = `
+            <div class="drawer-header">
+              <div>
+                <strong>Smart Stacking Basket</strong>
+                <div class="card-desc">Shopper: ${TightFistView.escapeHtml(quote.member.name)}</div>
+              </div>
+              <button class="btn btn-sm" data-action="close-overlays">Close</button>
+            </div>
+            <div class="drawer-body">
+              ${itemsHtml}
+              ${guardrailNotice}
+              <div class="breakdown-box">
+                <div class="breakdown-row"><span>Retail Line Total</span><span>${TightFistView.formatMoney(quote.retailTotal)}</span></div>
+                <div class="breakdown-row saving"><span>Deal Savings</span><span>−${TightFistView.formatMoney(quote.dealSavings)}</span></div>
+                <div class="breakdown-row saving"><span>Voucher (${
+                  quote.bestVoucher ? quote.bestVoucher.code : "None"
+                })</span><span>−${TightFistView.formatMoney(quote.voucherDiscount)}</span></div>
+                <div class="breakdown-row saving"><span>Loyalty (${
+                  quote.bestLoyalty ? quote.bestLoyalty.name : "None"
+                })</span><span>−${TightFistView.formatMoney(quote.loyaltyDiscount)}</span></div>
+                <div class="breakdown-row saving"><span>Gift Card / Pooled Credit</span><span>−${TightFistView.formatMoney(
+                  quote.giftCardUsed
+                )}</span></div>
+                <div class="breakdown-row total"><span>Final Net Payable</span><span>${TightFistView.formatMoney(
+                  quote.netPayable
+                )}</span></div>
+              </div>
+              <div class="card-desc">Estimated cashback earned: <strong>${TightFistView.formatMoney(
+                quote.estimatedCashback
+              )}</strong></div>
+            </div>
+            <div class="drawer-footer">
+              <button class="btn btn-primary" data-action="open-checkout" ${
+                quote.lines.length === 0 ? "disabled" : ""
+              }>Proceed to Checkout (${TightFistView.formatMoney(quote.netPayable)})</button>
+            </div>
+          `;
+        }
+
+        renderBarcodeModal(card) {
+          return `
+            <div class="card-top">
+              <div>
+                <div class="merchant">${TightFistView.escapeHtml(card.provider)}</div>
+                <h3 class="card-title">${TightFistView.escapeHtml(card.name)}</h3>
+              </div>
+              <button class="btn btn-sm" data-action="close-overlays">✕</button>
+            </div>
+            <div class="barcode-box">
+              <div class="badge badge-gold">${TightFistView.escapeHtml(card.tier)} Tier • ${card.points} pts</div>
+              <div class="barcode-bars" aria-hidden="true"></div>
+              <div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em;">${TightFistView.escapeHtml(
+                card.code
+              )}</div>
+            </div>
+          `;
+        }
+
+        renderCheckoutModal(state, quote) {
+          const needsGuardrail = quote.exceedsAllowance || quote.requiresApproval;
+          return `
+            <div class="card-top">
+              <div>
+                <h3 class="card-title">Simulated Payment Gateway</h3>
+                <div class="card-desc">Net payable: <strong>${TightFistView.formatMoney(quote.netPayable)}</strong> • Total saved: <strong>${TightFistView.formatMoney(
+                  quote.totalSavings
+                )}</strong></div>
+              </div>
+              <button class="btn btn-sm" data-action="close-overlays">✕</button>
+            </div>
+            ${
+              quote.isZeroTotal
+                ? `<div class="notice notice-ok">100% of this basket is covered by rewards and gift card credit. No card charge needed.</div>`
+                : ""
+            }
+            ${
+              needsGuardrail
+                ? `<div class="notice notice-warn">
+                    <strong>Household Guardrail Triggered:</strong> ${
+                      quote.exceedsAllowance
+                        ? `Exceeds ${TightFistView.escapeHtml(quote.member.name)}'s remaining monthly allowance.`
+                        : `Exceeds the £${state.family.approvalThreshold.toFixed(2)} admin approval threshold.`
+                    }
+                    <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;">
+                      <input type="checkbox" id="admin-approve-chk" /> Confirm Admin Override Approval
+                    </label>
+                  </div>`
+                : ""
+            }
+            <form id="checkout-form" style="display:flex;flex-direction:column;gap:12px;">
+              ${
+                quote.isZeroTotal
+                  ? ""
+                  : `
+                <label class="field">Payment Method
+                  <select id="pay-method">
+                    ${state.paymentMethods
+                      .map((pm) => `<option value="${pm.type}" data-label="${TightFistView.escapeHtml(pm.label)}">${TightFistView.escapeHtml(pm.label)}</option>`)
+                      .join("")}
+                    <option value="new-card" data-label="New Card">Enter New Debit / Credit Card</option>
+                  </select>
+                </label>
+                <div id="new-card-fields" style="display:none;gap:10px;flex-direction:column;">
+                  <label class="field">Card Number (Luhn validated)
+                    <input id="card-num" placeholder="4532 0151 1283 0366" autocomplete="cc-number" />
+                  </label>
+                  <div class="form-grid">
+                    <label class="field">Expiry <input id="card-exp" placeholder="09/29" /></label>
+                    <label class="field">CVV <input id="card-cvv" placeholder="123" maxlength="4" /></label>
+                  </div>
+                </div>
+              `
+              }
+              <div id="checkout-err" class="notice notice-warn" style="display:none;"></div>
+              <button class="btn btn-primary" type="submit">Authorize &amp; Pay ${TightFistView.formatMoney(
+                quote.netPayable
+              )}</button>
+            </form>
+          `;
+        }
+
+        renderProcessingModal() {
+          return `
+            <div style="text-align:center;padding:18px;">
+              <div class="spinner"></div>
+              <h3 class="card-title">Authorizing Payment &amp; Stacking Rewards…</h3>
+              <p class="card-desc">Verifying vouchers, debiting gift cards, and locking cashback.</p>
+            </div>
+          `;
+        }
+
+        renderReceiptModal(order) {
+          return `
+            <div class="card-top">
+              <div>
+                <div class="merchant">Digital Receipt</div>
+                <h3 class="card-title">Order ${TightFistView.escapeHtml(order.id)}</h3>
+              </div>
+              <button class="btn btn-sm" data-action="close-overlays">Done</button>
+            </div>
+            <div class="breakdown-box">
+              <div class="breakdown-row"><span>Shopper</span><strong>${TightFistView.escapeHtml(order.shopperName)}</strong></div>
+              <div class="breakdown-row"><span>Retail Total</span><span>${TightFistView.formatMoney(order.retailTotal)}</span></div>
+              <div class="breakdown-row saving"><span>Deal Savings</span><span>−${TightFistView.formatMoney(order.dealSavings)}</span></div>
+              <div class="breakdown-row saving"><span>Voucher (${order.voucherCode})</span><span>−${TightFistView.formatMoney(
+                order.voucherDiscount
+              )}</span></div>
+              <div class="breakdown-row saving"><span>Loyalty Discount</span><span>−${TightFistView.formatMoney(
+                order.loyaltyDiscount
+              )}</span></div>
+              <div class="breakdown-row saving"><span>Gift Card Used</span><span>−${TightFistView.formatMoney(
+                order.giftCardUsed
+              )}</span></div>
+              <div class="breakdown-row total"><span>Paid (${TightFistView.escapeHtml(
+                order.method
+              )})</span><span>${TightFistView.formatMoney(order.paidTotal)}</span></div>
+            </div>
+            <div class="notice notice-ok">Cashback earned: <strong>+${TightFistView.formatMoney(
+              order.cashbackEarned
+            )}</strong> (added to pending balance).</div>
+          `;
+        }
+      }
+
+      class TightFistController {
+        constructor(model, view) {
+          this.model = model;
+          this.view = view;
+          this.drawerOpen = false;
+          this.modalOpen = false;
+          this.toastTimer = null;
+        }
+
+        init() {
+          this.bindEvents();
+          this.render();
+        }
+
+        render() {
+          const state = this.model.getSnapshot();
+          const deals = this.model.getFilteredDeals();
+          const quote = this.model.computeStackingQuote();
+          this.view.renderApp(state, deals, quote);
+          this.view.renderDrawer(state, quote);
+        }
+
+        showToast(msg) {
+          const toast = document.getElementById("toast");
+          toast.textContent = msg;
+          toast.classList.add("show");
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+        }
+
+        setDrawer(open) {
+          this.drawerOpen = open;
+          document.getElementById("cart-drawer").classList.toggle("open", open);
+          document.getElementById("cart-backdrop").classList.toggle("open", open);
+        }
+
+        openModal(html) {
+          const wrap = document.getElementById("modal-wrap");
+          const card = document.getElementById("modal-card");
+          card.innerHTML = html;
+          wrap.classList.add("open");
+          wrap.setAttribute("aria-hidden", "false");
+          this.modalOpen = true;
+        }
+
+        closeOverlays() {
+          this.setDrawer(false);
+          const wrap = document.getElementById("modal-wrap");
+          wrap.classList.remove("open");
+          wrap.setAttribute("aria-hidden", "true");
+          this.modalOpen = false;
+        }
+
+        bindEvents() {
+          const root = document.getElementById("app");
+          const drawer = document.getElementById("cart-drawer");
+          const modal = document.getElementById("modal-wrap");
+
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") this.closeOverlays();
+          });
+
+          document.getElementById("cart-backdrop").addEventListener("click", () => this.closeOverlays());
+
+          const onDelegatedClick = (e) => {
+            const target = e.target.closest("[data-action], [data-nav], [data-filter]");
+            if (!target) return;
+
+            if (target.dataset.nav) {
+              this.model.setView(target.dataset.nav);
+              this.render();
+              return;
+            }
+
+            if (target.dataset.filter === "category") {
+              this.model.setFilters({ category: target.dataset.value });
+              this.render();
+              return;
+            }
+
+            const action = target.dataset.action;
+            if (!action) return;
+
+            if (action === "open-cart") {
+              this.setDrawer(true);
+            } else if (action === "close-overlays") {
+              this.closeOverlays();
+            } else if (action === "add-to-cart") {
+              this.model.addToCart(target.dataset.dealId);
+              this.render();
+              this.showToast("Added deal to basket.");
+            } else if (action === "clip-voucher") {
+              const res = this.model.clipVoucherForDeal(target.dataset.dealId);
+              this.render();
+              this.showToast(res.message);
+            } else if (action === "cart-qty") {
+              this.model.updateCartQty(target.dataset.dealId, Number(target.dataset.delta));
+              this.render();
+            } else if (action === "toggle-wallet") {
+              this.model.toggleWalletItem(target.dataset.collection, target.dataset.id);
+              this.render();
+            } else if (action === "show-barcode") {
+              const state = this.model.getSnapshot();
+              const card = state.wallet.loyaltyCards.find((c) => c.id === target.dataset.cardId);
+              if (card) this.openModal(this.view.renderBarcodeModal(card));
+            } else if (action === "toggle-pooled") {
+              this.model.togglePooledPerks();
+              this.render();
+              this.showToast("Updated household perk pooling.");
+            } else if (action === "switch-shopper-btn") {
+              this.model.setActiveMember(target.dataset.memberId);
+              this.render();
+              this.showToast("Switched active shopper.");
+            } else if (action === "reset-demo") {
+              this.model.resetDemoData();
+              this.render();
+              this.showToast("Demo data restored.");
+            } else if (action === "open-checkout") {
+              this.setDrawer(false);
+              const state = this.model.getSnapshot();
+              const quote = this.model.computeStackingQuote();
+              this.openModal(this.view.renderCheckoutModal(state, quote));
+              this.bindCheckoutModalEvents();
+            }
+          };
+
+          root.addEventListener("click", onDelegatedClick);
+          drawer.addEventListener("click", onDelegatedClick);
+          modal.addEventListener("click", (e) => {
+            if (e.target === modal) this.closeOverlays();
+            onDelegatedClick(e);
+          });
+
+          root.addEventListener("input", (e) => {
+            if (e.target.dataset.filter === "search") {
+              this.model.setFilters({ search: e.target.value });
+              const deals = this.model.getFilteredDeals();
+              const state = this.model.getSnapshot();
+              const grid = root.querySelector(".grid-3");
+              if (grid) {
+                grid.innerHTML = deals.length
+                  ? deals.map((d) => this.view.renderDealCard(d)).join("")
+                  : `<div class="card"><p class="card-desc">No deals match your current filter.</p></div>`;
+              }
+            }
+          });
+
+          root.addEventListener("change", (e) => {
+            if (e.target.dataset.filter === "sort") {
+              this.model.setFilters({ sort: e.target.value });
+              this.render();
+            } else if (e.target.dataset.action === "switch-shopper") {
+              this.model.setActiveMember(e.target.value);
+              this.render();
+              this.showToast("Switched active shopper.");
+            } else if (e.target.dataset.memberLimit) {
+              this.model.updateMemberLimit(e.target.dataset.memberLimit, e.target.value);
+              this.render();
+              this.showToast("Member monthly limit updated.");
+            }
+          });
+
+          root.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const form = e.target.closest("form[data-form]");
+            if (!form) return;
+            const fd = new FormData(form);
+            const type = form.dataset.form;
+
+            if (type === "add-loyalty") {
+              this.model.addLoyaltyCard({
+                name: fd.get("name"),
+                provider: fd.get("provider"),
+                tier: fd.get("tier"),
+                discountRate: fd.get("discountRate"),
+                code: fd.get("code")
+              });
+              this.render();
+              this.showToast("Loyalty card added.");
+            } else if (type === "add-voucher") {
+              this.model.addVoucher({
+                code: fd.get("code"),
+                label: fd.get("label"),
+                amount: fd.get("amount"),
+                minSpend: fd.get("minSpend"),
+                expires: fd.get("expires"),
+                singleUse: fd.get("singleUse") === "true"
+              });
+              this.render();
+              this.showToast("Voucher added to wallet.");
+            } else if (type === "add-giftcard") {
+              this.model.addGiftCard({
+                name: fd.get("name"),
+                balance: fd.get("balance"),
+                expires: fd.get("expires")
+              });
+              this.render();
+              this.showToast("Gift card stored.");
+            } else if (type === "family-settings") {
+              this.model.updateFamilySettings({
+                monthlyBudget: fd.get("monthlyBudget"),
+                approvalThreshold: fd.get("approvalThreshold")
+              });
+              this.render();
+              this.showToast("Household guardrails saved.");
+            }
+          });
+        }
+
+        bindCheckoutModalEvents() {
+          const paySelect = document.getElementById("pay-method");
+          const newCardBox = document.getElementById("new-card-fields");
+          const form = document.getElementById("checkout-form");
+          const errBox = document.getElementById("checkout-err");
+
+          if (paySelect && newCardBox) {
+            paySelect.addEventListener("change", () => {
+              newCardBox.style.display = paySelect.value === "new-card" ? "flex" : "none";
+            });
+          }
+
+          if (!form) return;
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const quote = this.model.computeStackingQuote();
+            const approveChk = document.getElementById("admin-approve-chk");
+            const adminApproved = approveChk ? approveChk.checked : false;
+
+            if ((quote.exceedsAllowance || quote.requiresApproval) && !adminApproved) {
+              errBox.textContent = "Please check Admin Override Approval to proceed past household guardrails.";
+              errBox.style.display = "block";
+              return;
+            }
+
+            let methodLabel = "100% Rewards / Gift Card";
+            if (!quote.isZeroTotal && paySelect) {
+              const selectedOpt = paySelect.options[paySelect.selectedIndex];
+              methodLabel = selectedOpt.dataset.label || selectedOpt.textContent;
+              if (paySelect.value === "new-card") {
+                const num = document.getElementById("card-num").value;
+                const exp = document.getElementById("card-exp").value.trim();
+                const cvv = document.getElementById("card-cvv").value.trim();
+                if (!TightFistModel.isValidCardNumber(num)) {
+                  errBox.textContent = "Enter a valid card number (Luhn check failed).";
+                  errBox.style.display = "block";
+                  return;
+                }
+                if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp)) {
+                  errBox.textContent = "Enter expiry as MM/YY.";
+                  errBox.style.display = "block";
+                  return;
+                }
+                if (!/^\d{3,4}$/.test(cvv)) {
+                  errBox.textContent = "Enter a 3 or 4 digit CVV.";
+                  errBox.style.display = "block";
+                  return;
+                }
+                methodLabel = "Card •••• " + num.replace(/\D/g, "").slice(-4);
+              }
+            }
+
+            errBox.style.display = "none";
+            this.openModal(this.view.renderProcessingModal());
+
+            window.setTimeout(() => {
+              const result = this.model.completeCheckout({
+                paymentMethodLabel: methodLabel,
+                adminApproved
+              });
+              if (!result.ok) {
+                this.showToast(result.error);
+                this.closeOverlays();
+                return;
+              }
+              this.render();
+              this.openModal(this.view.renderReceiptModal(result.order));
+            }, 1200);
+          });
+        }
+      }
+
+      const appController = new TightFistController(new TightFistModel(), new TightFistView());
+      appController.init();
+    })();
+  </script>
+</body>
+</html>

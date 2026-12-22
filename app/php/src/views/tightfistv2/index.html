@@ -1,0 +1,2745 @@
+
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Tight Fist — smart discount aggregator, loyalty wallet, and family-shared checkout portal." />
+  <title>Tight Fist — Smart Savings Wallet</title>
+  <style>
+    @layer reset, tokens, base, layout, components, utilities, motion;
+
+    @layer reset {
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { min-height: 100dvh; line-height: 1.5; }
+      img, svg { display: block; max-width: 100%; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; border: none; background: none; }
+      a { color: inherit; text-decoration: none; }
+      ul, ol { list-style: none; }
+      dialog { border: none; padding: 0; background: transparent; }
+      dialog::backdrop { background: color-mix(in oklch, #000 45%, transparent); }
+    }
+
+    @layer tokens {
+      :root {
+        --bg-canvas: #F4F7F5;
+        --bg-surface: #FFFFFF;
+        --primary-emerald: #0D6E52;
+        --primary-hover: #09523D;
+        --accent-gold: #F59E0B;
+        --accent-coral: #E11D48;
+        --text-main: #111827;
+        --text-muted: #6B7280;
+        --border-subtle: #E5E7EB;
+        --success: #059669;
+        --warning: #D97706;
+        --danger: #DC2626;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+        --radius-xl: 24px;
+        --shadow-sm: 0 1px 2px color-mix(in oklch, #000 6%, transparent);
+        --shadow-md: 0 4px 12px color-mix(in oklch, #000 8%, transparent);
+        --shadow-lg: 0 12px 32px color-mix(in oklch, #000 12%, transparent);
+        --focus-ring: 0 0 0 3px color-mix(in oklch, var(--primary-emerald) 35%, transparent);
+        --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.25rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --space-10: 2.5rem;
+        --space-12: 3rem;
+        --header-h: 64px;
+        --drawer-w: min(420px, 100vw);
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        color-scheme: light;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root[data-theme="system"] {
+          --bg-canvas: #0F1412;
+          --bg-surface: #1A211E;
+          --text-main: #F3F4F6;
+          --text-muted: #9CA3AF;
+          --border-subtle: #2D3532;
+          --primary-emerald: #34D399;
+          --primary-hover: #6EE7B7;
+          --shadow-sm: 0 1px 2px color-mix(in oklch, #000 30%, transparent);
+          --shadow-md: 0 4px 12px color-mix(in oklch, #000 40%, transparent);
+          --shadow-lg: 0 12px 32px color-mix(in oklch, #000 50%, transparent);
+          color-scheme: dark;
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg-canvas: #0F1412;
+        --bg-surface: #1A211E;
+        --text-main: #F3F4F6;
+        --text-muted: #9CA3AF;
+        --border-subtle: #2D3532;
+        --primary-emerald: #34D399;
+        --primary-hover: #6EE7B7;
+        --shadow-sm: 0 1px 2px color-mix(in oklch, #000 30%, transparent);
+        --shadow-md: 0 4px 12px color-mix(in oklch, #000 40%, transparent);
+        --shadow-lg: 0 12px 32px color-mix(in oklch, #000 50%, transparent);
+        color-scheme: dark;
+      }
+    }
+
+    @layer base {
+      body {
+        font-family: var(--font-sans);
+        background: var(--bg-canvas);
+        color: var(--text-main);
+        font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);
+      }
+      h1, h2, h3, h4 {
+        line-height: 1.25;
+        text-wrap: balance;
+        font-weight: 700;
+      }
+      :focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0,0,0,0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .skip-link {
+        position: absolute;
+        top: -100%;
+        left: var(--space-4);
+        z-index: 9999;
+        background: var(--primary-emerald);
+        color: #fff;
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--radius-md);
+        font-weight: 600;
+      }
+      .skip-link:focus {
+        top: var(--space-4);
+      }
+    }
+
+    @layer layout {
+      #app {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: 100dvh;
+      }
+      .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--header-h);
+        background: color-mix(in oklch, var(--bg-surface) 92%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        padding: 0 var(--space-4);
+        gap: var(--space-4);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        font-weight: 800;
+        font-size: 1.125rem;
+        color: var(--primary-emerald);
+        flex-shrink: 0;
+      }
+      .brand svg { width: 28px; height: 28px; }
+      .nav-tabs {
+        display: flex;
+        gap: var(--space-1);
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex: 1;
+        min-width: 0;
+      }
+      .nav-tabs::-webkit-scrollbar { display: none; }
+      .nav-tab {
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        transition: background 0.15s, color 0.15s;
+      }
+      .nav-tab:hover { background: color-mix(in oklch, var(--primary-emerald) 8%, transparent); color: var(--text-main); }
+      .nav-tab[aria-current="page"] {
+        background: color-mix(in oklch, var(--primary-emerald) 12%, transparent);
+        color: var(--primary-emerald);
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        flex-shrink: 0;
+      }
+      .savings-chip {
+        display: none;
+        align-items: center;
+        gap: var(--space-1);
+        background: color-mix(in oklch, var(--accent-gold) 15%, transparent);
+        color: color-mix(in oklch, var(--accent-gold) 80%, #000);
+        padding: var(--space-1) var(--space-3);
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (min-width: 640px) {
+        .savings-chip { display: inline-flex; }
+      }
+      .cart-btn {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius-md);
+        background: var(--primary-emerald);
+        color: #fff;
+        transition: background 0.15s;
+      }
+      .cart-btn:hover { background: var(--primary-hover); }
+      .cart-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        min-width: 18px;
+        height: 18px;
+        background: var(--accent-coral);
+        color: #fff;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        padding: 0 4px;
+      }
+      .shopper-switch {
+        display: none;
+        align-items: center;
+        gap: var(--space-1);
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+      @media (min-width: 768px) {
+        .shopper-switch { display: flex; }
+      }
+      .shopper-switch select {
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: var(--space-1) var(--space-2);
+        background: var(--bg-surface);
+        max-width: 140px;
+      }
+      main {
+        padding: var(--space-4);
+        max-width: 1280px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      @media (min-width: 768px) {
+        main { padding: var(--space-6) var(--space-8); }
+      }
+      .app-footer {
+        padding: var(--space-4);
+        text-align: center;
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        border-top: 1px solid var(--border-subtle);
+      }
+    }
+
+    @layer components {
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+        min-height: 40px;
+      }
+      .btn:active { transform: scale(0.98); }
+      .btn-primary {
+        background: var(--primary-emerald);
+        color: #fff;
+      }
+      .btn-primary:hover { background: var(--primary-hover); }
+      .btn-secondary {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-main);
+      }
+      .btn-secondary:hover { background: color-mix(in oklch, var(--bg-canvas) 80%, var(--bg-surface)); }
+      .btn-ghost {
+        color: var(--text-muted);
+      }
+      .btn-ghost:hover { background: color-mix(in oklch, var(--text-muted) 10%, transparent); color: var(--text-main); }
+      .btn-danger {
+        background: var(--accent-coral);
+        color: #fff;
+      }
+      .btn-sm { padding: var(--space-1) var(--space-3); min-height: 32px; font-size: 0.8125rem; }
+      .btn-block { width: 100%; }
+
+      /* Cards */
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        transition: box-shadow 0.2s, transform 0.2s;
+      }
+      .card:hover { box-shadow: var(--shadow-md); }
+      .card-body { padding: var(--space-4); }
+      .card-header {
+        padding: var(--space-3) var(--space-4);
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      .badge-emerald { background: color-mix(in oklch, var(--primary-emerald) 15%, transparent); color: var(--primary-emerald); }
+      .badge-gold { background: color-mix(in oklch, var(--accent-gold) 18%, transparent); color: color-mix(in oklch, var(--accent-gold) 70%, #000); }
+      .badge-coral { background: color-mix(in oklch, var(--accent-coral) 12%, transparent); color: var(--accent-coral); }
+      .badge-muted { background: color-mix(in oklch, var(--text-muted) 12%, transparent); color: var(--text-muted); }
+      .badge-success { background: color-mix(in oklch, var(--success) 15%, transparent); color: var(--success); }
+
+      /* Forms */
+      .form-group { margin-bottom: var(--space-4); }
+      .form-label {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        margin-bottom: var(--space-1);
+        color: var(--text-main);
+      }
+      .form-input, .form-select, .form-textarea {
+        width: 100%;
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+        transition: border-color 0.15s, box-shadow 0.15s;
+        min-height: 42px;
+      }
+      .form-input:focus, .form-select:focus, .form-textarea:focus {
+        border-color: var(--primary-emerald);
+        box-shadow: var(--focus-ring);
+        outline: none;
+      }
+      .form-input:user-invalid { border-color: var(--danger); }
+      .form-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: var(--space-1); }
+      .form-error { font-size: 0.75rem; color: var(--danger); margin-top: var(--space-1); }
+
+      /* Search & filters */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        margin-bottom: var(--space-5);
+        align-items: center;
+      }
+      .search-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 180px;
+      }
+      .search-wrap svg {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+      .search-input {
+        width: 100%;
+        padding: var(--space-2) var(--space-3) var(--space-2) 40px;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+        min-height: 42px;
+      }
+      .pill-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-1);
+      }
+      .pill {
+        padding: var(--space-1) var(--space-3);
+        border-radius: 999px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        color: var(--text-muted);
+        transition: all 0.15s;
+      }
+      .pill:hover { border-color: var(--primary-emerald); color: var(--primary-emerald); }
+      .pill[aria-pressed="true"] {
+        background: var(--primary-emerald);
+        border-color: var(--primary-emerald);
+        color: #fff;
+      }
+
+      /* Deal grid */
+      .deal-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-4);
+      }
+      @media (min-width: 560px) {
+        .deal-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (min-width: 960px) {
+        .deal-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+      .deal-card {
+        display: flex;
+        flex-direction: column;
+        container-type: inline-size;
+      }
+      .deal-card .card-body { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); }
+      .deal-merchant {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+      .deal-title { font-size: 1rem; font-weight: 700; }
+      .deal-prices {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .price-was {
+        text-decoration: line-through;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+      }
+      .price-now {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--primary-emerald);
+      }
+      .deal-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-1);
+        margin-top: auto;
+      }
+      .deal-actions {
+        display: flex;
+        gap: var(--space-2);
+        margin-top: var(--space-2);
+      }
+      .deal-actions .btn { flex: 1; }
+
+      /* Stats row */
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-3);
+        margin-bottom: var(--space-6);
+      }
+      @media (min-width: 640px) {
+        .stats-row { grid-template-columns: repeat(4, 1fr); }
+      }
+      .stat-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        text-align: center;
+      }
+      .stat-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: var(--primary-emerald);
+      }
+      .stat-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: var(--space-1);
+      }
+
+      /* Progress bar */
+      .progress-bar {
+        height: 8px;
+        background: var(--border-subtle);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-emerald), var(--accent-gold));
+        border-radius: 999px;
+        transition: width 0.4s var(--ease-out);
+      }
+      .progress-fill.warn { background: linear-gradient(90deg, var(--warning), var(--accent-coral)); }
+
+      /* Wallet cards */
+      .wallet-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-3);
+      }
+      @media (min-width: 640px) {
+        .wallet-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+      .wallet-card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        position: relative;
+      }
+      .wallet-card.inactive { opacity: 0.55; }
+      .wallet-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: var(--space-2);
+      }
+      .wallet-card-name { font-weight: 700; }
+      .wallet-card-type { font-size: 0.75rem; color: var(--text-muted); }
+      .wallet-card-balance {
+        font-size: 1.25rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: var(--primary-emerald);
+      }
+      .wallet-card-meta { font-size: 0.75rem; color: var(--text-muted); }
+      .toggle-switch {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        flex-shrink: 0;
+      }
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+      .toggle-track {
+        position: absolute;
+        inset: 0;
+        background: var(--border-subtle);
+        border-radius: 999px;
+        transition: background 0.2s;
+        cursor: pointer;
+      }
+      .toggle-track::after {
+        content: "";
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        left: 3px;
+        top: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.2s;
+        box-shadow: var(--shadow-sm);
+      }
+      .toggle-switch input:checked + .toggle-track {
+        background: var(--primary-emerald);
+      }
+      .toggle-switch input:checked + .toggle-track::after {
+        transform: translateX(18px);
+      }
+      .toggle-switch input:focus-visible + .toggle-track {
+        box-shadow: var(--focus-ring);
+      }
+
+      /* Family members */
+      .member-list { display: flex; flex-direction: column; gap: var(--space-3); }
+      .member-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+      }
+      .member-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: color-mix(in oklch, var(--primary-emerald) 20%, transparent);
+        color: var(--primary-emerald);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 0.875rem;
+        flex-shrink: 0;
+      }
+      .member-info { flex: 1; min-width: 0; }
+      .member-name { font-weight: 600; }
+      .member-role { font-size: 0.75rem; color: var(--text-muted); }
+      .member-spend {
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+
+      /* Order history */
+      .order-list { display: flex; flex-direction: column; gap: var(--space-3); }
+      .order-row {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: var(--space-4);
+      }
+      .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: var(--space-2);
+        margin-bottom: var(--space-2);
+      }
+      .order-id { font-weight: 700; font-size: 0.875rem; }
+      .order-date { font-size: 0.75rem; color: var(--text-muted); }
+      .order-breakdown {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .order-total {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        margin-top: var(--space-2);
+        color: var(--primary-emerald);
+      }
+
+      /* Cart drawer */
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: color-mix(in oklch, #000 40%, transparent);
+        z-index: 200;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s, visibility 0.25s;
+      }
+      .drawer-backdrop.open {
+        opacity: 1;
+        visibility: visible;
+      }
+      .cart-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: var(--drawer-w);
+        height: 100dvh;
+        background: var(--bg-surface);
+        z-index: 201;
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(100%);
+        transition: transform 0.3s var(--ease-out);
+      }
+      .cart-drawer.open { transform: translateX(0); }
+      .drawer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-4);
+        border-bottom: 1px solid var(--border-subtle);
+        flex-shrink: 0;
+      }
+      .drawer-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: var(--space-4);
+      }
+      .drawer-footer {
+        padding: var(--space-4);
+        border-top: 1px solid var(--border-subtle);
+        flex-shrink: 0;
+      }
+      .cart-item {
+        display: flex;
+        gap: var(--space-3);
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .cart-item:last-child { border-bottom: none; }
+      .cart-item-info { flex: 1; min-width: 0; }
+      .cart-item-name { font-weight: 600; font-size: 0.875rem; }
+      .cart-item-meta { font-size: 0.75rem; color: var(--text-muted); }
+      .cart-item-price {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .qty-control {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+        margin-top: var(--space-1);
+      }
+      .qty-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-subtle);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 0.875rem;
+      }
+      .qty-btn:hover { background: var(--bg-canvas); }
+      .breakdown-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.875rem;
+        padding: var(--space-1) 0;
+      }
+      .breakdown-row.savings { color: var(--primary-emerald); font-weight: 600; }
+      .breakdown-row.total {
+        font-weight: 800;
+        font-size: 1.125rem;
+        border-top: 1px solid var(--border-subtle);
+        margin-top: var(--space-2);
+        padding-top: var(--space-3);
+      }
+      .empty-cart {
+        text-align: center;
+        padding: var(--space-10) var(--space-4);
+        color: var(--text-muted);
+      }
+      .empty-cart svg { margin: 0 auto var(--space-4); opacity: 0.4; }
+
+      /* Modal / Dialog */
+      .modal-dialog {
+        max-width: 480px;
+        width: calc(100% - 2rem);
+        margin: auto;
+        background: var(--bg-surface);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
+      }
+      .modal-dialog[open] {
+        animation: modalIn 0.25s var(--ease-out);
+      }
+      @keyframes modalIn {
+        from { opacity: 0; transform: translateY(12px) scale(0.97); }
+        to { opacity: 1; transform: none; }
+      }
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-4) var(--space-5);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .modal-title { font-size: 1.125rem; font-weight: 700; }
+      .modal-body { padding: var(--space-5); }
+      .modal-footer {
+        display: flex;
+        gap: var(--space-2);
+        justify-content: flex-end;
+        padding: var(--space-4) var(--space-5);
+        border-top: 1px solid var(--border-subtle);
+      }
+      .close-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-md);
+        display: grid;
+        place-items: center;
+        color: var(--text-muted);
+      }
+      .close-btn:hover { background: var(--bg-canvas); color: var(--text-main); }
+
+      /* Section headers */
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        margin-bottom: var(--space-4);
+        flex-wrap: wrap;
+      }
+      .section-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+      }
+      .section-desc {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-top: var(--space-1);
+      }
+
+      /* Hero */
+      .hero {
+        background: linear-gradient(135deg, color-mix(in oklch, var(--primary-emerald) 12%, var(--bg-surface)), var(--bg-surface));
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        margin-bottom: var(--space-6);
+        display: grid;
+        gap: var(--space-4);
+        align-items: center;
+      }
+      @media (min-width: 768px) {
+        .hero {
+          grid-template-columns: 1fr auto;
+          padding: var(--space-8);
+        }
+      }
+      .hero-title {
+        font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+        font-weight: 800;
+        color: var(--primary-emerald);
+      }
+      .hero-sub {
+        color: var(--text-muted);
+        margin-top: var(--space-2);
+        max-width: 42ch;
+      }
+      .hero-art {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+      }
+      @media (min-width: 768px) {
+        .hero-art { width: 140px; height: 140px; margin: 0; }
+      }
+
+      /* Capability inspector */
+      .cap-panel {
+        margin-top: var(--space-8);
+        padding: var(--space-4);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        font-size: 0.8125rem;
+      }
+      .cap-panel summary {
+        font-weight: 700;
+        cursor: pointer;
+        padding: var(--space-1) 0;
+      }
+      .cap-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-2);
+        margin-top: var(--space-3);
+      }
+      @media (min-width: 560px) {
+        .cap-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (min-width: 900px) {
+        .cap-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+      .cap-item {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-2);
+        padding: var(--space-2);
+        border-radius: var(--radius-sm);
+        background: var(--bg-canvas);
+      }
+      .cap-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-top: 5px;
+        flex-shrink: 0;
+      }
+      .cap-dot.on { background: var(--success); }
+      .cap-dot.off { background: var(--text-muted); }
+      .cap-label { font-weight: 600; }
+      .cap-desc { color: var(--text-muted); font-size: 0.75rem; }
+
+      /* Spinner */
+      .spinner {
+        width: 32px;
+        height: 32px;
+        border: 3px solid var(--border-subtle);
+        border-top-color: var(--primary-emerald);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        margin: 0 auto;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* Receipt */
+      .receipt {
+        background: var(--bg-canvas);
+        border-radius: var(--radius-md);
+        padding: var(--space-4);
+        font-family: ui-monospace, monospace;
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+      .receipt-line {
+        display: flex;
+        justify-content: space-between;
+      }
+      .receipt-divider {
+        border-top: 1px dashed var(--border-subtle);
+        margin: var(--space-2) 0;
+      }
+
+      /* Live region */
+      .live-region {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0,0,0,0);
+      }
+
+      /* Barcode modal visual */
+      .barcode-visual {
+        background: #fff;
+        padding: var(--space-4);
+        border-radius: var(--radius-md);
+        text-align: center;
+      }
+      .barcode-bars {
+        display: flex;
+        justify-content: center;
+        gap: 1px;
+        height: 60px;
+        margin: var(--space-3) 0;
+      }
+      .barcode-bars span {
+        width: 2px;
+        background: #111;
+        height: 100%;
+      }
+      .barcode-bars span:nth-child(odd) { width: 3px; }
+      .barcode-bars span:nth-child(3n) { width: 1px; }
+      .barcode-number {
+        font-family: ui-monospace, monospace;
+        letter-spacing: 0.15em;
+        font-size: 0.875rem;
+        color: #111;
+      }
+    }
+
+    @layer utilities {
+      .mt-2 { margin-top: var(--space-2); }
+      .mt-3 { margin-top: var(--space-3); }
+      .mt-4 { margin-top: var(--space-4); }
+      .mb-2 { margin-bottom: var(--space-2); }
+      .mb-4 { margin-bottom: var(--space-4); }
+      .gap-2 { gap: var(--space-2); }
+      .flex { display: flex; }
+      .flex-wrap { flex-wrap: wrap; }
+      .items-center { align-items: center; }
+      .justify-between { justify-content: space-between; }
+      .text-muted { color: var(--text-muted); }
+      .text-sm { font-size: 0.875rem; }
+      .text-xs { font-size: 0.75rem; }
+      .font-bold { font-weight: 700; }
+      .tabular { font-variant-numeric: tabular-nums; }
+      .hidden { display: none !important; }
+    }
+
+    @layer motion {
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      @supports (animation-timeline: scroll()) {
+        .savings-chip {
+          animation: chipPulse linear both;
+          animation-timeline: scroll();
+          animation-range: 0 200px;
+        }
+        @keyframes chipPulse {
+          from { opacity: 1; }
+          to { opacity: 0.7; }
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div id="app" role="application" aria-label="Tight Fist application">
+    <!-- Header injected by View -->
+  </div>
+  <div class="live-region" aria-live="polite" aria-atomic="true" id="live-region"></div>
+
+  <script type="module">
+    // ═══════════════════════════════════════════════════════════════
+    // TIGHT FIST — Zero-dependency SPA
+    // Architecture: Model · View · Controller
+    // ═══════════════════════════════════════════════════════════════
+
+    // ─────────────────────────────────────────────────────────────
+    // UTILITIES
+    // ─────────────────────────────────────────────────────────────
+    const uid = () => crypto.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
+    function formatMoney(pence) {
+      const n = Number(pence) || 0;
+      const sign = n < 0 ? '−' : '';
+      return `${sign}£${(Math.abs(n) / 100).toFixed(2)}`;
+    }
+
+    function daysUntil(iso) {
+      const d = new Date(iso);
+      const now = new Date();
+      return Math.ceil((d - now) / 86400000);
+    }
+
+    function luhnCheck(num) {
+      const digits = String(num).replace(/\D/g, '');
+      if (digits.length < 13 || digits.length > 19) return false;
+      let sum = 0;
+      let alt = false;
+      for (let i = digits.length - 1; i >= 0; i--) {
+        let n = parseInt(digits[i], 10);
+        if (alt) { n *= 2; if (n > 9) n -= 9; }
+        sum += n;
+        alt = !alt;
+      }
+      return sum % 10 === 0;
+    }
+
+    function announce(msg) {
+      const el = document.getElementById('live-region');
+      if (el) { el.textContent = ''; requestAnimationFrame(() => { el.textContent = msg; }); }
+    }
+
+    function safeStorage(key, value) {
+      try {
+        if (value === undefined) {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        }
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        return value === undefined ? null : false;
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // MODEL
+    // ─────────────────────────────────────────────────────────────
+    class TightFistModel {
+      static STORAGE_KEY = 'tightfist-v1';
+      static VERSION = 1;
+
+      constructor() {
+        this.listeners = new Set();
+        this.state = this._loadOrSeed();
+      }
+
+      subscribe(fn) {
+        this.listeners.add(fn);
+        return () => this.listeners.delete(fn);
+      }
+
+      _notify() {
+        this._persist();
+        for (const fn of this.listeners) fn(this.getSnapshot());
+      }
+
+      getSnapshot() {
+        return structuredClone ? structuredClone(this.state) : JSON.parse(JSON.stringify(this.state));
+      }
+
+      _persist() {
+        safeStorage(TightFistModel.STORAGE_KEY, { version: TightFistModel.VERSION, data: this.state });
+      }
+
+      _loadOrSeed() {
+        const saved = safeStorage(TightFistModel.STORAGE_KEY);
+        if (saved?.version === TightFistModel.VERSION && saved.data) {
+          return this._hydrateDates(saved.data);
+        }
+        return this._seed();
+      }
+
+      _hydrateDates(data) {
+        // Dates stay as ISO strings; no Date objects in state
+        return data;
+      }
+
+      resetDemo() {
+        this.state = this._seed();
+        this._notify();
+        announce('Demo data restored to defaults.');
+      }
+
+      _seed() {
+        const now = new Date();
+        const inDays = (d) => {
+          const x = new Date(now);
+          x.setDate(x.getDate() + d);
+          return x.toISOString().slice(0, 10);
+        };
+
+        return {
+          route: 'home',
+          search: '',
+          category: 'All',
+          sort: 'savings',
+          activeMemberId: 'm1',
+          family: {
+            name: 'The Henderson Household',
+            poolRewards: true,
+            approvalThreshold: 7500, // pence
+            requireApproval: true,
+          },
+          members: [
+            { id: 'm1', name: 'Alex Henderson', role: 'Admin', monthlyLimit: 50000, spentThisMonth: 12450, assignedCards: ['lc1', 'cb1'] },
+            { id: 'm2', name: 'Sam Henderson', role: 'Member', monthlyLimit: 30000, spentThisMonth: 8200, assignedCards: ['lc2'] },
+            { id: 'm3', name: 'Jamie Henderson', role: 'Junior', monthlyLimit: 5000, spentThisMonth: 1850, assignedCards: [] },
+          ],
+          deals: [
+            { id: 'd1', merchant: 'Tesco', title: 'Clubcard Prices on Essentials', category: 'Groceries', was: 4500, now: 3200, savingsPct: 29, stackable: true, expires: inDays(12), tags: ['clubcard', 'essentials'], description: 'Selected fresh produce and household staples at Clubcard prices.' },
+            { id: 'd2', merchant: 'Amazon', title: '20% off Selected Tech', category: 'Tech', was: 19900, now: 15920, savingsPct: 20, stackable: true, expires: inDays(5), tags: ['tech', 'limited'], description: 'Noise-cancelling headphones and smart home gadgets.' },
+            { id: 'd3', merchant: 'Nando\'s', title: 'Free Regular Side with Main', category: 'Dining', was: 1400, now: 1050, savingsPct: 25, stackable: false, expires: inDays(21), tags: ['dining'], description: 'Dine-in or takeaway. Code auto-applied at checkout.' },
+            { id: 'd4', merchant: 'British Gas', title: '£50 Credit on Dual Fuel Switch', category: 'Bills', was: 0, now: -5000, savingsPct: 100, stackable: false, expires: inDays(45), tags: ['utility', 'switch'], description: 'New customers switching dual-fuel contracts receive £50 account credit.' },
+            { id: 'd5', merchant: 'Booking.com', title: '15% Genius Discount', category: 'Travel', was: 18900, now: 16065, savingsPct: 15, stackable: true, expires: inDays(30), tags: ['travel', 'hotels'], description: 'Genius Level 2+ members on selected UK city breaks.' },
+            { id: 'd6', merchant: 'Sainsbury\'s', title: 'Nectar 3x Points Weekend', category: 'Groceries', was: 6000, now: 6000, savingsPct: 0, stackable: true, expires: inDays(3), tags: ['nectar', 'points'], description: 'Earn triple Nectar points on grocery shop over £40.' },
+            { id: 'd7', merchant: 'Currys', title: '£100 off OLED TVs', category: 'Tech', was: 89900, now: 79900, savingsPct: 11, stackable: true, expires: inDays(8), tags: ['tv', 'electronics'], description: 'Selected 55" and 65" OLED models. Price includes trade-in boost.' },
+            { id: 'd8', merchant: 'Pret A Manger', title: 'Coffee Subscription Trial', category: 'Dining', was: 2500, now: 0, savingsPct: 100, stackable: false, expires: inDays(14), tags: ['coffee', 'trial'], description: '7-day unlimited barista-made coffee trial for new subscribers.' },
+            { id: 'd9', merchant: 'EE', title: 'Half-price SIM for 6 Months', category: 'Bills', was: 1800, now: 900, savingsPct: 50, stackable: false, expires: inDays(60), tags: ['mobile'], description: 'Unlimited data SIM plans. New customers only.' },
+            { id: 'd10', merchant: 'John Lewis', title: 'Gift Card 10% Boost', category: 'Tech', was: 10000, now: 10000, savingsPct: 10, stackable: true, expires: inDays(18), tags: ['giftcard'], description: 'Buy a £100 gift card, get £10 bonus credit. Stackable with partner offers.' },
+            { id: 'd11', merchant: 'Deliveroo', title: '£8 off £25+ Orders', category: 'Dining', was: 2500, now: 1700, savingsPct: 32, stackable: true, expires: inDays(7), tags: ['delivery'], description: 'First three orders. Free delivery on Plus members.' },
+            { id: 'd12', merchant: 'Boots', title: 'Advantage Card Double Points', category: 'Groceries', was: 3500, now: 3500, savingsPct: 0, stackable: true, expires: inDays(10), tags: ['boots', 'points'], description: 'Double points on beauty and healthcare over £20.' },
+            { id: 'd13', merchant: 'Airbnb', title: '£40 off Stays over £200', category: 'Travel', was: 25000, now: 21000, savingsPct: 16, stackable: false, expires: inDays(25), tags: ['stays'], description: 'New guests. Valid for stays within the next 90 days.' },
+            { id: 'd14', merchant: 'Ocado', title: '£15 off First Shop £60+', category: 'Groceries', was: 6000, now: 4500, savingsPct: 25, stackable: true, expires: inDays(20), tags: ['online', 'grocery'], description: 'New customers. Free delivery on orders over £40.' },
+            { id: 'd15', merchant: 'Uber Eats', title: 'Buy 1 Get 1 Free Mains', category: 'Dining', was: 2800, now: 1400, savingsPct: 50, stackable: false, expires: inDays(4), tags: ['promo'], description: 'Selected partner restaurants. Code BOGOFREE at checkout.' },
+            { id: 'd16', merchant: 'Sky', title: 'Entertainment + Netflix Bundle', category: 'Bills', was: 2600, now: 1900, savingsPct: 27, stackable: false, expires: inDays(40), tags: ['tv', 'bundle'], description: '18-month contract. Includes Netflix Standard with adverts.' },
+          ],
+          wallet: [
+            { id: 'lc1', type: 'loyalty', name: 'Tesco Clubcard', provider: 'Tesco', balance: 1840, tier: 'Plus', active: true, number: '6340 0456 7890 1234', expires: null },
+            { id: 'lc2', type: 'loyalty', name: 'Nectar Card', provider: 'Sainsbury\'s / Argos', balance: 920, tier: 'Standard', active: true, number: '9826 1234 5678 9012', expires: null },
+            { id: 'lc3', type: 'loyalty', name: 'Boots Advantage', provider: 'Boots', balance: 450, tier: 'Advantage', active: false, number: '4011 2233 4455 6677', expires: null },
+            { id: 'cb1', type: 'cashback', name: 'Amex Cashback Everyday', provider: 'American Express', balance: 0, rate: 1, active: true, number: '**** 1009', expires: null },
+            { id: 'cb2', type: 'cashback', name: 'TopCashback', provider: 'TopCashback', balance: 1275, rate: null, active: true, number: null, expires: null },
+            { id: 'v1', type: 'voucher', name: 'SAVE15', provider: 'Multi-retailer', balance: 0, value: 1500, minSpend: 5000, singleUse: true, active: true, expires: inDays(14), code: 'SAVE15' },
+            { id: 'v2', type: 'voucher', name: 'FREEDEL', provider: 'Online grocery', balance: 0, value: 399, minSpend: 4000, singleUse: true, active: true, expires: inDays(6), code: 'FREEDEL' },
+            { id: 'gc1', type: 'giftcard', name: 'John Lewis Gift Card', provider: 'John Lewis', balance: 2500, active: true, expires: inDays(365), number: 'GC-884421' },
+            { id: 'gc2', type: 'giftcard', name: 'Amazon Gift Card', provider: 'Amazon', balance: 1500, active: true, expires: null, number: 'GC-229103' },
+          ],
+          cart: [],
+          clippedVouchers: ['v1'],
+          paymentMethods: [
+            { id: 'pm1', type: 'card', label: 'Visa Debit ···· 4242', last4: '4242', brand: 'visa', exp: '09/27', default: true },
+            { id: 'pm2', type: 'card', label: 'Mastercard ···· 5555', last4: '5555', brand: 'mastercard', exp: '03/28', default: false },
+            { id: 'pm3', type: 'wallet', label: 'Apple Pay', brand: 'apple', default: false },
+          ],
+          orders: [
+            {
+              id: 'ord-1001',
+              date: inDays(-5),
+              memberId: 'm1',
+              items: [{ dealId: 'd1', title: 'Clubcard Essentials', qty: 1, unitPrice: 3200 }],
+              original: 4500,
+              dealSavings: 1300,
+              voucherSavings: 0,
+              loyaltyApplied: 200,
+              giftCardApplied: 0,
+              paid: 3000,
+              rewardsEarned: 150,
+              paymentLabel: 'Visa ···· 4242',
+            },
+            {
+              id: 'ord-1002',
+              date: inDays(-12),
+              memberId: 'm2',
+              items: [{ dealId: 'd3', title: 'Nando\'s Main + Side', qty: 2, unitPrice: 1050 }],
+              original: 2800,
+              dealSavings: 700,
+              voucherSavings: 0,
+              loyaltyApplied: 0,
+              giftCardApplied: 0,
+              paid: 2100,
+              rewardsEarned: 42,
+              paymentLabel: 'Mastercard ···· 5555',
+            },
+          ],
+          lifetimeSavings: 48250,
+          pendingCashback: 1275,
+          clearedCashback: 8940,
+          theme: 'system',
+        };
+      }
+
+      // ── Selectors ──────────────────────────────────────────────
+      getActiveMember() {
+        return this.state.members.find(m => m.id === this.state.activeMemberId) || this.state.members[0];
+      }
+
+      getFilteredDeals() {
+        let list = [...this.state.deals];
+        const q = this.state.search.trim().toLowerCase();
+        if (q) {
+          list = list.filter(d =>
+            d.title.toLowerCase().includes(q) ||
+            d.merchant.toLowerCase().includes(q) ||
+            d.category.toLowerCase().includes(q) ||
+            d.tags.some(t => t.includes(q))
+          );
+        }
+        if (this.state.category !== 'All') {
+          list = list.filter(d => d.category === this.state.category);
+        }
+        switch (this.state.sort) {
+          case 'savings':
+            list.sort((a, b) => b.savingsPct - a.savingsPct);
+            break;
+          case 'stackable':
+            list.sort((a, b) => (b.stackable ? 1 : 0) - (a.stackable ? 1 : 0) || b.savingsPct - a.savingsPct);
+            break;
+          case 'expiring':
+            list.sort((a, b) => daysUntil(a.expires) - daysUntil(b.expires));
+            break;
+        }
+        return list;
+      }
+
+      getCartCount() {
+        return this.state.cart.reduce((s, i) => s + i.qty, 0);
+      }
+
+      getCartSubtotal() {
+        return this.state.cart.reduce((s, i) => {
+          const deal = this.state.deals.find(d => d.id === i.dealId);
+          return s + (deal ? deal.now * i.qty : 0);
+        }, 0);
+      }
+
+      getCartOriginal() {
+        return this.state.cart.reduce((s, i) => {
+          const deal = this.state.deals.find(d => d.id === i.dealId);
+          return s + (deal ? Math.max(deal.was, deal.now) * i.qty : 0);
+        }, 0);
+      }
+
+      // ── Auto-stacking engine ────────────────────────────────────
+      computeStack() {
+        const cart = this.state.cart;
+        if (!cart.length) {
+          return {
+            original: 0, dealSavings: 0, itemTotal: 0,
+            voucher: null, voucherSavings: 0,
+            loyalty: null, loyaltyApplied: 0,
+            giftCard: null, giftCardApplied: 0,
+            netPayable: 0, fullyCovered: false,
+          };
+        }
+
+        let original = 0;
+        let itemTotal = 0;
+        for (const item of cart) {
+          const deal = this.state.deals.find(d => d.id === item.dealId);
+          if (!deal) continue;
+          original += Math.max(deal.was, deal.now) * item.qty;
+          itemTotal += deal.now * item.qty;
+        }
+        const dealSavings = original - itemTotal;
+
+        // Best eligible voucher from clipped + active
+        let bestVoucher = null;
+        let voucherSavings = 0;
+        const eligibleVouchers = this.state.wallet.filter(w =>
+          w.type === 'voucher' &&
+          w.active &&
+          this.state.clippedVouchers.includes(w.id) &&
+          daysUntil(w.expires) >= 0 &&
+          itemTotal >= (w.minSpend || 0)
+        );
+        for (const v of eligibleVouchers) {
+          const val = Math.min(v.value || 0, itemTotal);
+          if (val > voucherSavings) {
+            voucherSavings = val;
+            bestVoucher = v;
+          }
+        }
+
+        let afterVoucher = itemTotal - voucherSavings;
+
+        // Loyalty points redemption (simulate 1p per point, max 30% of remaining)
+        let loyaltyApplied = 0;
+        let bestLoyalty = null;
+        const member = this.getActiveMember();
+        const pool = this.state.family.poolRewards;
+        const loyaltyCards = this.state.wallet.filter(w =>
+          w.type === 'loyalty' &&
+          w.active &&
+          w.balance > 0 &&
+          (pool || member.assignedCards.includes(w.id))
+        );
+        for (const lc of loyaltyCards) {
+          const maxRedeem = Math.floor(afterVoucher * 0.3);
+          const apply = Math.min(lc.balance, maxRedeem, afterVoucher);
+          if (apply > loyaltyApplied) {
+            loyaltyApplied = apply;
+            bestLoyalty = lc;
+          }
+        }
+        afterVoucher -= loyaltyApplied;
+
+        // Gift card / pooled cashback
+        let giftCardApplied = 0;
+        let bestGift = null;
+        const giftCards = this.state.wallet.filter(w =>
+          (w.type === 'giftcard' || (w.type === 'cashback' && w.balance > 0)) &&
+          w.active &&
+          w.balance > 0 &&
+          (pool || member.assignedCards.includes(w.id) || w.type === 'cashback')
+        );
+        // Prefer gift cards first, highest balance
+        giftCards.sort((a, b) => b.balance - a.balance);
+        for (const gc of giftCards) {
+          const apply = Math.min(gc.balance, afterVoucher);
+          if (apply > 0) {
+            giftCardApplied = apply;
+            bestGift = gc;
+            break;
+          }
+        }
+
+        const netPayable = Math.max(0, afterVoucher - giftCardApplied);
+
+        return {
+          original,
+          dealSavings,
+          itemTotal,
+          voucher: bestVoucher,
+          voucherSavings,
+          loyalty: bestLoyalty,
+          loyaltyApplied,
+          giftCard: bestGift,
+          giftCardApplied,
+          netPayable,
+          fullyCovered: netPayable === 0 && itemTotal > 0,
+        };
+      }
+
+      // ── Mutations ───────────────────────────────────────────────
+      setRoute(route) {
+        this.state.route = route;
+        this._notify();
+      }
+
+      setSearch(q) {
+        this.state.search = q;
+        this._notify();
+      }
+
+      setCategory(cat) {
+        this.state.category = cat;
+        this._notify();
+      }
+
+      setSort(sort) {
+        this.state.sort = sort;
+        this._notify();
+      }
+
+      setActiveMember(id) {
+        if (this.state.members.some(m => m.id === id)) {
+          this.state.activeMemberId = id;
+          this._notify();
+        }
+      }
+
+      setTheme(theme) {
+        this.state.theme = theme;
+        this._notify();
+      }
+
+      addToCart(dealId, qty = 1) {
+        const deal = this.state.deals.find(d => d.id === dealId);
+        if (!deal) return;
+        const existing = this.state.cart.find(i => i.dealId === dealId);
+        if (existing) {
+          existing.qty += qty;
+        } else {
+          this.state.cart.push({ dealId, qty, title: deal.title, merchant: deal.merchant });
+        }
+        this._notify();
+        announce(`Added ${deal.title} to basket.`);
+      }
+
+      updateCartQty(dealId, qty) {
+        const item = this.state.cart.find(i => i.dealId === dealId);
+        if (!item) return;
+        if (qty <= 0) {
+          this.state.cart = this.state.cart.filter(i => i.dealId !== dealId);
+        } else {
+          item.qty = qty;
+        }
+        this._notify();
+      }
+
+      removeFromCart(dealId) {
+        this.state.cart = this.state.cart.filter(i => i.dealId !== dealId);
+        this._notify();
+      }
+
+      clearCart() {
+        this.state.cart = [];
+        this._notify();
+      }
+
+      clipVoucher(voucherId) {
+        if (!this.state.clippedVouchers.includes(voucherId)) {
+          this.state.clippedVouchers.push(voucherId);
+          this._notify();
+          announce('Voucher clipped to wallet.');
+        }
+      }
+
+      unclipVoucher(voucherId) {
+        this.state.clippedVouchers = this.state.clippedVouchers.filter(id => id !== voucherId);
+        this._notify();
+      }
+
+      toggleWalletItem(id) {
+        const item = this.state.wallet.find(w => w.id === id);
+        if (item) {
+          item.active = !item.active;
+          this._notify();
+        }
+      }
+
+      addWalletItem(item) {
+        const entry = {
+          id: uid(),
+          active: true,
+          balance: 0,
+          ...item,
+        };
+        this.state.wallet.push(entry);
+        if (entry.type === 'voucher') {
+          this.state.clippedVouchers.push(entry.id);
+        }
+        this._notify();
+        announce(`${entry.name} added to wallet.`);
+        return entry.id;
+      }
+
+      removeWalletItem(id) {
+        this.state.wallet = this.state.wallet.filter(w => w.id !== id);
+        this.state.clippedVouchers = this.state.clippedVouchers.filter(v => v !== id);
+        this._notify();
+      }
+
+      updateFamily(patch) {
+        Object.assign(this.state.family, patch);
+        this._notify();
+      }
+
+      updateMember(id, patch) {
+        const m = this.state.members.find(x => x.id === id);
+        if (m) {
+          Object.assign(m, patch);
+          this._notify();
+        }
+      }
+
+      addMember(member) {
+        const m = { id: uid(), spentThisMonth: 0, assignedCards: [], ...member };
+        this.state.members.push(m);
+        this._notify();
+        return m.id;
+      }
+
+      checkGuardrails(amount) {
+        const member = this.getActiveMember();
+        const remaining = member.monthlyLimit - member.spentThisMonth;
+        if (amount > remaining) {
+          return { ok: false, reason: 'limit', message: `${member.name} has only ${formatMoney(remaining)} left of their monthly allowance.` };
+        }
+        if (this.state.family.requireApproval && amount > this.state.family.approvalThreshold && member.role !== 'Admin') {
+          return { ok: false, reason: 'approval', message: `Purchases over ${formatMoney(this.state.family.approvalThreshold)} require admin approval.` };
+        }
+        return { ok: true };
+      }
+
+      completeCheckout({ paymentLabel, stack, approved = false }) {
+        const guard = this.checkGuardrails(stack.netPayable);
+        if (!guard.ok && !approved) return { success: false, guard };
+
+        // Deduct balances
+        if (stack.voucher && stack.voucherSavings > 0) {
+          const v = this.state.wallet.find(w => w.id === stack.voucher.id);
+          if (v) {
+            if (v.singleUse) {
+              v.active = false;
+              this.state.clippedVouchers = this.state.clippedVouchers.filter(id => id !== v.id);
+            }
+          }
+        }
+        if (stack.loyalty && stack.loyaltyApplied > 0) {
+          const lc = this.state.wallet.find(w => w.id === stack.loyalty.id);
+          if (lc) lc.balance = Math.max(0, lc.balance - stack.loyaltyApplied);
+        }
+        if (stack.giftCard && stack.giftCardApplied > 0) {
+          const gc = this.state.wallet.find(w => w.id === stack.giftCard.id);
+          if (gc) gc.balance = Math.max(0, gc.balance - stack.giftCardApplied);
+        }
+
+        // Update member spend
+        const member = this.getActiveMember();
+        member.spentThisMonth += stack.netPayable;
+
+        // Rewards earned (simulate 2% cashback on paid amount + deal savings tracked)
+        const rewardsEarned = Math.round(stack.netPayable * 0.02) + Math.round(stack.dealSavings * 0.01);
+        this.state.lifetimeSavings += stack.dealSavings + stack.voucherSavings + stack.loyaltyApplied + stack.giftCardApplied;
+        this.state.pendingCashback += rewardsEarned;
+
+        const order = {
+          id: `ord-${Date.now().toString(36)}`,
+          date: new Date().toISOString().slice(0, 10),
+          memberId: member.id,
+          items: this.state.cart.map(i => {
+            const d = this.state.deals.find(x => x.id === i.dealId);
+            return { dealId: i.dealId, title: i.title, qty: i.qty, unitPrice: d ? d.now : 0 };
+          }),
+          original: stack.original,
+          dealSavings: stack.dealSavings,
+          voucherSavings: stack.voucherSavings,
+          loyaltyApplied: stack.loyaltyApplied,
+          giftCardApplied: stack.giftCardApplied,
+          paid: stack.netPayable,
+          rewardsEarned,
+          paymentLabel,
+        };
+        this.state.orders.unshift(order);
+        this.state.cart = [];
+        this._notify();
+        announce('Order complete. Receipt saved to your portal.');
+        return { success: true, order };
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // VIEW
+    // ─────────────────────────────────────────────────────────────
+    class TightFistView {
+      constructor(root) {
+        this.root = root;
+        this.cartOpen = false;
+        this.activeModal = null;
+      }
+
+      // Template helpers
+      renderBadge(text, variant = 'emerald') {
+        return `<span class="badge badge-${variant}">${this.esc(text)}</span>`;
+      }
+
+      formatMoney(p) { return formatMoney(p); }
+
+      esc(str) {
+        const d = document.createElement('div');
+        d.textContent = str ?? '';
+        return d.innerHTML;
+      }
+
+      icon(name) {
+        const icons = {
+          logo: `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor" opacity="0.15"/><path d="M8 12h16M8 16h12M8 20h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="20" r="4" fill="currentColor"/></svg>`,
+          cart: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
+          search: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>`,
+          close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+          plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+          minus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14"/></svg>`,
+          check: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>`,
+          empty: `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
+          fist: `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--primary-emerald)" opacity="0.12"/><path d="M42 70c0-8 4-14 10-18 2-8 8-14 16-14s12 4 14 10c8 0 14 6 14 14 0 4-2 8-4 10h-6c0 12-10 22-22 22s-22-10-22-22z" fill="var(--primary-emerald)" opacity="0.9"/><path d="M52 58v-8a4 4 0 018 0v8M60 56v-10a4 4 0 018 0v10M68 58v-6a4 4 0 018 0v6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+        };
+        return icons[name] || '';
+      }
+
+      renderHeader(state) {
+        const count = state.cart.reduce((s, i) => s + i.qty, 0);
+        const routes = [
+          { id: 'home', label: 'Deals' },
+          { id: 'wallet', label: 'My Wallet' },
+          { id: 'family', label: 'Family Hub' },
+          { id: 'portal', label: 'Portal' },
+        ];
+        return `
+          <header class="app-header">
+            <a href="#/" class="brand" data-route="home">
+              ${this.icon('logo')}
+              <span>Tight Fist</span>
+            </a>
+            <nav class="nav-tabs" aria-label="Main">
+              ${routes.map(r => `
+                <a href="#/${r.id === 'home' ? '' : r.id}" class="nav-tab" data-route="${r.id}"
+                   aria-current="${state.route === r.id ? 'page' : 'false'}">${this.esc(r.label)}</a>
+              `).join('')}
+            </nav>
+            <div class="header-actions">
+              <div class="shopper-switch">
+                <label for="shopper-select" class="sr-only">Active shopper</label>
+                <select id="shopper-select" data-action="switch-member" aria-label="Shop as family member">
+                  ${state.members.map(m => `
+                    <option value="${m.id}" ${m.id === state.activeMemberId ? 'selected' : ''}>${this.esc(m.name.split(' ')[0])}</option>
+                  `).join('')}
+                </select>
+              </div>
+              <span class="savings-chip" title="Lifetime savings">
+                💰 ${this.formatMoney(state.lifetimeSavings)}
+              </span>
+              <button type="button" class="cart-btn" data-action="toggle-cart" aria-label="Open basket (${count} items)">
+                ${this.icon('cart')}
+                ${count ? `<span class="cart-badge">${count}</span>` : ''}
+              </button>
+            </div>
+          </header>
+        `;
+      }
+
+      renderHome(state, filtered) {
+        const cats = ['All', 'Groceries', 'Tech', 'Dining', 'Bills', 'Travel'];
+        return `
+          <section class="hero" aria-labelledby="hero-title">
+            <div>
+              <h1 class="hero-title" id="hero-title">Stack more. Spend less.</h1>
+              <p class="hero-sub">Tight Fist finds the best UK deals, stacks your loyalty cards & vouchers, and keeps the whole household on budget.</p>
+              <div class="flex gap-2 mt-4 flex-wrap">
+                <button type="button" class="btn btn-primary" data-route="wallet">Open Wallet</button>
+                <button type="button" class="btn btn-secondary" data-route="portal">View Savings</button>
+              </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">${this.icon('fist')}</div>
+          </section>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              ${this.icon('search')}
+              <label for="deal-search" class="sr-only">Search deals</label>
+              <input type="search" id="deal-search" class="search-input" placeholder="Search merchants, deals…"
+                     value="${this.esc(state.search)}" data-action="search" autocomplete="off" />
+            </div>
+            <div class="pill-group" role="group" aria-label="Category filter">
+              ${cats.map(c => `
+                <button type="button" class="pill" data-action="category" data-value="${c}"
+                        aria-pressed="${state.category === c}">${c}</button>
+              `).join('')}
+            </div>
+            <label class="sr-only" for="sort-select">Sort deals</label>
+            <select id="sort-select" class="form-select" style="width:auto;min-width:160px" data-action="sort">
+              <option value="savings" ${state.sort === 'savings' ? 'selected' : ''}>Highest Savings %</option>
+              <option value="stackable" ${state.sort === 'stackable' ? 'selected' : ''}>Stackable First</option>
+              <option value="expiring" ${state.sort === 'expiring' ? 'selected' : ''}>Expiring Soon</option>
+            </select>
+          </div>
+
+          <p class="text-sm text-muted mb-4" aria-live="polite">${filtered.length} deal${filtered.length !== 1 ? 's' : ''} found</p>
+
+          <div class="deal-grid">
+            ${filtered.length === 0 ? `
+              <div class="empty-cart" style="grid-column:1/-1">
+                <p>No deals match your filters. Try a different category or search term.</p>
+              </div>
+            ` : filtered.map(d => this.renderDealCard(d, state)).join('')}
+          </div>
+        `;
+      }
+
+      renderDealCard(deal, state) {
+        const days = daysUntil(deal.expires);
+        const expBadge = days <= 5
+          ? this.renderBadge(days <= 0 ? 'Expired' : `${days}d left`, 'coral')
+          : days <= 14
+            ? this.renderBadge(`${days}d left`, 'gold')
+            : '';
+        const inCart = state.cart.find(i => i.dealId === deal.id);
+        const isCredit = deal.now < 0;
+        return `
+          <article class="card deal-card" data-deal-id="${deal.id}">
+            <div class="card-body">
+              <div class="flex justify-between items-center">
+                <span class="deal-merchant">${this.esc(deal.merchant)}</span>
+                ${deal.stackable ? this.renderBadge('Stackable', 'emerald') : ''}
+              </div>
+              <h3 class="deal-title">${this.esc(deal.title)}</h3>
+              <p class="text-sm text-muted">${this.esc(deal.description)}</p>
+              <div class="deal-prices">
+                ${isCredit
+                  ? `<span class="price-now">${this.formatMoney(Math.abs(deal.now))} credit</span>`
+                  : `
+                    ${deal.was > deal.now ? `<span class="price-was">${this.formatMoney(deal.was)}</span>` : ''}
+                    <span class="price-now">${this.formatMoney(deal.now)}</span>
+                    ${deal.savingsPct > 0 ? this.renderBadge(`−${deal.savingsPct}%`, 'gold') : ''}
+                  `}
+              </div>
+              <div class="deal-meta">
+                ${this.renderBadge(deal.category, 'muted')}
+                ${expBadge}
+              </div>
+              <div class="deal-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-action="add-cart" data-id="${deal.id}">
+                  ${inCart ? `In basket (${inCart.qty})` : 'Add to Basket'}
+                </button>
+                ${deal.stackable ? `
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="clip-related" data-id="${deal.id}">
+                    Clip
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      renderWallet(state) {
+        const groups = {
+          loyalty: state.wallet.filter(w => w.type === 'loyalty'),
+          cashback: state.wallet.filter(w => w.type === 'cashback'),
+          voucher: state.wallet.filter(w => w.type === 'voucher'),
+          giftcard: state.wallet.filter(w => w.type === 'giftcard'),
+        };
+        return `
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">My Wallet</h2>
+              <p class="section-desc">Loyalty cards, cashback, vouchers & gift cards in one place.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-action="open-add-wallet">+ Add Card / Voucher</button>
+          </div>
+
+          ${this.renderWalletSection('Loyalty Cards', groups.loyalty, state)}
+          ${this.renderWalletSection('Cashback & Rewards', groups.cashback, state)}
+          ${this.renderWalletSection('Promo Vouchers', groups.voucher, state)}
+          ${this.renderWalletSection('Gift Cards', groups.giftcard, state)}
+        `;
+      }
+
+      renderWalletSection(title, items, state) {
+        if (!items.length) return '';
+        return `
+          <h3 class="text-sm font-bold text-muted mt-4 mb-2" style="text-transform:uppercase;letter-spacing:0.04em">${this.esc(title)}</h3>
+          <div class="wallet-grid mb-4">
+            ${items.map(w => this.renderWalletCard(w, state)).join('')}
+          </div>
+        `;
+      }
+
+      renderWalletCard(w, state) {
+        const days = w.expires ? daysUntil(w.expires) : null;
+        const expired = days !== null && days < 0;
+        const clipped = state.clippedVouchers.includes(w.id);
+        let balanceLabel = '';
+        if (w.type === 'loyalty') balanceLabel = `${w.balance.toLocaleString()} pts`;
+        else if (w.type === 'cashback') balanceLabel = w.balance > 0 ? this.formatMoney(w.balance) : (w.rate ? `${w.rate}% back` : '—');
+        else if (w.type === 'voucher') balanceLabel = this.formatMoney(w.value || 0);
+        else if (w.type === 'giftcard') balanceLabel = this.formatMoney(w.balance);
+
+        return `
+          <div class="wallet-card ${!w.active || expired ? 'inactive' : ''}" data-wallet-id="${w.id}">
+            <div class="wallet-card-top">
+              <div>
+                <div class="wallet-card-name">${this.esc(w.name)}</div>
+                <div class="wallet-card-type">${this.esc(w.provider || w.type)}</div>
+              </div>
+              <label class="toggle-switch" title="Active">
+                <input type="checkbox" data-action="toggle-wallet" data-id="${w.id}" ${w.active && !expired ? 'checked' : ''} ${expired ? 'disabled' : ''} />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="wallet-card-balance">${balanceLabel}</div>
+            <div class="wallet-card-meta">
+              ${w.tier ? `Tier: ${this.esc(w.tier)} · ` : ''}
+              ${w.minSpend ? `Min spend ${this.formatMoney(w.minSpend)} · ` : ''}
+              ${days !== null ? (expired ? 'Expired' : `Expires in ${days}d`) : 'No expiry'}
+              ${w.type === 'voucher' ? (clipped ? ' · Clipped' : ' · Not clipped') : ''}
+            </div>
+            <div class="flex gap-2 mt-2 flex-wrap">
+              ${w.type === 'loyalty' || w.number ? `
+                <button type="button" class="btn btn-secondary btn-sm" data-action="show-barcode" data-id="${w.id}">Show Card</button>
+              ` : ''}
+              ${w.type === 'voucher' ? `
+                <button type="button" class="btn btn-sm ${clipped ? 'btn-secondary' : 'btn-primary'}"
+                        data-action="${clipped ? 'unclip' : 'clip'}" data-id="${w.id}">
+                  ${clipped ? 'Unclip' : 'Clip Voucher'}
+                </button>
+              ` : ''}
+              <button type="button" class="btn btn-ghost btn-sm" data-action="remove-wallet" data-id="${w.id}">Remove</button>
+            </div>
+          </div>
+        `;
+      }
+
+      renderFamily(state) {
+        const { family, members } = state;
+        return `
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">${this.esc(family.name)}</h2>
+              <p class="section-desc">Manage roles, spending limits, and pooled rewards.</p>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-value">${members.length}</div>
+              <div class="stat-label">Members</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${family.poolRewards ? 'Pooled' : 'Separate'}</div>
+              <div class="stat-label">Rewards Mode</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${this.formatMoney(family.approvalThreshold)}</div>
+              <div class="stat-label">Approval Over</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${family.requireApproval ? 'On' : 'Off'}</div>
+              <div class="stat-label">Approval Gate</div>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header"><strong>Household Settings</strong></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label" for="fam-name">Household name</label>
+                <input type="text" id="fam-name" class="form-input" value="${this.esc(family.name)}" data-action="family-name" />
+              </div>
+              <div class="form-group">
+                <label class="flex items-center gap-2">
+                  <input type="checkbox" data-action="family-pool" ${family.poolRewards ? 'checked' : ''} />
+                  <span>Pool loyalty points, gift cards & cashback across family</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="flex items-center gap-2">
+                  <input type="checkbox" data-action="family-approval" ${family.requireApproval ? 'checked' : ''} />
+                  <span>Require admin approval over threshold</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="fam-threshold">Approval threshold (£)</label>
+                <input type="number" id="fam-threshold" class="form-input" min="0" step="1"
+                       value="${(family.approvalThreshold / 100).toFixed(0)}" data-action="family-threshold" />
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <h3 class="section-title" style="font-size:1.1rem">Members</h3>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="open-add-member">+ Add Member</button>
+          </div>
+          <div class="member-list">
+            ${members.map(m => {
+              const pct = m.monthlyLimit > 0 ? Math.round((m.spentThisMonth / m.monthlyLimit) * 100) : 0;
+              return `
+                <div class="member-row" data-member-id="${m.id}">
+                  <div class="member-avatar" aria-hidden="true">${this.esc(m.name.charAt(0))}</div>
+                  <div class="member-info">
+                    <div class="member-name">${this.esc(m.name)} ${m.id === state.activeMemberId ? this.renderBadge('Shopping', 'emerald') : ''}</div>
+                    <div class="member-role">${this.esc(m.role)} · Limit ${this.formatMoney(m.monthlyLimit)}</div>
+                    <div class="progress-bar mt-2" style="max-width:200px">
+                      <div class="progress-fill ${pct > 85 ? 'warn' : ''}" style="width:${clamp(pct, 0, 100)}%"></div>
+                    </div>
+                  </div>
+                  <div class="member-spend">
+                    <div class="font-bold tabular">${this.formatMoney(m.spentThisMonth)}</div>
+                    <div class="text-xs text-muted">of ${this.formatMoney(m.monthlyLimit)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      renderPortal(state) {
+        const activeVouchers = state.wallet.filter(w => w.type === 'voucher' && w.active && daysUntil(w.expires) >= 0).length;
+        const totalBudget = state.members.reduce((s, m) => s + m.monthlyLimit, 0);
+        const totalSpent = state.members.reduce((s, m) => s + m.spentThisMonth, 0);
+        const budgetPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+
+        return `
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Your Portal</h2>
+              <p class="section-desc">Lifetime savings, cashback status, and order history.</p>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-value">${this.formatMoney(state.lifetimeSavings)}</div>
+              <div class="stat-label">Lifetime Savings</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${this.formatMoney(state.pendingCashback)}</div>
+              <div class="stat-label">Pending Cashback</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${this.formatMoney(state.clearedCashback)}</div>
+              <div class="stat-label">Cleared Cashback</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${activeVouchers}</div>
+              <div class="stat-label">Active Vouchers</div>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-body">
+              <div class="flex justify-between items-center mb-2">
+                <strong>Monthly Family Budget</strong>
+                <span class="text-sm tabular">${this.formatMoney(totalSpent)} / ${this.formatMoney(totalBudget)}</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill ${budgetPct > 85 ? 'warn' : ''}" style="width:${clamp(budgetPct, 0, 100)}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="section-title mb-4" style="font-size:1.1rem">Order History</h3>
+          <div class="order-list">
+            ${state.orders.length === 0 ? `
+              <div class="empty-cart"><p>No orders yet. Stack a deal and check out!</p></div>
+            ` : state.orders.map(o => {
+              const member = state.members.find(m => m.id === o.memberId);
+              return `
+                <article class="order-row">
+                  <div class="order-header">
+                    <div>
+                      <div class="order-id">${this.esc(o.id)}</div>
+                      <div class="order-date">${this.esc(o.date)} · ${this.esc(member?.name || 'Unknown')} · ${this.esc(o.paymentLabel)}</div>
+                    </div>
+                    <div class="order-total">${this.formatMoney(o.paid)}</div>
+                  </div>
+                  <div class="order-breakdown">
+                    ${o.items.map(i => `<div>${i.qty}× ${this.esc(i.title)}</div>`).join('')}
+                    <div class="receipt-divider"></div>
+                    <div>Original: ${this.formatMoney(o.original)}</div>
+                    ${o.dealSavings ? `<div>Deal savings: −${this.formatMoney(o.dealSavings)}</div>` : ''}
+                    ${o.voucherSavings ? `<div>Voucher: −${this.formatMoney(o.voucherSavings)}</div>` : ''}
+                    ${o.loyaltyApplied ? `<div>Loyalty points: −${this.formatMoney(o.loyaltyApplied)}</div>` : ''}
+                    ${o.giftCardApplied ? `<div>Gift card / credit: −${this.formatMoney(o.giftCardApplied)}</div>` : ''}
+                    <div>Rewards earned: ${this.formatMoney(o.rewardsEarned)}</div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="mt-4 flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-secondary" data-action="export-data">Export JSON</button>
+            <button type="button" class="btn btn-danger" data-action="reset-demo">Reset Demo Data</button>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-body">
+              <label class="form-label" for="theme-select">Colour theme</label>
+              <select id="theme-select" class="form-select" data-action="set-theme" style="max-width:200px">
+                <option value="system" ${state.theme === 'system' ? 'selected' : ''}>System</option>
+                <option value="light" ${state.theme === 'light' ? 'selected' : ''}>Light</option>
+                <option value="dark" ${state.theme === 'dark' ? 'selected' : ''}>Dark</option>
+              </select>
+            </div>
+          </div>
+
+          ${this.renderCapabilityInspector()}
+        `;
+      }
+
+      renderCapabilityInspector() {
+        const caps = [
+          { label: 'View Transitions', test: () => 'startViewTransition' in document, desc: 'Smooth route morphs' },
+          { label: 'Scroll-driven Animations', test: () => CSS.supports?.('animation-timeline', 'scroll()'), desc: 'Header chip fade on scroll' },
+          { label: 'Container Queries', test: () => CSS.supports?.('container-type', 'inline-size'), desc: 'Responsive deal cards' },
+          { label: 'CSS Nesting', test: () => CSS.supports?.('selector(&)'), desc: 'Maintainable stylesheets' },
+          { label: '@scope', test: () => typeof CSSScopeRule !== 'undefined' || CSS.supports?.('@scope'), desc: 'Scoped component styles' },
+          { label: 'Anchor Positioning', test: () => CSS.supports?.('position-anchor', '--a'), desc: 'Popover placement' },
+          { label: 'Popover API', test: () => HTMLElement.prototype.hasOwnProperty('popover'), desc: 'Native light-dismiss menus' },
+          { label: 'Dialog element', test: () => typeof HTMLDialogElement === 'function', desc: 'Modal checkout & forms' },
+          { label: ':has()', test: () => CSS.supports?.('selector(:has(*))'), desc: 'Parent-state styling' },
+          { label: 'Navigation API', test: () => 'navigation' in window, desc: 'Robust SPA routing' },
+          { label: 'Web Animations', test: () => 'animate' in Element.prototype, desc: 'Micro-interactions' },
+          { label: 'localStorage', test: () => { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return true; } catch { return false; } }, desc: 'Persist wallet & cart' },
+          { label: 'Clipboard API', test: () => !!navigator.clipboard?.writeText, desc: 'Copy voucher codes' },
+          { label: 'structuredClone', test: () => typeof structuredClone === 'function', desc: 'Safe state snapshots' },
+        ];
+        return `
+          <details class="cap-panel">
+            <summary>Platform Capabilities</summary>
+            <div class="cap-grid">
+              ${caps.map(c => {
+                let on = false;
+                try { on = !!c.test(); } catch { on = false; }
+                return `
+                  <div class="cap-item">
+                    <span class="cap-dot ${on ? 'on' : 'off'}" aria-hidden="true"></span>
+                    <div>
+                      <div class="cap-label">${c.label}: ${on ? 'Active' : 'Unavailable'}</div>
+                      <div class="cap-desc">${c.desc}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </details>
+        `;
+      }
+
+      renderCartDrawer(state, stack) {
+        const items = state.cart;
+        return `
+          <div class="drawer-backdrop ${this.cartOpen ? 'open' : ''}" data-action="close-cart" aria-hidden="${!this.cartOpen}"></div>
+          <aside class="cart-drawer ${this.cartOpen ? 'open' : ''}" role="dialog" aria-label="Shopping basket" aria-modal="true"
+                 ${this.cartOpen ? '' : 'inert'}>
+            <div class="drawer-header">
+              <h2 class="modal-title">Basket (${items.reduce((s, i) => s + i.qty, 0)})</h2>
+              <button type="button" class="close-btn" data-action="close-cart" aria-label="Close basket">${this.icon('close')}</button>
+            </div>
+            <div class="drawer-body">
+              ${items.length === 0 ? `
+                <div class="empty-cart">
+                  ${this.icon('empty')}
+                  <p>Your basket is empty.</p>
+                  <button type="button" class="btn btn-primary mt-3" data-action="close-cart" data-route="home">Browse Deals</button>
+                </div>
+              ` : items.map(item => {
+                const deal = state.deals.find(d => d.id === item.dealId);
+                const price = deal ? deal.now * item.qty : 0;
+                return `
+                  <div class="cart-item" data-cart-id="${item.dealId}">
+                    <div class="cart-item-info">
+                      <div class="cart-item-name">${this.esc(item.title)}</div>
+                      <div class="cart-item-meta">${this.esc(item.merchant)}</div>
+                      <div class="qty-control">
+                        <button type="button" class="qty-btn" data-action="qty-minus" data-id="${item.dealId}" aria-label="Decrease quantity">${this.icon('minus')}</button>
+                        <span class="tabular" aria-live="polite">${item.qty}</span>
+                        <button type="button" class="qty-btn" data-action="qty-plus" data-id="${item.dealId}" aria-label="Increase quantity">${this.icon('plus')}</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-action="remove-cart" data-id="${item.dealId}">Remove</button>
+                      </div>
+                    </div>
+                    <div class="cart-item-price">${this.formatMoney(price)}</div>
+                  </div>
+                `;
+              }).join('')}
+
+              ${items.length ? `
+                <div class="mt-4">
+                  <div class="breakdown-row"><span>Original total</span><span class="tabular">${this.formatMoney(stack.original)}</span></div>
+                  ${stack.dealSavings ? `<div class="breakdown-row savings"><span>Deal savings</span><span class="tabular">−${this.formatMoney(stack.dealSavings)}</span></div>` : ''}
+                  <div class="breakdown-row"><span>Item total</span><span class="tabular">${this.formatMoney(stack.itemTotal)}</span></div>
+                  ${stack.voucher ? `<div class="breakdown-row savings"><span>Voucher (${this.esc(stack.voucher.name)})</span><span class="tabular">−${this.formatMoney(stack.voucherSavings)}</span></div>` : ''}
+                  ${stack.loyalty ? `<div class="breakdown-row savings"><span>Loyalty (${this.esc(stack.loyalty.name)})</span><span class="tabular">−${this.formatMoney(stack.loyaltyApplied)}</span></div>` : ''}
+                  ${stack.giftCard ? `<div class="breakdown-row savings"><span>${this.esc(stack.giftCard.name)}</span><span class="tabular">−${this.formatMoney(stack.giftCardApplied)}</span></div>` : ''}
+                  <div class="breakdown-row total"><span>Net payable</span><span class="tabular">${this.formatMoney(stack.netPayable)}</span></div>
+                  ${stack.fullyCovered ? `<p class="text-sm mt-2" style="color:var(--success);font-weight:600">✓ Fully covered by rewards — nothing to pay</p>` : ''}
+                </div>
+              ` : ''}
+            </div>
+            ${items.length ? `
+              <div class="drawer-footer">
+                <button type="button" class="btn btn-primary btn-block" data-action="open-checkout">
+                  ${stack.fullyCovered ? 'Confirm — Free Checkout' : `Checkout · ${this.formatMoney(stack.netPayable)}`}
+                </button>
+              </div>
+            ` : ''}
+          </aside>
+        `;
+      }
+
+      // Full page render
+      render(state, model) {
+        const filtered = model.getFilteredDeals();
+        const stack = model.computeStack();
+
+        let main = '';
+        switch (state.route) {
+          case 'wallet': main = this.renderWallet(state); break;
+          case 'family': main = this.renderFamily(state); break;
+          case 'portal': main = this.renderPortal(state); break;
+          default: main = this.renderHome(state, filtered);
+        }
+
+        const html = `
+          ${this.renderHeader(state)}
+          <main id="main-content" tabindex="-1">
+            ${main}
+          </main>
+          <footer class="app-footer">
+            Tight Fist · Smart discount aggregator · Demo data only · No real payments
+          </footer>
+          ${this.renderCartDrawer(state, stack)}
+        `;
+
+        // Preserve focus where possible
+        const activeId = document.activeElement?.id;
+        this.root.innerHTML = html;
+
+        // Theme
+        document.documentElement.dataset.theme = state.theme || 'system';
+
+        // Restore focus
+        if (activeId) {
+          const el = document.getElementById(activeId);
+          if (el) el.focus();
+        }
+
+        // Title
+        const titles = { home: 'Deals', wallet: 'My Wallet', family: 'Family Hub', portal: 'Portal' };
+        document.title = `Tight Fist — ${titles[state.route] || 'Deals'}`;
+      }
+
+      openModal(contentHtml, { title = '', id = 'app-modal' } = {}) {
+        let dialog = document.getElementById(id);
+        if (!dialog) {
+          dialog = document.createElement('dialog');
+          dialog.id = id;
+          dialog.className = 'modal-dialog';
+          document.body.appendChild(dialog);
+        }
+        dialog.innerHTML = `
+          <div class="modal-header">
+            <h2 class="modal-title" id="${id}-title">${this.esc(title)}</h2>
+            <button type="button" class="close-btn" data-action="close-modal" aria-label="Close">${this.icon('close')}</button>
+          </div>
+          <div class="modal-body">${contentHtml}</div>
+        `;
+        dialog.showModal();
+        this.activeModal = dialog;
+        dialog.querySelector('.close-btn')?.focus();
+        return dialog;
+      }
+
+      closeModal(id = 'app-modal') {
+        const dialog = document.getElementById(id);
+        if (dialog?.open) dialog.close();
+        this.activeModal = null;
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // CONTROLLER
+    // ─────────────────────────────────────────────────────────────
+    class TightFistController {
+      constructor(model, view) {
+        this.model = model;
+        this.view = view;
+        this._bound = false;
+      }
+
+      init() {
+        this.model.subscribe(() => this.refresh());
+        this._bindEvents();
+        this._bindRouting();
+        this._applyRouteFromHash();
+        this.refresh();
+      }
+
+      refresh() {
+        const state = this.model.getSnapshot();
+        const doRender = () => this.view.render(state, this.model);
+        if (document.startViewTransition && !this.view.cartOpen) {
+          try {
+            document.startViewTransition(doRender);
+            return;
+          } catch { /* fall through */ }
+        }
+        doRender();
+      }
+
+      _bindRouting() {
+        window.addEventListener('hashchange', () => this._applyRouteFromHash());
+        window.addEventListener('popstate', () => this._applyRouteFromHash());
+      }
+
+      _applyRouteFromHash() {
+        const hash = (location.hash || '#/').replace(/^#\/?/, '');
+        const route = hash.split('?')[0] || 'home';
+        const valid = ['home', 'wallet', 'family', 'portal'];
+        const r = valid.includes(route) ? route : 'home';
+        if (this.model.state.route !== r) {
+          this.model.setRoute(r);
+        }
+      }
+
+      navigate(route) {
+        const path = route === 'home' ? '#/' : `#/${route}`;
+        if (location.hash !== path) {
+          location.hash = path;
+        } else {
+          this.model.setRoute(route);
+        }
+      }
+
+      _bindEvents() {
+        if (this._bound) return;
+        this._bound = true;
+
+        // Delegated clicks & changes on #app
+        const app = this.view.root;
+
+        app.addEventListener('click', (e) => {
+          const t = e.target.closest('[data-action], [data-route]');
+          if (!t) return;
+
+          if (t.dataset.route && !t.dataset.action) {
+            e.preventDefault();
+            this.navigate(t.dataset.route);
+            return;
+          }
+
+          const action = t.dataset.action;
+          const id = t.dataset.id;
+
+          switch (action) {
+            case 'toggle-cart':
+              this.view.cartOpen = !this.view.cartOpen;
+              this.refresh();
+              break;
+            case 'close-cart':
+              this.view.cartOpen = false;
+              if (t.dataset.route) this.navigate(t.dataset.route);
+              else this.refresh();
+              break;
+            case 'add-cart':
+              this.model.addToCart(id);
+              break;
+            case 'remove-cart':
+              this.model.removeFromCart(id);
+              break;
+            case 'qty-plus': {
+              const item = this.model.state.cart.find(i => i.dealId === id);
+              if (item) this.model.updateCartQty(id, item.qty + 1);
+              break;
+            }
+            case 'qty-minus': {
+              const item = this.model.state.cart.find(i => i.dealId === id);
+              if (item) this.model.updateCartQty(id, item.qty - 1);
+              break;
+            }
+            case 'category':
+              this.model.setCategory(t.dataset.value);
+              break;
+            case 'clip':
+              this.model.clipVoucher(id);
+              break;
+            case 'unclip':
+              this.model.unclipVoucher(id);
+              break;
+            case 'clip-related':
+              // Clip first available voucher as demo
+              {
+                const v = this.model.state.wallet.find(w => w.type === 'voucher' && w.active);
+                if (v) this.model.clipVoucher(v.id);
+                else announce('No vouchers available to clip. Add one in My Wallet.');
+              }
+              break;
+            case 'toggle-wallet':
+              // handled on change
+              break;
+            case 'remove-wallet':
+              if (confirm('Remove this item from your wallet?')) {
+                this.model.removeWalletItem(id);
+              }
+              break;
+            case 'show-barcode':
+              this._showBarcode(id);
+              break;
+            case 'open-add-wallet':
+              this._openAddWallet();
+              break;
+            case 'open-add-member':
+              this._openAddMember();
+              break;
+            case 'open-checkout':
+              this._openCheckout();
+              break;
+            case 'close-modal':
+              this.view.closeModal();
+              break;
+            case 'reset-demo':
+              if (confirm('Reset all data to demo defaults? This cannot be undone.')) {
+                this.model.resetDemo();
+              }
+              break;
+            case 'export-data':
+              this._exportData();
+              break;
+          }
+        });
+
+        app.addEventListener('change', (e) => {
+          const t = e.target;
+          const action = t.dataset.action;
+          if (!action) return;
+
+          switch (action) {
+            case 'switch-member':
+              this.model.setActiveMember(t.value);
+              break;
+            case 'sort':
+              this.model.setSort(t.value);
+              break;
+            case 'toggle-wallet':
+              this.model.toggleWalletItem(t.dataset.id);
+              break;
+            case 'family-pool':
+              this.model.updateFamily({ poolRewards: t.checked });
+              break;
+            case 'family-approval':
+              this.model.updateFamily({ requireApproval: t.checked });
+              break;
+            case 'set-theme':
+              this.model.setTheme(t.value);
+              break;
+          }
+        });
+
+        app.addEventListener('input', (e) => {
+          const t = e.target;
+          const action = t.dataset.action;
+          if (action === 'search') {
+            this.model.setSearch(t.value);
+          } else if (action === 'family-name') {
+            this.model.updateFamily({ name: t.value });
+          } else if (action === 'family-threshold') {
+            const pounds = parseFloat(t.value) || 0;
+            this.model.updateFamily({ approvalThreshold: Math.round(pounds * 100) });
+          }
+        });
+
+        // Keyboard: Escape closes cart / modal
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (this.view.activeModal?.open) {
+              this.view.closeModal();
+            } else if (this.view.cartOpen) {
+              this.view.cartOpen = false;
+              this.refresh();
+            }
+          }
+        });
+
+        // Modal form submissions (delegated on document for dialog content)
+        document.addEventListener('submit', (e) => {
+          const form = e.target;
+          if (!(form instanceof HTMLFormElement)) return;
+          if (form.id === 'add-wallet-form') {
+            e.preventDefault();
+            this._handleAddWallet(form);
+          } else if (form.id === 'add-member-form') {
+            e.preventDefault();
+            this._handleAddMember(form);
+          } else if (form.id === 'checkout-form') {
+            e.preventDefault();
+            this._handleCheckout(form);
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          const t = e.target.closest('[data-action]');
+          if (!t) return;
+          if (t.dataset.action === 'close-modal') {
+            this.view.closeModal();
+          }
+          if (t.dataset.action === 'confirm-approval') {
+            this._processPayment(t.dataset.payment, true);
+          }
+        });
+      }
+
+      _showBarcode(id) {
+        const w = this.model.state.wallet.find(x => x.id === id);
+        if (!w) return;
+        const bars = Array.from({ length: 40 }, (_, i) => `<span style="height:${60 + (i % 5) * 8}%"></span>`).join('');
+        this.view.openModal(`
+          <div class="barcode-visual">
+            <p class="font-bold">${this.view.esc(w.name)}</p>
+            <div class="barcode-bars" aria-hidden="true">${bars}</div>
+            <p class="barcode-number">${this.view.esc(w.number || w.code || w.id)}</p>
+            ${w.balance != null && w.type === 'loyalty' ? `<p class="mt-2 text-sm">Balance: ${w.balance.toLocaleString()} pts</p>` : ''}
+          </div>
+        `, { title: 'Card / Barcode' });
+      }
+
+      _openAddWallet() {
+        this.view.openModal(`
+          <form id="add-wallet-form">
+            <div class="form-group">
+              <label class="form-label" for="w-type">Type</label>
+              <select id="w-type" name="type" class="form-select" required>
+                <option value="loyalty">Loyalty Card</option>
+                <option value="cashback">Cashback Card</option>
+                <option value="voucher">Promo Voucher</option>
+                <option value="giftcard">Gift Card</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="w-name">Name</label>
+              <input type="text" id="w-name" name="name" class="form-input" required maxlength="60" placeholder="e.g. Tesco Clubcard" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="w-provider">Provider</label>
+              <input type="text" id="w-provider" name="provider" class="form-input" maxlength="40" placeholder="e.g. Tesco" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="w-balance">Balance / Value (pence or points)</label>
+              <input type="number" id="w-balance" name="balance" class="form-input" min="0" value="0" />
+              <p class="form-hint">For vouchers enter the discount value in pence (e.g. 1500 = £15).</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="w-code">Code / Number (optional)</label>
+              <input type="text" id="w-code" name="code" class="form-input" maxlength="40" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="w-expires">Expiry (optional)</label>
+              <input type="date" id="w-expires" name="expires" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="w-min">Min spend (pence, vouchers)</label>
+              <input type="number" id="w-min" name="minSpend" class="form-input" min="0" value="0" />
+            </div>
+            <div class="modal-footer" style="padding:0;border:0;margin-top:var(--space-4)">
+              <button type="button" class="btn btn-secondary" data-action="close-modal">Cancel</button>
+              <button type="submit" class="btn btn-primary">Add to Wallet</button>
+            </div>
+          </form>
+        `, { title: 'Add to Wallet' });
+      }
+
+      _handleAddWallet(form) {
+        const fd = new FormData(form);
+        const type = fd.get('type');
+        const name = String(fd.get('name') || '').trim();
+        if (!name) return;
+        const balance = parseInt(fd.get('balance'), 10) || 0;
+        const item = {
+          type,
+          name,
+          provider: String(fd.get('provider') || '').trim(),
+          active: true,
+        };
+        if (type === 'loyalty') {
+          item.balance = balance;
+          item.tier = 'Standard';
+          item.number = String(fd.get('code') || '');
+        } else if (type === 'cashback') {
+          item.balance = balance;
+          item.rate = 1;
+        } else if (type === 'voucher') {
+          item.value = balance;
+          item.balance = 0;
+          item.minSpend = parseInt(fd.get('minSpend'), 10) || 0;
+          item.singleUse = true;
+          item.code = String(fd.get('code') || name);
+          item.expires = fd.get('expires') || null;
+        } else if (type === 'giftcard') {
+          item.balance = balance;
+          item.number = String(fd.get('code') || '');
+          item.expires = fd.get('expires') || null;
+        }
+        this.model.addWalletItem(item);
+        this.view.closeModal();
+      }
+
+      _openAddMember() {
+        this.view.openModal(`
+          <form id="add-member-form">
+            <div class="form-group">
+              <label class="form-label" for="m-name">Name</label>
+              <input type="text" id="m-name" name="name" class="form-input" required maxlength="40" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="m-role">Role</label>
+              <select id="m-role" name="role" class="form-select">
+                <option value="Member">Member</option>
+                <option value="Junior">Junior / Restricted</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="m-limit">Monthly spend limit (£)</label>
+              <input type="number" id="m-limit" name="limit" class="form-input" min="0" value="50" />
+            </div>
+            <div class="modal-footer" style="padding:0;border:0;margin-top:var(--space-4)">
+              <button type="button" class="btn btn-secondary" data-action="close-modal">Cancel</button>
+              <button type="submit" class="btn btn-primary">Add Member</button>
+            </div>
+          </form>
+        `, { title: 'Add Family Member' });
+      }
+
+      _handleAddMember(form) {
+        const fd = new FormData(form);
+        const name = String(fd.get('name') || '').trim();
+        if (!name) return;
+        const limit = Math.round((parseFloat(fd.get('limit')) || 0) * 100);
+        this.model.addMember({
+          name,
+          role: String(fd.get('role') || 'Member'),
+          monthlyLimit: limit,
+        });
+        this.view.closeModal();
+      }
+
+      _openCheckout() {
+        const stack = this.model.computeStack();
+        const state = this.model.getSnapshot();
+        const methods = state.paymentMethods;
+
+        this.view.openModal(`
+          <form id="checkout-form">
+            <div class="receipt mb-4">
+              <div class="receipt-line"><span>Item total</span><span>${formatMoney(stack.itemTotal)}</span></div>
+              ${stack.voucherSavings ? `<div class="receipt-line"><span>Voucher</span><span>−${formatMoney(stack.voucherSavings)}</span></div>` : ''}
+              ${stack.loyaltyApplied ? `<div class="receipt-line"><span>Loyalty</span><span>−${formatMoney(stack.loyaltyApplied)}</span></div>` : ''}
+              ${stack.giftCardApplied ? `<div class="receipt-line"><span>Gift / credit</span><span>−${formatMoney(stack.giftCardApplied)}</span></div>` : ''}
+              <div class="receipt-divider"></div>
+              <div class="receipt-line font-bold"><span>Net payable</span><span>${formatMoney(stack.netPayable)}</span></div>
+            </div>
+
+            ${stack.fullyCovered ? `
+              <p class="text-sm mb-4" style="color:var(--success);font-weight:600">This order is fully covered by rewards. No card needed.</p>
+              <input type="hidden" name="payment" value="rewards" />
+            ` : `
+              <div class="form-group">
+                <label class="form-label">Payment method</label>
+                ${methods.map((pm, i) => `
+                  <label class="flex items-center gap-2 mb-2">
+                    <input type="radio" name="payment" value="${pm.id}" ${i === 0 || pm.default ? 'checked' : ''} />
+                    <span>${this.view.esc(pm.label)}</span>
+                  </label>
+                `).join('')}
+                <label class="flex items-center gap-2 mb-2">
+                  <input type="radio" name="payment" value="new-card" />
+                  <span>New debit / credit card</span>
+                </label>
+              </div>
+              <div id="new-card-fields" class="hidden">
+                <div class="form-group">
+                  <label class="form-label" for="cc-number">Card number</label>
+                  <input type="text" id="cc-number" name="ccNumber" class="form-input" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="4242 4242 4242 4242" />
+                </div>
+                <div class="flex gap-2">
+                  <div class="form-group" style="flex:1">
+                    <label class="form-label" for="cc-exp">Expiry</label>
+                    <input type="text" id="cc-exp" name="ccExp" class="form-input" placeholder="MM/YY" maxlength="5" autocomplete="cc-exp" />
+                  </div>
+                  <div class="form-group" style="flex:1">
+                    <label class="form-label" for="cc-cvv">CVV</label>
+                    <input type="text" id="cc-cvv" name="ccCvv" class="form-input" inputmode="numeric" maxlength="4" autocomplete="cc-csc" />
+                  </div>
+                </div>
+              </div>
+            `}
+
+            <div id="checkout-error" class="form-error hidden" role="alert"></div>
+
+            <div class="modal-footer" style="padding:0;border:0;margin-top:var(--space-4)">
+              <button type="button" class="btn btn-secondary" data-action="close-modal">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="pay-btn">
+                ${stack.fullyCovered ? 'Confirm Order' : `Pay ${formatMoney(stack.netPayable)}`}
+              </button>
+            </div>
+          </form>
+        `, { title: 'Checkout' });
+
+        // Toggle new card fields
+        const form = document.getElementById('checkout-form');
+        form?.querySelectorAll('input[name="payment"]').forEach(r => {
+          r.addEventListener('change', () => {
+            const fields = document.getElementById('new-card-fields');
+            if (fields) fields.classList.toggle('hidden', r.value !== 'new-card' || !r.checked);
+          });
+        });
+      }
+
+      _handleCheckout(form) {
+        const fd = new FormData(form);
+        const payment = fd.get('payment');
+        const errEl = document.getElementById('checkout-error');
+        const showErr = (msg) => {
+          if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+        };
+
+        if (payment === 'new-card') {
+          const num = String(fd.get('ccNumber') || '').replace(/\s/g, '');
+          const exp = String(fd.get('ccExp') || '');
+          const cvv = String(fd.get('ccCvv') || '');
+          if (!luhnCheck(num)) {
+            showErr('Please enter a valid card number.');
+            return;
+          }
+          if (!/^\d{2}\/\d{2}$/.test(exp)) {
+            showErr('Expiry must be MM/YY.');
+            return;
+          }
+          if (!/^\d{3,4}$/.test(cvv)) {
+            showErr('Enter a valid CVV.');
+            return;
+          }
+        }
+
+        this._processPayment(payment, false);
+      }
+
+      async _processPayment(paymentId, approved) {
+        const stack = this.model.computeStack();
+        const state = this.model.state;
+        let paymentLabel = 'Rewards';
+        if (paymentId && paymentId !== 'rewards') {
+          if (paymentId === 'new-card') paymentLabel = 'Card ···· new';
+          else {
+            const pm = state.paymentMethods.find(p => p.id === paymentId);
+            paymentLabel = pm?.label || 'Card';
+          }
+        }
+
+        // Guardrail check
+        if (!approved) {
+          const guard = this.model.checkGuardrails(stack.netPayable);
+          if (!guard.ok) {
+            this.view.openModal(`
+              <p>${this.view.esc(guard.message)}</p>
+              <p class="text-sm text-muted mt-2">You can request admin approval to proceed.</p>
+              <div class="modal-footer" style="padding:0;border:0;margin-top:var(--space-4)">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancel</button>
+                <button type="button" class="btn btn-primary" data-action="confirm-approval" data-payment="${this.view.esc(paymentId || 'rewards')}">
+                  Request & Approve
+                </button>
+              </div>
+            `, { title: 'Approval Required' });
+            return;
+          }
+        }
+
+        // Simulated gateway delay
+        this.view.openModal(`
+          <div style="text-align:center;padding:var(--space-6)">
+            <div class="spinner" role="status" aria-label="Processing payment"></div>
+            <p class="mt-4 text-muted">Authorising payment…</p>
+          </div>
+        `, { title: 'Processing' });
+
+        await new Promise(r => setTimeout(r, 1200));
+
+        const result = this.model.completeCheckout({ paymentLabel, stack, approved: true });
+        if (!result.success) {
+          this.view.openModal(`<p>Something went wrong. Please try again.</p>`, { title: 'Error' });
+          return;
+        }
+
+        const o = result.order;
+        this.view.cartOpen = false;
+        this.view.openModal(`
+          <div style="text-align:center">
+            <div style="color:var(--success);margin-bottom:var(--space-3)">${this.view.icon('check')}</div>
+            <p class="font-bold">Order confirmed</p>
+            <p class="text-sm text-muted">${this.view.esc(o.id)}</p>
+          </div>
+          <div class="receipt mt-4">
+            ${o.items.map(i => `<div class="receipt-line"><span>${i.qty}× ${this.view.esc(i.title)}</span><span>${formatMoney(i.unitPrice * i.qty)}</span></div>`).join('')}
+            <div class="receipt-divider"></div>
+            <div class="receipt-line"><span>Paid</span><span>${formatMoney(o.paid)}</span></div>
+            <div class="receipt-line"><span>Rewards earned</span><span>${formatMoney(o.rewardsEarned)}</span></div>
+            <div class="receipt-line"><span>Payment</span><span>${this.view.esc(o.paymentLabel)}</span></div>
+          </div>
+          <div class="modal-footer" style="padding:0;border:0;margin-top:var(--space-4);justify-content:center">
+            <button type="button" class="btn btn-primary" data-action="close-modal" data-route="portal">View in Portal</button>
+          </div>
+        `, { title: 'Receipt' });
+
+        // Navigate to portal on close if button has route — handled via click on close after
+        document.querySelector('[data-action="close-modal"][data-route="portal"]')?.addEventListener('click', () => {
+          this.view.closeModal();
+          this.navigate('portal');
+        }, { once: true });
+      }
+
+      _exportData() {
+        const data = this.model.getSnapshot();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tightfist-export-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        announce('Data exported.');
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // BOOT
+    // ─────────────────────────────────────────────────────────────
+    const appRoot = document.getElementById('app');
+    const model = new TightFistModel();
+    const view = new TightFistView(appRoot);
+    const controller = new TightFistController(model, view);
+    controller.init();
+  </script>
+</body>
+</html>
