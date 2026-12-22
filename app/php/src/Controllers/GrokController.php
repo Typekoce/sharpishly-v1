@@ -50,7 +50,11 @@ class GrokController extends BaseController
 
         $this->respond(function () use ($input, $description) {
             // If the answer holds a Himalaya table, store it as JSON in `pref`
+            // TODO: Save inbox json to storage/himalaya/inbox/inbox.json
+            // HimalayaController.php will read inbox.js
             $pref = $this->inboxPrefToJson((string) ($input['pref'] ?? ''));
+
+            $this->saveInboxJson($pref);            
             $rawStatus = strtolower($input['status']);
             $allowedStatuses = ['pending', 'completed', 'error'];
 
@@ -67,6 +71,28 @@ class GrokController extends BaseController
 
             return ['record' => $record];
         }, 'Unable to save record.');
+    }
+
+    private function saveInboxJson(string $pref): void
+    {
+        $decoded = json_decode($pref, true);
+        if (!is_array($decoded) || !isset($decoded['inbox'])) {
+            return;
+        }
+
+        $storageDir = $this->model->storage('himalaya/inbox');
+        if (!is_dir($storageDir) && !mkdir($storageDir, 0775, true) && !is_dir($storageDir)) {
+            throw new \RuntimeException("Unable to create inbox storage directory: {$storageDir}");
+        }
+
+        $target = $storageDir . '/inbox.json';
+        $tmp    = $target . '.tmp.' . bin2hex(random_bytes(4));
+        $json   = json_encode($decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
+        if (file_put_contents($tmp, $json . PHP_EOL, LOCK_EX) === false || !rename($tmp, $target)) {
+            @unlink($tmp);
+            throw new \RuntimeException("Unable to write inbox JSON to: {$target}");
+        }
     }
 
     public function index(): void
