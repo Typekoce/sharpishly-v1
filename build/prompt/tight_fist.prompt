@@ -1,0 +1,75 @@
+# Project Specification: "Tight Fist" Single Page Application (`index.html`)
+
+## 1. Core Architectural & Engineering Directives
+You are building a single-file, zero-dependency, vanilla JavaScript Single Page Application (`index.html`) for **Tight Fist**, a smart discount aggregator, loyalty wallet, and family-shared checkout portal. 
+
+Adhere strictly to the following engineering constraints:
+- **Strict Client-Side MVC Separation:** Organize the `<script>` block into three distinct, decoupled namespaces/classes:
+  1. **`Model` (`TightFistModel`):** Single source of truth for application state (catalog deals, user wallet, active cart, family members, payment methods, ledger/order history). Contains all business logic, discount-stacking algorithms, and `localStorage` persistence. Must never touch the DOM.
+  2. **`View` (`TightFistView`):** Pure presentation layer. Renders HTML templates from state snapshots, formats currency (`£`), and updates specific DOM mount points. Contains zero business logic or state mutation.
+  3. **`Controller` (`TightFistController`):** Thin orchestration layer. Binds delegated DOM events, parses user inputs, invokes `Model` methods, and triggers `View` re-renders.
+- **DRY & Anti-Bloat:** Use reusable template helpers (e.g., `renderBadge()`, `renderCard()`, `formatMoney()`), centralized event delegation on `#app`, and shared state selectors rather than duplicated DOM manipulation or repeated math.
+- **Do Things That Don't Scale:** No external frameworks, bundlers, or mock backend servers. Use clean, inspectable in-memory data structures persisted via `localStorage`, deterministic client-side discount stacking rules, and an immediate, transparent simulated payment gateway.
+- **Completeness:** Do not stub out features or omit edge cases (e.g., expired vouchers, minimum spend thresholds, budget caps, zero-total checkouts when rewards cover 100% of the basket).
+
+---
+
+## 2. Visual Identity & Aesthetic Direction
+- **Theme:** Modern FinTech meets Smart Consumer Advocacy—trustworthy, crisp, and rewarding without looking like a cluttered coupon site.
+- **Color Palette (CSS Custom Properties):**
+  - `--bg-canvas`: `#F4F7F5` (Soft alabaster-mint background)
+  - `--bg-surface`: `#FFFFFF` (Crisp card surfaces)
+  - `--primary-emerald`: `#0D6E52` (Deep money-saving emerald for primary CTAs and headers)
+  - `--primary-hover`: `#09523D`
+  - `--accent-gold`: `#F59E0B` (Warm amber/gold for loyalty points, cashback badges, and VIP savings)
+  - `--accent-coral`: `#E11D48` (High-contrast alert/deal-drop tags and budget warnings)
+  - `--text-main`: `#111827` (Charcoal ink)
+  - `--text-muted`: `#6B7280` (Slate gray)
+  - `--border-subtle`: `#E5E7EB`
+- **Layout:** Sticky top navigation bar with live total-savings counter, responsive CSS Grid layouts, slide-over Shopping Cart drawer, and clean modal dialogs for card/voucher entry and checkout confirmation.
+
+---
+
+## 3. Functional Modules & User Flows
+
+### A. Discount Aggregator & Deal Feed (Home View)
+- **Live Deal Catalog:** Pre-populated with realistic UK/global retail, grocery, utility, and dining deals (e.g., supermarket cashback, stacked promo codes, gift card rebates).
+- **Filtering & Search:** Instant search bar, category pills (`All`, `Groceries`, `Tech`, `Dining`, `Bills`, `Travel`), and sort options (`Highest Savings %`, `Stackable First`, `Expiring Soon`).
+- **Smart Stacking Indicator:** Each deal card displays base price, discounted price, stackable reward card compatibility, and an `"Add to Basket"` or `"Clip Voucher"` action.
+
+### B. Loyalty & Voucher Wallet (`My Wallet` View)
+- **All-in-One Card Vault:** Support adding, toggling active/inactive status, and viewing balances/tiers for:
+  - **Supermarket & Retail Loyalty Cards** (e.g., Tesco Clubcard, Nectar, Boots Advantage) with simulated barcode/QR display modal.
+  - **Cashback & Reward Cards** (e.g., Amex Cashback, Chase 1%, TopCashback).
+  - **Promo Vouchers & Gift Cards** (e.g., `SAVE15`, `FREEDEL`, £25 Retailer Gift Card) with validation rules (expiry date, minimum spend, single-use vs. reusable).
+- **Quick-Add Form:** Clean UI to add a new custom loyalty card, voucher code, or gift card balance to the wallet.
+
+### C. Family Household Settings (`Family Hub` View)
+- **Household Group Management:** Manage a shared family account (e.g., *The Henderson Household*) with roles (`Admin`, `Member`, `Junior/Restricted`).
+- **Pooled vs. Individual Perks:** Toggle whether loyalty points, gift card balances, and monthly cashback are pooled across the family or kept separate.
+- **Spending Controls & Approvals:** Set per-member monthly spend limits, toggle *"Require Admin Approval over £X"*, and assign specific reward cards to specific family members.
+- **Active Shopper Switcher:** A quick-switcher in the header/checkout allowing the user to simulate shopping as different family members to test spending caps and pooled reward access.
+
+### D. User Portal & Savings Ledger (`Portal` View)
+- **Dashboard Metrics:** Lifetime savings, pending vs. cleared cashback, active vouchers count, and monthly family budget progress bar.
+- **Transaction & Order History:** Detailed receipt log showing original retail total, breakdown of every stacked discount/voucher applied, final paid amount, and rewards earned.
+
+### E. Smart Stacking Cart & Payment Gateway (Drawer + Checkout Modal)
+- **Auto-Stacking Engine (in `Model`):** When viewing the cart, automatically calculate and apply the optimal combination of:
+  1. Merchant/Deal instant discount
+  2. Best eligible clipped promo voucher
+  3. Linked loyalty card points/tier discount
+  4. Available gift card / pooled family cashback credit
+- **Transparent Price Breakdown:** Show Line-by-Line Item Total $\rightarrow$ Deal Savings $\rightarrow$ Voucher Deduction $\rightarrow$ Loyalty/Gift Card Redemption $\rightarrow$ **Final Net Payable**.
+- **Integrated Payment Gateway:**
+  - Select payment method (Saved Debit/Credit Card, Apple/Google Pay simulation, or 100% Covered by Rewards/Gift Card).
+  - Form validation (card number Luhn/length check, expiry, CVV) when paying by card.
+  - Family guardrail check: If the active family member exceeds their allowance or triggers an approval rule, intercept checkout with an explicit approval prompt.
+  - **Processing & Receipt State:** Simulated 1.2s gateway authorization spinner, followed by an itemized digital receipt, automatic deduction of used single-use vouchers/gift card balances, and logging to the User Portal order history.
+
+---
+
+## 4. Technical Execution Rules
+- Deliver the **entire working application inside a single, self-contained `index.html` file** (embedded `<style>` and `<script>`).
+- Include a `"Reset Demo Data"` utility button in the Portal footer so the state can be cleanly restored to default fixtures at any time.
+- Ensure keyboard accessibility (`Escape` closes modals/drawers), semantic HTML5 tags, and zero console errors.
