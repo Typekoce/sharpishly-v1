@@ -69,10 +69,10 @@ class McpClientController(Controller):
             **{t["name"]: t for t in self.hcm_model.load_tools()},
         }
 
-        # Delegator method on McpClientController:
-        async def _run_hcm_tool(self, args: dict) -> dict:
-            return await self.hcm_model._run_hcm_tool(args)
 
+    # Delegator method on McpClientController:
+    async def _run_hcm_tool(self, args: dict) -> dict:
+        return await self.hcm_model._run_hcm_tool(args)
 
     def list_tools(self) -> list:
         """Reusable discovery method for available tools."""
