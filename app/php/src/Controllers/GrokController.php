@@ -7,7 +7,6 @@ namespace App\Controllers;
 use App\Models\GrokModel;
 use App\Services\InboxToJson;
 
-
 class GrokController extends BaseController
 {
     private GrokModel $model;
@@ -49,12 +48,12 @@ class GrokController extends BaseController
         $this->requireTitle($input['title']);
 
         $this->respond(function () use ($input, $description) {
-            // If the answer holds a Himalaya table, store it as JSON in `pref`
-            // TODO: Save inbox json to storage/himalaya/inbox/inbox.json
-            // HimalayaController.php will read inbox.js
+            // If the answer holds a Himalaya table, convert it to JSON in `pref`
+            // and persist a snapshot to storage/himalaya/inbox/inbox.json for HimalayaController.
             $pref = $this->inboxPrefToJson((string) ($input['pref'] ?? ''));
 
-            $this->saveInboxJson($pref);            
+            $this->saveInboxJson($pref);
+
             $rawStatus = strtolower($input['status']);
             $allowedStatuses = ['pending', 'completed', 'error'];
 
@@ -77,21 +76,43 @@ class GrokController extends BaseController
     {
         $decoded = json_decode($pref, true);
         if (!is_array($decoded) || !isset($decoded['inbox'])) {
+            if ($pref !== '') {
+                $this->logger->warning('Skipped saving inbox.json: pref did not decode to an inbox JSON object.');
+            }
             return;
         }
 
-        $storageDir = $this->model->storage('himalaya/inbox');
-        if (!is_dir($storageDir) && !mkdir($storageDir, 0775, true) && !is_dir($storageDir)) {
-            throw new \RuntimeException("Unable to create inbox storage directory: {$storageDir}");
-        }
-
+        $rootDir = defined('PROJECT_ROOT') ? PROJECT_ROOT : dirname(__DIR__, 3);
+        $storageDir = $rootDir . '/storage/himalaya/inbox';
         $target = $storageDir . '/inbox.json';
-        $tmp    = $target . '.tmp.' . bin2hex(random_bytes(4));
-        $json   = json_encode($decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $tmp = null;
 
-        if (file_put_contents($tmp, $json . PHP_EOL, LOCK_EX) === false || !rename($tmp, $target)) {
-            @unlink($tmp);
-            throw new \RuntimeException("Unable to write inbox JSON to: {$target}");
+        try {
+            if (!is_dir($storageDir) && !mkdir($storageDir, 0775, true) && !is_dir($storageDir)) {
+                throw new \RuntimeException("Unable to create inbox storage directory: {$storageDir}");
+            }
+
+            $json = json_encode(
+                $decoded,
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+            );
+
+            $tmp = $target . '.tmp.' . bin2hex(random_bytes(4));
+
+            if (file_put_contents($tmp, $json . PHP_EOL, LOCK_EX) === false) {
+                throw new \RuntimeException("Unable to write temp inbox JSON: {$tmp}");
+            }
+
+            @chmod($tmp, 0664);
+
+            if (!rename($tmp, $target)) {
+                throw new \RuntimeException("Unable to move inbox JSON to: {$target}");
+            }
+        } catch (\Throwable $e) {
+            if ($tmp !== null && is_file($tmp)) {
+                @unlink($tmp);
+            }
+            throw new \RuntimeException('Failed saving inbox JSON: ' . $e->getMessage(), 0, $e);
         }
     }
 
@@ -164,7 +185,11 @@ class GrokController extends BaseController
      */
     private function inboxPrefToJson(string $pref): string
     {
-        if ($pref === '' || !preg_match('/┌[\s\S]*?┘/u', $pref, $m) || !str_contains($m[0], '┆')) {
+        if (
+            $pref === ''
+            || !preg_match('/┌[\s\S]*?┘/u', $pref, $m)
+            || (!str_contains($m[0], '┆') && !str_contains($m[0], '│'))
+        ) {
             return $pref;
         }
 
