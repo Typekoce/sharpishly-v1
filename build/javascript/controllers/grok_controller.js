@@ -21,7 +21,7 @@ const GrokConfig = {
     //   ALTER TABLE grok MODIFY pref LONGTEXT NULL;
     // set this to null to disable the inbox-size guard in saveChat().
     // =========================================================================
-    prefMaxLength: 255
+    prefMaxLength: null
 };
 
 const GrokController = Object.assign(Object.create(RenderController), {
