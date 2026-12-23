@@ -1,0 +1,33 @@
+<section id="aws">
+    <header>
+        <h2>AWS simulator</h2>
+        <p>Local only. Nothing here touches a real AWS account.</p>
+    </header>
+
+    <nav class="aws-services" aria-label="AWS services">
+        <button type="button" data-aws-service="ec2">EC2</button>
+        <button type="button" data-aws-service="buckets">S3 buckets</button>
+        <button type="button" data-aws-service="lambda">Lambda</button>
+        <button type="button" data-aws-service="sqs">SQS</button>
+        <button type="button" data-aws-service="sms">SNS / SMS</button>
+        <button type="button" data-aws-service="iam">IAM</button>
+    </nav>
+
+    <div class="aws-grid">
+        <div>
+            <h3>Resources</h3>
+            <ul id="aws-resources" class="aws-rows"></ul>
+        </div>
+
+        <form id="aws-form">
+            <label for="aws-action">Action</label>
+            <select id="aws-action"></select>
+            <div id="aws-fields"></div>
+            <button type="submit" id="aws-run">Run action</button>
+        </form>
+    </div>
+
+    <p id="aws-status" role="status"></p>
+    <ul id="aws-results" class="aws-rows"></ul>
+    <pre id="aws-output" tabindex="0">Run an action to see the response.</pre>
+</section>
