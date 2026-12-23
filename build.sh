@@ -24,6 +24,7 @@ CSS_FILES=(
     build/css/portfolio.css
     build/css/oracle.css
     build/css/modules.css
+    build/css/aws.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -53,6 +54,7 @@ JS_FILES=(
     build/javascript/controllers/grok_controller.js
     build/javascript/controllers/oracle_controller.js
     build/javascript/controllers/modules_controller.js
+    build/javascript/controllers/aws_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
