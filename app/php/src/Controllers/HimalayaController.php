@@ -4,25 +4,162 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Models\TestModel;
+use App\Exceptions\HimalayaException;
+use App\Models\HimalayaModel;
+use InvalidArgumentException;
 
+/**
+ * Thin MVC controller for Himalaya CLI / MCP mail operations.
+ */
 class HimalayaController extends BaseController
 {
-    public $model;
+    public const ROUTES = [
+        'index',
+        'services',
+        'request',
+        'accounts',
+        'folders',
+        'envelopes',
+        'messages',
+        'attachments',
+    ];
+
+    private HimalayaModel $model;
 
     public function __construct()
     {
         parent::__construct();
-        $this->model = new TestModel();
+        $this->model = new HimalayaModel();
     }
 
+    public function index(): void { $this->services(); }
 
-
-    public function read(): void
+    public function services(): void
     {
-        //
-        var_dump($this->model);
+        $this->json([
+            'success'  => true,
+            'provider' => 'himalaya-cli-bridge',
+            'mode'     => $this->model->isSimulateMode() ? 'simulated' : 'live',
+            'services' => HimalayaModel::SERVICE_ACTIONS,
+        ]);
+        return;
     }
 
+    public function request(): void
+    {
+        $input = $this->readInput();
+        $rawService = $input['service'] ?? $input['Service'] ?? '';
+        $service = is_scalar($rawService) ? strtolower(trim((string) $rawService)) : '';
 
+        if (!$this->model->hasService($service)) {
+            $this->json([
+                'success' => false,
+                'code'    => 'INVALID_SERVICE',
+                'error'   => 'Unknown or missing Himalaya service.',
+                'allowed' => array_keys(HimalayaModel::SERVICE_ACTIONS),
+            ], 400);
+            return;
+        }
+
+        $this->dispatchService($service, $this->pickAction($input), $this->extractParams($input));
+    }
+
+    public function accounts(): void    { $this->handleService('accounts'); }
+    public function folders(): void     { $this->handleService('folders'); }
+    public function envelopes(): void   { $this->handleService('envelopes'); }
+    public function messages(): void    { $this->handleService('messages'); }
+    public function attachments(): void { $this->handleService('attachments'); }
+
+    private function handleService(string $service): void
+    {
+        $input = $this->readInput();
+        $this->dispatchService($service, $this->pickAction($input), $this->extractParams($input));
+    }
+
+    private function dispatchService(string $service, string $action, array $params): void
+    {
+        $supported = $this->model->supportedActions($service);
+
+        if ($action === '') {
+            $this->json([
+                'success'          => true,
+                'service'          => $service,
+                'supportedActions' => $supported,
+            ]);
+            return;
+        }
+
+        if (!in_array($action, $supported, true)) {
+            $this->json([
+                'success'          => false,
+                'code'             => 'INVALID_ACTION',
+                'error'            => "Unsupported action '{$action}' for service '{$service}'.",
+                'supportedActions' => $supported,
+            ], 400);
+            return;
+        }
+
+        try {
+            $data = $this->model->dispatch($service, $action, $params);
+            $this->json([
+                'success'   => true,
+                'provider'  => 'himalaya',
+                'service'   => $service,
+                'action'    => $action,
+                'requestId' => 'mail-' . bin2hex(random_bytes(6)),
+                'data'      => $data,
+            ]);
+            return;
+        } catch (HimalayaException $e) {
+            $this->json(['success' => false, 'code' => $e->errorCode, 'error' => $e->getMessage()], $e->httpStatus);
+            return;
+        } catch (InvalidArgumentException $e) {
+            $this->json(['success' => false, 'code' => 'INVALID_PARAMETER', 'error' => $e->getMessage()], 400);
+            return;
+        } catch (\Throwable $e) {
+            $msg = sprintf(
+                'HimalayaController [%s::%s]: %s @ %s:%d',
+                $service,
+                $action,
+                $e->getMessage(),
+                $e->getFile(),
+                $e->getLine()
+            );
+            if (isset($this->logger)) {
+                $this->logger->error($msg);
+            } else {
+                error_log($msg);
+            }
+            $this->json(['success' => false, 'code' => 'INTERNAL_ERROR', 'error' => 'Internal server error.'], 500);
+            return;
+        }
+    }
+
+    private function pickAction(array $input): string
+    {
+        foreach (['action', 'Action'] as $key) {
+            if (isset($input[$key]) && is_scalar($input[$key])) {
+                $val = trim((string) $input[$key]);
+                if ($val !== '') {
+                    return $val;
+                }
+            }
+        }
+        return '';
+    }
+
+    private function extractParams(array $input): array
+    {
+        if (is_array($input['params'] ?? null)) {
+            return $input['params'];
+        }
+        unset($input['service'], $input['Service'], $input['action'], $input['Action']);
+        return $input;
+    }
+
+    private function readInput(): array
+    {
+        $post = $this->getPost();
+        return array_merge($_GET, is_array($post) ? $post : []);
+    }
 }
