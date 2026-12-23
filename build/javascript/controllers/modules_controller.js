@@ -14,16 +14,76 @@ const ModulesController = {
     links() {
         return [
             {
-                datapage: 'hcm',
+                datapage: 'oracle',
                 tag: 'API',
-                title: 'Oracle HCM',
+                title: 'Oracle HCM & AI Operations',
                 route: 'oracle'
+            },
+            {
+                datapage: 'aws',
+                tag: 'API',
+                title: 'Amazon Web Services',
+                route: 'aws'
             },
             {
                 datapage: 'grok',
                 tag: 'API',
                 title: 'Grok',
                 route: 'grok'
+            },
+            {
+                datapage: 'todo',
+                tag: 'API',
+                title: 'Todo',
+                route: 'todo'
+            },
+            {
+                datapage: 'ai',
+                tag: 'LLM',
+                title: 'Qwen',
+                route: 'qwen'
+            },
+            {
+                datapage: 'chat',
+                tag: 'LLM',
+                title: 'Chat',
+                route: 'chat'
+            },
+            {
+                datapage: 'phd',
+                tag: 'API',
+                title: 'PhD',
+                route: 'phd'
+            },
+            {
+                datapage: 'jobs',
+                tag: 'API',
+                title: 'jobs',
+                route: 'jobs'
+            },
+            {
+                datapage: 'audio',
+                tag: 'PhD',
+                title: 'Audio Journals',
+                route: 'audio'
+            },
+            {
+                datapage: 'hcm',
+                tag: 'API',
+                title: 'HCM Assistant',
+                route: 'todo'
+            },
+            {
+                datapage: 'grok',
+                tag: 'Agentic',
+                title: 'Grok',
+                route: 'grok'
+            },
+            {
+                datapage: 'syncapply',
+                tag: 'Agentic',
+                title: 'Sync Apply',
+                route: 'syncapply'
             }
         ];
     },

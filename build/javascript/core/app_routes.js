@@ -16,7 +16,8 @@ const pages = {
         hcm: () =>HcmController.index(),
         grok: () =>GrokController.init(),
         oracle: () =>OracleController.init(),
-        modules: () => ModulesController.init()
+        modules: () => ModulesController.init(),
+        aws: () => AwsController.index(),
     };
 
     for (const page in pages) {
