@@ -32,6 +32,12 @@ const ModulesController = {
                 route: 'grok'
             },
             {
+                datapage: 'gcp',
+                tag: 'API',
+                title: 'Google Cloud Platform',
+                route: 'gcp'
+            },
+            {
                 datapage: 'todo',
                 tag: 'API',
                 title: 'Todo',

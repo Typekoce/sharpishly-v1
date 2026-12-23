@@ -18,6 +18,7 @@ const pages = {
         oracle: () =>OracleController.init(),
         modules: () => ModulesController.init(),
         aws: () => AwsController.index(),
+        gcp: () => GcpController.index(),
     };
 
     for (const page in pages) {
