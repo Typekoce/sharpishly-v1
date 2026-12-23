@@ -1,0 +1,19 @@
+<section id="gcp">
+    <header>
+        <h2>GCP simulator</h2>
+        <p>Local only. Nothing here touches a real Google Cloud project.</p>
+    </header>
+
+    <nav id="gcp-services" aria-label="GCP services"></nav>
+
+    <form id="gcp-form">
+        <label for="gcp-action">Action</label>
+        <select id="gcp-action"></select>
+        <label for="gcp-params">Parameters (JSON object)</label>
+        <textarea id="gcp-params" spellcheck="false" placeholder='{"name": "demo"}'></textarea>
+        <button type="submit" id="gcp-run" disabled>Run action</button>
+    </form>
+
+    <p id="gcp-status" role="status"></p>
+    <pre id="gcp-output" tabindex="0">Run an action to see the response.</pre>
+</section>
