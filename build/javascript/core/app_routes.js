@@ -15,7 +15,8 @@ const pages = {
         audio: () =>AudioController.index(),
         hcm: () =>HcmController.index(),
         grok: () =>GrokController.init(),
-        oracle: () =>OracleController.init()
+        oracle: () =>OracleController.init(),
+        modules: () => ModulesController.init()
     };
 
     for (const page in pages) {
