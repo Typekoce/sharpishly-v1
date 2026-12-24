@@ -1,0 +1,39 @@
+<section id="go">
+    <header>
+        <h2>Go tool builder</h2>
+        <p>Build, inspect, check and delete generated tools.</p>
+    </header>
+
+    <div class="go-grid">
+        <div>
+            <h3>Built tools</h3>
+            <ul id="go-tools" class="go-rows"></ul>
+        </div>
+
+        <form id="go-form">
+            <h3>New tool</h3>
+            <label>Name
+                <input name="name" required placeholder="fetch_ticket" autocomplete="off">
+            </label>
+            <label>Template
+                <select name="template" required></select>
+            </label>
+            <label>Description
+                <textarea name="description"></textarea>
+            </label>
+            <label>Parameters (JSON array)
+                <textarea name="params" spellcheck="false">[]</textarea>
+            </label>
+            <button type="submit" id="go-build">Build tool</button>
+        </form>
+    </div>
+
+    <p id="go-status" role="status"></p>
+
+    <div id="go-selected" hidden>
+        <h3 id="go-selected-name"></h3>
+        <button type="button" id="go-validate">Check syntax</button>
+        <button type="button" id="go-delete">Delete tool</button>
+    </div>
+    <pre id="go-output" tabindex="0">Select a tool or build a new one.</pre>
+</section>

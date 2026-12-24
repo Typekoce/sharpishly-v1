@@ -96,6 +96,12 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'Typescript',
                 route: 'typescript'
+            },
+            {
+                datapage: 'go',
+                tag: 'Programming',
+                title: 'Go',
+                route: 'go'
             }
         ];
     },

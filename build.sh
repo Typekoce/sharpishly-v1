@@ -27,6 +27,7 @@ CSS_FILES=(
     build/css/aws.css
     build/css/gcp.css
     build/css/typescript.css
+    build/css/go.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -59,6 +60,7 @@ JS_FILES=(
     build/javascript/controllers/aws_controller.js
     build/javascript/controllers/gcp_controller.js
     build/javascript/controllers/typescript_controller.js
+    build/javascript/controllers/go_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
