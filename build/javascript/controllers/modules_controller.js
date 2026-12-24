@@ -90,6 +90,12 @@ const ModulesController = {
                 tag: 'Agentic',
                 title: 'Sync Apply',
                 route: 'syncapply'
+            },
+            {
+                datapage: 'typescript',
+                tag: 'Programming',
+                title: 'Typescript',
+                route: 'typescript'
             }
         ];
     },

@@ -19,6 +19,7 @@ const pages = {
         modules: () => ModulesController.init(),
         aws: () => AwsController.index(),
         gcp: () => GcpController.index(),
+        typescript: () => TypescriptController.index(),
     };
 
     for (const page in pages) {
