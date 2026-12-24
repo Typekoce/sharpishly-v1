@@ -102,6 +102,12 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'Go',
                 route: 'go'
+            },
+            {
+                datapage: 'rust',
+                tag: 'Programming',
+                title: 'rust',
+                route: 'rust'
             }
         ];
     },

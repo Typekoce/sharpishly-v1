@@ -20,6 +20,8 @@ const pages = {
         aws: () => AwsController.index(),
         gcp: () => GcpController.index(),
         typescript: () => TypescriptController.index(),
+        go: () => GoController.index(),
+        rust: () => RustController.index(),
     };
 
     for (const page in pages) {
