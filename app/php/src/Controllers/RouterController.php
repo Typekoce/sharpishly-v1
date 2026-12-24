@@ -6,6 +6,7 @@ namespace App\Controllers;
 class RouterController extends BaseController
 {
     private const MAX_PARAMS = 8;
+    private const TOOL_SLUGS = ['typescript', 'go', 'rust', 'java', 'kubernetes'];
 
     private array $aliases = [
         'upload' => ['Upload', 'index'],
@@ -51,6 +52,14 @@ class RouterController extends BaseController
         if (isset($this->aliases[$slug])) {
             [$controllerBase, $methodName] = $this->aliases[$slug];
             return [$controllerBase, $methodName, array_slice($parts, 1)];
+        }
+
+        if (in_array($slug, self::TOOL_SLUGS, true) && ($parts[1] ?? null) === 'tools') {
+            return [
+                ucfirst($slug),
+                $parts[2] ?? 'index',
+                array_slice($parts, 3),
+            ];
         }
 
         return [
