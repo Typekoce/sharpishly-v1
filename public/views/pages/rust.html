@@ -1,0 +1,39 @@
+<section id="rust">
+    <header>
+        <h2>Rust tool builder</h2>
+        <p>Build, inspect, check and delete generated tools.</p>
+    </header>
+
+    <div class="rust-grid">
+        <div>
+            <h3>Built tools</h3>
+            <ul id="rust-tools" class="rust-rows"></ul>
+        </div>
+
+        <form id="rust-form">
+            <h3>New tool</h3>
+            <label>Name
+                <input name="name" required placeholder="fetch_ticket" autocomplete="off">
+            </label>
+            <label>Template
+                <select name="template" required></select>
+            </label>
+            <label>Description
+                <textarea name="description"></textarea>
+            </label>
+            <label>Parameters (JSON array)
+                <textarea name="params" spellcheck="false">[]</textarea>
+            </label>
+            <button type="submit" id="rust-build">Build tool</button>
+        </form>
+    </div>
+
+    <p id="rust-status" role="status"></p>
+
+    <div id="rust-selected" hidden>
+        <h3 id="rust-selected-name"></h3>
+        <button type="button" id="rust-validate">Check syntax</button>
+        <button type="button" id="rust-delete">Delete tool</button>
+    </div>
+    <pre id="rust-output" tabindex="0">Select a tool or build a new one.</pre>
+</section>
