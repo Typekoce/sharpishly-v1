@@ -1,0 +1,39 @@
+<section id="typescript">
+    <header>
+        <h2>TypeScript tool builder</h2>
+        <p>Build, inspect, check and delete generated tools.</p>
+    </header>
+
+    <div class="ts-grid">
+        <div>
+            <h3>Built tools</h3>
+            <ul id="ts-tools" class="ts-rows"></ul>
+        </div>
+
+        <form id="ts-form">
+            <h3>New tool</h3>
+            <label>Name
+                <input name="name" required placeholder="fetch_ticket" autocomplete="off">
+            </label>
+            <label>Template
+                <select name="template" required></select>
+            </label>
+            <label>Description
+                <textarea name="description"></textarea>
+            </label>
+            <label>Parameters (JSON array)
+                <textarea name="params" spellcheck="false">[]</textarea>
+            </label>
+            <button type="submit" id="ts-build">Build tool</button>
+        </form>
+    </div>
+
+    <p id="ts-status" role="status"></p>
+
+    <div id="ts-selected" hidden>
+        <h3 id="ts-selected-name"></h3>
+        <button type="button" id="ts-validate">Check syntax</button>
+        <button type="button" id="ts-delete">Delete tool</button>
+    </div>
+    <pre id="ts-output" tabindex="0">Select a tool or build a new one.</pre>
+</section>
