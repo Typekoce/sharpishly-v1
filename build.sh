@@ -28,6 +28,7 @@ CSS_FILES=(
     build/css/gcp.css
     build/css/typescript.css
     build/css/go.css
+    build/css/rust.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -61,6 +62,7 @@ JS_FILES=(
     build/javascript/controllers/gcp_controller.js
     build/javascript/controllers/typescript_controller.js
     build/javascript/controllers/go_controller.js
+    build/javascript/controllers/rust_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js

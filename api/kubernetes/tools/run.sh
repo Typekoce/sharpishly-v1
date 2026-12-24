@@ -1,4 +1,6 @@
-BASE_URL="http://127.0.0.1:8080"
+#!/bin/bash
+
+BASE_URL="http://sharpishly2.test"
 
 curl -sS -X GET "${BASE_URL}/api/kubernetes/tools"
 curl -sS -X GET "${BASE_URL}/api/kubernetes/tools/show?name=fetch_ticket"
