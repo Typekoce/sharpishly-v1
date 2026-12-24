@@ -3,222 +3,145 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Exceptions\ToolNotFoundException;
+use App\Exceptions\ToolValidationException;
+
 abstract class ToolBuilderModel extends BaseModel
 {
-    protected string $extension = 'txt';
-    protected string $storageSubdir = 'tools';
-    private string $outputDir;
+    protected string $ext = 'txt';
+    protected string $dir = 'tools';
+    protected array $templates = [];
 
-    public function __construct(?string $outputDir = null)
+    abstract protected function compile(string $name, string $template, string $desc, array $params): string;
+    abstract protected function lintCmd(string $file): ?string;
+
+    public function catalog(): array
     {
-        parent::__construct();
-        $baseDir = dirname(__DIR__, 2) . '/storage/' . trim($this->storageSubdir, '/');
-        $this->outputDir = $outputDir ?? $baseDir;
-    }
-
-    public function extension(): string
-    {
-        return $this->extension;
-    }
-
-    /** @return array<string, string> */
-    abstract public function templates(): array;
-
-    /** @return array<string, mixed> */
-    abstract public function validateSyntax(string $name): array;
-
-    /** @param list<array{name:string,type:string}> $params */
-    abstract protected function renderSource(
-        string $name,
-        string $template,
-        string $description,
-        array $params
-    ): string;
-
-    /** @return list<string> */
-    public function listBuilt(): array
-    {
-        if (!is_dir($this->outputDir)) {
-            return [];
-        }
-
-        $suffix = '.' . $this->extension;
-        $files = glob($this->outputDir . '/*' . $suffix) ?: [];
-
-        return array_map(
-            static fn(string $path): string => basename($path, $suffix),
-            $files
-        );
-    }
-
-    /** @return array<string, mixed>|null */
-    public function readTool(string $name): ?array
-    {
-        $path = $this->resolvePath($name);
-        if ($path === null || !is_file($path)) {
-            return null;
-        }
-
+        $files = glob($this->storage($this->dir) . '/*.' . $this->ext) ?: [];
         return [
-            'name'   => basename($path, '.' . $this->extension),
-            'path'   => $path,
-            'source' => (string) file_get_contents($path),
+            'extension' => $this->ext,
+            'templates' => $this->templates,
+            'tools'     => array_map(fn(string $f): string => basename($f, '.' . $this->ext), $files),
         ];
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
-    public function build(array $input): array
+    public function build(array $data): array
     {
-        $name        = (string) ($input['name'] ?? '');
-        $template    = (string) ($input['template'] ?? '');
-        $description = trim((string) ($input['description'] ?? 'Generated server tool'));
-        $params      = $this->normalizeParams($input['params'] ?? []);
-
-        $path = $this->resolvePath($name);
-        if ($path === null) {
-            return ['ok' => false, 'error' => 'Name must match [a-z][a-z0-9_]{1,63}'];
+        $name     = $this->validName((string) ($data['name'] ?? ''));
+        $template = (string) ($data['template'] ?? (array_key_first($this->templates) ?? ''));
+        if (!isset($this->templates[$template])) {
+            throw new ToolValidationException('Unknown template');
         }
 
-        $templates = $this->templates();
-        if ($template === '' && $templates !== []) {
-            $template = (string) array_key_first($templates);
-        }
-        if (!isset($templates[$template])) {
-            return ['ok' => false, 'error' => 'Unknown template'];
-        }
+        $desc   = $this->cleanComment((string) ($data['description'] ?? 'Generated server tool'));
+        $params = is_array($data['params'] ?? null) ? $data['params'] : [];
+        $file   = $this->filePath($name);
 
-        $this->ensureDir($this->outputDir);
+        $this->writeFile($file, $this->compile($name, $template, $desc, $params));
 
-        $code = $this->renderSource($name, $template, $description, $params);
-        if (!$this->writeAtomic($path, $code)) {
-            return ['ok' => false, 'error' => 'Failed to write tool source'];
-        }
-
-        return [
-            'ok'       => true,
-            'name'     => $name,
-            'template' => $template,
-            'file'     => basename($path),
-        ];
+        return ['ok' => true, 'name' => $name, 'template' => $template, 'file' => basename($file)];
     }
 
-    public function deleteTool(string $name): bool
+    /** @return array{name:string,source:string} */
+    public function fetch(string $name): array
     {
-        $path = $this->resolvePath($name);
-        if ($path === null || !is_file($path)) {
-            return false;
+        $file = $this->filePath($this->validName($name));
+        if (!is_file($file)) {
+            throw new ToolNotFoundException('Tool not found');
         }
-
-        return unlink($path);
+        return ['name' => $name, 'source' => (string) file_get_contents($file)];
     }
 
-    protected function resolvePath(string $name): ?string
+    // public function lint(string $name): array
+    // {
+    //     $file = $this->filePath($this->validName($name));
+    //     if (!is_file($file)) {
+    //         throw new ToolNotFoundException('Tool not found');
+    //     }
+
+    //     $cmd = $this->lintCmd($file);
+    //     if ($cmd === null) {
+    //         return ['ok' => true, 'skipped' => true];
+    //     }
+
+    //     exec($cmd . ' 2>&1', $out, $code);
+    //     return ['ok' => $code === 0, 'output' => implode("\n", $out)];
+    // }
+
+    public function lint(string $name): array
+    {
+        $file = $this->filePath($this->validName($name));
+        if (!is_file($file)) {
+            throw new ToolNotFoundException('Tool not found');
+        }
+
+        $cmd = $this->lintCmd($file);
+        if ($cmd === null) {
+            return ['ok' => true, 'skipped' => true];
+        }
+
+        $bin = strtok(trim($cmd), ' ') ?: '';
+        if ($bin !== '' && trim((string) shell_exec('command -v ' . escapeshellarg($bin) . ' 2>/dev/null')) === '') {
+            return ['ok' => true, 'skipped' => true, 'note' => "{$bin} not installed"];
+        }
+
+        exec($cmd . ' 2>&1', $out, $code);
+        return ['ok' => $code === 0, 'output' => implode("\n", $out)];
+    }
+
+    public function remove(string $name): array
+    {
+        $file = $this->filePath($this->validName($name));
+        if (!is_file($file) || !unlink($file)) {
+            throw new ToolNotFoundException('Tool not found');
+        }
+        return ['ok' => true, 'deleted' => $name];
+    }
+
+    protected function validName(string $name): string
     {
         if (preg_match('/^[a-z][a-z0-9_]{1,63}$/', $name) !== 1) {
-            return null;
+            throw new ToolValidationException('Name must match [a-z][a-z0-9_]{1,63}');
         }
-
-        return $this->outputDir . '/' . $name . '.' . $this->extension;
+        return $name;
     }
 
-    protected function ensureDir(string $dir): void
+    protected function cleanComment(string $text): string
     {
-        if (!is_dir($dir)) {
-            mkdir($dir, 0750, true);
-        }
+        $singleLine = preg_replace('/[\r\n\x00-\x1f]+/', ' ', $text) ?? '';
+        return addslashes(trim($singleLine));
     }
 
-    protected function writeAtomic(string $path, string $content): bool
+    protected function filePath(string $name): string
     {
-        $tmp = $path . '.tmp.' . bin2hex(random_bytes(4));
-        if (file_put_contents($tmp, $content, LOCK_EX) === false) {
+        return $this->storage($this->dir) . '/' . $name . '.' . $this->ext;
+    }
+
+    protected function writeFile(string $file, string $content): void
+    {
+        $dir = dirname($file);
+        if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
+            throw new ToolValidationException('Failed to create tool directory');
+        }
+
+        $tmp = $file . '.tmp.' . bin2hex(random_bytes(4));
+        if (file_put_contents($tmp, $content, LOCK_EX) === false || !rename($tmp, $file)) {
             @unlink($tmp);
-            return false;
+            throw new ToolValidationException('Failed to write tool source');
         }
-
-        if (!rename($tmp, $path)) {
-            @unlink($tmp);
-            return false;
-        }
-
-        return true;
     }
 
-    /** @return array<string, mixed> */
-    protected function runBinaryCheck(string $binary, string ...$commands): array
+    /** @return list<array{name:string,type:string}> */
+    protected function typeMap(array $params, array $map, string $default): array
     {
-        $resolved = trim((string) shell_exec('command -v ' . escapeshellarg($binary) . ' 2>/dev/null'));
-        if ($resolved === '') {
-            return [
-                'ok'      => true,
-                'checked' => 'structural_only',
-                'note'    => $binary . ' not installed; skipped compiler check',
-            ];
-        }
-
-        $logs = [];
-        foreach ($commands as $cmd) {
-            $output = [];
-            $exitCode = 1;
-            exec($cmd . ' 2>&1', $output, $exitCode);
-            $logs[] = implode("\n", $output);
-
-            if ($exitCode !== 0) {
-                return [
-                    'ok'      => false,
-                    'checked' => $binary,
-                    'output'  => trim(implode("\n", $logs)),
-                ];
-            }
-        }
-
-        return [
-            'ok'      => true,
-            'checked' => $binary,
-            'output'  => trim(implode("\n", $logs)),
-        ];
-    }
-
-    protected function toPascalCase(string $snake): string
-    {
-        $parts = preg_split('/[^a-zA-Z0-9]+/', strtolower($snake), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        return implode('', array_map('ucfirst', $parts));
-    }
-
-    /**
-     * @param mixed $raw
-     * @return list<array{name:string,type:string}>
-     */
-    private function normalizeParams(mixed $raw): array
-    {
-        if (!is_array($raw)) {
-            return [];
-        }
-
-        $allowedTypes = ['string', 'number', 'boolean', 'Record<string, unknown>'];
-        $clean = [];
-
-        foreach ($raw as $item) {
-            if (!is_array($item)) {
+        $out = [];
+        foreach ($params as $p) {
+            $pName = (string) ($p['name'] ?? '');
+            if (!is_array($p) || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,63}$/', $pName) !== 1) {
                 continue;
             }
-
-            $pName = (string) ($item['name'] ?? '');
-            $pType = (string) ($item['type'] ?? 'string');
-
-            if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,63}$/', $pName) !== 1) {
-                continue;
-            }
-
-            $clean[] = [
-                'name' => $pName,
-                'type' => in_array($pType, $allowedTypes, true) ? $pType : 'string',
-            ];
+            $out[] = ['name' => $pName, 'type' => $map[$p['type'] ?? ''] ?? $default];
         }
-
-        return $clean;
+        return $out;
     }
 }
