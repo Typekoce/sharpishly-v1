@@ -1,164 +1,34 @@
 <?php
-
 declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Exceptions\DockerException;
 use App\Models\DockerModel;
-use InvalidArgumentException;
+use RuntimeException;
 
-/**
- * Dedicated MVC controller for simulating Docker Engine API endpoints.
- */
-class DockerController extends BaseController
+final class DockerController extends BaseController
 {
-    public const ROUTES = [
-        'index',
-        'services',
-        'request',
-        'system',
-        'images',
-        'containers',
-        'networks',
-        'volumes',
-    ];
+    public function containers(): void { $this->run(fn(DockerModel $m) => $m->containers()); }
+    public function logs(string $id = ''): void { $this->run(fn(DockerModel $m) => $m->logs($id)); }
 
-    private DockerModel $model;
-
-    public function __construct()
+    public function action(): void
     {
-        parent::__construct();
-        $this->model = new DockerModel();
-    }
-
-    public function index(): void { $this->services(); }
-
-    public function services(): void
-    {
-        $this->json([
-            'success'  => true,
-            'provider' => 'docker-engine-local-simulator',
-            'services' => DockerModel::SERVICE_ACTIONS,
-        ]);
-        return;
-    }
-
-    public function request(): void
-    {
-        $input = $this->readInput();
-        $rawService = $input['service'] ?? $input['Service'] ?? '';
-        $service = is_scalar($rawService) ? strtolower(trim((string) $rawService)) : '';
-
-        if (!$this->model->hasService($service)) {
-            $this->json([
-                'success' => false,
-                'code'    => 'INVALID_SERVICE',
-                'error'   => 'Unknown or missing Docker service.',
-                'allowed' => array_keys(DockerModel::SERVICE_ACTIONS),
-            ], 400);
-            return;
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
+            || !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
+            $this->json(['ok' => false, 'error' => 'JSON POST required'], 405);
         }
-
-        $this->dispatchService($service, $this->pickAction($input), $this->extractParams($input));
+        $body = json_decode((string) file_get_contents('php://input'), true);
+        $this->run(fn(DockerModel $m) => $m->act((string) ($body['action'] ?? ''), (string) ($body['id'] ?? '')));
     }
 
-    public function system(): void     { $this->handleService('system'); }
-    public function images(): void     { $this->handleService('images'); }
-    public function containers(): void { $this->handleService('containers'); }
-    public function networks(): void   { $this->handleService('networks'); }
-    public function volumes(): void    { $this->handleService('volumes'); }
-
-    private function handleService(string $service): void
+    private function run(callable $fn): void
     {
-        $input = $this->readInput();
-        $this->dispatchService($service, $this->pickAction($input), $this->extractParams($input));
-    }
-
-    private function dispatchService(string $service, string $action, array $params): void
-    {
-        $supported = $this->model->supportedActions($service);
-
-        if ($action === '') {
-            $this->json([
-                'success'          => true,
-                'service'          => $service,
-                'supportedActions' => $supported,
-            ]);
-            return;
-        }
-
-        if (!in_array($action, $supported, true)) {
-            $this->json([
-                'success'          => false,
-                'code'             => 'INVALID_ACTION',
-                'error'            => "Unsupported action '{$action}' for service '{$service}'.",
-                'supportedActions' => $supported,
-            ], 400);
-            return;
-        }
-
         try {
-            $data = $this->model->dispatch($service, $action, $params);
-            $this->json([
-                'success'   => true,
-                'provider'  => 'docker',
-                'service'   => $service,
-                'action'    => $action,
-                'requestId' => 'docker-' . bin2hex(random_bytes(6)),
-                'data'      => $data,
-            ]);
-            return;
-        } catch (DockerException $e) {
-            $this->json(['success' => false, 'code' => $e->errorCode, 'error' => $e->getMessage()], $e->httpStatus);
-            return;
-        } catch (InvalidArgumentException $e) {
-            $this->json(['success' => false, 'code' => 'INVALID_PARAMETER', 'error' => $e->getMessage()], 400);
-            return;
-        } catch (\Throwable $e) {
-            $msg = sprintf(
-                'DockerController [%s::%s]: %s @ %s:%d',
-                $service,
-                $action,
-                $e->getMessage(),
-                $e->getFile(),
-                $e->getLine()
-            );
-            if (isset($this->logger)) {
-                $this->logger->error($msg);
-            } else {
-                error_log($msg);
-            }
-            $this->json(['success' => false, 'code' => 'INTERNAL_ERROR', 'error' => 'Internal server error.'], 500);
+            $data = $fn(new DockerModel());
+        } catch (RuntimeException $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
             return;
         }
-    }
-
-    private function pickAction(array $input): string
-    {
-        foreach (['action', 'Action'] as $key) {
-            if (isset($input[$key]) && is_scalar($input[$key])) {
-                $val = trim((string) $input[$key]);
-                if ($val !== '') {
-                    return $val;
-                }
-            }
-        }
-        return '';
-    }
-
-    private function extractParams(array $input): array
-    {
-        if (is_array($input['params'] ?? null)) {
-            return $input['params'];
-        }
-        unset($input['service'], $input['Service'], $input['action'], $input['Action']);
-        return $input;
-    }
-
-    private function readInput(): array
-    {
-        $post = $this->getPost();
-        return array_merge($_GET, is_array($post) ? $post : []);
+        $this->json(['ok' => true, 'data' => $data]);
     }
 }
