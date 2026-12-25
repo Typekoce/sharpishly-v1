@@ -33,6 +33,7 @@ CSS_FILES=(
     build/css/boomi.css
     build/css/docker.css
     build/css/java.css
+    build/css/kotlin.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -73,6 +74,7 @@ JS_FILES=(
     build/javascript/controllers/boomi_controller.js
     build/javascript/controllers/docker_controller.js
     build/javascript/controllers/java_controller.js
+    build/javascript/controllers/kotlin_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
