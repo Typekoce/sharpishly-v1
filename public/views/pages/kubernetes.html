@@ -1,0 +1,39 @@
+<section id="kubernetes">
+    <header>
+        <h2>Kubernetes tool builder</h2>
+        <p>Build, inspect, check and delete generated tools.</p>
+    </header>
+
+    <div class="kubernetes-grid">
+        <div>
+            <h3>Built tools</h3>
+            <ul id="kubernetes-tools" class="kubernetes-rows"></ul>
+        </div>
+
+        <form id="kubernetes-form">
+            <h3>New tool</h3>
+            <label>Name
+                <input name="name" required placeholder="fetch_ticket" autocomplete="off">
+            </label>
+            <label>Template
+                <select name="template" required></select>
+            </label>
+            <label>Description
+                <textarea name="description"></textarea>
+            </label>
+            <label>Parameters (JSON array)
+                <textarea name="params" spellcheck="false">[]</textarea>
+            </label>
+            <button type="submit" id="kubernetes-build">Build tool</button>
+        </form>
+    </div>
+
+    <p id="kubernetes-status" role="status"></p>
+
+    <div id="kubernetes-selected" hidden>
+        <h3 id="kubernetes-selected-name"></h3>
+        <button type="button" id="kubernetes-validate">Check syntax</button>
+        <button type="button" id="kubernetes-delete">Delete tool</button>
+    </div>
+    <pre id="kubernetes-output" tabindex="0">Select a tool or build a new one.</pre>
+</section>
