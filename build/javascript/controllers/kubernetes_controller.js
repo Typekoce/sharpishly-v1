@@ -1,0 +1,1 @@
+const KubernetesController = createToolController('kubernetes');

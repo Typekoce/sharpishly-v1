@@ -22,6 +22,7 @@ const pages = {
         typescript: () => TypescriptController.index(),
         go: () => GoController.index(),
         rust: () => RustController.index(),
+        kubernetes: () => KubernetesController.index(),
     };
 
     for (const page in pages) {

@@ -108,6 +108,12 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'rust',
                 route: 'rust'
+            },
+            {
+                datapage: 'kubernetes',
+                tag: 'Programming',
+                title: 'Kubernetes',
+                route: 'kubernetes'
             }
         ];
     },

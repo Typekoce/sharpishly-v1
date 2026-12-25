@@ -1,0 +1,22 @@
+#kubernetes { max-width: 70rem; margin: 0 auto; padding: 1rem; }
+#kubernetes header p { opacity: .75; margin-top: 0; }
+#kubernetes button, #kubernetes input, #kubernetes select, #kubernetes textarea {
+    font: inherit; color: inherit; background: transparent;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 3px; padding: .45rem .7rem;
+}
+#kubernetes button { cursor: pointer; }
+#kubernetes button:disabled { opacity: .5; cursor: wait; }
+#kubernetes :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
+#kubernetes option { color: initial; }
+#kubernetes .kubernetes-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 1.5rem; align-items: start; }
+#kubernetes .kubernetes-grid > * { min-width: 0; }
+#kubernetes form, #kubernetes form label { display: flex; flex-direction: column; gap: .4rem; }
+#kubernetes textarea { min-height: 5rem; resize: vertical; }
+#kubernetes textarea[name="params"] { font-family: var(--font-mono, monospace); }
+#kubernetes .kubernetes-rows { list-style: none; padding: 0; }
+#kubernetes .kubernetes-rows button { width: 100%; text-align: left; border-width: 0 0 1px; overflow-wrap: anywhere; font-family: var(--font-mono, monospace); font-size: .85rem; }
+#kubernetes .kubernetes-rows [aria-pressed="true"] { box-shadow: inset 3px 0 var(--accent-cyan, #0891b2); }
+#kubernetes pre { overflow: auto; max-height: 24rem; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); font-family: var(--font-mono, monospace); }
+#kubernetes .is-error { color: #dc2626; }
+@media (max-width: 700px) { #kubernetes .kubernetes-grid { grid-template-columns: 1fr; } }
