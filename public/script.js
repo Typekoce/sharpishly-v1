@@ -177,6 +177,8 @@ const pages = {
         kubernetes: () => KubernetesController.index(),
         boomi: () => BoomiController.index(),
         docker: () => DockerController.index(),
+        java: () => JavaController.index(),
+        kotlin: () => KotlinController.index(),
     };
 
     for (const page in pages) {
@@ -4262,9 +4264,15 @@ const ModulesController = {
             },
             {
                 datapage: 'java',
-                tag: 'Containers',
+                tag: 'Programming',
                 title: 'java',
                 route: 'java'
+            },
+            {
+                datapage: 'kotlin',
+                tag: 'Programming',
+                title: 'kotlin',
+                route: 'kotlin'
             }
         ];
     },
@@ -5069,6 +5077,78 @@ const JavaController = {
 
     setStatus(text, isError = false) {
         const status = app.el('java-status');
+        status.textContent = text;
+        status.classList.toggle('is-error', isError);
+    }
+};
+
+const KotlinController = {
+    armed: false,
+
+    index() {
+        const root = app.el('kotlin');
+        if (!root || root.dataset.bound) return;
+        root.dataset.bound = '1';
+
+        const form = app.el('kotlin-form');
+        form.addEventListener('change', () => this.disarm());
+        form.addEventListener('input', () => this.disarm());
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            void this.generate();
+        });
+    },
+
+    async call(action, body) {
+        try {
+            const res = await fetch(app.url(`kotlin/${action}`), body ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            } : undefined);
+            return await res.json();
+        } catch (error) {
+            return { ok: false, error: error.message };
+        }
+    },
+
+    async generate() {
+        const module = app.el('kotlin-module').value.trim();
+        const pkg = app.el('kotlin-package').value.trim();
+        const targetDir = app.el('kotlin-target').value.trim();
+        if (!module || !pkg) {
+            return this.setStatus('Module name and package are required.', true);
+        }
+
+        const button = app.el('kotlin-run');
+        if (!this.armed) {
+            this.armed = true;
+            button.textContent = 'Confirm generate';
+            return;
+        }
+
+        this.disarm();
+        button.disabled = true;
+        this.setStatus('Generating Kotlin module…');
+
+        const payload = { module, package: pkg };
+        if (targetDir) payload.targetDir = targetDir;
+
+        const res = await this.call('generate', payload);
+        button.disabled = false;
+
+        this.setStatus(res.ok ? 'Kotlin module generated.' : res.error, !res.ok);
+        app.el('kotlin-output').textContent = JSON.stringify(res, null, 2);
+    },
+
+    disarm() {
+        this.armed = false;
+        const button = app.el('kotlin-run');
+        if (button) button.textContent = 'Generate module';
+    },
+
+    setStatus(text, isError = false) {
+        const status = app.el('kotlin-status');
         status.textContent = text;
         status.classList.toggle('is-error', isError);
     }

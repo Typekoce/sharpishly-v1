@@ -1,0 +1,14 @@
+<section id="kotlin">
+    <header>
+        <h2>Kotlin Module Generator</h2>
+        <p>Scaffold a Kotlin module, folders, and test from the Boomi integration pattern.</p>
+    </header>
+    <form id="kotlin-form">
+        <label>Module name <input type="text" id="kotlin-module" value="boomi" required></label>
+        <label>Package <input type="text" id="kotlin-package" value="com.sharpishly.boomi" required></label>
+        <label>Target directory <input type="text" id="kotlin-target" placeholder="/tmp/kotlin_boomi"></label>
+        <button type="submit" id="kotlin-run">Generate module</button>
+    </form>
+    <p id="kotlin-status" role="status"></p>
+    <pre id="kotlin-output" tabindex="0">No generation requested yet.</pre>
+</section>
