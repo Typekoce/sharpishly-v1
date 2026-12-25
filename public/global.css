@@ -3245,3 +3245,31 @@ body {
 #kotlin pre { overflow: auto; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
 #kotlin .is-error { color: #dc2626; }
 
+#react { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+#react form, #react label { display: flex; flex-direction: column; gap: .4rem; }
+#react input, #react select, #react button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .45rem .7rem; }
+#react option { color: initial; }
+#react button { cursor: pointer; }
+#react button:disabled { opacity: .5; cursor: wait; }
+#react :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
+#react pre { overflow: auto; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
+#react .is-error { color: #dc2626; }
+
+#azure { max-width: 42rem; margin: 0 auto; padding: 1rem; }
+#azure form, #azure label { display: flex; flex-direction: column; gap: .4rem; }
+#azure .azure-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .25rem; }
+#azure input, #azure select, #azure button {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 3px;
+    padding: .45rem .7rem;
+}
+#azure option { color: initial; }
+#azure button { cursor: pointer; }
+#azure button:disabled { opacity: .5; cursor: wait; }
+#azure :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
+#azure pre { overflow: auto; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
+#azure .is-error { color: #dc2626; }
+

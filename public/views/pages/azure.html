@@ -1,0 +1,25 @@
+<section id="azure">
+    <header>
+        <h2>Azure</h2>
+        <p>Inspect subscriptions and virtual machines, then run an armed control-plane action. This runs against your real Azure account.</p>
+    </header>
+    <form id="azure-form">
+        <label>Subscription <select id="azure-subscription"></select></label>
+        <label>Resource group filter <input type="text" id="azure-rg" placeholder="Optional (all groups)"></label>
+        <label>Virtual machine <select id="azure-vm"></select></label>
+        <label>Action
+            <select id="azure-action">
+                <option value="start">Start</option>
+                <option value="restart">Restart</option>
+                <option value="deallocate">Deallocate</option>
+                <option value="powerOff">Power off</option>
+            </select>
+        </label>
+        <div class="azure-actions">
+            <button type="button" id="azure-refresh">Refresh VMs</button>
+            <button type="submit" id="azure-run">Run action</button>
+        </div>
+    </form>
+    <p id="azure-status" role="status"></p>
+    <pre id="azure-output" tabindex="0">No execution requested yet.</pre>
+</section>

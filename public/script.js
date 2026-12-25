@@ -179,6 +179,8 @@ const pages = {
         docker: () => DockerController.index(),
         java: () => JavaController.index(),
         kotlin: () => KotlinController.index(),
+        react: () => ReactController.index(),
+        azure: () => AzureController.index(),
     };
 
     for (const page in pages) {
@@ -4273,6 +4275,18 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'kotlin',
                 route: 'kotlin'
+            },
+            {
+                datapage: 'react',
+                tag: 'Programming',
+                title: 'react',
+                route: 'react'
+            },
+            {
+                datapage: 'azure',
+                tag: 'Programming',
+                title: 'azure',
+                route: 'azure'
             }
         ];
     },
@@ -5149,6 +5163,215 @@ const KotlinController = {
 
     setStatus(text, isError = false) {
         const status = app.el('kotlin-status');
+        status.textContent = text;
+        status.classList.toggle('is-error', isError);
+    }
+};
+
+const ReactController = {
+    armed: false,
+
+    index() {
+        const root = app.el('react');
+        if (!root || root.dataset.bound) return;
+        root.dataset.bound = '1';
+
+        const form = app.el('react-form');
+        form.addEventListener('change', () => this.disarm());
+        form.addEventListener('input', () => this.disarm());
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            void this.generate();
+        });
+    },
+
+    async call(action, body) {
+        try {
+            const res = await fetch(app.url(`react/${action}`), body ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            } : undefined);
+            return await res.json();
+        } catch (error) {
+            return { ok: false, error: error.message };
+        }
+    },
+
+    async generate() {
+        const module = app.el('react-module').value.trim();
+        const namespace = app.el('react-namespace').value.trim();
+        const targetDir = app.el('react-target').value.trim();
+        if (!module || !namespace) {
+            return this.setStatus('Module name and namespace are required.', true);
+        }
+
+        const button = app.el('react-run');
+        if (!this.armed) {
+            this.armed = true;
+            button.textContent = 'Confirm generate';
+            return;
+        }
+
+        this.disarm();
+        button.disabled = true;
+        this.setStatus('Generating React JS module…');
+
+        const payload = { module, namespace };
+        if (targetDir) payload.targetDir = targetDir;
+
+        const res = await this.call('generate', payload);
+        button.disabled = false;
+
+        this.setStatus(res.ok ? 'React JS module generated.' : res.error, !res.ok);
+        app.el('react-output').textContent = JSON.stringify(res, null, 2);
+    },
+
+    disarm() {
+        this.armed = false;
+        const button = app.el('react-run');
+        if (button) button.textContent = 'Generate module';
+    },
+
+    setStatus(text, isError = false) {
+        const status = app.el('react-status');
+        status.textContent = text;
+        status.classList.toggle('is-error', isError);
+    }
+};
+
+const AzureController = {
+    armed: false,
+    vmMeta: new Map(),
+
+    index() {
+        const root = app.el('azure');
+        if (!root || root.dataset.bound) return;
+        root.dataset.bound = '1';
+
+        const form = app.el('azure-form');
+        form.addEventListener('change', (e) => {
+            this.disarm();
+            if (e.target.id === 'azure-subscription') {
+                void this.loadVms();
+            }
+        });
+        form.addEventListener('input', (e) => {
+            this.disarm();
+            if (e.target.id === 'azure-rg') {
+                clearTimeout(this._rgTimer);
+                this._rgTimer = setTimeout(() => void this.loadVms(), 300);
+            }
+        });
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            void this.execute();
+        });
+
+        app.el('azure-refresh').addEventListener('click', () => {
+            this.disarm();
+            void this.loadVms();
+        });
+
+        void this.loadSubscriptions();
+    },
+
+    async call(path, body) {
+        try {
+            const res = await fetch(app.url(`azure/${path}`), body ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            } : undefined);
+            return await res.json();
+        } catch (error) {
+            return { ok: false, error: error.message };
+        }
+    },
+
+    async loadSubscriptions() {
+        const res = await this.call('subscriptions');
+        if (!res.ok) return this.setStatus(`Could not load subscriptions. ${res.error}`, true);
+
+        const select = app.el('azure-subscription');
+        select.replaceChildren(...res.data.map(({ id, name, state }) => {
+            const option = app.item('option', '', `${name || id}${state ? ` (${state})` : ''}`);
+            option.value = id;
+            return option;
+        }));
+
+        if (select.value) {
+            void this.loadVms();
+        }
+    },
+
+    async loadVms() {
+        const subscriptionId = app.el('azure-subscription').value;
+        if (!subscriptionId) return;
+
+        const rg = app.el('azure-rg').value.trim();
+        const qs = new URLSearchParams({ subscriptionId });
+        if (rg) qs.set('resourceGroup', rg);
+
+        const res = await this.call(`vms?${qs.toString()}`);
+        if (!res.ok) return this.setStatus(`Could not load virtual machines. ${res.error}`, true);
+
+        this.vmMeta.clear();
+        const select = app.el('azure-vm');
+        select.replaceChildren(...res.data.map((vm) => {
+            this.vmMeta.set(vm.name, vm);
+            const label = vm.resourceGroup ? `${vm.name} (${vm.resourceGroup})` : vm.name;
+            const option = app.item('option', '', label);
+            option.value = vm.name;
+            return option;
+        }));
+    },
+
+    async execute() {
+        const subscriptionId = app.el('azure-subscription').value;
+        const vmName = app.el('azure-vm').value;
+        const action = app.el('azure-action').value;
+        const rgInput = app.el('azure-rg').value.trim();
+        const resourceGroup = rgInput || this.vmMeta.get(vmName)?.resourceGroup || '';
+
+        if (!subscriptionId || !resourceGroup || !vmName) {
+            return this.setStatus('Choose a subscription, resource group, and virtual machine.', true);
+        }
+
+        const button = app.el('azure-run');
+        if (!this.armed) {
+            this.armed = true;
+            button.textContent = `Confirm ${action}`;
+            return;
+        }
+
+        this.disarm();
+        this.setBusy(true);
+        this.setStatus(`Requesting ${action} on ${vmName}…`);
+
+        const res = await this.call('execute', { subscriptionId, resourceGroup, vmName, action });
+        this.setBusy(false);
+
+        this.setStatus(res.ok ? `Action "${action}" accepted.` : res.error, !res.ok);
+        app.el('azure-output').textContent = JSON.stringify(res, null, 2);
+    },
+
+    disarm() {
+        this.armed = false;
+        const action = app.el('azure-action')?.value || 'action';
+        const button = app.el('azure-run');
+        if (button) button.textContent = `Run ${action}`;
+    },
+
+    setBusy(busy) {
+        for (const id of ['azure-run', 'azure-refresh']) {
+            const el = app.el(id);
+            if (el) el.disabled = busy;
+        }
+    },
+
+    setStatus(text, isError = false) {
+        const status = app.el('azure-status');
         status.textContent = text;
         status.classList.toggle('is-error', isError);
     }
