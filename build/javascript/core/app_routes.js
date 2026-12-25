@@ -27,6 +27,8 @@ const pages = {
         docker: () => DockerController.index(),
         java: () => JavaController.index(),
         kotlin: () => KotlinController.index(),
+        react: () => ReactController.index(),
+        azure: () => AzureController.index(),
     };
 
     for (const page in pages) {

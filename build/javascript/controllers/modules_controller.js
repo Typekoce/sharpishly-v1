@@ -138,6 +138,18 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'kotlin',
                 route: 'kotlin'
+            },
+            {
+                datapage: 'react',
+                tag: 'Programming',
+                title: 'react',
+                route: 'react'
+            },
+            {
+                datapage: 'azure',
+                tag: 'Programming',
+                title: 'azure',
+                route: 'azure'
             }
         ];
     },
