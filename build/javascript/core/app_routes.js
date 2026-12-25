@@ -23,6 +23,8 @@ const pages = {
         go: () => GoController.index(),
         rust: () => RustController.index(),
         kubernetes: () => KubernetesController.index(),
+        boomi: () => BoomiController.index(),
+        docker: () => DockerController.index(),
     };
 
     for (const page in pages) {

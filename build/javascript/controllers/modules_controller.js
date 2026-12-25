@@ -120,6 +120,12 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'Boomi',
                 route: 'boomi'
+            },
+            {
+                datapage: 'docker',
+                tag: 'Containers',
+                title: 'docker',
+                route: 'docker'
             }
         ];
     },
