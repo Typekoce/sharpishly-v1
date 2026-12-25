@@ -1,0 +1,9 @@
+#boomi { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+#boomi form, #boomi label { display: flex; flex-direction: column; gap: .4rem; }
+#boomi select, #boomi button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .45rem .7rem; }
+#boomi option { color: initial; }
+#boomi button { cursor: pointer; }
+#boomi button:disabled { opacity: .5; cursor: wait; }
+#boomi :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
+#boomi pre { overflow: auto; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
+#boomi .is-error { color: #dc2626; }

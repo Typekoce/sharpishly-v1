@@ -114,6 +114,12 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'Kubernetes',
                 route: 'kubernetes'
+            },
+            {
+                datapage: 'boomi',
+                tag: 'Programming',
+                title: 'Boomi',
+                route: 'boomi'
             }
         ];
     },
