@@ -2,7 +2,7 @@
 
 * Prompt sanitization
 ```
-The code looks over engineered, code duplication, too complex, not broken down into reusable methods, critical functionality omitted, it doesn’t use the MVC pattern we established, inheritance, base models & controllers, etc
+The code looks over engineered, code duplication, too complex, not broken down into reusable methods, critical functionality omitted, it doesn’t use the MVC pattern we established, inheritance, base models & controllers, etc. Stop going round in circles. Don't fix code that isn't broken
 ```
 
 Sharpishly is a zero-dependency, high-performance web application framework and AI agent platform engineered around strict Model-View-Controller (MVC) separation, Don't Repeat Yourself (DRY) modularity, and lightweight file-based management systems. 
