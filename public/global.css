@@ -3216,3 +3216,12 @@ body {
 #boomi pre { overflow: auto; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
 #boomi .is-error { color: #dc2626; }
 
+#docker { max-width: 70rem; margin: 0 auto; padding: 1rem; }
+#docker ul { list-style: none; padding: 0; }
+#docker li { padding: .4rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); overflow-wrap: anywhere; }
+#docker button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .3rem .6rem; margin-left: .4rem; cursor: pointer; }
+#docker button:disabled { opacity: .5; cursor: wait; }
+#docker :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
+#docker pre { overflow: auto; max-height: 24rem; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
+#docker .is-error { color: #dc2626; }
+
