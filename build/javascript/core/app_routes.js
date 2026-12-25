@@ -25,6 +25,7 @@ const pages = {
         kubernetes: () => KubernetesController.index(),
         boomi: () => BoomiController.index(),
         docker: () => DockerController.index(),
+        java: () => JavaController.index(),
     };
 
     for (const page in pages) {

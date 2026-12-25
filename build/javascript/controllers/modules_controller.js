@@ -126,6 +126,12 @@ const ModulesController = {
                 tag: 'Containers',
                 title: 'docker',
                 route: 'docker'
+            },
+            {
+                datapage: 'java',
+                tag: 'Programming',
+                title: 'java',
+                route: 'java'
             }
         ];
     },
