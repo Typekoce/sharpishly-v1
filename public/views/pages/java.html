@@ -1,0 +1,14 @@
+<section id="java">
+    <header>
+        <h2>Java Module Generator</h2>
+        <p>Scaffold a Java module, folders, and test from the Boomi integration pattern.</p>
+    </header>
+    <form id="java-form">
+        <label>Module name <input type="text" id="java-module" value="boomi" required></label>
+        <label>Package <input type="text" id="java-package" value="com.sharpishly.boomi" required></label>
+        <label>Target directory <input type="text" id="java-target" placeholder="/tmp/java_boomi"></label>
+        <button type="submit" id="java-run">Generate module</button>
+    </form>
+    <p id="java-status" role="status"></p>
+    <pre id="java-output" tabindex="0">No generation requested yet.</pre>
+</section>
