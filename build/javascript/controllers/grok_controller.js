@@ -6,7 +6,7 @@
 // is rendered as div rows (renderInbox) both live and after reload.
 // =========================================================================
 const GrokConfig = {
-    baseUrl: 'http://sharpishly2.test/py',
+    get baseUrl() { return DomainController.url('py'); },
     defaultModel: 'qwen2.5:0.5b',
     defaultTool: 'qwen',
     // =========================================================================

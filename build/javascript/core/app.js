@@ -2,7 +2,7 @@ const app = {
     currentPage: 'home',
     dom: {},
     data: {},
-    baseUrl: 'http://sharpishly2.test/php/',
+    get baseUrl() { return DomainController.url('php/'); },
 
     url(endpoint) {
         const cleanEndpoint = String(endpoint).replace(/^\/+/, '');

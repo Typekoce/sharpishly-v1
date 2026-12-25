@@ -1,5 +1,5 @@
 const AiConfig = {
-  apiBaseUrl: "http://sharpishly2.test/py"
+  get apiBaseUrl() { return DomainController.url('py'); }
 };
 
 const AiController = {

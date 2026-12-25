@@ -29,6 +29,7 @@ CSS_FILES=(
     build/css/typescript.css
     build/css/go.css
     build/css/rust.css
+    build/css/kubernetes.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -40,6 +41,7 @@ done
 
 echo "[BUILD] Compiling JavaScript..."
 JS_FILES=(
+    build/javascript/controllers/domain_controller.js
     build/javascript/core/app.js
     build/javascript/core/app_routes.js
     build/javascript/controllers/render_controller.js
@@ -60,9 +62,11 @@ JS_FILES=(
     build/javascript/controllers/modules_controller.js
     build/javascript/controllers/aws_controller.js
     build/javascript/controllers/gcp_controller.js
+    build/javascript/controllers/tool_controller.js
     build/javascript/controllers/typescript_controller.js
     build/javascript/controllers/go_controller.js
     build/javascript/controllers/rust_controller.js
+    build/javascript/controllers/kubernetes_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
@@ -79,6 +83,7 @@ touch app/php/src/views/oneapply/index.js
 
 echo "[BUILD] Compiling JavaScript..."
 JS_FILES=(
+    build/javascript/controllers/domain_controller.js
     build/javascript/core/app.js
     build/javascript/controllers/render_controller.js
     build/oneapply/core/app_init.js
