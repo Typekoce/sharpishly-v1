@@ -1,0 +1,9 @@
+#kotlin { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+#kotlin form, #kotlin label { display: flex; flex-direction: column; gap: .4rem; }
+#kotlin input, #kotlin select, #kotlin button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .45rem .7rem; }
+#kotlin option { color: initial; }
+#kotlin button { cursor: pointer; }
+#kotlin button:disabled { opacity: .5; cursor: wait; }
+#kotlin :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
+#kotlin pre { overflow: auto; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
+#kotlin .is-error { color: #dc2626; }

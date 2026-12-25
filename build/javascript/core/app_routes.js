@@ -26,6 +26,7 @@ const pages = {
         boomi: () => BoomiController.index(),
         docker: () => DockerController.index(),
         java: () => JavaController.index(),
+        kotlin: () => KotlinController.index(),
     };
 
     for (const page in pages) {

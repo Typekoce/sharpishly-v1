@@ -132,6 +132,12 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'java',
                 route: 'java'
+            },
+            {
+                datapage: 'kotlin',
+                tag: 'Programming',
+                title: 'kotlin',
+                route: 'kotlin'
             }
         ];
     },
