@@ -200,6 +200,12 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'python',
                 route: 'python'
+            },
+            {
+                datapage: 'login',
+                tag: 'Programming',
+                title: 'login',
+                route: 'login'
             }
         ];
     },
