@@ -150,6 +150,12 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'azure',
                 route: 'azure'
+            },
+            {
+                datapage: 'python',
+                tag: 'Programming',
+                title: 'python',
+                route: 'python'
             }
         ];
     },

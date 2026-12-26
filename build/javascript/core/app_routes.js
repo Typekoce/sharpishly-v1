@@ -29,6 +29,7 @@ const pages = {
         kotlin: () => KotlinController.index(),
         react: () => ReactController.index(),
         azure: () => AzureController.index(),
+        python: () => PythonController.index(),
     };
 
     for (const page in pages) {
