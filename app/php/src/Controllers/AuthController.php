@@ -70,7 +70,12 @@ class AuthController extends BaseController
     /** @return array{id: string, secret: string, redirect: string}|null */
     private function config(string $provider): ?array
     {
-        $env = fn(string $key): string => trim((string) getenv(strtoupper($provider) . "_OAUTH_{$key}"));
+
+        $env = function (string $key) use ($provider): string {
+            $name = strtoupper($provider) . "_OAUTH_{$key}";
+            return trim((string) (defined($name) ? constant($name) : getenv($name)));
+        };
+        // $env = fn(string $key): string => trim((string) getenv(strtoupper($provider) . "_OAUTH_{$key}"));
         $config = ['id' => $env('CLIENT_ID'), 'secret' => $env('CLIENT_SECRET'), 'redirect' => $env('REDIRECT_URI')];
 
         return in_array('', $config, true) ? null : $config;
