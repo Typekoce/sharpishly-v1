@@ -182,6 +182,7 @@ const pages = {
         react: () => ReactController.index(),
         azure: () => AzureController.index(),
         python: () => PythonController.index(),
+        login: () => LoginController.index(),
     };
 
     for (const page in pages) {
@@ -4338,6 +4339,12 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'python',
                 route: 'python'
+            },
+            {
+                datapage: 'login',
+                tag: 'Programming',
+                title: 'login',
+                route: 'login'
             }
         ];
     },

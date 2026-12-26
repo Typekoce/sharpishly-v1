@@ -1,27 +1,36 @@
-<!-- login -->
-        <div id="login">
-            <div class="login-card">
-                <h2>Secure Authentication</h2>
-                <p class="login-subtitle">Enter credentials to access the neural pipeline</p>
-                
-                <form action="/php/login" method="POST" class="login-form">
-                    <div class="form-group">
-                        <label for="username">Identity / Email</label>
-                        <input type="text" id="username" name="username" required autocomplete="username" placeholder="operator@sharpishly.dev">
-                    </div>
-                    <div class="form-group">
-                        <label for="password">Passkey / Password</label>
-                        <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••••••">
-                    </div>
-                    <button type="submit" class="btn-submit">Authenticate</button>
-                </form>
+<section id="login" class="auth-shell">
+    <h2>Account &amp; Profile</h2>
 
-                <div class="auth-divider"><span>OR CONNECT VIA</span></div>
-
-                <div class="social-logins">
-                    <a href="/php/googleapi" class="btn-social btn-google">Google Auth</a>
-                    <a href="/php/hotmailapi" class="btn-social btn-microsoft">Microsoft Graph</a>
-                </div>
-            </div>
+    <div id="auth-guest">
+        <div class="auth-tabs">
+            <button type="button" data-mode="login" class="is-active">Sign in</button>
+            <button type="button" data-mode="register">Create account</button>
         </div>
-        <!-- login -->
+        <button id="auth-google" class="auth-google is-hidden" type="button">Continue with Google (Gmail)</button>
+
+        <form id="auth-form" class="auth-form">
+            <label id="auth-name-wrap" class="is-hidden">Display name <input id="auth-name" type="text" autocomplete="name"></label>
+            <label>Email <input id="auth-email" type="email" autocomplete="username" required></label>
+            <label>Password <input id="auth-password" type="password" autocomplete="current-password" required></label>
+            <label class="auth-check"><input id="auth-terms" type="checkbox"> Agree to Consumer Terms &amp; Usage Policy</label>
+            <label class="auth-check"><input id="auth-promo" type="checkbox"> Occasional promotional emails</label>
+            <button id="auth-submit" type="submit">Sign in</button>
+        </form>
+    </div>
+
+    <div id="auth-profile" class="is-hidden">
+        <h3 id="profile-name"></h3>
+        <p id="profile-email"></p>
+        <form id="profile-form" class="auth-form">
+            <label>Display name <input id="profile-name-input" type="text" autocomplete="name" required></label>
+            <label class="auth-check"><input id="profile-terms" type="checkbox" required> Consumer Terms &amp; Usage Policy accepted</label>
+            <label class="auth-check"><input id="profile-promo" type="checkbox"> Occasional promotional emails</label>
+            <div class="auth-actions">
+                <button type="submit">Save profile</button>
+                <button id="auth-logout" type="button">Sign out</button>
+            </div>
+        </form>
+    </div>
+
+    <p id="auth-status" role="status"></p>
+</section>
