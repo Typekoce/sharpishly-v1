@@ -8,7 +8,7 @@ const LoginController = {
         if (!root.dataset.bound) {
             root.dataset.bound = '1';
             root.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => this.setMode(b.dataset.mode)));
-            app.el('auth-google').addEventListener('click', () => void this.startGoogle());
+            root.querySelectorAll('[data-provider]').forEach((b) => b.addEventListener('click', () => void this.startProvider(b.dataset.provider)));
             app.el('auth-form').addEventListener('submit', (e) => { e.preventDefault(); void this.submitAuth(); });
             app.el('profile-form').addEventListener('submit', (e) => { e.preventDefault(); void this.saveProfile(); });
             app.el('auth-logout').addEventListener('click', () => void this.logout());
@@ -52,17 +52,18 @@ const LoginController = {
         const data = await this.call('status');
         if (!data.ok) return this.setStatus(data.error || 'Unable to check session.', true);
 
-        app.el('auth-google').classList.toggle('is-hidden', !data.googleEnabled);
+        document.querySelectorAll('#login [data-provider]').forEach((b) => b.classList.toggle('is-hidden', !data.providers.includes(b.dataset.provider)));
+        if (data.error) this.setStatus(data.error, true);
         if (data.authenticated && data.user) this.showProfile(data.user);
         else this.showGuest();
     },
 
-    async startGoogle() {
-        const res = await this.call('googleStart', {
+    async startProvider(provider) {
+        const res = await this.call(`${provider}Start`, {
             terms_accepted: app.el('auth-terms').checked,
             marketing_opt_in: app.el('auth-promo').checked
         });
-        if (!res.ok || !res.url) return this.setStatus(res.error || 'Unable to start Google sign-in.', true);
+        if (!res.ok || !res.url) return this.setStatus(res.error || 'Unable to start sign-in.', true);
         window.location.assign(res.url);
     },
 
