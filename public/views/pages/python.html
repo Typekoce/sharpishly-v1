@@ -1,0 +1,14 @@
+<section id="python">
+    <header>
+        <h2>Python Module Generator</h2>
+        <p>Scaffold a zero-dependency Python module, folders, and unittest suite from the Boomi pattern.</p>
+    </header>
+    <form id="python-form">
+        <label>Module name <input type="text" id="python-module" value="boomi" required></label>
+        <label>Namespace <input type="text" id="python-namespace" value="sharpishly" required></label>
+        <label>Target directory <input type="text" id="python-target" placeholder="/tmp/python_boomi"></label>
+        <button type="submit" id="python-run">Generate module</button>
+    </form>
+    <p id="python-status" role="status"></p>
+    <pre id="python-output" tabindex="0">No generation requested yet.</pre>
+</section>
