@@ -81,53 +81,51 @@ class AuthModel extends BaseModel
         return ['user' => $this->profile((int) $user['id'])];
     }
 
-    public function googleLogin(array $googleUser, array $consents = []): array
+    public function oauthLogin(string $provider, array $info, array $consents = []): array
     {
-        $email = strtolower(trim((string) ($googleUser['email'] ?? '')));
-        $sub = trim((string) ($googleUser['sub'] ?? ''));
-        $emailVerified = !empty($googleUser['email_verified']);
+        $email = strtolower(trim((string) ($info['email'] ?? '')));
+        $sub = trim((string) ($info['sub'] ?? ''));
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !$emailVerified) {
-            return ['error' => 'Google account email must be verified.'];
+        if ($sub === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || empty($info['email_verified'])) {
+            return ['error' => 'A verified email address is required.'];
         }
 
-        $existing = $this->findByProviderUid('google', $sub) ?? $this->findByEmail($email);
-        $isNew = !$existing;
-
-        if ($isNew && empty($consents['terms_accepted'])) {
-            return ['error' => 'You must agree to the Consumer Terms & Usage Policy.'];
+        $linked = $this->findByProviderUid($provider, $sub);
+        if ($linked) {
+            return ['user' => $this->profile((int) $linked['id'])];
         }
 
-        if ($isNew) {
-            $authId = $this->saveAuthRow([
-                'provider'     => 'google',
-                'provider_uid' => $sub,
-                'email'        => $email,
-                'status'       => 'active',
-            ]);
-            if ($authId <= 0) {
-                return ['error' => 'Unable to create Google account.'];
+        $existing = $this->findByEmail($email);
+        if ($existing) {
+            // Google links made by the earlier code kept provider = "email".
+            if ($provider === 'google' && ($existing['provider_uid'] ?? '') === $sub) {
+                return ['user' => $this->profile((int) $existing['id'])];
             }
-
-            $this->saveProfile($authId, [
-                'display_name'     => (string) ($googleUser['name'] ?? ''),
-                'avatar_url'       => (string) ($googleUser['picture'] ?? ''),
-                'terms_accepted'   => true,
-                'marketing_opt_in' => !empty($consents['marketing_opt_in']),
-            ]);
-
-            return ['user' => $this->profile($authId)];
+            // Never link by email alone: registration does not verify addresses.
+            return ['error' => 'This email already has an account. Sign in the way you did before.'];
         }
 
-        $authId = (int) $existing['id'];
-        if (empty($existing['provider_uid']) && $sub !== '') {
-            $this->update('auth', [
-                'id'           => $authId,
-                'provider_uid' => $sub,
-            ]);
+        if (empty($consents['terms_accepted'])) {
+            return ['error' => 'Tick the terms box before creating an account.'];
         }
 
-        // Returning user: preserve existing profile fields and marketing opt-in.
+        $authId = $this->saveAuthRow([
+            'provider'     => $provider,
+            'provider_uid' => $sub,
+            'email'        => $email,
+            'status'       => 'active',
+        ]);
+        if ($authId <= 0) {
+            return ['error' => 'Unable to create account.'];
+        }
+
+        $this->saveProfile($authId, [
+            'display_name'     => (string) ($info['name'] ?? ''),
+            'avatar_url'       => (string) ($info['picture'] ?? ''),
+            'terms_accepted'   => true,
+            'marketing_opt_in' => !empty($consents['marketing_opt_in']),
+        ]);
+
         return ['user' => $this->profile($authId)];
     }
 
