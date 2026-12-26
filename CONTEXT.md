@@ -5569,3 +5569,446 @@ document.addEventListener('DOMContentLoaded', () => {
 - **Multi-Shape Worker Lookup & Field Allow-List:** Support looking up workers staged via CSV presets (not only JSON objects) and return an allow-listed subset of worker fields instead of dumping full `assignment_meta`.
 - **Audit Severity:** Log RCA runs as `WARN` rather than `ERROR` so `kpis.audit_errors` is not inflated by routine root-cause analysis.
 - **Report Domains:** Implement distinct aggregations for `workforce`, `absence`, `payroll`, and `integrations` in `OracleModel` (or remove unused dropdown options).
+
+
+
+## 6. Integration & Generator Modules (`Boomi`, `Java`, `Kotlin`, `React`, `Azure`)
+
+Modules in Sharpishly extend the core MVC stack (`BaseController`, `BaseModel`, `app`, `RenderController`) without introducing local Composer, npm, or bundler dependencies. There are two complementary shapes:
+
+* **Direct Control-Plane Modules** (e.g., `Boomi`, `Azure`): Thin PHP controller + server-side API client model + scoped view/CSS/JS SPA controller.
+
+
+* **Module Generators / Scaffolders** (e.g., `Java`, `Kotlin`, `React`): PHP controller + generator model that emits target-language folders, clients, tests, and matching `<module>.html`, `<module>.css`, and `<module>_controller.js` assets.
+
+
+
+### Module Conventions & Guardrails
+
+* **Zero local dependencies:** Native PHP 8.2+ (`declare(strict_types=1)`, `App\Controllers`, `App\Models`), standard `cURL`, and vanilla JS (`app.el`, `app.url`, `app.item`, `replaceChildren`).
+* **CSRF & payload hygiene:** State-changing endpoints require `POST` + `application/json`, return explicit HTTP status codes (`400`, `405`, `422`, `500`/`502`), and keep secrets/tokens server-side.
+* **Two-step arming UX:** Destructive or billable actions arm on the first click (`Confirm ...`), disarm on input/change, and render results into a `<pre>` output block with `role="status"` announcements.
+* **1:1 asset parity:** Every module ships its controller, model, view (`<slug>.html`), stylesheet (`<slug>.css`), and JS controller (`<slug>_controller.js`), and registers its route/page hook in `app.navigation`.
+
+
+* **DB abstraction rule:** If a module persists state, route SQL/schema work through `ScaffoldModel` and `App\Services\Db` rather than raw queries inside controllers.
+
+
+
+### Reference Implementation: Direct Integration Module (`Boomi`)
+
+#### `php/src/Controllers/BoomiController.php`
+
+```php
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Models\BoomiModel;
+use RuntimeException;
+
+/**
+ * Thin HTTP boundary for Boomi integration queries and executions.
+ * Delegates all credential handling and transport to BoomiModel.
+ */
+final class BoomiController extends BaseController
+{
+    public function processes(): void
+    {
+        // Read-only listing delegates directly to the model.
+        $this->run(fn(BoomiModel $m): array => $m->list('Process'));
+    }
+
+    public function atoms(): void
+    {
+        // Lists available runtime targets (Atoms) for the UI selector.
+        $this->run(fn(BoomiModel $m): array => $m->list('Atom'));
+    }
+
+    public function execute(): void
+    {
+        // Reject non-JSON or cross-site form submissions before decoding.
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
+            || !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
+            $this->json(['ok' => false, 'error' => 'JSON POST required'], 405);
+            return;
+        }
+
+        $body = json_decode((string) file_get_contents('php://input'), true);
+        $process = (string) ($body['processId'] ?? '');
+        $atom = (string) ($body['atomId'] ?? '');
+
+        if ($process === '' || $atom === '') {
+            $this->json(['ok' => false, 'error' => 'processId and atomId are required'], 422);
+            return;
+        }
+
+        $this->run(fn(BoomiModel $m): array => $m->execute($process, $atom));
+    }
+
+    private function run(callable $action): void
+    {
+        try {
+            $data = $action(new BoomiModel());
+        } catch (RuntimeException $e) {
+            // Surface upstream/config failures as 502 with a uniform envelope.
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 502);
+            return;
+        }
+
+        $this->json(['ok' => true, 'data' => $data]);
+    }
+}
+
+```
+
+#### `php/src/Models/BoomiModel.php`
+
+```php
+<?php
+declare(strict_types=1);
+
+namespace App\Models;
+
+use RuntimeException;
+
+/**
+ * Server-side Boomi Platform REST v1 client.
+ * Reads credentials from environment variables so secrets never reach the browser.
+ */
+final class BoomiModel
+{
+    private const BASE = 'https://api.boomi.com/api/rest/v1';
+
+    /**
+     * Queries the first page of a Boomi object type and normalizes to {id, name}.
+     *
+     * @return list<array{id: string, name: string}>
+     */
+    public function list(string $object): array
+    {
+        $data = $this->post("{$object}/query", ['QueryFilter' => new \stdClass()]);
+
+        return array_map(
+            static fn(array $r): array => [
+                'id'   => (string) ($r['id'] ?? ''),
+                'name' => (string) ($r['name'] ?? ''),
+            ],
+            $data['result'] ?? []
+        );
+    }
+
+    /**
+     * Triggers an ExecutionRequest for a process on a target runtime (Atom).
+     *
+     * @return array<string, mixed>
+     */
+    public function execute(string $processId, string $atomId): array
+    {
+        return $this->post('ExecutionRequest', [
+            '@type'     => 'ExecutionRequest',
+            'processId' => $processId,
+            'atomId'    => $atomId,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function post(string $path, array $body): array
+    {
+        $account = (string) getenv('BOOMI_ACCOUNT_ID');
+        $user    = (string) getenv('BOOMI_USERNAME');
+        $token   = (string) getenv('BOOMI_API_TOKEN');
+
+        if ($account === '' || $user === '' || $token === '') {
+            throw new RuntimeException('Boomi credentials are not configured');
+        }
+
+        $ch = curl_init(self::BASE . '/' . rawurlencode($account) . '/' . $path);
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => json_encode($body),
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json', 'Accept: application/json'],
+            CURLOPT_USERPWD        => "BOOMI_TOKEN.{$user}:{$token}",
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 30,
+        ]);
+
+        $raw    = curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+
+        $data = is_string($raw) ? json_decode($raw, true) : null;
+        if ($status < 200 || $status >= 300 || !is_array($data)) {
+            error_log("Boomi {$path} failed with HTTP {$status}: " . (string) $raw);
+            throw new RuntimeException("Boomi request failed (HTTP {$status})");
+        }
+
+        return $data;
+    }
+}
+
+```
+
+#### `views/pages/boomi.html`
+
+```html
+<section id="boomi">
+    <header>
+        <h2>Boomi</h2>
+        <p>Start an integration process on a runtime. This runs against your real Boomi account.</p>
+    </header>
+    <form id="boomi-form">
+        <label>Process <select id="boomi-process"></select></label>
+        <label>Runtime <select id="boomi-atom"></select></label>
+        <button type="submit" id="boomi-run">Run process</button>
+    </form>
+    <!-- Live region announces loading, validation, and execution states. -->
+    <p id="boomi-status" role="status"></p>
+    <pre id="boomi-output" tabindex="0">No execution requested yet.</pre>
+</section>
+
+```
+
+#### `assets/css/boomi.css`
+
+```css
+/* Scope all rules under #boomi to avoid leaking styles across SPA views. */
+#boomi { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+#boomi form, #boomi label { display: flex; flex-direction: column; gap: .4rem; }
+#boomi select, #boomi button {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 3px;
+    padding: .45rem .7rem;
+}
+#boomi option { color: initial; }
+#boomi button { cursor: pointer; }
+#boomi button:disabled { opacity: .5; cursor: wait; }
+#boomi :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
+#boomi pre { overflow: auto; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
+#boomi .is-error { color: #dc2626; }
+
+```
+
+#### `assets/js/boomi_controller.js`
+
+```javascript
+const BoomiController = {
+    armed: false,
+
+    index() {
+        const root = app.el('boomi');
+        // Guard against duplicate listeners when the SPA view is re-entered.
+        if (!root || root.dataset.bound) return;
+        root.dataset.bound = '1';
+
+        app.el('boomi-form').addEventListener('change', () => this.disarm());
+        app.el('boomi-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            void this.execute();
+        });
+
+        void this.load('processes', 'boomi-process');
+        void this.load('atoms', 'boomi-atom');
+    },
+
+    async call(action, body) {
+        try {
+            const res = await fetch(app.url(`boomi/${action}`), body ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            } : undefined);
+            return await res.json();
+        } catch (error) {
+            return { ok: false, error: error.message };
+        }
+    },
+
+    async load(action, selectId) {
+        const res = await this.call(action);
+        if (!res.ok) return this.setStatus(`Could not load ${action}. ${res.error}`, true);
+
+        app.el(selectId).replaceChildren(...res.data.map(({ id, name }) => {
+            const option = app.item('option', '', name || id);
+            option.value = id;
+            return option;
+        }));
+    },
+
+    async execute() {
+        const processId = app.el('boomi-process').value;
+        const atomId = app.el('boomi-atom').value;
+        if (!processId || !atomId) return this.setStatus('Choose a process and a runtime.', true);
+
+        const button = app.el('boomi-run');
+        // First click arms; changing selections calls disarm() above.
+        if (!this.armed) {
+            this.armed = true;
+            button.textContent = 'Confirm run';
+            return;
+        }
+
+        this.disarm();
+        button.disabled = true;
+        this.setStatus('Requesting execution…');
+
+        const res = await this.call('execute', { processId, atomId });
+        button.disabled = false;
+
+        this.setStatus(res.ok ? 'Execution requested.' : res.error, !res.ok);
+        app.el('boomi-output').textContent = JSON.stringify(res, null, 2);
+    },
+
+    disarm() {
+        this.armed = false;
+        app.el('boomi-run').textContent = 'Run process';
+    },
+
+    setStatus(text, isError = false) {
+        const status = app.el('boomi-status');
+        status.textContent = text;
+        status.classList.toggle('is-error', isError);
+    }
+};
+
+```
+
+### Reference Implementation: Generator Module Pattern (`Java` / `Kotlin` / `React`)
+
+#### `php/src/Controllers/JavaController.php`
+
+```php
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Models\JavaModel;
+use RuntimeException;
+
+/**
+ * HTTP endpoint for scaffolding a target-language module from the Boomi blueprint.
+ */
+final class JavaController extends BaseController
+{
+    public function index(): void
+    {
+        $this->json([
+            'ok'      => true,
+            'module'  => 'java',
+            'actions' => ['generate', 'status'],
+        ]);
+    }
+
+    public function generate(): void
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
+            || !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
+            $this->json(['ok' => false, 'error' => 'JSON POST required'], 405);
+            return;
+        }
+
+        $body = json_decode((string) file_get_contents('php://input'), true);
+        // Sanitize slug before building paths or class prefixes.
+        $module    = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($body['module'] ?? 'boomi'));
+        $package   = (string) ($body['package'] ?? 'com.sharpishly.boomi');
+        $targetDir = (string) ($body['targetDir'] ?? sys_get_temp_dir() . '/java_' . strtolower($module ?: 'boomi'));
+
+        if ($module === '' || $package === '') {
+            $this->json(['ok' => false, 'error' => 'module and package are required'], 422);
+            return;
+        }
+
+        try {
+            $result = (new JavaModel())->generateModule($module, $package, $targetDir);
+        } catch (RuntimeException $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 500);
+            return;
+        }
+
+        $this->json(['ok' => true, 'data' => $result]);
+    }
+}
+
+```
+
+#### `php/src/Models/JavaModel.php`
+
+```php
+<?php
+declare(strict_types=1);
+
+namespace App\Models;
+
+use RuntimeException;
+
+/**
+ * Zero-dependency scaffolder that emits folders, controller/model classes,
+ * a standalone test harness, and matching HTML/CSS/JS assets for the target.
+ */
+final class JavaModel
+{
+    /** @return array{targetDir: string, created: list<string>} */
+    public function generateModule(string $module, string $package, string $targetDir): array
+    {
+        $slug        = strtolower($module);
+        $classPrefix = ucfirst($slug);
+        $pkgPath     = str_replace('.', '/', $package);
+
+        $dirs = [
+            "{$targetDir}/src/main/java/{$pkgPath}/controllers",
+            "{$targetDir}/src/main/java/{$pkgPath}/models",
+            "{$targetDir}/src/test/java/{$pkgPath}",
+            "{$targetDir}/resources/views",
+            "{$targetDir}/resources/css",
+            "{$targetDir}/resources/js",
+        ];
+
+        foreach ($dirs as $dir) {
+            if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+                throw new RuntimeException("Failed to create directory: {$dir}");
+            }
+        }
+
+        // Keep emitted files in 1:1 parity with the source module's responsibilities.
+        $files = [
+            "{$targetDir}/src/main/java/{$pkgPath}/controllers/{$classPrefix}Controller.java"
+                => "package {$package}.controllers;\n\npublic final class {$classPrefix}Controller {}\n",
+            "{$targetDir}/src/main/java/{$pkgPath}/models/{$classPrefix}Model.java"
+                => "package {$package}.models;\n\npublic final class {$classPrefix}Model {}\n",
+            "{$targetDir}/src/test/java/{$pkgPath}/{$classPrefix}ModuleTest.java"
+                => "package {$package};\n\npublic final class {$classPrefix}ModuleTest { public static void main(String[] a) {} }\n",
+            "{$targetDir}/resources/views/{$slug}.html"
+                => "<section id=\"{$slug}\"></section>\n",
+            "{$targetDir}/resources/css/{$slug}.css"
+                => "#{$slug} { max-width: 40rem; margin: 0 auto; }\n",
+            "{$targetDir}/resources/js/{$slug}_controller.js"
+                => "const {$classPrefix}Controller = { armed: false, index() {} };\n",
+        ];
+
+        $created = [];
+        foreach ($files as $path => $content) {
+            if (file_put_contents($path, $content) === false) {
+                throw new RuntimeException("Failed to write file: {$path}");
+            }
+            $created[] = $path;
+        }
+
+        return ['targetDir' => $targetDir, 'created' => $created];
+    }
+}
+
+```
+
+### Checklist for Adding a New Module
+
+1. **Backend:** Create `App\Controllers\<Name>Controller` (extending `BaseController`) and `App\Models\<Name>Model` (or `<Name>GeneratorModel` for scaffolding).
+2. **Frontend:** Add `views/pages/<slug>.html`, `assets/css/<slug>.css`, and `assets/js/<slug>_controller.js` with two-step arming and `app.item()`/`replaceChildren()`.
+3. **Router & SPA Hook:** Register any alias in the front controller if needed, and add `<slug>: () => <Name>Controller.index()` to `app.navigation`.
+
+
+4. **Config & Docs:** Document required `getenv()` keys and verify no local Composer/npm packages were introduced.
