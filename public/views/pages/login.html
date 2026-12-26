@@ -6,7 +6,9 @@
             <button type="button" data-mode="login" class="is-active">Sign in</button>
             <button type="button" data-mode="register">Create account</button>
         </div>
-        <button id="auth-google" class="auth-google is-hidden" type="button">Continue with Google (Gmail)</button>
+        <button class="auth-provider is-hidden" type="button" data-provider="google">Continue with Google (Gmail)</button>
+        <button class="auth-provider is-hidden" type="button" data-provider="microsoft">Continue with Microsoft (Outlook)</button>
+        <button class="auth-provider is-hidden" type="button" data-provider="github">Continue with GitHub</button>
 
         <form id="auth-form" class="auth-form">
             <label id="auth-name-wrap" class="is-hidden">Display name <input id="auth-name" type="text" autocomplete="name"></label>

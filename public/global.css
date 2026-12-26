@@ -796,7 +796,7 @@ body {
 #login .auth-form { display: flex; flex-direction: column; gap: .75rem; }
 #login .auth-form > label { display: flex; flex-direction: column; gap: .25rem; }
 #login .auth-check { flex-direction: row; align-items: center; gap: .5rem; }
-#login .auth-google { display: block; text-align: center; padding: .55rem; border: 1px solid currentColor; margin-bottom: .75rem; text-decoration: none; }
+#login .auth-provider { display: block; width: 100%; cursor: pointer; text-align: center; padding: .55rem; border: 1px solid currentColor; margin-bottom: .75rem; text-decoration: none; }
 #login button, #login input { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding: .5rem .7rem; }
 #login .is-active { border-color: var(--accent-cyan, #0891b2); }
 #login .is-hidden { display: none; }
