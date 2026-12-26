@@ -11,6 +11,29 @@ class AuthController extends BaseController
     private const MAX_LOGIN_ATTEMPTS = 5;
     private const LOCKOUT_SECONDS = 900;
 
+    /** Credentials come from <NAME>_OAUTH_CLIENT_ID, _CLIENT_SECRET and _REDIRECT_URI. */
+    private const PROVIDERS = [
+        'google' => [
+            'auth'  => 'https://accounts.google.com/o/oauth2/v2/auth',
+            'token' => 'https://oauth2.googleapis.com/token',
+            'user'  => 'https://openidconnect.googleapis.com/v1/userinfo',
+            'scope' => 'openid email profile',
+        ],
+        // "consumers" allows personal accounts only. Work account emails are not proof of ownership.
+        'microsoft' => [
+            'auth'  => 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize',
+            'token' => 'https://login.microsoftonline.com/consumers/oauth2/v2.0/token',
+            'user'  => 'https://graph.microsoft.com/oidc/userinfo',
+            'scope' => 'openid email profile',
+        ],
+        'github' => [
+            'auth'  => 'https://github.com/login/oauth/authorize',
+            'token' => 'https://github.com/login/oauth/access_token',
+            'user'  => 'https://api.github.com/user',
+            'scope' => 'read:user user:email',
+        ],
+    ];
+
     private AuthModel $auth;
 
     public function __construct()
@@ -22,38 +45,60 @@ class AuthController extends BaseController
     public function status(): void
     {
         $userId = (int) ($_SESSION['auth_user_id'] ?? 0);
-        $redirectUri = trim((string) getenv('GOOGLE_OAUTH_REDIRECT_URI'));
-        $clientId = trim((string) getenv('GOOGLE_OAUTH_CLIENT_ID'));
+        $error = $_SESSION['auth_flash_error'] ?? null;
+        unset($_SESSION['auth_flash_error']);
 
         $this->json([
             'ok'            => true,
             'authenticated' => $userId > 0,
             'user'          => $userId > 0 ? $this->auth->profile($userId) : null,
-            'googleEnabled' => $clientId !== '' && $redirectUri !== '',
+            'providers'     => array_values(array_filter(
+                array_keys(self::PROVIDERS),
+                fn(string $p): bool => $this->config($p) !== null
+            )),
+            'error'         => $error,
         ]);
     }
 
-    public function googleStart(): void
+    public function googleStart(): void       { $this->start('google'); }
+    public function googleCallback(): void    { $this->callback('google'); }
+    public function microsoftStart(): void    { $this->start('microsoft'); }
+    public function microsoftCallback(): void { $this->callback('microsoft'); }
+    public function githubStart(): void       { $this->start('github'); }
+    public function githubCallback(): void    { $this->callback('github'); }
+
+    /** @return array{id: string, secret: string, redirect: string}|null */
+    private function config(string $provider): ?array
     {
-        $clientId = trim((string) getenv('GOOGLE_OAUTH_CLIENT_ID'));
-        $redirectUri = trim((string) getenv('GOOGLE_OAUTH_REDIRECT_URI'));
-        if ($clientId === '' || $redirectUri === '') {
-            $this->json(['ok' => false, 'error' => 'Google OAuth is not configured.'], 500);
+        $env = fn(string $key): string => trim((string) getenv(strtoupper($provider) . "_OAUTH_{$key}"));
+        $config = ['id' => $env('CLIENT_ID'), 'secret' => $env('CLIENT_SECRET'), 'redirect' => $env('REDIRECT_URI')];
+
+        return in_array('', $config, true) ? null : $config;
+    }
+
+    private function start(string $provider): void
+    {
+        $config = $this->config($provider);
+        if ($config === null) {
+            $this->json(['ok' => false, 'error' => 'This sign-in method is not configured.'], 500);
         }
 
         $in = $this->getPost();
         $state = bin2hex(random_bytes(16));
-        $_SESSION['google_state'] = $state;
-        $_SESSION['google_consents'] = [
-            'terms_accepted'   => !empty($in['terms_accepted']),
-            'marketing_opt_in' => !empty($in['marketing_opt_in']),
+        $_SESSION['oauth'] = [
+            'state'    => $state,
+            'provider' => $provider,
+            'consents' => [
+                'terms_accepted'   => !empty($in['terms_accepted']),
+                'marketing_opt_in' => !empty($in['marketing_opt_in']),
+            ],
         ];
 
-        $url = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
-            'client_id'     => $clientId,
-            'redirect_uri'  => $redirectUri,
+        $url = self::PROVIDERS[$provider]['auth'] . '?' . http_build_query([
+            'client_id'     => $config['id'],
+            'redirect_uri'  => $config['redirect'],
             'response_type' => 'code',
-            'scope'         => 'openid email profile',
+            'scope'         => self::PROVIDERS[$provider]['scope'],
             'state'         => $state,
             'prompt'        => 'select_account',
         ]);
@@ -97,48 +142,6 @@ class AuthController extends BaseController
         unset($_SESSION[$lockKey]);
         $this->loginSession((int) $res['user']['id']);
         $this->json(['ok' => true, 'user' => $res['user']]);
-    }
-
-    public function googleCallback(): void
-    {
-        if (!empty($_GET['error'])) {
-            $this->redirectLoginError((string) $_GET['error_description'] ?: (string) $_GET['error']);
-        }
-
-        $state = (string) ($_GET['state'] ?? '');
-        if ($state === '' || !hash_equals((string) ($_SESSION['google_state'] ?? ''), $state)) {
-            $this->redirectLoginError('Invalid OAuth state.');
-        }
-        unset($_SESSION['google_state']);
-
-        $redirectUri = trim((string) getenv('GOOGLE_OAUTH_REDIRECT_URI'));
-        if ($redirectUri === '') {
-            $this->redirectLoginError('GOOGLE_OAUTH_REDIRECT_URI is not configured.');
-        }
-
-        $code = trim((string) ($_GET['code'] ?? ''));
-        if ($code === '') {
-            $this->redirectLoginError('Missing OAuth authorization code.');
-        }
-
-        $token = $this->exchangeGoogleCode($code, $redirectUri);
-        $accessToken = (string) ($token['access_token'] ?? '');
-        if ($accessToken === '') {
-            $this->redirectLoginError('Google token exchange failed.');
-        }
-
-        $info = $this->fetchGoogleUser($accessToken);
-        $consents = $_SESSION['google_consents'] ?? [];
-        unset($_SESSION['google_consents']);
-
-        $res = $this->auth->googleLogin($info, $consents);
-        if (!empty($res['error'])) {
-            $this->redirectLoginError((string) $res['error']);
-        }
-
-        $this->loginSession((int) $res['user']['id']);
-        header('Location: /#login');
-        exit;
     }
 
     public function profile(): void
@@ -199,36 +202,97 @@ class AuthController extends BaseController
         exit;
     }
 
-    private function exchangeGoogleCode(string $code, string $redirectUri): array
+    private function callback(string $provider): void
     {
-        $ch = curl_init('https://oauth2.googleapis.com/token');
-        curl_setopt_array($ch, [
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => http_build_query([
-                'code'          => $code,
-                'client_id'     => (string) getenv('GOOGLE_OAUTH_CLIENT_ID'),
-                'client_secret' => (string) getenv('GOOGLE_OAUTH_CLIENT_SECRET'),
-                'redirect_uri'  => $redirectUri,
-                'grant_type'    => 'authorization_code',
-            ]),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 20,
+        $flow = $_SESSION['oauth'] ?? [];
+        unset($_SESSION['oauth']);
+
+        if (!empty($_GET['error'])) {
+            $this->redirectLoginError('Sign-in was cancelled or refused.');
+        }
+
+        $state = (string) ($_GET['state'] ?? '');
+        if ($state === '' || ($flow['provider'] ?? '') !== $provider
+            || !hash_equals((string) ($flow['state'] ?? ''), $state)) {
+            $this->redirectLoginError('Invalid OAuth state.');
+        }
+
+        $config = $this->config($provider);
+        $code = trim((string) ($_GET['code'] ?? ''));
+        if ($config === null || $code === '') {
+            $this->redirectLoginError('Sign-in could not be completed.');
+        }
+
+        $token = $this->request(self::PROVIDERS[$provider]['token'], [], [
+            'code'          => $code,
+            'client_id'     => $config['id'],
+            'client_secret' => $config['secret'],
+            'redirect_uri'  => $config['redirect'],
+            'grant_type'    => 'authorization_code',
         ]);
-        $raw = (string) curl_exec($ch);
-        curl_close($ch);
-        return json_decode($raw, true) ?: [];
+        $accessToken = (string) ($token['access_token'] ?? '');
+        if ($accessToken === '') {
+            $this->redirectLoginError('Token exchange failed.');
+        }
+
+        $res = $this->auth->oauthLogin(
+            $provider,
+            $this->fetchUser($provider, $accessToken),
+            $flow['consents'] ?? []
+        );
+        if (!empty($res['error'])) {
+            $this->redirectLoginError((string) $res['error']);
+        }
+
+        $this->loginSession((int) $res['user']['id']);
+        header('Location: /#login');
+        exit;
     }
 
-    private function fetchGoogleUser(string $accessToken): array
+    /** Returns sub, email, email_verified, name and picture for any provider. */
+    private function fetchUser(string $provider, string $accessToken): array
     {
-        $ch = curl_init('https://openidconnect.googleapis.com/v1/userinfo');
+        $auth = ["Authorization: Bearer {$accessToken}"];
+        $user = $this->request(self::PROVIDERS[$provider]['user'], $auth);
+
+        if ($provider === 'microsoft') {
+            // Accepted only because the endpoints above are limited to personal accounts.
+            $user['email_verified'] = !empty($user['email']);
+        }
+
+        if ($provider === 'github') {
+            $primary = [];
+            foreach ($this->request('https://api.github.com/user/emails', $auth) as $row) {
+                if (!empty($row['primary']) && !empty($row['verified'])) {
+                    $primary = $row;
+                }
+            }
+            $user = [
+                'sub'            => (string) ($user['id'] ?? ''),
+                'email'          => (string) ($primary['email'] ?? ''),
+                'email_verified' => $primary !== [],
+                'name'           => (string) ($user['name'] ?? $user['login'] ?? ''),
+                'picture'        => (string) ($user['avatar_url'] ?? ''),
+            ];
+        }
+
+        return $user;
+    }
+
+    private function request(string $url, array $headers = [], ?array $post = null): array
+    {
+        $ch = curl_init($url);
         curl_setopt_array($ch, [
-            CURLOPT_HTTPHEADER     => ["Authorization: Bearer {$accessToken}"],
+            CURLOPT_HTTPHEADER     => [...$headers, 'Accept: application/json', 'User-Agent: Sharpishly'],
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT        => 20,
         ]);
+        if ($post !== null) {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post));
+        }
         $raw = (string) curl_exec($ch);
         curl_close($ch);
+
         return json_decode($raw, true) ?: [];
     }
 }
