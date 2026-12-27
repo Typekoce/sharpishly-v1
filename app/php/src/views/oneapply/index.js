@@ -40,7 +40,9 @@ const app = {
     },
 
     init() {
-        void this.getPage('home');
+        const start = window.location.hash === '#login' ? 'login' : 'home';
+        if (start === 'login') history.replaceState(null, '', '/');
+        void this.getPage(start);
         this.gotoPage();
     },
 
