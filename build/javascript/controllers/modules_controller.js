@@ -57,7 +57,6 @@ const ModulesController = {
 
     links() {
         return [
-            { datapage: 'agentic', tag: 'Agentic', title: 'Agentic', route: 'agentic' },
             {
                 datapage: 'oracle',
                 tag: 'API',
@@ -207,6 +206,18 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'login',
                 route: 'login'
+            },
+            {
+                datapage: 'agentic',
+                tag: 'Programming',
+                title: 'agentic',
+                route: 'agentic'
+            },
+            {
+                datapage: 'kafka',
+                tag: 'Programming',
+                title: 'kafka',
+                route: 'kafka'
             }
         ];
     },

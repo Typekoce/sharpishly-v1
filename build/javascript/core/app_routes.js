@@ -32,6 +32,8 @@ const pages = {
         python: () => PythonController.index(),
         login: () => LoginController.index(),
         agentic: () => AgenticController.index(),
+        kafka: () => KafkaController.index(),
+
     };
 
     for (const page in pages) {
