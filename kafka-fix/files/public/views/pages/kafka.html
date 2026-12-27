@@ -1,0 +1,36 @@
+<section id="kafka">
+    <header>
+        <h2>Kafka</h2>
+        <p>Manage topics, consumer groups and messages on the Kafka cluster.</p>
+    </header>
+
+    <div class="kafka-toolbar">
+        <button type="button" id="kafka-refresh-topics">Refresh topics</button>
+        <button type="button" id="kafka-refresh-groups">Refresh groups</button>
+    </div>
+    <p id="kafka-status" role="status"></p>
+
+    <div class="kafka-panels">
+        <div class="kafka-panel">
+            <h3>Topics</h3>
+            <ul id="kafka-topic-list"></ul>
+            <div class="kafka-create">
+                <label for="kafka-new-topic">Name</label>
+                <input type="text" id="kafka-new-topic" placeholder="new-topic-name" maxlength="249" autocomplete="off">
+                <label for="kafka-partitions">Partitions</label>
+                <input type="number" id="kafka-partitions" value="1" min="1" max="100" title="Partitions">
+                <label for="kafka-replication">Replicas</label>
+                <input type="number" id="kafka-replication" value="1" min="1" max="10" title="Replication factor">
+                <button type="button" id="kafka-create-topic">Create topic</button>
+            </div>
+        </div>
+
+        <div class="kafka-panel">
+            <h3>Consumer groups</h3>
+            <ul id="kafka-group-list"></ul>
+        </div>
+    </div>
+
+    <h3>Output</h3>
+    <pre id="kafka-output" tabindex="0">Select a topic or group to inspect, or view messages.</pre>
+</section>

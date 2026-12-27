@@ -38,6 +38,8 @@ CSS_FILES=(
     build/css/azure.css
     build/css/python.css
     build/css/agentic.css
+    build/css/kafka.css
+
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -84,6 +86,7 @@ JS_FILES=(
     build/javascript/controllers/azure_controller.js
     build/javascript/controllers/python_controller.js
     build/javascript/controllers/agentic_controller.js
+    build/javascript/controllers/kafka_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
