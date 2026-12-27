@@ -249,8 +249,12 @@ class AuthController extends BaseController
             $this->redirectLoginError((string) $res['error']);
         }
 
+        // $this->loginSession((int) $res['user']['id']);
+        // header('Location: /#login');
+        // exit;
+
         $this->loginSession((int) $res['user']['id']);
-        header('Location: /#login');
+        header('Location: /');   // was /#login
         exit;
     }
 
