@@ -54,7 +54,10 @@ const LoginController = {
 
         document.querySelectorAll('#login [data-provider]').forEach((b) => b.classList.toggle('is-hidden', !data.providers.includes(b.dataset.provider)));
         if (data.error) this.setStatus(data.error, true);
-        if (data.authenticated && data.user) this.showProfile(data.user);
+        if (data.authenticated && data.user) {
+            this.showProfile(data.user);
+            this.setStatus(`Signed in as ${data.user.email}.`);
+        }
         else this.showGuest();
     },
 
