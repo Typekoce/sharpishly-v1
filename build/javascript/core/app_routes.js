@@ -31,6 +31,7 @@ const pages = {
         azure: () => AzureController.index(),
         python: () => PythonController.index(),
         login: () => LoginController.index(),
+        agentic: () => AgenticController.index(),
     };
 
     for (const page in pages) {

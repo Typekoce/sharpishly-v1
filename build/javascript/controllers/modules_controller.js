@@ -57,6 +57,7 @@ const ModulesController = {
 
     links() {
         return [
+            { datapage: 'agentic', tag: 'Agentic', title: 'Agentic', route: 'agentic' },
             {
                 datapage: 'oracle',
                 tag: 'API',
