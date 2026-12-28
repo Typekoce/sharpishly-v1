@@ -88,7 +88,7 @@ class AuthController extends BaseController
             $this->json(['ok' => false, 'error' => 'This sign-in method is not configured.'], 500);
         }
 
-        $in = $this->getPost();
+        $in = $this->input();
         $state = bin2hex(random_bytes(16));
         $_SESSION['oauth'] = [
             'state'    => $state,
@@ -113,7 +113,7 @@ class AuthController extends BaseController
 
     public function register(): void
     {
-        $res = $this->auth->register($this->getPost());
+        $res = $this->auth->register($this->input());
         if (!empty($res['error'])) {
             $this->json(['ok' => false, 'error' => $res['error']], 422);
         }
@@ -124,7 +124,7 @@ class AuthController extends BaseController
 
     public function login(): void
     {
-        $in = $this->getPost();
+        $in = $this->input();
         $email = strtolower(trim((string) ($in['email'] ?? '')));
         $lockKey = 'login_lock_' . sha1($email . '|' . (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
         $lock = $_SESSION[$lockKey] ?? ['count' => 0, 'until' => 0];
@@ -158,7 +158,7 @@ class AuthController extends BaseController
     public function updateProfile(): void
     {
         $userId = $this->requireUserId();
-        $res = $this->auth->updateProfile($userId, $this->getPost());
+        $res = $this->auth->updateProfile($userId, $this->input());
         if (!empty($res['error'])) {
             $this->json(['ok' => false, 'error' => $res['error']], 422);
         }
@@ -181,6 +181,12 @@ class AuthController extends BaseController
             session_destroy();
         }
         $this->json(['ok' => true]);
+    }
+
+    private function input(): array
+    {
+        $json = json_decode((string) file_get_contents('php://input'), true);
+        return is_array($json) ? $json : $this->getPost();
     }
 
     private function loginSession(int $userId): void
