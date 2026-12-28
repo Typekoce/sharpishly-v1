@@ -2,3 +2,8 @@ env.php
 mcp_error.log
 storage
 
+
+.venv/
+__pycache__/
+*.pyc
+storage/logs/
