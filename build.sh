@@ -24,6 +24,7 @@ CSS_FILES=(
     build/css/portfolio.css
     build/css/oracle.css
     build/css/modules.css
+    build/css/profile.css
     build/css/aws.css
     build/css/gcp.css
     build/css/typescript.css
@@ -87,6 +88,7 @@ JS_FILES=(
     build/javascript/controllers/python_controller.js
     build/javascript/controllers/agentic_controller.js
     build/javascript/controllers/kafka_controller.js
+    build/javascript/controllers/profile_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
