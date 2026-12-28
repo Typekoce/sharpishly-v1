@@ -1,4 +1,6 @@
 const ModulesController = {
+    allLinks: null,
+
     init() {
         const root = app.el('modules') || app.getDom('modules') || document.getElementById('modules');
         if (!root) return;
@@ -6,9 +8,51 @@ const ModulesController = {
         const grid = root.querySelector('.modules-grid');
         if (!grid) return;
 
-        const items = this.links();
-        this.renderLinks(grid, items);
-        this.updateCount(root, items.length);
+        this.allLinks = this.allLinks || this.links();
+        this.ensureFilterInput(root, grid);
+
+        const input = root.querySelector('#modules-filter');
+        this.filterModules(input ? input.value : '', root, grid);
+    },
+
+    ensureFilterInput(root, grid) {
+        let input = root.querySelector('#modules-filter');
+        if (!input) {
+            const bar = app.item('div', 'modules-toolbar');
+            input = app.item('input', 'modules-filter-input');
+            input.id = 'modules-filter';
+            input.type = 'search';
+            input.placeholder = 'Filter modules by name, tag, or route…';
+            input.setAttribute('aria-label', 'Filter modules');
+
+            bar.appendChild(input);
+            grid.before(bar);
+        }
+
+        if (input.dataset.bound) return;
+        input.dataset.bound = '1';
+
+        input.addEventListener('input', () => {
+            this.filterModules(input.value, root, grid);
+        });
+    },
+
+    filterModules(query = '', root = app.el('modules'), grid = root?.querySelector('.modules-grid')) {
+        if (!root || !grid) return;
+
+        const items = this.allLinks || this.links();
+        const needle = String(query).trim().toLowerCase();
+
+        const filtered = needle
+            ? items.filter((item) =>
+                [item.title, item.tag, item.route, item.datapage]
+                    .filter(Boolean)
+                    .some((val) => String(val).toLowerCase().includes(needle))
+            )
+            : items;
+
+        this.renderLinks(grid, filtered);
+        this.updateCount(root, filtered.length, items.length);
     },
 
     links() {
@@ -150,12 +194,42 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'azure',
                 route: 'azure'
+            },
+            {
+                datapage: 'python',
+                tag: 'Programming',
+                title: 'python',
+                route: 'python'
+            },
+            {
+                datapage: 'login',
+                tag: 'Programming',
+                title: 'login',
+                route: 'login'
+            },
+            {
+                datapage: 'agentic',
+                tag: 'Programming',
+                title: 'agentic',
+                route: 'agentic'
+            },
+            {
+                datapage: 'kafka',
+                tag: 'Programming',
+                title: 'kafka',
+                route: 'kafka'
             }
         ];
     },
 
     renderLinks(grid, items = this.links()) {
-        const cards = (Array.isArray(items) ? items : []).map((item) => {
+        const list = Array.isArray(items) ? items : [];
+        if (!list.length) {
+            grid.replaceChildren(app.item('p', 'modules-empty', 'No matching modules.'));
+            return;
+        }
+
+        const cards = list.map((item) => {
             const card = app.item('a', 'modules-card');
             card.href = '#';
             card.rel = 'noopener noreferrer';
@@ -175,11 +249,13 @@ const ModulesController = {
         grid.replaceChildren(...cards);
     },
 
-    updateCount(root, count) {
+    updateCount(root, visibleCount, totalCount = visibleCount) {
         const counter = root.querySelector('.modules-count');
         if (!counter) return;
 
-        counter.textContent = `${count} ${count === 1 ? 'Module' : 'Modules'}`;
-        counter.setAttribute('aria-label', `Total modules: ${count}`);
+        counter.textContent = visibleCount === totalCount
+            ? `${visibleCount} ${visibleCount === 1 ? 'Module' : 'Modules'}`
+            : `${visibleCount} of ${totalCount} Modules`;
+        counter.setAttribute('aria-label', `Showing ${visibleCount} of ${totalCount} modules`);
     }
 };

@@ -564,6 +564,23 @@ class ScaffoldModel extends BaseModel
 ],
 	   // oracle end
 
+	// user
+'user_profiles' => [
+    'id'                  => 'INT AUTO_INCREMENT PRIMARY KEY',
+    'user_id'             => 'INT NOT NULL UNIQUE',
+    'display_name'        => 'VARCHAR(160) DEFAULT NULL',
+    'avatar_url'          => 'VARCHAR(512) DEFAULT NULL',
+    'terms_accepted'      => 'TINYINT(1) NOT NULL DEFAULT 0',
+    'terms_version'       => "VARCHAR(64) DEFAULT '2026-12-v1'",
+    'terms_accepted_at'   => 'DATETIME DEFAULT NULL',
+    'marketing_opt_in'    => 'TINYINT(1) NOT NULL DEFAULT 0',
+    'marketing_opt_in_at' => 'DATETIME DEFAULT NULL',
+    'created_at'          => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+    'updated_at'          => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+],
+	// user end
+
+
         ];
     }
 }

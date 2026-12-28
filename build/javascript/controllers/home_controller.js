@@ -1,6 +1,22 @@
 const HomeController = Object.assign(Object.create(RenderController), {
+    // init() {
+    //     this.records();
+    // },
+
     init() {
         this.records();
+    },
+
+    // The PHP session decides who is signed in; nothing is kept in the browser.
+    async showUser() {
+        const res = await LoginController.call('status');
+        const root = app.el('home');
+        if (!root || !res.ok || !res.authenticated || !res.user) return;
+
+        root.querySelector('#home-user')?.remove();
+        const note = app.item('p', '', `Signed in as ${res.user.display_name || res.user.email}.`);
+        note.id = 'home-user';
+        root.prepend(note);
     },
 
     async records() {

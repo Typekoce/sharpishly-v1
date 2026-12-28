@@ -7,3 +7,7 @@ storage
 __pycache__/
 *.pyc
 storage/logs/
+
+.venv/
+__pycache__/
+*.pyc

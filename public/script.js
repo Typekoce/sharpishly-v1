@@ -40,8 +40,12 @@ const app = {
     },
 
     init() {
-        void this.getPage('home');
+        const start = window.location.hash === '#login' ? 'login' : 'home';
+        if (start === 'login') history.replaceState(null, '', '/');
+        void this.getPage(start);
         this.gotoPage();
+        // The login page reads its own status, including one-time error messages.
+        if (start !== 'login') void this.greet();
     },
 
     async getPage(page) {
@@ -148,8 +152,38 @@ const app = {
         wrapper.appendChild(textSpan);
 
         return wrapper;
-    }
+    },
+    // Shows one alert in #flash. type: info, success or error. link: { text, page }.
+    flash(msg, type = 'info', link = null) {
+        const box = this.el('flash');
+        if (!box) return;
+        if (!msg) return box.replaceChildren();
+
+        const alert = this.item('div', `alert alert-${type}`, msg);
+        alert.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        if (link) {
+            const a = this.item('a', '', link.text);
+            a.href = '#';
+            a.dataset.page = link.page; // handled by gotoPage()
+            alert.append(' ', a);
+        }
+        const close = this.item('button', 'alert-close', '×');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Dismiss');
+        close.onclick = () => alert.remove();
+        alert.append(close);
+        box.replaceChildren(alert);
+    },
+
+    // The PHP session decides who is signed in.
+    async greet() {
+        const res = await this.get('auth/status');
+        if (!res?.authenticated || !res.user) return;
+        const name = res.user.display_name || res.user.email;
+        this.flash(`Signed in as ${name}.`, 'success', { text: 'View profile', page: 'profile' });
+    },
 };
+
 app.routes = function() {
     console.log({'routes': this.currentPage});
 };
@@ -157,6 +191,7 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        profile: () => ProfileController.index(),
         home: () => HomeController.init(),
         ai: () => AiController.index(),
         articles: () => ArticlesController.index(),
@@ -181,6 +216,11 @@ const pages = {
         kotlin: () => KotlinController.index(),
         react: () => ReactController.index(),
         azure: () => AzureController.index(),
+        python: () => PythonController.index(),
+        login: () => LoginController.index(),
+        agentic: () => AgenticController.index(),
+        kafka: () => KafkaController.index(),
+
     };
 
     for (const page in pages) {
@@ -421,8 +461,24 @@ const RenderController = {
     async next() { app.dBug('RenderController', 'next()'); }
 };
 const HomeController = Object.assign(Object.create(RenderController), {
+    // init() {
+    //     this.records();
+    // },
+
     init() {
         this.records();
+    },
+
+    // The PHP session decides who is signed in; nothing is kept in the browser.
+    async showUser() {
+        const res = await LoginController.call('status');
+        const root = app.el('home');
+        if (!root || !res.ok || !res.authenticated || !res.user) return;
+
+        root.querySelector('#home-user')?.remove();
+        const note = app.item('p', '', `Signed in as ${res.user.display_name || res.user.email}.`);
+        note.id = 'home-user';
+        root.prepend(note);
     },
 
     async records() {
@@ -532,6 +588,150 @@ const HomeController = Object.assign(Object.create(RenderController), {
         this.editingId = null;
     }
 });
+const LoginController = {
+    mode: 'login',
+
+    index() {
+        const root = app.el('login');
+        if (!root) return;
+
+        if (!root.dataset.bound) {
+            root.dataset.bound = '1';
+            root.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => this.setMode(b.dataset.mode)));
+            root.querySelectorAll('[data-provider]').forEach((b) => b.addEventListener('click', () => void this.startProvider(b.dataset.provider)));
+            app.el('auth-form').addEventListener('submit', (e) => { e.preventDefault(); void this.submitAuth(); });
+            app.el('profile-form').addEventListener('submit', (e) => { e.preventDefault(); void this.saveProfile(); });
+            app.el('auth-logout').addEventListener('click', () => void this.logout());
+        }
+
+        this.setMode(this.mode);
+        void this.status();
+    },
+
+    setMode(mode) {
+        this.mode = mode === 'register' ? 'register' : 'login';
+        const reg = this.mode === 'register';
+        document.querySelectorAll('#login [data-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === this.mode));
+        app.el('auth-name-wrap').classList.toggle('is-hidden', !reg);
+        app.el('auth-password').autocomplete = reg ? 'new-password' : 'current-password';
+        app.el('auth-terms').required = false; // requireTerms() checks it
+        app.el('auth-submit').textContent = reg ? 'Create account' : 'Sign in';
+    },
+
+    async call(action, body) {
+        try {
+            const res = await fetch(app.url(`auth/${action}`), body ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(body)
+            } : { credentials: 'same-origin' });
+
+            const text = await res.text();
+            try {
+                return JSON.parse(text);
+            } catch {
+                return { ok: false, error: text || `HTTP ${res.status}` };
+            }
+        } catch (err) {
+            return { ok: false, error: err?.message || 'Network error' };
+        }
+    },
+
+    async status() {
+        const data = await this.call('status');
+        if (!data.ok) return this.setStatus(data.error || 'Unable to check session.', true);
+
+        document.querySelectorAll('#login [data-provider]').forEach((b) => b.classList.toggle('is-hidden', !data.providers.includes(b.dataset.provider)));
+        if (data.error) this.setStatus(data.error, true);
+        if (data.authenticated && data.user) {
+            this.showProfile(data.user);
+            this.setStatus(`Signed in as ${data.user.email}.`);
+        }
+        else this.showGuest();
+    },
+
+    async startProvider(provider) {
+        if (!this.requireTerms()) return;
+        const res = await this.call(`${provider}Start`, {
+            terms_accepted: app.el('auth-terms').checked,
+            marketing_opt_in: app.el('auth-promo').checked
+        });
+        if (!res.ok || !res.url) return this.setStatus(res.error || 'Unable to start sign-in.', true);
+        window.location.assign(res.url);
+    },
+
+    showGuest() {
+        app.el('auth-guest').classList.remove('is-hidden');
+        app.el('auth-profile').classList.add('is-hidden');
+    },
+
+    showProfile(u) {
+        app.el('auth-guest').classList.add('is-hidden');
+        app.el('auth-profile').classList.remove('is-hidden');
+        app.el('profile-name').textContent = u.display_name || u.email;
+        app.el('profile-email').textContent = `${u.email} (${u.provider})`;
+        app.el('profile-name-input').value = u.display_name || '';
+        app.el('profile-terms').checked = Boolean(u.terms_accepted);
+        app.el('profile-promo').checked = Boolean(u.marketing_opt_in);
+    },
+
+    requireTerms() {
+        const box = app.el('auth-terms');
+        if (box.checked) return true;
+
+        const message = 'Please tick the terms and conditions box first.';
+        app.flash(message, 'error');
+        this.setStatus(message, true);
+        app.el('flash').scrollIntoView({ block: 'nearest' });
+        box.addEventListener('change', () => { app.flash(''); this.setStatus(''); }, { once: true });
+        return false;
+    },
+
+    async submitAuth() {
+        if (!this.requireTerms()) return;
+        const isReg = this.mode === 'register';
+        const payload = {
+            email: app.el('auth-email').value.trim(),
+            password: app.el('auth-password').value,
+            display_name: app.el('auth-name').value.trim(),
+            terms_accepted: app.el('auth-terms').checked,
+            marketing_opt_in: app.el('auth-promo').checked
+        };
+        const res = await this.call(isReg ? 'register' : 'login', payload);
+        if (!res.ok) return this.setStatus(res.error, true);
+
+        app.el('auth-password').value = '';
+        this.showProfile(res.user);
+        void app.greet();
+        this.setStatus(isReg ? 'Account created.' : 'Signed in.');
+    },
+
+    async saveProfile() {
+        const res = await this.call('updateProfile', {
+            display_name: app.el('profile-name-input').value.trim(),
+            terms_accepted: app.el('profile-terms').checked,
+            marketing_opt_in: app.el('profile-promo').checked
+        });
+        if (!res.ok) return this.setStatus(res.error, true);
+        this.showProfile(res.user);
+        this.setStatus('Profile saved.');
+    },
+
+    async logout() {
+        await this.call('logout', {});
+        this.showGuest();
+        app.flash('');
+        this.setStatus('Signed out.');
+    },
+
+    setStatus(msg, err = false) {
+        const el = app.el('auth-status');
+        el.textContent = msg;
+        el.classList.toggle('is-error', err);
+    }
+};
+
 const AiConfig = {
   get apiBaseUrl() { return DomainController.url('py'); }
 };
@@ -4136,6 +4336,8 @@ const OracleController = Object.assign(Object.create(RenderController), {
 });
 
 const ModulesController = {
+    allLinks: null,
+
     init() {
         const root = app.el('modules') || app.getDom('modules') || document.getElementById('modules');
         if (!root) return;
@@ -4143,9 +4345,51 @@ const ModulesController = {
         const grid = root.querySelector('.modules-grid');
         if (!grid) return;
 
-        const items = this.links();
-        this.renderLinks(grid, items);
-        this.updateCount(root, items.length);
+        this.allLinks = this.allLinks || this.links();
+        this.ensureFilterInput(root, grid);
+
+        const input = root.querySelector('#modules-filter');
+        this.filterModules(input ? input.value : '', root, grid);
+    },
+
+    ensureFilterInput(root, grid) {
+        let input = root.querySelector('#modules-filter');
+        if (!input) {
+            const bar = app.item('div', 'modules-toolbar');
+            input = app.item('input', 'modules-filter-input');
+            input.id = 'modules-filter';
+            input.type = 'search';
+            input.placeholder = 'Filter modules by name, tag, or route…';
+            input.setAttribute('aria-label', 'Filter modules');
+
+            bar.appendChild(input);
+            grid.before(bar);
+        }
+
+        if (input.dataset.bound) return;
+        input.dataset.bound = '1';
+
+        input.addEventListener('input', () => {
+            this.filterModules(input.value, root, grid);
+        });
+    },
+
+    filterModules(query = '', root = app.el('modules'), grid = root?.querySelector('.modules-grid')) {
+        if (!root || !grid) return;
+
+        const items = this.allLinks || this.links();
+        const needle = String(query).trim().toLowerCase();
+
+        const filtered = needle
+            ? items.filter((item) =>
+                [item.title, item.tag, item.route, item.datapage]
+                    .filter(Boolean)
+                    .some((val) => String(val).toLowerCase().includes(needle))
+            )
+            : items;
+
+        this.renderLinks(grid, filtered);
+        this.updateCount(root, filtered.length, items.length);
     },
 
     links() {
@@ -4287,12 +4531,42 @@ const ModulesController = {
                 tag: 'Programming',
                 title: 'azure',
                 route: 'azure'
+            },
+            {
+                datapage: 'python',
+                tag: 'Programming',
+                title: 'python',
+                route: 'python'
+            },
+            {
+                datapage: 'login',
+                tag: 'Programming',
+                title: 'login',
+                route: 'login'
+            },
+            {
+                datapage: 'agentic',
+                tag: 'Programming',
+                title: 'agentic',
+                route: 'agentic'
+            },
+            {
+                datapage: 'kafka',
+                tag: 'Programming',
+                title: 'kafka',
+                route: 'kafka'
             }
         ];
     },
 
     renderLinks(grid, items = this.links()) {
-        const cards = (Array.isArray(items) ? items : []).map((item) => {
+        const list = Array.isArray(items) ? items : [];
+        if (!list.length) {
+            grid.replaceChildren(app.item('p', 'modules-empty', 'No matching modules.'));
+            return;
+        }
+
+        const cards = list.map((item) => {
             const card = app.item('a', 'modules-card');
             card.href = '#';
             card.rel = 'noopener noreferrer';
@@ -4312,15 +4586,16 @@ const ModulesController = {
         grid.replaceChildren(...cards);
     },
 
-    updateCount(root, count) {
+    updateCount(root, visibleCount, totalCount = visibleCount) {
         const counter = root.querySelector('.modules-count');
         if (!counter) return;
 
-        counter.textContent = `${count} ${count === 1 ? 'Module' : 'Modules'}`;
-        counter.setAttribute('aria-label', `Total modules: ${count}`);
+        counter.textContent = visibleCount === totalCount
+            ? `${visibleCount} ${visibleCount === 1 ? 'Module' : 'Modules'}`
+            : `${visibleCount} of ${totalCount} Modules`;
+        counter.setAttribute('aria-label', `Showing ${visibleCount} of ${totalCount} modules`);
     }
 };
-
 const AwsController = {
     // Action -> input fields, per service. Mirrors AwsModel::SERVICE_ACTIONS.
     actions: {
@@ -5374,6 +5649,533 @@ const AzureController = {
         const status = app.el('azure-status');
         status.textContent = text;
         status.classList.toggle('is-error', isError);
+    }
+};
+
+const PythonController = {
+    armed: false,
+
+    index() {
+        const root = app.el('python');
+        if (!root || root.dataset.bound) return;
+        root.dataset.bound = '1';
+
+        const form = app.el('python-form');
+        form.addEventListener('change', () => this.disarm());
+        form.addEventListener('input', () => this.disarm());
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            void this.generate();
+        });
+    },
+
+    async call(action, body) {
+        try {
+            const res = await fetch(app.url(`python/${action}`), body ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            } : undefined);
+            return await res.json();
+        } catch (error) {
+            return { ok: false, error: error.message };
+        }
+    },
+
+    async generate() {
+        const module = app.el('python-module').value.trim();
+        const namespace = app.el('python-namespace').value.trim();
+        const targetDir = app.el('python-target').value.trim();
+        if (!module || !namespace) {
+            return this.setStatus('Module name and namespace are required.', true);
+        }
+
+        const button = app.el('python-run');
+        if (!this.armed) {
+            this.armed = true;
+            button.textContent = 'Confirm generate';
+            return;
+        }
+
+        this.disarm();
+        button.disabled = true;
+        this.setStatus('Generating Python module…');
+
+        const payload = { module, namespace };
+        if (targetDir) payload.targetDir = targetDir;
+
+        const res = await this.call('generate', payload);
+        button.disabled = false;
+
+        this.setStatus(res.ok ? 'Python module generated.' : res.error, !res.ok);
+        app.el('python-output').textContent = JSON.stringify(res, null, 2);
+    },
+
+    disarm() {
+        this.armed = false;
+        const button = app.el('python-run');
+        if (button) button.textContent = 'Generate module';
+    },
+
+    setStatus(text, isError = false) {
+        const status = app.el('python-status');
+        status.textContent = text;
+        status.classList.toggle('is-error', isError);
+    }
+};
+
+class AgenticController {
+    constructor() {
+        this.selectedAgentId = null;
+        this.initElements();
+        this.bindEvents();
+        this.loadAgents();
+    }
+
+    // Called by app.navigation each time the page is loaded.
+    static index() {
+        window.agenticController = new AgenticController();
+    }
+
+    initElements() {
+        this.btnRefresh = document.getElementById('btnRefreshAgents');
+        this.btnCreate = document.getElementById('btnCreateAgent');
+        this.btnRunTask = document.getElementById('btnRunTask');
+        this.inputName = document.getElementById('agentName');
+        this.inputRole = document.getElementById('agentRole');
+        this.selectModel = document.getElementById('agentModel');
+        this.inputTask = document.getElementById('taskPrompt');
+        this.statusEl = document.getElementById('agenticStatus');
+        this.tableBody = document.getElementById('agentsTableBody');
+        this.logsEl = document.getElementById('agenticLogs');
+    }
+
+    bindEvents() {
+        if (this.btnRefresh) {
+            this.btnRefresh.addEventListener('click', () => this.loadAgents());
+        }
+        if (this.btnCreate) {
+            this.btnCreate.addEventListener('click', () => this.createAgent());
+        }
+        if (this.btnRunTask) {
+            this.btnRunTask.addEventListener('click', () => this.runTask());
+        }
+    }
+
+    setStatus(message) {
+        if (this.statusEl) {
+            this.statusEl.textContent = message;
+        }
+    }
+
+    setLogs(text) {
+        if (this.logsEl) {
+            this.logsEl.textContent = text;
+        }
+    }
+
+    async request(action, payload = {}, method = 'POST') {
+        const url = app.url(`agentic/${action}`);
+        const options = {
+            method,
+            headers: { 'Content-Type': 'application/json' }
+        };
+        if (method !== 'GET') {
+            options.body = JSON.stringify(payload);
+        }
+        const response = await fetch(url, options);
+        return response.json();
+    }
+
+    async loadAgents() {
+        this.setStatus('Loading agents...');
+        try {
+            const data = await this.request('list', {}, 'GET');
+            if (data.success) {
+                this.renderAgents(data.agents || []);
+                this.setStatus(`Loaded ${(data.agents || []).length} agent(s).`);
+            } else {
+                this.setStatus(`Error: ${data.error || 'Failed to load agents.'}`);
+            }
+        } catch (err) {
+            this.setStatus(`Request failed: ${err.message}`);
+        }
+    }
+
+    renderAgents(agents) {
+        if (!this.tableBody) return;
+        this.tableBody.innerHTML = '';
+
+        if (agents.length === 0) {
+            this.tableBody.innerHTML = '<tr><td colspan="6" class="empty-row">No agents found.</td></tr>';
+            return;
+        }
+
+        agents.forEach(agent => {
+            const tr = document.createElement('tr');
+            if (agent.id === this.selectedAgentId) {
+                tr.classList.add('selected');
+            }
+
+            tr.addEventListener('click', (e) => {
+                if (e.target.tagName.toLowerCase() === 'button') return;
+                this.selectedAgentId = agent.id;
+                document.querySelectorAll('#agentsTableBody tr').forEach(r => r.classList.remove('selected'));
+                tr.classList.add('selected');
+                this.setStatus(`Selected agent: ${agent.name} (${agent.id})`);
+            });
+
+            const statusClass = agent.status === 'running'
+                ? 'status-running'
+                : agent.status === 'stopped' ? 'status-stopped' : 'status-idle';
+
+            tr.innerHTML = `
+                <td>${this.escapeHtml(agent.id)}</td>
+                <td>${this.escapeHtml(agent.name)}</td>
+                <td>${this.escapeHtml(agent.role)}</td>
+                <td>${this.escapeHtml(agent.model)}</td>
+                <td><span class="status-badge ${statusClass}">${this.escapeHtml(agent.status)}</span></td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="btn-success" data-action="start">Start</button>
+                        <button class="btn-warning" data-action="stop">Stop</button>
+                        <button class="btn-primary" data-action="logs">Logs</button>
+                        <button class="btn-danger" data-action="delete">Delete</button>
+                    </div>
+                </td>
+            `;
+
+            tr.querySelector('[data-action="start"]').addEventListener('click', () => this.controlAgent(agent.id, 'start'));
+            tr.querySelector('[data-action="stop"]').addEventListener('click', () => this.controlAgent(agent.id, 'stop'));
+            tr.querySelector('[data-action="logs"]').addEventListener('click', () => this.fetchLogs(agent.id));
+            tr.querySelector('[data-action="delete"]').addEventListener('click', () => this.deleteAgent(agent.id));
+
+            this.tableBody.appendChild(tr);
+        });
+    }
+
+    async createAgent() {
+        const name = (this.inputName?.value || '').trim();
+        const role = (this.inputRole?.value || '').trim();
+        const model = this.selectModel?.value || 'default';
+
+        if (!name) {
+            this.setStatus('Please enter an agent name.');
+            return;
+        }
+
+        this.setStatus('Creating agent...');
+        try {
+            const data = await this.request('create', { name, role, model });
+            if (data.success) {
+                this.inputName.value = '';
+                this.inputRole.value = '';
+                this.setStatus(`Created agent "${name}".`);
+                await this.loadAgents();
+            } else {
+                this.setStatus(`Error: ${data.error || 'Could not create agent.'}`);
+            }
+        } catch (err) {
+            this.setStatus(`Request failed: ${err.message}`);
+        }
+    }
+
+    async controlAgent(id, action) {
+        this.setStatus(`Sending "${action}" to agent ${id}...`);
+        try {
+            const data = await this.request(action, { id });
+            if (data.success) {
+                this.setStatus(data.message || `Action "${action}" succeeded.`);
+                await this.loadAgents();
+            } else {
+                this.setStatus(`Error: ${data.error || 'Action failed.'}`);
+            }
+        } catch (err) {
+            this.setStatus(`Request failed: ${err.message}`);
+        }
+    }
+
+    async deleteAgent(id) {
+        if (!confirm(`Delete agent ${id}?`)) return;
+        this.setStatus(`Deleting agent ${id}...`);
+        try {
+            const data = await this.request('delete', { id });
+            if (data.success) {
+                if (this.selectedAgentId === id) this.selectedAgentId = null;
+                this.setStatus(`Deleted agent ${id}.`);
+                await this.loadAgents();
+            } else {
+                this.setStatus(`Error: ${data.error || 'Delete failed.'}`);
+            }
+        } catch (err) {
+            this.setStatus(`Request failed: ${err.message}`);
+        }
+    }
+
+    async runTask() {
+        const prompt = (this.inputTask?.value || '').trim();
+        if (!this.selectedAgentId) {
+            this.setStatus('Please select an agent row first.');
+            return;
+        }
+        if (!prompt) {
+            this.setStatus('Please enter a task prompt.');
+            return;
+        }
+
+        this.setStatus(`Running task on ${this.selectedAgentId}...`);
+        try {
+            const data = await this.request('run_task', {
+                id: this.selectedAgentId,
+                prompt
+            });
+            if (data.success) {
+                this.inputTask.value = '';
+                this.setStatus(`Task completed by ${this.selectedAgentId}.`);
+                this.setLogs(data.output || 'Task completed.');
+                await this.loadAgents();
+            } else {
+                this.setStatus(`Error: ${data.error || 'Task execution failed.'}`);
+            }
+        } catch (err) {
+            this.setStatus(`Request failed: ${err.message}`);
+        }
+    }
+
+    async fetchLogs(id) {
+        this.setStatus(`Fetching logs for ${id}...`);
+        try {
+            const data = await this.request('logs', { id });
+            if (data.success) {
+                this.setLogs((data.logs || []).join('\n') || 'No logs recorded.');
+                this.setStatus(`Loaded logs for ${id}.`);
+            } else {
+                this.setStatus(`Error: ${data.error || 'Could not load logs.'}`);
+            }
+        } catch (err) {
+            this.setStatus(`Request failed: ${err.message}`);
+        }
+    }
+
+    escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+}
+
+const KafkaController = {
+    index() {
+        const root = app.el('kafka');
+        if (!root || root.dataset.bound) return;
+        root.dataset.bound = '1';
+
+        app.el('kafka-refresh-topics').addEventListener('click', () => void this.refreshTopics());
+        app.el('kafka-refresh-groups').addEventListener('click', () => void this.refreshGroups());
+        app.el('kafka-create-topic').addEventListener('click', () => void this.createTopic());
+
+        void this.refreshTopics();
+        void this.refreshGroups();
+    },
+
+    async call(path, body) {
+        try {
+            const res = await fetch(app.url(`kafka/${path}`), body ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            } : undefined);
+            return await res.json();
+        } catch (error) {
+            return { ok: false, error: error.message };
+        }
+    },
+
+    async refreshTopics() {
+        const res = await this.call('topics');
+        if (!res.ok) return this.setStatus(res.error, true);
+
+        const rows = res.data.map((t) => {
+            const li = app.item('li', '', t.name + ' ');
+            li.append(
+                this.button('describe', () => this.describeTopic(t.name)),
+                this.button('first 20 messages', () => this.messages(t.name)),
+                this.button('delete', (b) => this.deleteTopic(t.name, b))
+            );
+            return li;
+        });
+        if (!rows.length) rows.push(app.item('li', '', 'No topics found.'));
+        app.el('kafka-topic-list').replaceChildren(...rows);
+        this.setStatus(`Loaded ${res.data.length} topic(s).`);
+    },
+
+    async refreshGroups() {
+        const res = await this.call('groups');
+        if (!res.ok) return this.setStatus(res.error, true);
+
+        const rows = res.data.map((g) => {
+            const li = app.item('li', '', g.id + ' ');
+            li.append(this.button('describe', () => this.describeGroup(g.id)));
+            return li;
+        });
+        if (!rows.length) rows.push(app.item('li', '', 'No consumer groups found.'));
+        app.el('kafka-group-list').replaceChildren(...rows);
+    },
+
+    button(label, onClick) {
+        const button = app.item('button', '', label);
+        button.type = 'button';
+        button.onclick = () => void onClick(button);
+        return button;
+    },
+
+    async describeTopic(name) {
+        this.setStatus(`Describing topic ${name}…`);
+        const res = await this.call(`topic?name=${encodeURIComponent(name)}`);
+        app.el('kafka-output').textContent = res.ok
+            ? (res.data.description || '(empty)')
+            : res.error;
+        this.setStatus(res.ok ? `Topic ${name}` : res.error, !res.ok);
+    },
+
+    async describeGroup(id) {
+        this.setStatus(`Describing group ${id}…`);
+        const res = await this.call(`group?name=${encodeURIComponent(id)}`);
+        app.el('kafka-output').textContent = res.ok
+            ? (res.data.description || '(empty)')
+            : res.error;
+        this.setStatus(res.ok ? `Group ${id}` : res.error, !res.ok);
+    },
+
+    async messages(topic) {
+        this.setStatus(`Reading messages from ${topic}…`);
+        const res = await this.call(`messages?name=${encodeURIComponent(topic)}`);
+        app.el('kafka-output').textContent = res.ok
+            ? (res.data || '(no messages or timeout)')
+            : res.error;
+        this.setStatus(res.ok ? `Messages from ${topic}` : res.error, !res.ok);
+    },
+
+    async createTopic() {
+        const name = (app.el('kafka-new-topic').value || '').trim();
+        if (!name) return this.setStatus('Enter a topic name', true);
+
+        const partitions = parseInt(app.el('kafka-partitions').value, 10) || 1;
+        const replication = parseInt(app.el('kafka-replication').value, 10) || 1;
+
+        this.setStatus(`Creating topic ${name}…`);
+        const res = await this.call('action', {
+            action: 'create-topic',
+            name,
+            options: { partitions, replication }
+        });
+        this.setStatus(res.ok ? `Created topic ${name}` : res.error, !res.ok);
+        if (res.ok) {
+            app.el('kafka-new-topic').value = '';
+            await this.refreshTopics();
+        }
+    },
+
+    async deleteTopic(name, button) {
+        // Destructive: require a second click to confirm.
+        if (!button.dataset.armed) {
+            button.dataset.armed = '1';
+            button.textContent = 'Confirm delete';
+            button.onblur = () => {
+                delete button.dataset.armed;
+                button.textContent = 'delete';
+            };
+            button.focus(); // Safari does not focus buttons on click
+            return;
+        }
+        button.disabled = true;
+        this.setStatus(`Deleting topic ${name}…`);
+        const res = await this.call('action', { action: 'delete-topic', name });
+        this.setStatus(res.ok ? `Deleted topic ${name}` : res.error, !res.ok);
+        await this.refreshTopics();
+    },
+
+    setStatus(text, isError = false) {
+        const status = app.el('kafka-status');
+        status.textContent = text;
+        status.classList.toggle('is-error', isError);
+    }
+};
+
+const ProfileController = {
+    // Add a field here to show it. To save a new one, PHP and the database need it too.
+    fields: [
+        { name: 'display_name', label: 'Display name', type: 'text', required: true, autocomplete: 'name' },
+        { name: 'email', label: 'Email', type: 'email', readonly: true },
+        { name: 'provider', label: 'Signed in with', type: 'text', readonly: true },
+        { name: 'marketing_opt_in', label: 'Occasional promotional emails', type: 'checkbox' },
+        { name: 'terms_accepted', label: 'Consumer Terms & Usage Policy accepted', type: 'checkbox', required: true }
+    ],
+
+    async index() {
+        const form = app.el('profile-fields');
+        if (!form || form.dataset.bound) return;
+        form.dataset.bound = '1';
+
+        const res = await this.call('profile');
+        if (!res.ok || !res.user) {
+            app.flash('Please sign in to see your profile.', 'error', { text: 'Sign in', page: 'login' });
+            return;
+        }
+
+        const save = app.item('button', '', 'Save profile');
+        save.type = 'submit';
+        form.replaceChildren(...this.fields.map((field) => this.input(field, res.user)), save);
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            void this.save(form, save);
+        });
+    },
+
+    input(field, user) {
+        const label = app.item('label', field.type === 'checkbox' ? 'profile-check' : '');
+        const input = app.item('input');
+        input.name = field.name;
+        input.type = field.type;
+        input.required = Boolean(field.required);
+        input.readOnly = Boolean(field.readonly);
+        if (field.autocomplete) input.autocomplete = field.autocomplete;
+
+        if (field.type === 'checkbox') {
+            input.checked = Boolean(user[field.name]);
+            label.append(input, field.label);
+        } else {
+            input.value = user[field.name] ?? '';
+            label.append(field.label, input);
+        }
+        return label;
+    },
+
+    async call(action, body) {
+        try {
+            const res = await fetch(app.url(`auth/${action}`), body ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            } : undefined);
+            return await res.json();
+        } catch (error) {
+            return { ok: false, error: error.message };
+        }
+    },
+
+    async save(form, button) {
+        const body = Object.fromEntries(this.fields.filter((f) => !f.readonly).map((f) => {
+            const input = form.elements.namedItem(f.name);
+            return [f.name, f.type === 'checkbox' ? input.checked : input.value.trim()];
+        }));
+        button.disabled = true;
+        const res = await this.call('updateProfile', body);
+        button.disabled = false;
+        app.flash(res.ok ? 'Profile saved.' : res.error, res.ok ? 'success' : 'error');
     }
 };
 

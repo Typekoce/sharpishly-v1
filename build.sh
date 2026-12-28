@@ -24,6 +24,7 @@ CSS_FILES=(
     build/css/portfolio.css
     build/css/oracle.css
     build/css/modules.css
+    build/css/profile.css
     build/css/aws.css
     build/css/gcp.css
     build/css/typescript.css
@@ -36,6 +37,10 @@ CSS_FILES=(
     build/css/kotlin.css
     build/css/react.css
     build/css/azure.css
+    build/css/python.css
+    build/css/agentic.css
+    build/css/kafka.css
+
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -52,6 +57,7 @@ JS_FILES=(
     build/javascript/core/app_routes.js
     build/javascript/controllers/render_controller.js
     build/javascript/controllers/home_controller.js
+    build/javascript/controllers/login_controller.js
     build/javascript/controllers/ai_controller.js
     build/javascript/controllers/articles_controller.js
     build/javascript/controllers/agent_controller.js
@@ -79,6 +85,10 @@ JS_FILES=(
     build/javascript/controllers/kotlin_controller.js
     build/javascript/controllers/react_controller.js
     build/javascript/controllers/azure_controller.js
+    build/javascript/controllers/python_controller.js
+    build/javascript/controllers/agentic_controller.js
+    build/javascript/controllers/kafka_controller.js
+    build/javascript/controllers/profile_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js

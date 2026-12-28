@@ -791,142 +791,17 @@ body {
 #todo .btn-delete:hover {
     color: #ff5555;
 }
-/* --- Scoped Login Module --- */
-        #login {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            padding: 2rem 0;
-        }
+#login.auth-shell { max-width: 34rem; margin: 0 auto; padding: 1rem; }
+#login .auth-tabs, #login .auth-actions { display: flex; gap: .5rem; margin-bottom: .75rem; }
+#login .auth-form { display: flex; flex-direction: column; gap: .75rem; }
+#login .auth-form > label { display: flex; flex-direction: column; gap: .25rem; }
+#login .auth-check { flex-direction: row; align-items: center; gap: .5rem; }
+#login .auth-provider { display: block; width: 100%; cursor: pointer; text-align: center; padding: .55rem; border: 1px solid currentColor; margin-bottom: .75rem; text-decoration: none; }
+#login button, #login input { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding: .5rem .7rem; }
+#login .is-active { border-color: var(--accent-cyan, #0891b2); }
+#login .is-hidden { display: none; }
+#login .is-error { color: #dc2626; }
 
-        #login .login-card {
-            background-color: var(--surface-dark);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 2rem;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-        }
-
-        #login h2 {
-            font-family: var(--font-mono);
-            font-size: 1.25rem;
-            color: var(--accent-cyan);
-            margin-bottom: 0.5rem;
-            letter-spacing: 0.03em;
-        }
-
-        #login .login-subtitle {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-bottom: 1.5rem;
-        }
-
-        #login .login-form {
-            display: flex;
-            flex-direction: column;
-            gap: 1.25rem;
-        }
-
-        #login .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-        }
-
-        #login label {
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        #login input[type="text"],
-        #login input[type="password"] {
-            background-color: var(--bg-dark);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            padding: 0.75rem;
-            color: var(--text-main);
-            font-family: var(--font-sans);
-            font-size: 0.95rem;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        #login input:focus {
-            outline: none;
-            border-color: var(--accent-cyan);
-            box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.15);
-        }
-
-        #login .btn-submit {
-            background-color: rgba(0, 240, 255, 0.1);
-            border: 1px solid var(--accent-cyan);
-            color: var(--accent-cyan);
-            font-family: var(--font-mono);
-            font-weight: 600;
-            padding: 0.75rem;
-            border-radius: 4px;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            transition: background-color 0.2s ease, color 0.2s ease;
-            margin-top: 0.5rem;
-        }
-
-        #login .btn-submit:hover {
-            background-color: var(--accent-cyan);
-            color: var(--bg-dark);
-        }
-
-        #login .auth-divider {
-            display: flex;
-            align-items: center;
-            text-align: center;
-            margin: 1.5rem 0;
-            color: var(--text-muted);
-            font-size: 0.75rem;
-            font-family: var(--font-mono);
-        }
-
-        #login .auth-divider::before,
-        #login .auth-divider::after {
-            content: '';
-            flex: 1;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        #login .auth-divider span {
-            padding: 0 0.75rem;
-        }
-
-        #login .social-logins {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        #login .btn-social {
-            display: block;
-            text-align: center;
-            padding: 0.65rem;
-            border-radius: 4px;
-            text-decoration: none;
-            font-family: var(--font-mono);
-            font-size: 0.85rem;
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            background-color: var(--bg-dark);
-            transition: background-color 0.2s ease, border-color 0.2s ease;
-        }
-
-        #login .btn-social:hover {
-            border-color: var(--accent-cyan);
-            background: rgba(0, 240, 255, 0.05);
-        }
 /* --- Scoped AI Module (Inheriting from Home Card Patterns) --- */
 #ai.home-card.ai-container {
     display: flex;
@@ -3075,6 +2950,55 @@ body {
     font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 0.82rem;
 }
+.modules-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.modules-filter-input {
+    width: 100%;
+    max-width: 28rem;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 3px;
+    padding: 0.5rem 0.75rem;
+}
+
+.modules-filter-input::placeholder {
+    color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.modules-filter-input:focus-visible {
+    outline: 2px solid var(--accent-cyan, #0891b2);
+    outline-offset: 2px;
+}
+
+.modules-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed color-mix(in srgb, currentColor 25%, transparent);
+    border-radius: 3px;
+    color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+#flash .alert { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .7rem 1rem; margin: .75rem 0; border: 1px solid; border-radius: 4px; }
+#flash .alert-info { border-color: #0891b2; }
+#flash .alert-success { border-color: #16a34a; }
+#flash .alert-error { border-color: #dc2626; }
+#flash .alert a { color: inherit; text-decoration: underline; }
+#flash .alert-close { margin-left: auto; background: transparent; border: 0; color: inherit; font-size: 1.2rem; cursor: pointer; }
+#profile { max-width: 34rem; margin: 0 auto; padding: 1rem; }
+#profile form, #profile label { display: flex; flex-direction: column; gap: .35rem; }
+#profile form { gap: .75rem; }
+#profile .profile-check { flex-direction: row; align-items: center; }
+#profile input, #profile button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding: .5rem .7rem; }
+#profile input[readonly] { opacity: .65; }
+
 #aws { max-width: 70rem; margin: 0 auto; padding: 1rem; }
 #aws header p { opacity: .75; margin-top: 0; }
 #aws button, #aws input, #aws select, #aws textarea {
@@ -3272,4 +3196,209 @@ body {
 #azure :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
 #azure pre { overflow: auto; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
 #azure .is-error { color: #dc2626; }
+
+#python { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+#python form, #python label { display: flex; flex-direction: column; gap: .4rem; }
+#python input, #python select, #python button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .45rem .7rem; }
+#python option { color: initial; }
+#python button { cursor: pointer; }
+#python button:disabled { opacity: .5; cursor: wait; }
+#python :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
+#python pre { overflow: auto; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
+#python .is-error { color: #dc2626; }
+
+.agentic-module {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    color: #1e293b;
+}
+
+.agentic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+}
+
+.agentic-header h2 {
+    margin: 0;
+    font-size: 1.4rem;
+}
+
+.agentic-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 6px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.agentic-controls input,
+.agentic-controls select,
+.agentic-task-bar input {
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.agentic-task-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.agentic-task-bar input {
+    flex: 1;
+}
+
+.btn-primary,
+.btn-success,
+.btn-warning,
+.btn-danger {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #ffffff;
+    transition: opacity 0.15s ease;
+}
+
+.btn-primary { background: #2563eb; }
+.btn-success { background: #16a34a; }
+.btn-warning { background: #d97706; }
+.btn-danger  { background: #dc2626; }
+
+.btn-primary:hover,
+.btn-success:hover,
+.btn-warning:hover,
+.btn-danger:hover {
+    opacity: 0.9;
+}
+
+.agentic-status {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    font-size: 0.88rem;
+    border-radius: 4px;
+}
+
+.agentic-table-wrapper {
+    overflow-x: auto;
+    margin-bottom: 16px;
+}
+
+.agentic-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.agentic-table th,
+.agentic-table td {
+    padding: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.agentic-table th {
+    background: #f1f5f9;
+    font-weight: 600;
+}
+
+.agentic-table .empty-row {
+    text-align: center;
+    color: #64748b;
+    padding: 18px;
+}
+
+.agentic-table tr.selected {
+    background: #dbeafe;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-running { background: #dcfce7; color: #166534; }
+.status-idle    { background: #e2e8f0; color: #334155; }
+.status-stopped { background: #fee2e2; color: #991b1b; }
+
+.action-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.agentic-logs {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.agentic-logs h3 {
+    margin: 0 0 8px 0;
+    font-size: 0.95rem;
+    color: #94a3b8;
+}
+
+.agentic-logs pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85rem;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+#kafka { max-width: 70rem; margin: 0 auto; padding: 1rem; }
+#kafka .kafka-toolbar { margin-bottom: .6rem; }
+#kafka .kafka-toolbar button { margin-right: .4rem; }
+#kafka ul { list-style: none; padding: 0; margin: 0; }
+#kafka li { padding: .4rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+#kafka button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .3rem .6rem; cursor: pointer; }
+#kafka button:disabled { opacity: .5; cursor: wait; }
+#kafka :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
+#kafka pre { overflow: auto; max-height: 28rem; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); white-space: pre-wrap; }
+#kafka .is-error { color: #dc2626; }
+#kafka .kafka-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1rem 0; }
+@media (max-width: 40rem) { #kafka .kafka-panels { grid-template-columns: 1fr; } }
+#kafka .kafka-panel h3 { margin: 0 0 .5rem; font-size: 1.1rem; }
+#kafka .kafka-create { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; align-items: center; }
+#kafka .kafka-create input[type="text"] { flex: 1 1 8rem; min-width: 0; font: inherit; padding: .3rem .5rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; background: transparent; color: inherit; }
+#kafka .kafka-create input[type="number"] { width: 3.5rem; font: inherit; padding: .3rem .4rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; background: transparent; color: inherit; }
+#kafka input { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .3rem .5rem; margin-right: .4rem; }
 

@@ -1,0 +1,56 @@
+<div class="agentic-module" id="agenticModule">
+    <div class="agentic-header">
+        <h2>Agentic Module</h2>
+        <button id="btnRefreshAgents" class="btn-primary">Refresh Agents</button>
+    </div>
+
+    <div class="agentic-controls">
+        <div class="form-group">
+            <label for="agentName">Agent Name</label>
+            <input type="text" id="agentName" placeholder="e.g., ResearchAssistant" />
+        </div>
+        <div class="form-group">
+            <label for="agentRole">Role / Objective</label>
+            <input type="text" id="agentRole" placeholder="e.g., Summarize logs and trigger alerts" />
+        </div>
+        <div class="form-group">
+            <label for="agentModel">Model</label>
+            <select id="agentModel">
+                <option value="default">Default</option>
+                <option value="fast">Fast</option>
+                <option value="reasoning">Reasoning</option>
+            </select>
+        </div>
+        <button id="btnCreateAgent" class="btn-success">Create Agent</button>
+    </div>
+
+    <div class="agentic-task-bar">
+        <input type="text" id="taskPrompt" placeholder="Enter a task or instruction for the selected agent..." />
+        <button id="btnRunTask" class="btn-primary">Run Task</button>
+    </div>
+
+    <div class="agentic-status" id="agenticStatus">Ready.</div>
+
+    <div class="agentic-table-wrapper">
+        <table class="agentic-table" id="agentsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Model</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="agentsTableBody">
+                <tr><td colspan="6" class="empty-row">No agents loaded.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="agentic-logs">
+        <h3>Execution Output / Logs</h3>
+        <pre id="agenticLogs">No execution logs yet.</pre>
+    </div>
+</div>

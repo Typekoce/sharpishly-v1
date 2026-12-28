@@ -40,8 +40,12 @@ const app = {
     },
 
     init() {
-        void this.getPage('home');
+        const start = window.location.hash === '#login' ? 'login' : 'home';
+        if (start === 'login') history.replaceState(null, '', '/');
+        void this.getPage(start);
         this.gotoPage();
+        // The login page reads its own status, including one-time error messages.
+        if (start !== 'login') void this.greet();
     },
 
     async getPage(page) {
@@ -148,8 +152,38 @@ const app = {
         wrapper.appendChild(textSpan);
 
         return wrapper;
-    }
+    },
+    // Shows one alert in #flash. type: info, success or error. link: { text, page }.
+    flash(msg, type = 'info', link = null) {
+        const box = this.el('flash');
+        if (!box) return;
+        if (!msg) return box.replaceChildren();
+
+        const alert = this.item('div', `alert alert-${type}`, msg);
+        alert.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        if (link) {
+            const a = this.item('a', '', link.text);
+            a.href = '#';
+            a.dataset.page = link.page; // handled by gotoPage()
+            alert.append(' ', a);
+        }
+        const close = this.item('button', 'alert-close', '×');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Dismiss');
+        close.onclick = () => alert.remove();
+        alert.append(close);
+        box.replaceChildren(alert);
+    },
+
+    // The PHP session decides who is signed in.
+    async greet() {
+        const res = await this.get('auth/status');
+        if (!res?.authenticated || !res.user) return;
+        const name = res.user.display_name || res.user.email;
+        this.flash(`Signed in as ${name}.`, 'success', { text: 'View profile', page: 'profile' });
+    },
 };
+
 const RenderController = {
     prefs: [
         { value: '', label: '-- Select Pref --', badge: 'No Pref' },
