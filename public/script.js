@@ -44,6 +44,8 @@ const app = {
         if (start === 'login') history.replaceState(null, '', '/');
         void this.getPage(start);
         this.gotoPage();
+        // The login page reads its own status, including one-time error messages.
+        if (start !== 'login') void this.greet();
     },
 
     async getPage(page) {
@@ -150,8 +152,38 @@ const app = {
         wrapper.appendChild(textSpan);
 
         return wrapper;
-    }
+    },
+    // Shows one alert in #flash. type: info, success or error. link: { text, page }.
+    flash(msg, type = 'info', link = null) {
+        const box = this.el('flash');
+        if (!box) return;
+        if (!msg) return box.replaceChildren();
+
+        const alert = this.item('div', `alert alert-${type}`, msg);
+        alert.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        if (link) {
+            const a = this.item('a', '', link.text);
+            a.href = '#';
+            a.dataset.page = link.page; // handled by gotoPage()
+            alert.append(' ', a);
+        }
+        const close = this.item('button', 'alert-close', '×');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Dismiss');
+        close.onclick = () => alert.remove();
+        alert.append(close);
+        box.replaceChildren(alert);
+    },
+
+    // The PHP session decides who is signed in.
+    async greet() {
+        const res = await this.get('auth/status');
+        if (!res?.authenticated || !res.user) return;
+        const name = res.user.display_name || res.user.email;
+        this.flash(`Signed in as ${name}.`, 'success', { text: 'View profile', page: 'profile' });
+    },
 };
+
 app.routes = function() {
     console.log({'routes': this.currentPage});
 };
@@ -159,6 +191,7 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        profile: () => ProfileController.index(),
         home: () => HomeController.init(),
         ai: () => AiController.index(),
         articles: () => ArticlesController.index(),
@@ -434,7 +467,6 @@ const HomeController = Object.assign(Object.create(RenderController), {
 
     init() {
         this.records();
-        void this.showUser();
     },
 
     // The PHP session decides who is signed in; nothing is kept in the browser.
@@ -582,7 +614,7 @@ const LoginController = {
         document.querySelectorAll('#login [data-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === this.mode));
         app.el('auth-name-wrap').classList.toggle('is-hidden', !reg);
         app.el('auth-password').autocomplete = reg ? 'new-password' : 'current-password';
-        app.el('auth-terms').required = reg;
+        app.el('auth-terms').required = false; // requireTerms() checks it
         app.el('auth-submit').textContent = reg ? 'Create account' : 'Sign in';
     },
 
@@ -620,6 +652,7 @@ const LoginController = {
     },
 
     async startProvider(provider) {
+        if (!this.requireTerms()) return;
         const res = await this.call(`${provider}Start`, {
             terms_accepted: app.el('auth-terms').checked,
             marketing_opt_in: app.el('auth-promo').checked
@@ -643,7 +676,20 @@ const LoginController = {
         app.el('profile-promo').checked = Boolean(u.marketing_opt_in);
     },
 
+    requireTerms() {
+        const box = app.el('auth-terms');
+        if (box.checked) return true;
+
+        const message = 'Please tick the terms and conditions box first.';
+        app.flash(message, 'error');
+        this.setStatus(message, true);
+        app.el('flash').scrollIntoView({ block: 'nearest' });
+        box.addEventListener('change', () => { app.flash(''); this.setStatus(''); }, { once: true });
+        return false;
+    },
+
     async submitAuth() {
+        if (!this.requireTerms()) return;
         const isReg = this.mode === 'register';
         const payload = {
             email: app.el('auth-email').value.trim(),
@@ -657,6 +703,7 @@ const LoginController = {
 
         app.el('auth-password').value = '';
         this.showProfile(res.user);
+        void app.greet();
         this.setStatus(isReg ? 'Account created.' : 'Signed in.');
     },
 
@@ -674,6 +721,7 @@ const LoginController = {
     async logout() {
         await this.call('logout', {});
         this.showGuest();
+        app.flash('');
         this.setStatus('Signed out.');
     },
 
@@ -6054,6 +6102,80 @@ const KafkaController = {
         const status = app.el('kafka-status');
         status.textContent = text;
         status.classList.toggle('is-error', isError);
+    }
+};
+
+const ProfileController = {
+    // Add a field here to show it. To save a new one, PHP and the database need it too.
+    fields: [
+        { name: 'display_name', label: 'Display name', type: 'text', required: true, autocomplete: 'name' },
+        { name: 'email', label: 'Email', type: 'email', readonly: true },
+        { name: 'provider', label: 'Signed in with', type: 'text', readonly: true },
+        { name: 'marketing_opt_in', label: 'Occasional promotional emails', type: 'checkbox' },
+        { name: 'terms_accepted', label: 'Consumer Terms & Usage Policy accepted', type: 'checkbox', required: true }
+    ],
+
+    async index() {
+        const form = app.el('profile-fields');
+        if (!form || form.dataset.bound) return;
+        form.dataset.bound = '1';
+
+        const res = await this.call('profile');
+        if (!res.ok || !res.user) {
+            app.flash('Please sign in to see your profile.', 'error', { text: 'Sign in', page: 'login' });
+            return;
+        }
+
+        const save = app.item('button', '', 'Save profile');
+        save.type = 'submit';
+        form.replaceChildren(...this.fields.map((field) => this.input(field, res.user)), save);
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            void this.save(form, save);
+        });
+    },
+
+    input(field, user) {
+        const label = app.item('label', field.type === 'checkbox' ? 'profile-check' : '');
+        const input = app.item('input');
+        input.name = field.name;
+        input.type = field.type;
+        input.required = Boolean(field.required);
+        input.readOnly = Boolean(field.readonly);
+        if (field.autocomplete) input.autocomplete = field.autocomplete;
+
+        if (field.type === 'checkbox') {
+            input.checked = Boolean(user[field.name]);
+            label.append(input, field.label);
+        } else {
+            input.value = user[field.name] ?? '';
+            label.append(field.label, input);
+        }
+        return label;
+    },
+
+    async call(action, body) {
+        try {
+            const res = await fetch(app.url(`auth/${action}`), body ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            } : undefined);
+            return await res.json();
+        } catch (error) {
+            return { ok: false, error: error.message };
+        }
+    },
+
+    async save(form, button) {
+        const body = Object.fromEntries(this.fields.filter((f) => !f.readonly).map((f) => {
+            const input = form.elements.namedItem(f.name);
+            return [f.name, f.type === 'checkbox' ? input.checked : input.value.trim()];
+        }));
+        button.disabled = true;
+        const res = await this.call('updateProfile', body);
+        button.disabled = false;
+        app.flash(res.ok ? 'Profile saved.' : res.error, res.ok ? 'success' : 'error');
     }
 };
 

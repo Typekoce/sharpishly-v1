@@ -6,6 +6,7 @@
             <button type="button" data-mode="login" class="is-active">Sign in</button>
             <button type="button" data-mode="register">Create account</button>
         </div>
+        <label class="auth-check"><input id="auth-terms" type="checkbox"> Agree to Consumer Terms &amp; Usage Policy</label>
         <button class="auth-provider is-hidden" type="button" data-provider="google">Continue with Google (Gmail)</button>
         <button class="auth-provider is-hidden" type="button" data-provider="microsoft">Continue with Microsoft (Outlook)</button>
         <button class="auth-provider is-hidden" type="button" data-provider="github">Continue with GitHub</button>
@@ -14,7 +15,6 @@
             <label id="auth-name-wrap" class="is-hidden">Display name <input id="auth-name" type="text" autocomplete="name"></label>
             <label>Email <input id="auth-email" type="email" autocomplete="username" required></label>
             <label>Password <input id="auth-password" type="password" autocomplete="current-password" required></label>
-            <label class="auth-check"><input id="auth-terms" type="checkbox"> Agree to Consumer Terms &amp; Usage Policy</label>
             <label class="auth-check"><input id="auth-promo" type="checkbox"> Occasional promotional emails</label>
             <button id="auth-submit" type="submit">Sign in</button>
         </form>

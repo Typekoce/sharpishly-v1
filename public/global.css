@@ -2986,6 +2986,19 @@ body {
     color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
+#flash .alert { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .7rem 1rem; margin: .75rem 0; border: 1px solid; border-radius: 4px; }
+#flash .alert-info { border-color: #0891b2; }
+#flash .alert-success { border-color: #16a34a; }
+#flash .alert-error { border-color: #dc2626; }
+#flash .alert a { color: inherit; text-decoration: underline; }
+#flash .alert-close { margin-left: auto; background: transparent; border: 0; color: inherit; font-size: 1.2rem; cursor: pointer; }
+#profile { max-width: 34rem; margin: 0 auto; padding: 1rem; }
+#profile form, #profile label { display: flex; flex-direction: column; gap: .35rem; }
+#profile form { gap: .75rem; }
+#profile .profile-check { flex-direction: row; align-items: center; }
+#profile input, #profile button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding: .5rem .7rem; }
+#profile input[readonly] { opacity: .65; }
+
 #aws { max-width: 70rem; margin: 0 auto; padding: 1rem; }
 #aws header p { opacity: .75; margin-top: 0; }
 #aws button, #aws input, #aws select, #aws textarea {
