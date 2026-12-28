@@ -3148,7 +3148,9 @@ body {
 #docker :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
 #docker pre { overflow: auto; max-height: 24rem; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
 #docker .is-error { color: #dc2626; }
-
+#docker option { color: initial; }
+#docker select, #docker input { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .3rem .6rem; width: min(30rem, 100%); font-family: var(--font-mono, monospace); }
+@keyframes spin { to { transform: rotate(360deg); } }
 #java { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 #java form, #java label { display: flex; flex-direction: column; gap: .4rem; }
 #java input, #java select, #java button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .45rem .7rem; }

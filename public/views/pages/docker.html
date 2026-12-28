@@ -4,7 +4,29 @@
         <p>Manage containers on the server running this app.</p>
     </header>
     <button type="button" id="docker-refresh">Refresh</button>
+    <button type="button" id="docker-test">Create test container</button>
     <p id="docker-status" role="status"></p>
     <ul id="docker-list"></ul>
+    <form id="docker-terminal">
+        <label for="docker-command">Command</label>
+        <select id="docker-command">
+            <option value="ps">docker ps</option>
+            <option value="images">docker images</option>
+            <option value="version">docker version</option>
+            <option value="info">docker info</option>
+            <option value="stats">docker stats</option>
+            <option value="logs" data-target>docker logs</option>
+            <option value="inspect" data-target>docker inspect</option>
+            <option value="pull" data-target>docker pull</option>
+            <option value="run" data-target>docker run</option>
+            <option value="start" data-target>docker start</option>
+            <option value="stop" data-target>docker stop</option>
+            <option value="restart" data-target>docker restart</option>
+            <option value="rm" data-target>docker rm</option>
+            <option value="rmi" data-target>docker rmi</option>
+        </select>
+        <input id="docker-target" placeholder="Container or image name" aria-label="Container or image name" autocomplete="off" spellcheck="false" hidden>
+        <button type="submit" id="docker-run">Run</button>
+    </form>
     <pre id="docker-output" tabindex="0">Choose logs to see a container's output.</pre>
 </section>
