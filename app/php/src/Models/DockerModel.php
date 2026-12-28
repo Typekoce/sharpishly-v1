@@ -8,7 +8,13 @@ use RuntimeException;
 /** Runs a fixed set of docker CLI commands. No shell is involved. */
 final class DockerModel
 {
-    private const ACTIONS = ['start', 'stop', 'restart'];
+    private const ACTIONS = ['start', 'stop', 'restart', 'rm'];
+
+    /** Reads an env.php constant, falling back to the environment. */
+    public static function setting(string $name): string
+    {
+        return trim((string) (defined($name) ? constant($name) : getenv($name)));
+    }
 
     public function containers(): array
     {
@@ -37,6 +43,50 @@ final class DockerModel
         $this->docker([$action, $this->validId($id)]);
     }
 
+    /** Commands typed on the screen. No other verbs or flags are accepted. */
+    private const PLAIN = [
+        'ps' => ['ps', '--all'], 'images' => ['images'], 'version' => ['version'],
+        'info' => ['info'], 'stats' => ['stats', '--no-stream'],
+    ];
+    private const WITH_TARGET = [
+        'logs' => ['logs', '--tail', '100'], 'inspect' => ['inspect'], 'pull' => ['pull'],
+        'run' => ['run', '--detach'], 'start' => ['start'], 'stop' => ['stop'],
+        'restart' => ['restart'], 'rm' => ['rm'], 'rmi' => ['rmi'],
+    ];
+
+    public function command(string $line): string
+    {
+        $words = preg_split('/\s+/', trim($line), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        if (($words[0] ?? '') === 'docker') {
+            array_shift($words);
+        }
+        $verb = $words[0] ?? '';
+
+        if (count($words) === 1 && isset(self::PLAIN[$verb])) {
+            return $this->docker(self::PLAIN[$verb]);
+        }
+        // A target can never start with "-", so it cannot smuggle in a flag.
+        if (count($words) === 2 && isset(self::WITH_TARGET[$verb])
+            && preg_match('#^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}$#D', $words[1])) {
+            return $this->docker([...self::WITH_TARGET[$verb], $words[1]]);
+        }
+        throw new RuntimeException('Not allowed. Use: ' . implode(', ', array_keys(self::PLAIN))
+            . ', or one of ' . implode(', ', array_keys(self::WITH_TARGET)) . ' followed by a name');
+    }
+
+    public function commands(): array
+    {
+        return [
+            ...array_map(fn($v) => ['name' => $v, 'target' => false], array_keys(self::PLAIN)),
+            ...array_map(fn($v) => ['name' => $v, 'target' => true], array_keys(self::WITH_TARGET)),
+        ];
+}
+
+    public function runTest(): void
+    {
+        $this->docker(['run', '--name', 'agent-test', 'hello-world']);
+    }
+
     private function validId(string $id): string
     {
         if (!preg_match('/^[a-f0-9]{12,64}$/', $id)) {
@@ -48,10 +98,10 @@ final class DockerModel
     /** @param list<string> $args */
     private function docker(array $args): string
     {
-        if (getenv('DOCKER_MODULE_ENABLED') !== '1') {
+        if (self::setting('DOCKER_MODULE_ENABLED') !== '1') {
             throw new RuntimeException('Docker module is disabled');
         }
-        $proc = proc_open(['docker', ...$args], [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes);
+        $proc = proc_open(['timeout', '120', 'docker', ...$args], [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes);
         if (!is_resource($proc)) {
             throw new RuntimeException('Could not run docker');
         }
