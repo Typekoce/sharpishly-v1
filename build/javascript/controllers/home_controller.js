@@ -5,7 +5,6 @@ const HomeController = Object.assign(Object.create(RenderController), {
 
     init() {
         this.records();
-        void this.showUser();
     },
 
     // The PHP session decides who is signed in; nothing is kept in the browser.

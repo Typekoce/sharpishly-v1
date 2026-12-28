@@ -24,7 +24,7 @@ const LoginController = {
         document.querySelectorAll('#login [data-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === this.mode));
         app.el('auth-name-wrap').classList.toggle('is-hidden', !reg);
         app.el('auth-password').autocomplete = reg ? 'new-password' : 'current-password';
-        app.el('auth-terms').required = reg;
+        app.el('auth-terms').required = false; // requireTerms() checks it
         app.el('auth-submit').textContent = reg ? 'Create account' : 'Sign in';
     },
 
@@ -62,6 +62,7 @@ const LoginController = {
     },
 
     async startProvider(provider) {
+        if (!this.requireTerms()) return;
         const res = await this.call(`${provider}Start`, {
             terms_accepted: app.el('auth-terms').checked,
             marketing_opt_in: app.el('auth-promo').checked
@@ -85,7 +86,20 @@ const LoginController = {
         app.el('profile-promo').checked = Boolean(u.marketing_opt_in);
     },
 
+    requireTerms() {
+        const box = app.el('auth-terms');
+        if (box.checked) return true;
+
+        const message = 'Please tick the terms and conditions box first.';
+        app.flash(message, 'error');
+        this.setStatus(message, true);
+        app.el('flash').scrollIntoView({ block: 'nearest' });
+        box.addEventListener('change', () => { app.flash(''); this.setStatus(''); }, { once: true });
+        return false;
+    },
+
     async submitAuth() {
+        if (!this.requireTerms()) return;
         const isReg = this.mode === 'register';
         const payload = {
             email: app.el('auth-email').value.trim(),
@@ -99,6 +113,7 @@ const LoginController = {
 
         app.el('auth-password').value = '';
         this.showProfile(res.user);
+        void app.greet();
         this.setStatus(isReg ? 'Account created.' : 'Signed in.');
     },
 
@@ -116,6 +131,7 @@ const LoginController = {
     async logout() {
         await this.call('logout', {});
         this.showGuest();
+        app.flash('');
         this.setStatus('Signed out.');
     },
 

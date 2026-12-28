@@ -5,6 +5,7 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        profile: () => ProfileController.index(),
         home: () => HomeController.init(),
         ai: () => AiController.index(),
         articles: () => ArticlesController.index(),
