@@ -16,6 +16,43 @@ final class DockerModel
         return trim((string) (defined($name) ? constant($name) : getenv($name)));
     }
 
+
+/** @param list<string> $args */
+private function docker(array $args): string
+{
+    [$code, $out] = $this->dockerRun($args);
+    if ($code !== 0) {
+        error_log('docker failed: ' . $out);
+        throw new RuntimeException('Docker command failed. See the server log.');
+    }
+    return $out;
+}
+
+/** @return array{0:int,1:string} */
+private function dockerRun(array $args): array
+{
+    if (self::setting('DOCKER_MODULE_ENABLED') !== '1') {
+        throw new RuntimeException('Docker module is disabled');
+    }
+    $proc = proc_open(['timeout', '120', 'docker', ...$args], [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes);
+    if (!is_resource($proc)) {
+        throw new RuntimeException('Could not run docker');
+    }
+    $out = (string) stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+    return [proc_close($proc), $out];
+}
+
+/** @param list<string> $cmd @return array{0:int,1:string} */
+public function exec(string $container, array $cmd): array
+{
+    if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/D', $container)) {
+        throw new RuntimeException('Invalid container name');
+    }
+    return $this->dockerRun(['exec', $container, ...$cmd]);
+}
+
+
     public function containers(): array
     {
         $out = $this->docker(['ps', '--all', '--format', '{{json .}}']);
@@ -95,22 +132,22 @@ final class DockerModel
         return $id;
     }
 
-    /** @param list<string> $args */
-    private function docker(array $args): string
-    {
-        if (self::setting('DOCKER_MODULE_ENABLED') !== '1') {
-            throw new RuntimeException('Docker module is disabled');
-        }
-        $proc = proc_open(['timeout', '120', 'docker', ...$args], [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes);
-        if (!is_resource($proc)) {
-            throw new RuntimeException('Could not run docker');
-        }
-        $out = (string) stream_get_contents($pipes[1]);
-        fclose($pipes[1]);
-        if (proc_close($proc) !== 0) {
-            error_log('docker failed: ' . $out);
-            throw new RuntimeException('Docker command failed. See the server log.');
-        }
-        return $out;
-    }
+    // /** @param list<string> $args */
+    // private function docker(array $args): string
+    // {
+    //     if (self::setting('DOCKER_MODULE_ENABLED') !== '1') {
+    //         throw new RuntimeException('Docker module is disabled');
+    //     }
+    //     $proc = proc_open(['timeout', '120', 'docker', ...$args], [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes);
+    //     if (!is_resource($proc)) {
+    //         throw new RuntimeException('Could not run docker');
+    //     }
+    //     $out = (string) stream_get_contents($pipes[1]);
+    //     fclose($pipes[1]);
+    //     if (proc_close($proc) !== 0) {
+    //         error_log('docker failed: ' . $out);
+    //         throw new RuntimeException('Docker command failed. See the server log.');
+    //     }
+    //     return $out;
+    // }
 }

@@ -3,43 +3,194 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-final class TypescriptToolModel extends ToolBuilderModel
+final class TypescriptToolModel extends BaseModel
 {
-    protected string $ext = 'ts';
-    protected string $dir = 'ts-tools';
-    protected array $templates = [
-        'stdio_tool' => 'STDIN/STDOUT JSON server tool',
-        'http_tool'  => 'Fetch-based REST client tool',
-    ];
+    private string $outputDir;
 
-    protected function lintCmd(string $file): ?string
+    public function __construct(?string $outputDir = null)
     {
-        return 'tsc --noEmit --strict --target ES2022 --module NodeNext ' . escapeshellarg($file);
+        parent::__construct();
+        $this->outputDir = $outputDir ?? dirname(__DIR__, 2) . '/storage/ts-tools';
     }
 
-    protected function compile(string $name, string $template, string $desc, array $params): string
+    /** @return array<string, string> */
+    public function templates(): array
     {
-        $fields = $this->typeMap(
-            $params,
-            ['number' => 'number', 'boolean' => 'boolean', 'Record<string, unknown>' => 'Record<string, unknown>'],
-            'string'
-        );
-        $props = implode("\n  ", array_map(
+        return [
+            'stdio_tool' => 'STDIN/STDOUT JSON server tool',
+            'http_tool'  => 'Fetch-based REST client tool',
+        ];
+    }
+
+    /** @return list<string> */
+    public function listBuilt(): array
+    {
+        if (!is_dir($this->outputDir)) {
+            return [];
+        }
+
+        $files = glob($this->outputDir . '/*.ts') ?: [];
+        return array_map(static fn(string $path): string => basename($path, '.ts'), $files);
+    }
+
+    /** @return array<string, mixed>|null */
+    public function read(string $name): ?array
+    {
+        $path = $this->resolvePath($name);
+        if ($path === null || !is_file($path)) {
+            return null;
+        }
+
+        return [
+            'name' => basename($path, '.ts'),
+            'path' => $path,
+            'source' => (string) file_get_contents($path),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public function build(array $input): array
+    {
+        $name = (string) ($input['name'] ?? '');
+        $template = (string) ($input['template'] ?? 'stdio_tool');
+        $description = trim((string) ($input['description'] ?? 'Generated server tool'));
+        $params = $this->normalizeParams($input['params'] ?? []);
+
+        $path = $this->resolvePath($name);
+        if ($path === null) {
+            return ['ok' => false, 'error' => 'Name must match [a-z][a-z0-9_]{1,63}'];
+        }
+
+        $templates = $this->templates();
+        if (!isset($templates[$template])) {
+            return ['ok' => false, 'error' => 'Unknown template'];
+        }
+
+        $this->ensureDir($this->outputDir);
+
+        $code = $this->renderSource($name, $template, $description, $params);
+        $tmp = $path . '.tmp.' . bin2hex(random_bytes(4));
+
+        if (file_put_contents($tmp, $code, LOCK_EX) === false || !rename($tmp, $path)) {
+            @unlink($tmp);
+            return ['ok' => false, 'error' => 'Failed to write TypeScript tool'];
+        }
+
+        return [
+            'ok' => true,
+            'name' => $name,
+            'template' => $template,
+            'file' => basename($path),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function validateSyntax(string $name): array
+    {
+        $path = $this->resolvePath($name);
+        if ($path === null || !is_file($path)) {
+            return ['ok' => false, 'error' => 'Tool not found'];
+        }
+
+        // Compile inside the ts-builder container, which mounts storage/ts-tools at /work.
+        [$code, $output] = (new DockerModel())->exec('ts-builder', [
+            '/opt/ts/node_modules/.bin/tsc', '--noEmit', '--strict', '--target', 'ES2022',
+            '--module', 'NodeNext', '--typeRoots', '/opt/ts/node_modules/@types',
+            '--types', 'node', '/work/' . basename($path),
+        ]);
+
+        return [
+            'ok' => $code === 0,
+            'checked' => 'tsc (docker)',
+            'output' => trim($output),
+        ];
+    }
+
+    public function delete(string $name): bool
+    {
+        $path = $this->resolvePath($name);
+        if ($path === null || !is_file($path)) {
+            return false;
+        }
+
+        return unlink($path);
+    }
+
+    private function resolvePath(string $name): ?string
+    {
+        if (preg_match('/^[a-z][a-z0-9_]{1,63}$/', $name) !== 1) {
+            return null;
+        }
+        return $this->outputDir . '/' . $name . '.ts';
+    }
+
+    private function ensureDir(string $dir): void
+    {
+        if (!is_dir($dir)) {
+            mkdir($dir, 0750, true);
+        }
+    }
+
+    /**
+     * @param mixed $raw
+     * @return list<array{name:string,type:string}>
+     */
+    private function normalizeParams(mixed $raw): array
+    {
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $allowedTypes = ['string', 'number', 'boolean', 'Record<string, unknown>'];
+        $clean = [];
+
+        foreach ($raw as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $pName = (string) ($item['name'] ?? '');
+            $pType = (string) ($item['type'] ?? 'string');
+            if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,63}$/', $pName) !== 1) {
+                continue;
+            }
+            $clean[] = [
+                'name' => $pName,
+                'type' => in_array($pType, $allowedTypes, true) ? $pType : 'string',
+            ];
+        }
+
+        return $clean;
+    }
+
+    /** @param list<array{name:string,type:string}> $params */
+    private function renderSource(string $name, string $template, string $description, array $params): string
+    {
+        $typeName = str_replace(' ', '', ucwords(str_replace('_', ' ', $name))) . 'Input';
+        $fields = implode("\n  ", array_map(
             static fn(array $p): string => "{$p['name']}?: {$p['type']};",
-            $fields
+            $params
         ));
+        $escapedDesc = addslashes($description);
 
         $body = $template === 'http_tool'
             ? "  const url = process.env.TOOL_ENDPOINT ?? 'http://127.0.0.1:8080';\n  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });\n  return { ok: res.ok, status: res.status, data: await res.json() };"
             : "  return { ok: true, tool: '{$name}', input };";
 
         return <<<TS
-// {$name}: {$desc}
-export interface Input {
-  {$props}
+// Generated by TypescriptController — {$escapedDesc}
+export interface {$typeName} {
+  {$fields}
 }
 
-export async function run(input: Input): Promise<unknown> {
+export const toolMeta = {
+  name: '{$name}',
+  description: '{$escapedDesc}',
+} as const;
+
+export async function run(input: {$typeName}): Promise<unknown> {
 {$body}
 }
 TS;
