@@ -34,9 +34,9 @@ final class TypescriptToolModel extends BaseModel
     }
 
     /** @return array<string, mixed>|null */
-    public function read(string $name): ?array
+    public function read(mixed $name): ?array
     {
-        $path = $this->resolvePath($name);
+        $path = $this->resolvePath((string) $name);
         if ($path === null || !is_file($path)) {
             return null;
         }
