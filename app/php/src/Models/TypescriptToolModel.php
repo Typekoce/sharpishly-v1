@@ -113,7 +113,35 @@ final class TypescriptToolModel extends ToolBuilderModel
         ];
     }
 
-    /** @return array{ok:bool,name:string,output:string} */
+    // /** @return array{ok:bool,name:string,output:string} */
+    // public function deploy(string $name): array
+    // {
+    //     $path = $this->resolvePath($name);
+    //     if ($path === null) {
+    //         throw new \InvalidArgumentException('Name must match [a-z][a-z0-9_]{1,63}');
+    //     }
+    //     if (!is_file($path)) {
+    //         throw new \RuntimeException('Tool not found');
+    //     }
+
+    //     $flags = [
+    //         '/opt/ts/node_modules/.bin/tsc',
+    //         '--strict', '--target', 'ES2022',
+    //         '--module', 'NodeNext', '--moduleResolution', 'NodeNext',
+    //         '--typeRoots', '/opt/ts/node_modules/@types', '--types', 'node',
+    //     ];
+    //     [$code, $output] = (new DockerModel())->exec('ts-builder', [
+    //         ...$flags, '--outDir', '/work/dist', '/work/' . basename($path),
+    //     ]);
+
+    //     if ($code !== 0) {
+    //         throw new \RuntimeException('Compile failed: ' . trim($output));
+    //     }
+
+    //     return ['ok' => true, 'name' => $name, 'output' => "/work/dist/{$name}.js"];
+    // }
+
+    /** @return array{ok:bool,name:string,output:string,error?:string,stage?:string} */
     public function deploy(string $name): array
     {
         $path = $this->resolvePath($name);
@@ -121,24 +149,54 @@ final class TypescriptToolModel extends ToolBuilderModel
             throw new \InvalidArgumentException('Name must match [a-z][a-z0-9_]{1,63}');
         }
         if (!is_file($path)) {
-            throw new \RuntimeException('Tool not found');
+            throw new \InvalidArgumentException('Tool not found');
         }
 
-        $flags = [
+        $docker = new DockerModel();
+
+        // 1. Compile inside ts-builder (storage/ts-tools is mounted at /work).
+        [$code, $output] = $docker->exec('ts-builder', [
             '/opt/ts/node_modules/.bin/tsc',
             '--strict', '--target', 'ES2022',
             '--module', 'NodeNext', '--moduleResolution', 'NodeNext',
             '--typeRoots', '/opt/ts/node_modules/@types', '--types', 'node',
-        ];
-        [$code, $output] = (new DockerModel())->exec('ts-builder', [
-            ...$flags, '--outDir', '/work/dist', '/work/' . basename($path),
+            '--outDir', '/work/dist', '/work/' . basename($path),
         ]);
 
         if ($code !== 0) {
-            throw new \RuntimeException('Compile failed: ' . trim($output));
+            return [
+                'ok' => false,
+                'name' => $name,
+                'stage' => 'compile',
+                'error' => 'Compile failed.',
+                'output' => trim($output),
+            ];
         }
 
-        return ['ok' => true, 'name' => $name, 'output' => "/work/dist/{$name}.js"];
+        // 2. Run the compiled tool. Generated tools export run(input), so call it
+        //    with an empty input and print the JSON result. Dynamic import()
+        //    works whether tsc emitted CommonJS or ESM.
+        $script = <<<'JS'
+const m = await import(process.argv[1]);
+const run = m.run ?? m.default?.run;
+if (typeof run !== 'function') throw new Error('Tool does not export run()');
+const result = await run({});
+console.log(JSON.stringify(result, null, 2));
+JS;
+
+        [$code, $output] = $docker->exec('ts-builder', [
+            'timeout', '10',
+            'node', '--input-type=module', '-e', $script,
+            "/work/dist/{$name}.js",
+        ]);
+
+        return [
+            'ok' => $code === 0,
+            'name' => $name,
+            'stage' => 'run',
+            'error' => $code === 0 ? null : ($code === 124 ? 'Tool timed out after 10s.' : "Tool exited with code {$code}."),
+            'output' => trim($output),
+        ];
     }
 
     public function deleteTool(string $name): bool
