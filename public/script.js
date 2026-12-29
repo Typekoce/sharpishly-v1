@@ -5322,53 +5322,34 @@ const createToolController = (pageId, prefix = pageId, { deploy = false } = {}) 
             if (!res.ok) this.print(res);
         },
 
-        // async deploy(name) {
-        //     this.select(name);
-        //     const list = app.el(`${prefix}-tools`);
-        //     const buttons = list ? [...list.querySelectorAll('button')] : [];
-        //     const deployBtn = buttons.find((b) => b.dataset.deploy === name) ?? null;
-
-        //     if (deployBtn) deployBtn.disabled = true;
-        //     this.setStatus(`Deploying ${name}…`);
-
-        //     const res = await this.request(app.url(`${pageId}/deploy`), {
-        //         method: 'POST',
-        //         headers: { 'Content-Type': 'application/json' },
-        //         credentials: 'same-origin',
-        //         body: JSON.stringify({ name })
-        //     });
-
-        //     if (deployBtn) deployBtn.disabled = false;
-
-        //     if (!res.ok) {
-        //         this.setStatus(this.message(res), true);
-        //         this.print(res);
-        //         return;
-        //     }
-
-        //     const outPath = res.output ?? `/work/dist/${name}.js`;
-        //     this.setStatus(`Deployed ${name} to ${outPath} inside ts-builder.`);
-        //     this.print(res);
-        // },
-
         async deploy(name) {
             this.select(name);
             const list = app.el(`${prefix}-tools`);
             const buttons = list ? [...list.querySelectorAll('button')] : [];
             const deployBtn = buttons.find((b) => b.dataset.deploy === name) ?? null;
 
-            if (deployBtn) deployBtn.disabled = true;
+            if (deployBtn) {
+                deployBtn.disabled = true;
+                deployBtn.textContent = 'Deploying…';
+            }
             this.setStatus(`Compiling and running ${name}…`);
             this.print('');
 
-            const res = await this.request(app.url(`${pageId}/deploy`), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ name })
-            });
+            let res;
+            try {
+                res = await this.request(app.url(`${pageId}/deploy`), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ name })
+                });
+            } finally {
+                if (deployBtn) {
+                    deployBtn.disabled = false;
+                    deployBtn.textContent = 'Deploy';
+                }
+            }
 
-            if (deployBtn) deployBtn.disabled = false;
             if (name !== this.selected) return; // another tool was picked meanwhile
 
             if (!res.ok) {
@@ -5427,8 +5408,6 @@ const createToolController = (pageId, prefix = pageId, { deploy = false } = {}) 
         }
     };
 };
-
-
 const TypescriptController = createToolController('typescript', 'ts', { deploy: true });
 
 const GoController = createToolController('go');
