@@ -13,6 +13,16 @@ const ModulesController = {
 
         const input = root.querySelector('#modules-filter');
         this.filterModules(input ? input.value : '', root, grid);
+        void this.addBaked(root, grid, input);
+    },
+
+    async addBaked(root, grid, input) {
+        const extra = await BakedModules.missing(this.allLinks);
+        if (!extra.length || !grid.isConnected) return;
+        // Check again, in case an earlier call added them while this one waited.
+        const known = new Set(this.allLinks.map((link) => link.datapage));
+        this.allLinks.push(...extra.filter((link) => !known.has(link.datapage)));
+        this.filterModules(input ? input.value : '', root, grid);
     },
 
     ensureFilterInput(root, grid) {
@@ -57,6 +67,8 @@ const ModulesController = {
 
     links() {
         return [
+            { datapage: 'dockerfile', tag: "docker", title: "Dockefile", route: 'dockerfile' },
+            { datapage: 'bake', tag: 'Tools', title: 'Bake', route: 'bake' },
             {
                 datapage: 'oracle',
                 tag: 'API',

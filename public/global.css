@@ -3404,3 +3404,16 @@ body {
 #kafka .kafka-create input[type="number"] { width: 3.5rem; font: inherit; padding: .3rem .4rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; background: transparent; color: inherit; }
 #kafka input { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .3rem .5rem; margin-right: .4rem; }
 
+#bake { max-width: 50rem; margin: 0 auto; padding: 1rem; }
+.crud form, .crud label, .crud #bake-meta { display: flex; flex-direction: column; gap: .4rem; }
+.crud input, .crud textarea, .crud select, .crud button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .4rem .6rem; }
+.crud option { color: initial; }
+.crud button { cursor: pointer; }
+.crud .crud-check { flex-direction: row; align-items: center; }
+.crud .bake-row { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-bottom: .5rem; }
+.crud ul { list-style: none; padding: 0; }
+.crud li { padding: .4rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); overflow-wrap: anywhere; }
+.crud .is-error { color: #dc2626; }
+
+#dockerfile { max-width: 50rem; margin: 0 auto; padding: 1rem; }
+

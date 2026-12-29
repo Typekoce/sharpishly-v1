@@ -5,6 +5,8 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        dockerfile: () => DockerfileController.index(),
+        bake: () => BakeController.index(),
         profile: () => ProfileController.index(),
         home: () => HomeController.init(),
         ai: () => AiController.index(),
@@ -36,6 +38,9 @@ const pages = {
         kafka: () => KafkaController.index(),
 
     };
+
+    // A page with no route may be a module baked since the last build.
+    if (!pages[this.currentPage]) void BakedModules.open(this.currentPage);
 
     for (const page in pages) {
         if (this.currentPage === page && typeof pages[page] === 'function') {

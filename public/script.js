@@ -191,6 +191,8 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        dockerfile: () => DockerfileController.index(),
+        bake: () => BakeController.index(),
         profile: () => ProfileController.index(),
         home: () => HomeController.init(),
         ai: () => AiController.index(),
@@ -223,6 +225,9 @@ const pages = {
 
     };
 
+    // A page with no route may be a module baked since the last build.
+    if (!pages[this.currentPage]) void BakedModules.open(this.currentPage);
+
     for (const page in pages) {
         if (this.currentPage === page && typeof pages[page] === 'function') {
             pages[page]();
@@ -230,6 +235,187 @@ const pages = {
         }
     }
 
+};
+
+// Builds one labelled control from a field definition.
+const buildField = (field) => {
+    const label = app.item('label', field.type === 'checkbox' ? 'crud-check' : '');
+    const tag = ['textarea', 'select'].includes(field.type) ? field.type : 'input';
+    const input = app.item(tag);
+    input.name = field.name;
+    input.required = Boolean(field.required);
+    if (tag === 'input') input.type = field.type;
+    if (field.type === 'number') input.step = 'any';
+    (field.options ?? []).forEach((value) => {
+        const option = app.item('option', '', value);
+        option.value = value;
+        input.append(option);
+    });
+    if (field.type === 'checkbox') label.append(input, field.label);
+    else label.append(field.label, input);
+    return label;
+};
+
+const readField = (input) => input.type === 'checkbox' ? input.checked : input.value.trim();
+
+const apiCall = async (path, body) => {
+    try {
+        const res = await fetch(app.url(path), body ? {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        } : undefined);
+        return await res.json();
+    } catch (error) {
+        return { ok: false, error: error.message };
+    }
+};
+
+const setStatus = (id, text, isError = false) => {
+    const status = app.el(id);
+    status.textContent = text;
+    status.classList.toggle('is-error', isError);
+};
+
+// The list, add and delete screen used by every baked module.
+const createCrudController = (slug, fields) => ({
+    fields,
+
+    index() {
+        const form = app.el(`${slug}-form`);
+        if (!form || form.dataset.bound) return;
+        form.dataset.bound = '1';
+
+        const save = app.item('button', '', 'Save');
+        save.type = 'submit';
+        form.replaceChildren(...this.fields.map(buildField), save);
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            save.disabled = true;
+            const body = Object.fromEntries(this.fields.map((f) => [f.name, readField(form.elements.namedItem(f.name))]));
+            const res = await apiCall(`${slug}/save`, body);
+            save.disabled = false;
+            setStatus(`${slug}-status`, res.ok ? 'Saved.' : res.error, !res.ok);
+            if (!res.ok) return;
+            form.reset();
+            await this.refresh();
+        });
+        void this.refresh();
+    },
+
+    async refresh() {
+        const res = await apiCall(`${slug}/list`);
+        if (!res.ok) return setStatus(`${slug}-status`, res.error, true);
+
+        const rows = res.data.map((row) => {
+            const text = this.fields.map((f) => `${f.label}: ${row[f.name] ?? ''}`).join(' | ');
+            const li = app.item('li', '', `${text} `);
+            const button = app.item('button', '', 'Delete');
+            button.type = 'button';
+            button.onclick = async () => {
+                if (!button.dataset.armed) {
+                    button.dataset.armed = '1';
+                    button.textContent = 'Confirm delete';
+                    return;
+                }
+                const gone = await apiCall(`${slug}/delete`, { id: row.id });
+                if (!gone.ok) return setStatus(`${slug}-status`, gone.error, true);
+                await this.refresh();
+            };
+            li.append(button);
+            return li;
+        });
+        if (!rows.length) rows.push(app.item('li', '', 'Nothing saved yet.'));
+        app.el(`${slug}-list`).replaceChildren(...rows);
+    }
+});
+
+const BakeController = {
+    // The bake form is generated from these two arrays.
+    fields: [
+        { name: 'slug', label: 'Module name (lowercase, e.g. notes)', type: 'text', required: true },
+        { name: 'title', label: 'Title', type: 'text', required: true },
+        { name: 'tag', label: 'Tag', type: 'text', required: true }
+    ],
+    columns: [
+        { name: 'name', label: 'Field name', type: 'text', required: true },
+        { name: 'label', label: 'Label', type: 'text' },
+        { name: 'type', label: 'Type', type: 'select', options: ['text', 'textarea', 'number', 'email', 'date', 'checkbox'] },
+        { name: 'required', label: 'Required', type: 'checkbox' }
+    ],
+
+    index() {
+        const form = app.el('bake-form');
+        if (!form || form.dataset.bound) return;
+        form.dataset.bound = '1';
+
+        app.el('bake-meta').replaceChildren(...this.fields.map(buildField));
+        app.el('bake-add').addEventListener('click', () => this.addRow());
+        const button = app.el('bake-run');
+        const disarm = () => {
+            delete button.dataset.armed;
+            button.textContent = 'Bake module';
+        };
+        form.addEventListener('input', disarm);
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!button.dataset.armed) {
+                button.dataset.armed = '1';
+                button.textContent = 'Confirm: create files and table';
+                return;
+            }
+            disarm();
+            button.disabled = true;
+            const body = Object.fromEntries(this.fields.map((f) => [f.name, readField(form.elements.namedItem(f.name))]));
+            body.fields = [...app.el('bake-rows').children].map((row) => Object.fromEntries(
+                this.columns.map((c) => [c.name, readField(row.querySelector(`[name="${c.name}"]`))])
+            ));
+            const res = await apiCall('bake/save', body);
+            button.disabled = false;
+            setStatus('bake-status', res.ok ? `Baked ${res.data.slug}. ${res.data.next}` : res.error, !res.ok);
+            if (res.ok) await this.refresh();
+        });
+        this.addRow();
+        void this.refresh();
+    },
+
+    addRow() {
+        const row = app.item('div', 'bake-row');
+        const remove = app.item('button', '', 'Remove');
+        remove.type = 'button';
+        remove.onclick = () => row.remove();
+        row.append(...this.columns.map(buildField), remove);
+        app.el('bake-rows').append(row);
+    },
+
+    async refresh() {
+        const res = await apiCall('bake/list');
+        if (!res.ok) return setStatus('bake-status', res.error, true);
+        app.el('bake-history').replaceChildren(...res.data.map((b) =>
+            app.item('li', '', `${b.title} (${b.slug}), ${b.created_at}`)));
+    }
+};
+
+// Shows and runs baked modules that are not in script.js yet.
+const BakedModules = {
+    async records() {
+        const res = await apiCall('bake/list');
+        return res.ok ? res.data : []; // empty when not signed in as an admin
+    },
+
+    // Returns the baked cards whose page is not already in the list.
+    async missing(links) {
+        const known = new Set(links.map((link) => link.datapage));
+        return (await this.records())
+            .filter((b) => !known.has(b.slug))
+            .map((b) => ({ datapage: b.slug, tag: b.tag, title: b.title, route: b.slug }));
+    },
+
+    async open(page) {
+        if (!app.el(`${page}-form`)) return;
+        const bake = (await this.records()).find((b) => b.slug === page);
+        if (bake && app.currentPage === page) createCrudController(page, JSON.parse(bake.fields)).index();
+    }
 };
 
 const RenderController = {
@@ -4350,6 +4536,16 @@ const ModulesController = {
 
         const input = root.querySelector('#modules-filter');
         this.filterModules(input ? input.value : '', root, grid);
+        void this.addBaked(root, grid, input);
+    },
+
+    async addBaked(root, grid, input) {
+        const extra = await BakedModules.missing(this.allLinks);
+        if (!extra.length || !grid.isConnected) return;
+        // Check again, in case an earlier call added them while this one waited.
+        const known = new Set(this.allLinks.map((link) => link.datapage));
+        this.allLinks.push(...extra.filter((link) => !known.has(link.datapage)));
+        this.filterModules(input ? input.value : '', root, grid);
     },
 
     ensureFilterInput(root, grid) {
@@ -4394,6 +4590,8 @@ const ModulesController = {
 
     links() {
         return [
+            { datapage: 'dockerfile', tag: "docker", title: "Dockefile", route: 'dockerfile' },
+            { datapage: 'bake', tag: 'Tools', title: 'Bake', route: 'bake' },
             {
                 datapage: 'oracle',
                 tag: 'API',
@@ -5228,36 +5426,24 @@ const BoomiController = {
 };
 
 const DockerController = {
-    // index() {
-    //     const root = app.el('docker');
-    //     if (!root || root.dataset.bound) return;
-    //     root.dataset.bound = '1';
-    //     app.el('docker-refresh').addEventListener('click', () => void this.refresh());
-    //     app.el('docker-create').addEventListener('submit', (e) => {
-    //         e.preventDefault();
-    //         void this.create();
-    //     });
-    //     void this.refresh();
-    // },
+    async command() {
+        const select = app.el('docker-command');
+        const verb   = select.value;
+        const target = app.el('docker-target').value.trim();
+        const line   = target ? `${verb} ${target}` : verb;
 
-async command() {
-    const select = app.el('docker-command');
-    const verb   = select.value;
-    const target = app.el('docker-target').value.trim();
-    const line   = target ? `${verb} ${target}` : verb;
+        this.setStatus(`Running ${line}…`);
+        this.busy(`Running ${line}…`);
 
-    this.setStatus(`Running ${line}…`);
-    this.busy(`Running ${line}…`);
+        const res = await this.call('action', {
+            action: 'command',
+            command: line
+        });
 
-    const res = await this.call('action', {
-        action: 'command',
-        command: line
-    });
-
-    app.el('docker-output').textContent =
-        res.ok ? (res.data || '(no output)') : res.error;
-    this.setStatus(res.ok ? 'Done.' : res.error, !res.ok);
-},
+        app.el('docker-output').textContent =
+            res.ok ? (res.data || '(no output)') : res.error;
+        this.setStatus(res.ok ? 'Done.' : res.error, !res.ok);
+    },
 
     async index() {
         const root = app.el('docker');
@@ -5383,12 +5569,6 @@ async command() {
         );
     },
 
-    // async logs(id) {
-    //     this.busy('Loading logs…');
-    //     const res = await this.call(`logs/${id}`);
-    //     app.el('docker-output').textContent = res.ok ? res.data || '(no output)' : res.error;
-    // },
-
     async logs(id) {
         this.busy('Loading logs…');
         const res = await this.call(`logs/${id}`);
@@ -5415,8 +5595,6 @@ async command() {
         status.textContent = text;
         status.classList.toggle('is-error', isError);
     }
-
-
 };
 const JavaController = {
     armed: false,
@@ -6297,6 +6475,15 @@ const ProfileController = {
         app.flash(res.ok ? 'Profile saved.' : res.error, res.ok ? 'success' : 'error');
     }
 };
+
+const DockerfileController = createCrudController('dockerfile', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": false
+    }
+]);
 
 document.addEventListener('DOMContentLoaded', () => {
 
