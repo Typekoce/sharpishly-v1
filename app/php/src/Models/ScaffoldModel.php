@@ -24,6 +24,19 @@ class ScaffoldModel extends BaseModel
     public function getTableDefinitions(): array
     {
         return [
+            'mod_testcases' => [
+                'id' => 'INT AUTO_INCREMENT PRIMARY KEY',
+                'title' => 'VARCHAR(255) NULL',
+                'feature' => 'VARCHAR(255) NULL',
+                'scenario' => 'TEXT NULL',
+                'expected' => 'TEXT NULL',
+                'test_file' => 'VARCHAR(255) NULL',
+                'passing' => 'TINYINT(1) NULL',
+                'refactored' => 'TINYINT(1) NULL',
+                'notes' => 'VARCHAR(255) NULL',
+                'created_at' => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+            ],
+
             'mod_dockerfile' => [
                 'id' => 'INT AUTO_INCREMENT PRIMARY KEY',
                 'name' => 'VARCHAR(255) NULL',
