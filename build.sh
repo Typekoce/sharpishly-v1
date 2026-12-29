@@ -43,6 +43,7 @@ CSS_FILES=(
 
     build/css/bake.css
     build/css/dockerfile.css
+    build/css/testcases.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -94,6 +95,7 @@ JS_FILES=(
     build/javascript/controllers/kafka_controller.js
     build/javascript/controllers/profile_controller.js
     build/javascript/controllers/dockerfile_controller.js
+    build/javascript/controllers/testcases_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
