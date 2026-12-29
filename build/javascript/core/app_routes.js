@@ -5,6 +5,7 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        testcases: () => TestcasesController.index(),
         dockerfile: () => DockerfileController.index(),
         bake: () => BakeController.index(),
         profile: () => ProfileController.index(),
