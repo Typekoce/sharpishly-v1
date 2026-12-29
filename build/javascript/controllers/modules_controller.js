@@ -68,7 +68,7 @@ const ModulesController = {
     links() {
         return [
             { datapage: 'testcases', tag: "Testing", title: "TDD", route: 'testcases' },
-            { datapage: 'dockerfile', tag: "docker", title: "Dockefile", route: 'dockerfile' },
+            { datapage: 'dockerfile', tag: "docker", title: "Dockerfile", route: 'dockerfile' },
             { datapage: 'bake', tag: 'Tools', title: 'Bake', route: 'bake' },
             {
                 datapage: 'oracle',
