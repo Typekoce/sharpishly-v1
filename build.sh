@@ -41,6 +41,9 @@ CSS_FILES=(
     build/css/agentic.css
     build/css/kafka.css
 
+    build/css/bake.css
+    build/css/dockerfile.css
+    build/css/testcases.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -55,6 +58,8 @@ JS_FILES=(
     build/javascript/controllers/domain_controller.js
     build/javascript/core/app.js
     build/javascript/core/app_routes.js
+    build/javascript/controllers/crud_controller.js
+    build/javascript/controllers/bake_controller.js
     build/javascript/controllers/render_controller.js
     build/javascript/controllers/home_controller.js
     build/javascript/controllers/login_controller.js
@@ -89,6 +94,8 @@ JS_FILES=(
     build/javascript/controllers/agentic_controller.js
     build/javascript/controllers/kafka_controller.js
     build/javascript/controllers/profile_controller.js
+    build/javascript/controllers/dockerfile_controller.js
+    build/javascript/controllers/testcases_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js

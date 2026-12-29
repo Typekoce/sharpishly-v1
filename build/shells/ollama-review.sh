@@ -1,31 +1,40 @@
 #!/usr/bin/env bash
-MODEL="${QWEN_MODEL:-qwen2.5:0.5b}"
-DIFF=$(git diff --cached)
+# Advisory review of staged changes. It never blocks a commit.
+export MODEL="${QWEN_MODEL:-qwen2.5:0.5b}"
 
-if [ -z "$DIFF" ]; then
-    echo "[OLLAMA] No staged changes found to review."
+# Added or changed source only: no deletions, bytecode or built bundles.
+FILES=(. ':(exclude)*.pyc' ':(exclude)public/script.js' ':(exclude)public/global.css')
+
+if git diff --cached --quiet --diff-filter=ACMR -- "${FILES[@]}"; then
+    echo "[OLLAMA] No source changes to review."
     exit 0
 fi
 
 echo "[OLLAMA] Querying local model ($MODEL) for code review..."
-# Passing diff to qwen-cli or direct API check using a raw string literal (r"...")
-python3 -c r"
-import urllib.request, json
-url = 'http://localhost:11434/api/chat'
+# The diff arrives on stdin, so its contents are never run as code.
+git diff --cached --diff-filter=ACMR -- "${FILES[@]}" | python3 -c '
+import json, os, sys, urllib.request
+
+LIMIT = 5000  # small enough for num_ctx 2048
+diff = sys.stdin.buffer.read().decode("utf-8", errors="replace")
+if len(diff) > LIMIT:
+    print(f"[OLLAMA] Large diff: reviewing the first {LIMIT} of {len(diff)} characters.")
+
 payload = {
-    'model': '$MODEL',
-    'messages': [
-        {'role': 'system', 'content': 'Review this git diff against DRY principles and thin controllers in 3 bullets.'},
-        {'role': 'user', 'content': '''$DIFF'''}
+    "model": os.environ["MODEL"],
+    "messages": [
+        {"role": "system", "content": "Review this git diff against DRY principles and thin controllers in 3 bullets."},
+        {"role": "user", "content": diff[:LIMIT]},
     ],
-    'stream': False,
-    'options': {'num_ctx': 2048, 'temperature': 0.2}
+    "stream": False,
+    "options": {"num_ctx": 2048, "temperature": 0.2},
 }
-req = urllib.request.Request(url, data=json.dumps(payload).encode('utf-8'), headers={'Content-Type': 'application/json'})
+request = urllib.request.Request("http://localhost:11434/api/chat",
+    json.dumps(payload).encode(), {"Content-Type": "application/json"})
 try:
-    with urllib.request.urlopen(req) as res:
-        res_data = json.loads(res.read().decode('utf-8'))
-        print(res_data.get('message', {}).get('content', ''))
-except Exception as e:
-    print('OLLAMA audit skipped:', e)
-"
+    with urllib.request.urlopen(request, timeout=120) as response:
+        print(json.load(response).get("message", {}).get("content", ""))
+except Exception as error:
+    print("[OLLAMA] Review skipped:", error)
+'
+exit 0

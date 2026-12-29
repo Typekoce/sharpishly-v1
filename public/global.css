@@ -3148,7 +3148,9 @@ body {
 #docker :focus-visible { outline: 2px solid var(--accent-cyan, #0891b2); outline-offset: 2px; }
 #docker pre { overflow: auto; max-height: 24rem; padding: .8rem; border-left: 3px solid var(--accent-cyan, #0891b2); }
 #docker .is-error { color: #dc2626; }
-
+#docker option { color: initial; }
+#docker select, #docker input { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .3rem .6rem; width: min(30rem, 100%); font-family: var(--font-mono, monospace); }
+@keyframes spin { to { transform: rotate(360deg); } }
 #java { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 #java form, #java label { display: flex; flex-direction: column; gap: .4rem; }
 #java input, #java select, #java button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .45rem .7rem; }
@@ -3401,4 +3403,19 @@ body {
 #kafka .kafka-create input[type="text"] { flex: 1 1 8rem; min-width: 0; font: inherit; padding: .3rem .5rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; background: transparent; color: inherit; }
 #kafka .kafka-create input[type="number"] { width: 3.5rem; font: inherit; padding: .3rem .4rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; background: transparent; color: inherit; }
 #kafka input { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .3rem .5rem; margin-right: .4rem; }
+
+#bake { max-width: 50rem; margin: 0 auto; padding: 1rem; }
+.crud form, .crud label, .crud #bake-meta { display: flex; flex-direction: column; gap: .4rem; }
+.crud input, .crud textarea, .crud select, .crud button { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 3px; padding: .4rem .6rem; }
+.crud option { color: initial; }
+.crud button { cursor: pointer; }
+.crud .crud-check { flex-direction: row; align-items: center; }
+.crud .bake-row { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-bottom: .5rem; }
+.crud ul { list-style: none; padding: 0; }
+.crud li { padding: .4rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); overflow-wrap: anywhere; }
+.crud .is-error { color: #dc2626; }
+
+#dockerfile { max-width: 50rem; margin: 0 auto; padding: 1rem; }
+
+#testcases { max-width: 50rem; margin: 0 auto; padding: 1rem; }
 
