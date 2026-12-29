@@ -1,5 +1,5 @@
 // Shared tool-builder UI. Each call returns a controller with its own state.
-const createToolController = (pageId, prefix = pageId) => {
+const createToolController = (pageId, prefix = pageId, { deploy = false } = {}) => {
     const apiBase = `${pageId}/tools`;
 
     return {
@@ -21,21 +21,33 @@ const createToolController = (pageId, prefix = pageId) => {
             void this.refresh();
         },
 
-        // app.post() drops the server's error body on 4xx/5xx, so fetch directly.
-        async call(path, body, query) {
+        // Reads text first so empty/HTML error bodies (e.g. 500s) stay readable.
+        async request(url, options) {
             try {
-                let url = app.url(`${apiBase}${path}`);
-                if (query) url += (url.includes('?') ? '&' : '?') + new URLSearchParams(query);
-                const res = await fetch(url, body ? {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
-                } : undefined);
-                const data = await res.json();
+                const res = await fetch(url, options);
+                const text = await res.text();
+                let data;
+                try {
+                    data = text ? JSON.parse(text) : {};
+                } catch {
+                    data = { error: `HTTP ${res.status}: ${text.slice(0, 200) || 'empty response'}` };
+                }
                 return { ...data, ok: res.ok && data.ok !== false };
             } catch (error) {
                 return { ok: false, error: error.message };
             }
+        },
+
+        // app.post() drops the server's error body on 4xx/5xx, so use request().
+        async call(path, body, query) {
+            let url = app.url(`${apiBase}${path}`);
+            if (query) url += (url.includes('?') ? '&' : '?') + new URLSearchParams(query);
+            return this.request(url, body ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(body)
+            } : { credentials: 'same-origin' });
         },
 
         // Accepts ['a'], [{ name: 'a' }] or { a: {...} }.
@@ -67,7 +79,20 @@ const createToolController = (pageId, prefix = pageId) => {
                 button.dataset.name = name;
                 button.setAttribute('aria-pressed', String(name === this.selected));
                 button.onclick = () => void this.show(name);
-                li.appendChild(button);
+
+                li.append(button);
+
+                if (deploy) {
+                    const deployBtn = app.item('button', 'tool-deploy-btn', 'Deploy');
+                    deployBtn.type = 'button';
+                    deployBtn.dataset.deploy = name;
+                    deployBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        void this.deploy(name);
+                    };
+                    li.append(' ', deployBtn);
+                }
+
                 return li;
             });
             if (!rows.length) rows.push(app.item('li', '', 'No tools yet. Build one with the form.'));
@@ -79,7 +104,7 @@ const createToolController = (pageId, prefix = pageId) => {
             this.disarm();
             app.el(`${prefix}-selected`).hidden = !name;
             app.el(`${prefix}-selected-name`).textContent = name ?? '';
-            app.el(`${prefix}-tools`).querySelectorAll('button').forEach((b) => {
+            app.el(`${prefix}-tools`).querySelectorAll('button[data-name]').forEach((b) => {
                 b.setAttribute('aria-pressed', String(b.dataset.name === name));
             });
         },
@@ -150,6 +175,65 @@ const createToolController = (pageId, prefix = pageId) => {
             if (!res.ok) this.print(res);
         },
 
+        // async deploy(name) {
+        //     this.select(name);
+        //     const list = app.el(`${prefix}-tools`);
+        //     const buttons = list ? [...list.querySelectorAll('button')] : [];
+        //     const deployBtn = buttons.find((b) => b.dataset.deploy === name) ?? null;
+
+        //     if (deployBtn) deployBtn.disabled = true;
+        //     this.setStatus(`Deploying ${name}…`);
+
+        //     const res = await this.request(app.url(`${pageId}/deploy`), {
+        //         method: 'POST',
+        //         headers: { 'Content-Type': 'application/json' },
+        //         credentials: 'same-origin',
+        //         body: JSON.stringify({ name })
+        //     });
+
+        //     if (deployBtn) deployBtn.disabled = false;
+
+        //     if (!res.ok) {
+        //         this.setStatus(this.message(res), true);
+        //         this.print(res);
+        //         return;
+        //     }
+
+        //     const outPath = res.output ?? `/work/dist/${name}.js`;
+        //     this.setStatus(`Deployed ${name} to ${outPath} inside ts-builder.`);
+        //     this.print(res);
+        // },
+
+        async deploy(name) {
+            this.select(name);
+            const list = app.el(`${prefix}-tools`);
+            const buttons = list ? [...list.querySelectorAll('button')] : [];
+            const deployBtn = buttons.find((b) => b.dataset.deploy === name) ?? null;
+
+            if (deployBtn) deployBtn.disabled = true;
+            this.setStatus(`Compiling and running ${name}…`);
+            this.print('');
+
+            const res = await this.request(app.url(`${pageId}/deploy`), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ name })
+            });
+
+            if (deployBtn) deployBtn.disabled = false;
+            if (name !== this.selected) return; // another tool was picked meanwhile
+
+            if (!res.ok) {
+                this.setStatus(this.message(res), true);
+                this.print(res.output || res);
+                return;
+            }
+
+            this.setStatus(`Compiled and ran ${name}.`);
+            this.print(res.output || '(no output)');
+        },
+
         async remove() {
             const name = this.selected;
             const button = app.el(`${prefix}-delete`);
@@ -196,3 +280,4 @@ const createToolController = (pageId, prefix = pageId) => {
         }
     };
 };
+

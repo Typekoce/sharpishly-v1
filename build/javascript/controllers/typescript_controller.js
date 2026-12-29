@@ -1,1 +1,1 @@
-const TypescriptController = createToolController('typescript', 'ts');
+const TypescriptController = createToolController('typescript', 'ts', { deploy: true });
