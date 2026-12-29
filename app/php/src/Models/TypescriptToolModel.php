@@ -56,7 +56,8 @@ final class TypescriptToolModel extends BaseModel
     {
         $name = (string) ($input['name'] ?? '');
         $template = (string) ($input['template'] ?? 'stdio_tool');
-        $description = trim((string) ($input['description'] ?? 'Generated server tool'));
+        $rawDesc = (string) ($input['description'] ?? 'Generated server tool');
+        $description = trim((string) preg_replace('/\s+/', ' ', $rawDesc));
         $params = $this->normalizeParams($input['params'] ?? []);
 
         $path = $this->resolvePath($name);
@@ -109,7 +110,35 @@ final class TypescriptToolModel extends BaseModel
         ];
     }
 
-    public function delete(string $name): bool
+    /** @return array{ok:bool,name:string,output:string} */
+    public function deploy(string $name): array
+    {
+        $path = $this->resolvePath($name);
+        if ($path === null) {
+            throw new \InvalidArgumentException('Name must match [a-z][a-z0-9_]{1,63}');
+        }
+        if (!is_file($path)) {
+            throw new \RuntimeException('Tool not found');
+        }
+
+        $flags = [
+            '/opt/ts/node_modules/.bin/tsc',
+            '--strict', '--target', 'ES2022',
+            '--module', 'NodeNext', '--moduleResolution', 'NodeNext',
+            '--typeRoots', '/opt/ts/node_modules/@types', '--types', 'node',
+        ];
+        [$code, $output] = (new DockerModel())->exec('ts-builder', [
+            ...$flags, '--outDir', '/work/dist', '/work/' . basename($path),
+        ]);
+
+        if ($code !== 0) {
+            throw new \RuntimeException('Compile failed: ' . trim($output));
+        }
+
+        return ['ok' => true, 'name' => $name, 'output' => "/work/dist/{$name}.js"];
+    }
+
+    public function deleteTool(string $name): bool
     {
         $path = $this->resolvePath($name);
         if ($path === null || !is_file($path)) {
@@ -146,6 +175,7 @@ final class TypescriptToolModel extends BaseModel
 
         $allowedTypes = ['string', 'number', 'boolean', 'Record<string, unknown>'];
         $clean = [];
+        $seen = [];
 
         foreach ($raw as $item) {
             if (!is_array($item)) {
@@ -156,6 +186,10 @@ final class TypescriptToolModel extends BaseModel
             if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,63}$/', $pName) !== 1) {
                 continue;
             }
+            if (isset($seen[$pName])) {
+                continue;
+            }
+            $seen[$pName] = true;
             $clean[] = [
                 'name' => $pName,
                 'type' => in_array($pType, $allowedTypes, true) ? $pType : 'string',
