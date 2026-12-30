@@ -26,6 +26,7 @@ const createToolController = (pageId, prefix = pageId, { deploy = false } = {}) 
             try {
                 const res = await fetch(url, options);
                 const text = await res.text();
+                app.dBug('tool.request', { url, status: res.status, body: text.slice(0, 300) });
                 let data;
                 try {
                     data = text ? JSON.parse(text) : {};
@@ -58,6 +59,7 @@ const createToolController = (pageId, prefix = pageId, { deploy = false } = {}) 
 
         async refresh() {
             const res = await this.call('');
+            app.dBug('tool.refresh', { keys: Object.keys(res), tools: res.tools, templates: res.templates });
             if (!res.ok) {
                 this.setStatus(`Could not load tools. ${this.message(res)}`, true);
                 return;
@@ -115,6 +117,7 @@ const createToolController = (pageId, prefix = pageId, { deploy = false } = {}) 
             this.setStatus('');
 
             const res = await this.call('/show', null, { name });
+            app.dBug('tool.show', { name, res });
             if (name !== this.selected) return; // another tool was picked meanwhile
             if (!res.ok) {
                 this.print('');
