@@ -14,6 +14,18 @@ final class TypescriptController extends ToolController
         $this->model = new TypescriptToolModel();
     }
 
+
+public function checkBuilder(): void
+{
+    $this->json($this->model->checkBuilder());
+}
+
+public function buildAll(): void
+{
+    set_time_limit(120);
+    $res = $this->model->buildAll();
+    $this->json($res, $res['ok'] ? 200 : 422);
+}
     public function deploy(): void
     {
         if (DockerModel::setting('DOCKER_MODULE_ENABLED') !== '1') {
