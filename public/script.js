@@ -5173,6 +5173,7 @@ const createToolController = (pageId, prefix = pageId, { deploy = false } = {}) 
             try {
                 const res = await fetch(url, options);
                 const text = await res.text();
+                app.dBug('tool.request', { url, status: res.status, body: text.slice(0, 300) });
                 let data;
                 try {
                     data = text ? JSON.parse(text) : {};
@@ -5205,6 +5206,7 @@ const createToolController = (pageId, prefix = pageId, { deploy = false } = {}) 
 
         async refresh() {
             const res = await this.call('');
+            app.dBug('tool.refresh', { keys: Object.keys(res), tools: res.tools, templates: res.templates });
             if (!res.ok) {
                 this.setStatus(`Could not load tools. ${this.message(res)}`, true);
                 return;
@@ -5262,6 +5264,7 @@ const createToolController = (pageId, prefix = pageId, { deploy = false } = {}) 
             this.setStatus('');
 
             const res = await this.call('/show', null, { name });
+            app.dBug('tool.show', { name, res });
             if (name !== this.selected) return; // another tool was picked meanwhile
             if (!res.ok) {
                 this.print('');
@@ -5408,6 +5411,11 @@ const createToolController = (pageId, prefix = pageId, { deploy = false } = {}) 
         }
     };
 };
+// TODO: Deploy button is wired ({ deploy: true }) and tool_controller.js / TypescriptToolModel::deploy()
+// are in place, but visibility/testing is parked due to unrelated plumbing:
+// 1. Verify ./build.sh bundles tool-deploy-btn into public/script.js and bypass browser cache.
+// 2. Unify storage paths (app/php/storage/ts-tools vs app/php/src/cmd/storage) and /work mount.
+// 3. Fix App\Exceptions\ToolNotFoundException autoloading (500s on show).
 const TypescriptController = createToolController('typescript', 'ts', { deploy: true });
 
 const GoController = createToolController('go');
