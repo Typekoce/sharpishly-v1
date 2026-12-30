@@ -12,6 +12,21 @@ final class TypescriptToolModel extends ToolBuilderModel
         'http_tool'  => 'Fetch-based REST client tool',
     ];
 
+protected function filePath(string $name): string
+{
+    return $this->outputDir . '/' . $name . '.ts';
+}
+
+public function catalog(): array
+{
+    $files = glob($this->outputDir . '/*.ts') ?: [];
+    return [
+        'extension' => $this->ext,
+        'templates' => $this->templates,
+        'tools'     => array_map(static fn(string $f): string => basename($f, '.ts'), $files),
+    ];
+}
+
     private string $outputDir;
 
     public function __construct(?string $outputDir = null)
