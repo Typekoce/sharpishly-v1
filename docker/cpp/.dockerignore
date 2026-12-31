@@ -1,0 +1,16 @@
+build/
+out/
+CMakeCache.txt
+CMakeFiles/
+*.o
+*.a
+*.so
+*.d
+.git
+.gitignore
+.env
+.env.*
+Dockerfile
+.dockerignore
+docker-compose*.yml
+README.md

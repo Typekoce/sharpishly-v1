@@ -1,0 +1,11 @@
+*.sql~
+.git
+.gitignore
+.env
+.env.*
+Dockerfile
+.dockerignore
+docker-compose*.yml
+README.md
+data/
+backups/
