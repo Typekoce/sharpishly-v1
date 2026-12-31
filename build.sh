@@ -49,6 +49,7 @@ CSS_FILES=(
     build/css/sendgrid.css
     build/css/ajbell.css
     build/css/zoho.css
+    build/css/twilio.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -106,6 +107,7 @@ JS_FILES=(
     build/javascript/controllers/sendgrid_controller.js
     build/javascript/controllers/ajbell_controller.js
     build/javascript/controllers/zoho_controller.js
+    build/javascript/controllers/twilio_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js

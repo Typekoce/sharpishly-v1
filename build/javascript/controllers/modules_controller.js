@@ -67,6 +67,7 @@ const ModulesController = {
 
     links() {
         return [
+            { datapage: 'twilio', tag: "twilio", title: "Twilio", route: 'twilio' },
             { datapage: 'zoho', tag: "zoho", title: "Zoho", route: 'zoho' },
             { datapage: 'ajbell', tag: "ajbell", title: "AJ Bell", route: 'ajbell' },
             { datapage: 'sendgrid', tag: "sendgrid", title: "Send Grid", route: 'sendgrid' },

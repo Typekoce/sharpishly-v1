@@ -24,6 +24,12 @@ class ScaffoldModel extends BaseModel
     public function getTableDefinitions(): array
     {
         return [
+            'mod_twilio' => [
+                'id' => 'INT AUTO_INCREMENT PRIMARY KEY',
+                'name' => 'VARCHAR(255) NULL',
+                'created_at' => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+            ],
+
             'mod_zoho' => [
                 'id' => 'INT AUTO_INCREMENT PRIMARY KEY',
                 'name' => 'VARCHAR(255) NULL',

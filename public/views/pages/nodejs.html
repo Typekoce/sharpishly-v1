@@ -3,4 +3,21 @@
     <form id="nodejs-form"></form>
     <p id="nodejs-status" role="status"></p>
     <ul id="nodejs-list"></ul>
+
+    <header class="module-header">
+        <h2>Node.js MVC Scaffolder</h2>
+        <p class="text-muted">Manage records or download the zero-dependency TypeScript MVC generator.</p>
+        <div class="module-actions">
+            <button type="button" id="nodejs-download-btn" class="btn">Download generate-mvc.ts</button>
+            <button type="button" id="nodejs-preview-btn" class="btn btn-secondary">Toggle Preview</button>
+        </div>
+        <p id="nodejs-gen-status" role="status" aria-live="polite" class="text-muted"></p>
+    </header>
+
+    <details id="nodejs-preview-wrap" class="module-preview" hidden>
+        <summary>Generator Source Preview</summary>
+        <pre id="nodejs-preview-code" tabindex="0"></pre>
+    </details>
+
+    <div id="nodejs-records" class="nodejs-records"></div>
 </section>

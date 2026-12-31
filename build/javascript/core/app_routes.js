@@ -5,6 +5,7 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        twilio: () => TwilioController.index(),
         zoho: () => ZohoController.index(),
         ajbell: () => AjbellController.index(),
         sendgrid: () => SendgridController.index(),
