@@ -191,6 +191,10 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        nurelic: () => NurelicController.index(),
+        prometheus: () => PrometheusController.index(),
+        grafana: () => GrafanaController.index(),
+        unity: () => UnityController.index(),
         twilio: () => TwilioController.index(),
         zoho: () => ZohoController.index(),
         ajbell: () => AjbellController.index(),
@@ -4597,6 +4601,10 @@ const ModulesController = {
 
     links() {
         return [
+            { datapage: 'nurelic', tag: "nurelic", title: "Nurelic", route: 'nurelic' },
+            { datapage: 'prometheus', tag: "prometheus", title: "Prometheus", route: 'prometheus' },
+            { datapage: 'grafana', tag: "grafana", title: "Grafana", route: 'grafana' },
+            { datapage: 'unity', tag: "unit", title: "Unity", route: 'unity' },
             { datapage: 'twilio', tag: "twilio", title: "Twilio", route: 'twilio' },
             { datapage: 'zoho', tag: "zoho", title: "Zoho", route: 'zoho' },
             { datapage: 'ajbell', tag: "ajbell", title: "AJ Bell", route: 'ajbell' },
@@ -6771,6 +6779,82 @@ const TwilioController = createCrudController('twilio', [
         "required": true
     }
 ]);
+
+// Base CRUD controller for the "unity" module (list, save, delete).
+const UnityBase = createCrudController('unity', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": false
+    }
+]);
+
+// Extend the CRUD controller via prototype delegation so app_routes.js resolves UnityController.
+const UnityController = Object.assign(Object.create(UnityBase), {
+    // Preserve CRUD lifecycle setup; add module-specific setup below.
+    index() {
+        UnityBase.index?.call(this);
+        this.alert();
+    },
+    async alert(){
+	alert("Unity 3D");
+    }
+});
+
+// Base CRUD controller for the "grafana" module (list, save, delete).
+const GrafanaBase = createCrudController('grafana', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": false
+    }
+]);
+
+// Extend the CRUD controller via prototype delegation so app_routes.js resolves GrafanaController.
+const GrafanaController = Object.assign(Object.create(GrafanaBase), {
+    // Preserve CRUD lifecycle setup; add module-specific setup below.
+    index() {
+        GrafanaBase.index?.call(this);
+    }
+});
+
+// Base CRUD controller for the "prometheus" module (list, save, delete).
+const PrometheusBase = createCrudController('prometheus', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": false
+    }
+]);
+
+// Extend the CRUD controller via prototype delegation so app_routes.js resolves PrometheusController.
+const PrometheusController = Object.assign(Object.create(PrometheusBase), {
+    // Preserve CRUD lifecycle setup; add module-specific setup below.
+    index() {
+        PrometheusBase.index?.call(this);
+    }
+});
+
+// Base CRUD controller for the "nurelic" module (list, save, delete).
+const NurelicBase = createCrudController('nurelic', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": true
+    }
+]);
+
+// Extend the CRUD controller via prototype delegation so app_routes.js resolves NurelicController.
+const NurelicController = Object.assign(Object.create(NurelicBase), {
+    // Preserve CRUD lifecycle setup; add module-specific setup below.
+    index() {
+        NurelicBase.index?.call(this);
+    }
+});
 
 document.addEventListener('DOMContentLoaded', () => {
 
