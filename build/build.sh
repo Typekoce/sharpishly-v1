@@ -65,6 +65,7 @@ JS_FILES=(
     build/javascript/controllers/typescript_controller.js
     build/javascript/controllers/go_controller.js
     build/javascript/controllers/rust_controller.js
+    build/javascript/controllers/node_controller.js
     build/javascript/controllers/kubernetes_controller.js
     build/javascript/core/global.js
 )
