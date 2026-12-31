@@ -67,6 +67,10 @@ const ModulesController = {
 
     links() {
         return [
+            { datapage: 'nurelic', tag: "nurelic", title: "Nurelic", route: 'nurelic' },
+            { datapage: 'prometheus', tag: "prometheus", title: "Prometheus", route: 'prometheus' },
+            { datapage: 'grafana', tag: "grafana", title: "Grafana", route: 'grafana' },
+            { datapage: 'unity', tag: "unit", title: "Unity", route: 'unity' },
             { datapage: 'twilio', tag: "twilio", title: "Twilio", route: 'twilio' },
             { datapage: 'zoho', tag: "zoho", title: "Zoho", route: 'zoho' },
             { datapage: 'ajbell', tag: "ajbell", title: "AJ Bell", route: 'ajbell' },

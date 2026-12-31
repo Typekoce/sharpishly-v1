@@ -5,6 +5,10 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        nurelic: () => NurelicController.index(),
+        prometheus: () => PrometheusController.index(),
+        grafana: () => GrafanaController.index(),
+        unity: () => UnityController.index(),
         twilio: () => TwilioController.index(),
         zoho: () => ZohoController.index(),
         ajbell: () => AjbellController.index(),
