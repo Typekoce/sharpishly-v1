@@ -24,6 +24,18 @@ class ScaffoldModel extends BaseModel
     public function getTableDefinitions(): array
     {
         return [
+            'mod_nurelic' => [
+                'id' => 'INT AUTO_INCREMENT PRIMARY KEY',
+                'name' => 'VARCHAR(255) NULL',
+                'created_at' => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+            ],
+
+            'mod_prometheus' => [
+                'id' => 'INT AUTO_INCREMENT PRIMARY KEY',
+                'name' => 'VARCHAR(255) NULL',
+                'created_at' => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+            ],
+
             'mod_grafana' => [
                 'id' => 'INT AUTO_INCREMENT PRIMARY KEY',
                 'name' => 'VARCHAR(255) NULL',
