@@ -26,6 +26,7 @@
 #
 # Environment overrides:
 #   MYSQL_ROOT_PASSWORD   MySQL root password (default: change-me; override it!)
+#   MYSQL_HOST_PORT       Host port mapped to MySQL 3306 (default: 3306)
 #   CHECK_INTERVAL        server-monitor poll interval in seconds (default: 30)
 #   OLLAMA_DATA_DIR       container path for Ollama models (default: /root/.ollama)
 # ==============================================================================
@@ -196,11 +197,24 @@ for target in "${TARGETS[@]}"; do
     mysql-db)
       # MySQL with a persistent named volume. Root password comes from the
       # environment; the default is a placeholder only.
+      mysql_port="${MYSQL_HOST_PORT:-3306}"
+
+      # Free the port if a previous mysql-db container is holding it.
+      docker rm -f mysql-db >/dev/null 2>&1 || true
+
+      # Fail early if something else is listening on the chosen host port.
+      # awk reads all of ss's output, so pipefail/SIGPIPE can't mask a match.
+      if ss -tln 2>/dev/null | awk -v p="$mysql_port" \
+           '$4 ~ ("[:.]" p "$") { found=1 } END { exit !found }'; then
+        echo "[error] mysql-db: host port ${mysql_port} is already in use (set MYSQL_HOST_PORT or stop the listener)." >&2
+        exit 1
+      fi
+
       MYSQL_ARGS=(
         --restart unless-stopped
         -e "MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-change-me}"
         -v "sharpishly-mysql-data:/var/lib/mysql"
-        -p "3306:3306"
+        -p "${mysql_port}:3306"
       )
       recreate_container "mysql-db" "mysql-db" "docker/mysql" "${MYSQL_ARGS[@]}"
       ;;

@@ -1,0 +1,7 @@
+{
+  "name": "nodejs-22",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p dist && echo \"console.log('nodejs-22 listening');\" > dist/index.js"
+  }
+}
