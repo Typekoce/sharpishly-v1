@@ -5,6 +5,11 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        zoho: () => ZohoController.index(),
+        ajbell: () => AjbellController.index(),
+        sendgrid: () => SendgridController.index(),
+        nodejs: () => NodejsController.index(),
+        users: () => UsersController.index(),
         testcases: () => TestcasesController.index(),
         dockerfile: () => DockerfileController.index(),
         bake: () => BakeController.index(),

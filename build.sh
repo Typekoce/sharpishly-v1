@@ -44,6 +44,11 @@ CSS_FILES=(
     build/css/bake.css
     build/css/dockerfile.css
     build/css/testcases.css
+    build/css/users.css
+    build/css/nodejs.css
+    build/css/sendgrid.css
+    build/css/ajbell.css
+    build/css/zoho.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -96,6 +101,11 @@ JS_FILES=(
     build/javascript/controllers/profile_controller.js
     build/javascript/controllers/dockerfile_controller.js
     build/javascript/controllers/testcases_controller.js
+    build/javascript/controllers/users_controller.js
+    build/javascript/controllers/nodejs_controller.js
+    build/javascript/controllers/sendgrid_controller.js
+    build/javascript/controllers/ajbell_controller.js
+    build/javascript/controllers/zoho_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js

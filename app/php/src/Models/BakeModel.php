@@ -117,7 +117,11 @@ final class BakeModel extends CrudModel
                 @unlink(PROJECT_ROOT . "/{$path}");
             }
             foreach ($originals as $path => $content) {
-                @file_put_contents(PROJECT_ROOT . "/{$path}", $content);
+                try {
+                    $this->write(PROJECT_ROOT . "/{$path}", $content);
+                } catch (Throwable) {
+                    // Keep restoring the other files.
+                }
             }
             throw new RuntimeException('Bake failed and was undone: ' . $e->getMessage());
         }
@@ -159,7 +163,8 @@ final class BakeModel extends CrudModel
     private function insert(array &$edits, string $path, string $pattern, string $text): void
     {
         $file = PROJECT_ROOT . "/{$path}";
-        if (!is_writable($file)) {
+        // A locked file can still be replaced if its folder is writable (see write()).
+        if (!is_writable($file) && !is_writable(dirname($file))) {
             throw new RuntimeException("Not writable: {$path}");
         }
         $content = $edits[$path] ?? (string) file_get_contents($file);
@@ -171,8 +176,26 @@ final class BakeModel extends CrudModel
 
     private function write(string $path, string $content): void
     {
-        if (file_put_contents($path, $content, LOCK_EX) === false) {
-            throw new RuntimeException('Could not write ' . basename($path));
+        if (!file_exists($path) || is_writable($path)) {
+            if (file_put_contents($path, $content, LOCK_EX) === false) {
+                throw new RuntimeException('Could not write ' . basename($path));
+            }
+            return;
+        }
+
+        // Locked file: write a copy beside it, then rename the copy over the original.
+        $dir = dirname($path);
+        $temp = is_writable($dir) ? tempnam($dir, '.bake') : false;
+        if ($temp === false) {
+            throw new RuntimeException('Could not replace ' . basename($path));
+        }
+        // Keep the old mode (including execute on build.sh) and let the group write.
+        $ok = file_put_contents($temp, $content) !== false
+            && chmod($temp, (fileperms($path) & 0777) | 0660);
+        @chgrp($temp, (int) filegroup($path));
+        if (!$ok || !rename($temp, $path)) {
+            @unlink($temp);
+            throw new RuntimeException('Could not replace ' . basename($path));
         }
     }
 

@@ -191,6 +191,11 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        zoho: () => ZohoController.index(),
+        ajbell: () => AjbellController.index(),
+        sendgrid: () => SendgridController.index(),
+        nodejs: () => NodejsController.index(),
+        users: () => UsersController.index(),
         testcases: () => TestcasesController.index(),
         dockerfile: () => DockerfileController.index(),
         bake: () => BakeController.index(),
@@ -4591,6 +4596,11 @@ const ModulesController = {
 
     links() {
         return [
+            { datapage: 'zoho', tag: "zoho", title: "Zoho", route: 'zoho' },
+            { datapage: 'ajbell', tag: "ajbell", title: "AJ Bell", route: 'ajbell' },
+            { datapage: 'sendgrid', tag: "sendgrid", title: "Send Grid", route: 'sendgrid' },
+            { datapage: 'nodejs', tag: "nodejs", title: "NodeJs", route: 'nodejs' },
+            { datapage: 'users', tag: "users", title: "Users", route: 'users' },
             { datapage: 'testcases', tag: "Testing", title: "TDD", route: 'testcases' },
             { datapage: 'dockerfile', tag: "docker", title: "Dockerfile", route: 'dockerfile' },
             { datapage: 'bake', tag: 'Tools', title: 'Bake', route: 'bake' },
@@ -6607,6 +6617,51 @@ const TestcasesController = createCrudController('testcases', [
         "label": "Notes",
         "type": "text",
         "required": false
+    }
+]);
+
+const UsersController = createCrudController('users', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": true
+    }
+]);
+
+const NodejsController = createCrudController('nodejs', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": false
+    }
+]);
+
+const SendgridController = createCrudController('sendgrid', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": false
+    }
+]);
+
+const AjbellController = createCrudController('ajbell', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": true
+    }
+]);
+
+const ZohoController = createCrudController('zoho', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": true
     }
 ]);
 

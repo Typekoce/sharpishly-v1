@@ -67,6 +67,11 @@ const ModulesController = {
 
     links() {
         return [
+            { datapage: 'zoho', tag: "zoho", title: "Zoho", route: 'zoho' },
+            { datapage: 'ajbell', tag: "ajbell", title: "AJ Bell", route: 'ajbell' },
+            { datapage: 'sendgrid', tag: "sendgrid", title: "Send Grid", route: 'sendgrid' },
+            { datapage: 'nodejs', tag: "nodejs", title: "NodeJs", route: 'nodejs' },
+            { datapage: 'users', tag: "users", title: "Users", route: 'users' },
             { datapage: 'testcases', tag: "Testing", title: "TDD", route: 'testcases' },
             { datapage: 'dockerfile', tag: "docker", title: "Dockerfile", route: 'dockerfile' },
             { datapage: 'bake', tag: 'Tools', title: 'Bake', route: 'bake' },
