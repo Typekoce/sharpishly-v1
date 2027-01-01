@@ -67,6 +67,9 @@ const ModulesController = {
 
     links() {
         return [
+            { datapage: 'webpack', tag: "webpack", title: "Webpack", route: 'webpack' },
+            { datapage: 'jquery', tag: "jquery", title: "jQuery", route: 'jquery' },
+            { datapage: 'sass', tag: "sass", title: "Sass", route: 'sass' },
             { datapage: 'nurelic', tag: "nurelic", title: "Nurelic", route: 'nurelic' },
             { datapage: 'prometheus', tag: "prometheus", title: "Prometheus", route: 'prometheus' },
             { datapage: 'grafana', tag: "grafana", title: "Grafana", route: 'grafana' },

@@ -191,6 +191,9 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        webpack: () => WebpackController.index(),
+        jquery: () => JqueryController.index(),
+        sass: () => SassController.index(),
         nurelic: () => NurelicController.index(),
         prometheus: () => PrometheusController.index(),
         grafana: () => GrafanaController.index(),
@@ -4601,6 +4604,9 @@ const ModulesController = {
 
     links() {
         return [
+            { datapage: 'webpack', tag: "webpack", title: "Webpack", route: 'webpack' },
+            { datapage: 'jquery', tag: "jquery", title: "jQuery", route: 'jquery' },
+            { datapage: 'sass', tag: "sass", title: "Sass", route: 'sass' },
             { datapage: 'nurelic', tag: "nurelic", title: "Nurelic", route: 'nurelic' },
             { datapage: 'prometheus', tag: "prometheus", title: "Prometheus", route: 'prometheus' },
             { datapage: 'grafana', tag: "grafana", title: "Grafana", route: 'grafana' },
@@ -6853,6 +6859,60 @@ const NurelicController = Object.assign(Object.create(NurelicBase), {
     // Preserve CRUD lifecycle setup; add module-specific setup below.
     index() {
         NurelicBase.index?.call(this);
+    }
+});
+
+// Base CRUD controller for the "sass" module (list, save, delete).
+const SassBase = createCrudController('sass', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": false
+    }
+]);
+
+// Extend the CRUD controller via prototype delegation so app_routes.js resolves SassController.
+const SassController = Object.assign(Object.create(SassBase), {
+    // Preserve CRUD lifecycle setup; add module-specific setup below.
+    index() {
+        SassBase.index?.call(this);
+    }
+});
+
+// Base CRUD controller for the "jquery" module (list, save, delete).
+const JqueryBase = createCrudController('jquery', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": false
+    }
+]);
+
+// Extend the CRUD controller via prototype delegation so app_routes.js resolves JqueryController.
+const JqueryController = Object.assign(Object.create(JqueryBase), {
+    // Preserve CRUD lifecycle setup; add module-specific setup below.
+    index() {
+        JqueryBase.index?.call(this);
+    }
+});
+
+// Base CRUD controller for the "webpack" module (list, save, delete).
+const WebpackBase = createCrudController('webpack', [
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text",
+        "required": false
+    }
+]);
+
+// Extend the CRUD controller via prototype delegation so app_routes.js resolves WebpackController.
+const WebpackController = Object.assign(Object.create(WebpackBase), {
+    // Preserve CRUD lifecycle setup; add module-specific setup below.
+    index() {
+        WebpackBase.index?.call(this);
     }
 });
 

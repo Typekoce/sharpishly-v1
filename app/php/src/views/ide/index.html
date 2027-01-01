@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sharpishly IDE — Zero-Dependency MVC SPA</title>
+  <style>
+    /* =====================================================================
+       BASE TOKENS & LAYOUT (Scoping & simplicity over framework bloat)
+       ===================================================================== */
+    :root {
+      --bg: #0b1017;
+      --panel: #111824;
+      --panel-2: #172133;
+      --border: #25334a;
+      --text: #e6edf7;
+      --muted: #8fa2bd;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow: hidden;
+    }
+
+    /* Top bar: minimal navigation + quick actions */
+    .topbar {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 0.04em; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+    .nav-tabs, .toolbar { display: flex; align-items: center; gap: 6px; }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 9px;
+    }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: #bae6fd; }
+    button.danger:hover { border-color: var(--danger); color: #fecaca; }
+
+    /* Main 3-zone IDE workspace */
+    .workspace {
+      height: calc(100% - 46px);
+      display: grid;
+      grid-template-columns: 270px 1fr 340px;
+    }
+
+    /* Left rail: Docker containers & expandable app/software/services/servers tree */
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-head {
+      padding: 10px 12px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .tree { padding: 8px; overflow-y: auto; flex: 1; }
+    .container-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: rgba(23, 33, 51, 0.55);
+    }
+    .container-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      border: 0;
+      padding: 8px 10px;
+      font-weight: 600;
+    }
+    .container-meta { display: flex; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.up { color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
+    .tree-children { padding: 0 8px 8px 16px; display: none; }
+    .container-card.open .tree-children { display: block; }
+    .group-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 6px 0 3px;
+      font-family: var(--font-mono);
+    }
+    .leaf-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      margin: 2px 0;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: rgba(11, 16, 23, 0.55);
+      cursor: grab;
+      font-size: 13px;
+    }
+    .leaf-item:hover { border-color: var(--accent); }
+    .leaf-item.selected { border-color: var(--accent-2); background: rgba(34, 197, 94, 0.12); }
+
+    /* Center stage: Blender-style node editor canvas */
+    .canvas-wrap {
+      position: relative;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(143, 162, 189, 0.22) 1px, transparent 1px);
+      background-size: 22px 22px;
+      overflow: hidden;
+    }
+    .wires-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .wire-path {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+    .wire-path:hover { stroke: var(--warn); stroke-width: 3.5; }
+    .wire-draft {
+      fill: none;
+      stroke: var(--accent-2);
+      stroke-width: 2.5;
+      stroke-dasharray: 5 4;
+    }
+
+    .node {
+      position: absolute;
+      width: 215px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      user-select: none;
+    }
+    .node.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .node-head {
+      padding: 7px 10px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      border-radius: 7px 7px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .node-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .socket-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .socket {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--text);
+      background: var(--bg);
+      cursor: crosshair;
+    }
+    .socket.out { background: var(--accent-2); }
+    .socket.in { background: var(--accent); }
+
+    /* Right inspector: editable window for selected node/item + status log */
+    .inspector {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .inspector-body { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    textarea.code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      min-height: 180px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .status-bar {
+      padding: 7px 12px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>SHARPISHLY IDE</span>
+      <span class="badge">ZERO-DEP MVC</span>
+    </div>
+    <nav class="nav-tabs" aria-label="Views">
+      <button type="button" data-view="graph" class="active">Node Graph</button>
+      <button type="button" data-view="inventory">Container Table</button>
+    </nav>
+    <div class="toolbar">
+      <button type="button" id="btn-add-node">+ Node</button>
+      <button type="button" id="btn-export">Export JSON</button>
+      <button type="button" id="btn-reset" class="danger">Reset</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left vertical Docker container explorer -->
+    <aside class="sidebar">
+      <div class="sidebar-head">Docker Containers (Drag to Canvas)</div>
+      <div id="container-tree" class="tree"></div>
+    </aside>
+
+    <!-- View 1: Blender-style node editor -->
+    <section id="view-graph" class="canvas-wrap" aria-label="Node Editor Canvas">
+      <svg id="wires-svg" class="wires-svg">
+        <path id="draft-wire" class="wire-draft d-none" d="" />
+      </svg>
+      <div id="nodes-layer"></div>
+    </section>
+
+    <!-- View 2: Simple DRY inventory table (shares the exact same Model) -->
+    <section id="view-inventory" class="canvas-wrap hidden" style="padding:16px; overflow:auto;">
+      <h3>Container Inventory</h3>
+      <div id="inventory-list"></div>
+    </section>
+
+    <!-- Right docked editor window -->
+    <aside class="inspector">
+      <div class="sidebar-head">Editor Window</div>
+      <div id="inspector-body" class="inspector-body">
+        <p style="color:var(--muted); font-size:13px;">
+          Click a container item on the left to edit it, or drag it onto the node canvas.
+        </p>
+      </div>
+      <div id="status-bar" class="status-bar">Ready.</div>
+    </aside>
+  </main>
+
+  <script>
+    /* =====================================================================
+       PAUL GRAHAM / DRY PRINCIPLE:
+       - Zero external libraries, bundlers, or frameworks.
+       - Plain hash/localStorage persistence (no heavy backend sync required).
+       - Base classes enforce shared CRUD & observer behavior via inheritance.
+       ===================================================================== */
+
+    // --- Base Model (shared observable state + persistence) ---
+    class BaseModel {
+      constructor(storageKey) {
+        this.storageKey = storageKey;
+        this.listeners = new Set();
+        this.state = this.load();
+      }
+
+      subscribe(fn) {
+        this.listeners.add(fn);
+        return () => this.listeners.delete(fn);
+      }
+
+      notify(reason = 'update') {
+        this.save();
+        for (const fn of this.listeners) fn(this.state, reason);
+      }
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          return raw ? JSON.parse(raw) : this.defaults();
+        } catch {
+          return this.defaults();
+        }
+      }
+
+      save() {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        } catch {
+          // Ignore quota/private-mode errors in simple offline SPAs
+        }
+      }
+
+      reset() {
+        this.state = this.defaults();
+        this.notify('reset');
+      }
+
+      defaults() { return {}; }
+    }
+
+    // --- Domain Model: Docker containers, nested resources, nodes & links ---
+    class WorkspaceModel extends BaseModel {
+      defaults() {
+        return {
+          view: 'graph',
+          expandedId: 'ctr-php',
+          selected: { kind: 'node', id: 'n-1' },
+          containers: [
+            {
+              id: 'ctr-php',
+              name: 'sharpishly-php',
+              icon: '🐘',
+              status: 'running',
+              groups: {
+                app: [
+                  { id: 'item-mvc', label: 'MVC Router', kind: 'app', config: 'route: /php/*\nmode: zero-dep' }
+                ],
+                software: [
+                  { id: 'item-bake', label: 'BakeModel', kind: 'software', config: 'atomicSwap: true\ntemplate: IIFE' }
+                ],
+                services: [
+                  { id: 'item-fpm', label: 'php-fpm', kind: 'service', config: 'pm: dynamic\nmax_children: 16' }
+                ],
+                servers: [
+                  { id: 'item-nginx', label: 'nginx-edge', kind: 'server', config: 'listen: 8080\ntls: off' }
+                ]
+              }
+            },
+            {
+              id: 'ctr-node',
+              name: 'ts-builder',
+              icon: '⬢',
+              status: 'running',
+              groups: {
+                app: [
+                  { id: 'item-gen', label: 'generate-mvc.ts', kind: 'app', config: 'resource: items\nport: 3000' }
+                ],
+                software: [
+                  { id: 'item-tsc', label: 'tsc-offline', kind: 'software', config: 'module: NodeNext\nnetwork: none' }
+                ],
+                services: [],
+                servers: []
+              }
+            },
+            {
+              id: 'ctr-db',
+              name: 'mysql-core',
+              icon: '🗄',
+              status: 'running',
+              groups: {
+                app: [],
+                software: [
+                  { id: 'item-scaffold', label: 'ScaffoldModel', kind: 'software', config: 'engine: InnoDB' }
+                ],
+                services: [
+                  { id: 'item-mysqld', label: 'mysqld', kind: 'service', config: 'charset: utf8mb4' }
+                ],
+                servers: []
+              }
+            }
+          ],
+          nodes: [
+            { id: 'n-1', title: 'nginx-edge', kind: 'server', x: 60, y: 80, config: 'listen: 8080' },
+            { id: 'n-2', title: 'MVC Router', kind: 'app', x: 350, y: 120, config: 'route: /php/*' },
+            { id: 'n-3', title: 'generate-mvc.ts', kind: 'app', x: 640, y: 210, config: 'port: 3000' }
+          ],
+          links: [
+            { id: 'l-1', from: 'n-1', to: 'n-2' },
+            { id: 'l-2', from: 'n-2', to: 'n-3' }
+          ]
+        };
+      }
+
+      findItem(itemId) {
+        for (const ctr of this.state.containers) {
+          for (const [group, list] of Object.entries(ctr.groups)) {
+            const found = list.find((it) => it.id === itemId);
+            if (found) return { container: ctr, group, item: found };
+          }
+        }
+        return null;
+      }
+
+      updateItem(itemId, patch) {
+        const entry = this.findItem(itemId);
+        if (!entry) return;
+        Object.assign(entry.item, patch);
+        this.notify('item');
+      }
+
+      addNode({ title, kind = 'app', x = 180, y = 140, config = '' }) {
+        const id = 'n-' + Date.now().toString(36);
+        this.state.nodes.push({ id, title, kind, x, y, config });
+        this.state.selected = { kind: 'node', id };
+        this.notify('node-add');
+        return id;
+      }
+
+      updateNode(nodeId, patch) {
+        const node = this.state.nodes.find((n) => n.id === nodeId);
+        if (!node) return;
+        Object.assign(node, patch);
+        this.notify('node');
+      }
+
+      removeNode(nodeId) {
+        this.state.nodes = this.state.nodes.filter((n) => n.id !== nodeId);
+        this.state.links = this.state.links.filter((l) => l.from !== nodeId && l.to !== nodeId);
+        if (this.state.selected?.id === nodeId) this.state.selected = null;
+        this.notify('node-remove');
+      }
+
+      addLink(from, to) {
+        if (!from || !to || from === to) return;
+        const exists = this.state.links.some((l) => l.from === from && l.to === to);
+        if (!exists) {
+          this.state.links.push({ id: 'l-' + Date.now().toString(36), from, to });
+          this.notify('link-add');
+        }
+      }
+
+      removeLink(linkId) {
+        this.state.links = this.state.links.filter((l) => l.id !== linkId);
+        this.notify('link-remove');
+      }
+    }
+
+    // --- Base Controller (shared DOM helpers + event wiring) ---
+    class BaseController {
+      constructor(model) {
+        this.model = model;
+        this.statusEl = document.getElementById('status-bar');
+      }
+
+      el(id) { return document.getElementById(id); }
+
+      setStatus(msg) {
+        if (this.statusEl) this.statusEl.textContent = msg;
+      }
+
+      create(tag, attrs = {}, children = []) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'className') node.className = v;
+          else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+          else node.setAttribute(k, v);
+        }
+        for (const ch of children) {
+          node.append(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+        }
+        return node;
+      }
+    }
+
+    // --- Sidebar Controller: Docker containers & drag sources ---
+    class SidebarController extends BaseController {
+      render(state) {
+        const host = this.el('container-tree');
+        host.replaceChildren();
+
+        for (const ctr of state.containers) {
+          const isOpen = state.expandedId === ctr.id;
+          const card = this.create('div', { className: `container-card ${isOpen ? 'open' : ''}` });
+
+          const headerBtn = this.create('button', {
+            type: 'button',
+            className: 'container-btn',
+            onClick: () => {
+              this.model.state.expandedId = isOpen ? null : ctr.id;
+              this.model.notify('expand');
+            }
+          }, [
+            this.create('span', { className: 'container-meta' }, [
+              this.create('span', {}, [ctr.icon]),
+              this.create('span', {}, [ctr.name])
+            ]),
+            this.create('span', { className: `badge ${ctr.status === 'running' ? 'up' : ''}` }, [ctr.status])
+          ]);
+
+          const children = this.create('div', { className: 'tree-children' });
+          for (const [group, items] of Object.entries(ctr.groups)) {
+            if (!items.length) continue;
+            children.append(this.create('div', { className: 'group-label' }, [`[${group}]`]));
+            for (const item of items) {
+              const selected = state.selected?.kind === 'item' && state.selected?.id === item.id;
+              const leaf = this.create('div', {
+                className: `leaf-item ${selected ? 'selected' : ''}`,
+                draggable: 'true',
+                onDragStart: (e) => {
+                  e.dataTransfer.setData('text/plain', JSON.stringify({ itemId: item.id, title: item.label, kind: item.kind, config: item.config }));
+                },
+                onClick: () => {
+                  this.model.state.selected = { kind: 'item', id: item.id };
+                  this.model.notify('select');
+                  this.setStatus(`Editing ${ctr.name} / ${item.label}`);
+                }
+              }, [
+                this.create('span', {}, [item.label]),
+                this.create('span', { className: 'badge' }, [item.kind])
+              ]);
+              children.append(leaf);
+            }
+          }
+
+          card.append(headerBtn, children);
+          host.append(card);
+        }
+      }
+    }
+
+    // --- Node Graph Controller: Blender-style dragging + bezier wire linking ---
+    class GraphController extends BaseController {
+      constructor(model) {
+        super(model);
+        this.dragState = null;
+        this.wireFrom = null;
+        this.bound = false;
+      }
+
+      bind() {
+        if (this.bound) return;
+        this.bound = true;
+
+        const canvas = this.el('view-graph');
+        const draft = this.el('draft-wire');
+
+        canvas.addEventListener('dragover', (e) => e.preventDefault());
+        canvas.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const raw = e.dataTransfer.getData('text/plain');
+          if (!raw) return;
+          try {
+            const payload = JSON.parse(raw);
+            const rect = canvas.getBoundingClientRect();
+            this.model.addNode({
+              title: payload.title || 'Container Node',
+              kind: payload.kind || 'app',
+              x: Math.max(12, e.clientX - rect.left - 90),
+              y: Math.max(12, e.clientY - rect.top - 24),
+              config: payload.config || ''
+            });
+            this.setStatus(`Dropped "${payload.title}" onto graph.`);
+          } catch {
+            // Ignore non-JSON drops
+          }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          if (this.dragState) {
+            const x = Math.max(0, e.clientX - rect.left - this.dragState.dx);
+            const y = Math.max(0, e.clientY - rect.top - this.dragState.dy);
+            this.model.updateNode(this.dragState.id, { x, y });
+          }
+          if (this.wireFrom) {
+            const p1 = this.socketCenter(this.wireFrom, 'out');
+            const p2 = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            draft.setAttribute('d', this.bezier(p1, p2));
+            draft.classList.remove('hidden');
+          }
+        });
+
+        window.addEventListener('mouseup', (e) => {
+          this.dragState = null;
+          if (this.wireFrom) {
+            const targetSocket = e.target.closest?.('.socket.in');
+            const toNodeId = targetSocket?.dataset?.nodeId;
+            if (toNodeId) {
+              this.model.addLink(this.wireFrom, toNodeId);
+              this.setStatus(`Connected ${this.wireFrom} -> ${toNodeId}`);
+            }
+            this.wireFrom = null;
+            draft.classList.add('hidden');
+            draft.setAttribute('d', '');
+          }
+        });
+      }
+
+      socketCenter(nodeId, side) {
+        const el = document.querySelector(`.node[data-id="${nodeId}"] .socket.${side}`);
+        const canvasRect = this.el('view-graph').getBoundingClientRect();
+        if (!el) return { x: 0, y: 0 };
+        const r = el.getBoundingClientRect();
+        return { x: r.left - canvasRect.left + r.width / 2, y: r.top - canvasRect.top + r.height / 2 };
+      }
+
+      bezier(a, b) {
+        const dx = Math.max(50, Math.abs(b.x - a.x) * 0.5);
+        return `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
+      }
+
+      render(state) {
+        this.bind();
+        const layer = this.el('nodes-layer');
+        const svg = this.el('wires-svg');
+        layer.replaceChildren();
+
+        for (const node of state.nodes) {
+          const isSel = state.selected?.kind === 'node' && state.selected?.id === node.id;
+          const card = this.create('div', {
+            className: `node ${isSel ? 'selected' : ''}`,
+            'data-id': node.id,
+            style: `left:${node.x}px; top:${node.y}px;`
+          });
+
+          const head = this.create('div', {
+            className: 'node-head',
+            onMouseDown: (e) => {
+              if (e.target.closest('button')) return;
+              const rect = card.getBoundingClientRect();
+              this.dragState = { id: node.id, dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+              this.model.state.selected = { kind: 'node', id: node.id };
+              this.model.notify('select');
+            }
+          }, [
+            this.create('span', {}, [node.title]),
+            this.create('button', {
+              type: 'button',
+              className: 'danger',
+              style: 'padding:1px 6px; font-size:11px;',
+              onClick: () => this.model.removeNode(node.id)
+            }, ['×'])
+          ]);
+
+          const inSocket = this.create('span', { className: 'socket in', 'data-node-id': node.id, title: 'Input' });
+          const outSocket = this.create('span', {
+            className: 'socket out',
+            'data-node-id': node.id,
+            title: 'Drag to connect',
+            onMouseDown: (e) => {
+              e.stopPropagation();
+              this.wireFrom = node.id;
+            }
+          });
+
+          const body = this.create('div', { className: 'node-body' }, [
+            this.create('div', { className: 'socket-row' }, [inSocket, this.create('span', {}, ['in']), this.create('span', {}, ['out']), outSocket]),
+            this.create('div', { style: 'font-size:11px; color:var(--muted); font-family:var(--font-mono);' }, [node.kind])
+          ]);
+
+          card.append(head, body);
+          layer.append(card);
+        }
+
+        // Rebuild wires after nodes exist in DOM so socket centers are exact
+        requestAnimationFrame(() => {
+          svg.querySelectorAll('.wire-path').forEach((p) => p.remove());
+          for (const link of state.links) {
+            const p1 = this.socketCenter(link.from, 'out');
+            const p2 = this.socketCenter(link.to, 'in');
+            const path = this.create('path', {
+              className: 'wire-path',
+              d: this.bezier(p1, p2),
+              title: 'Click to remove link',
+              onClick: () => {
+                this.model.removeLink(link.id);
+                this.setStatus('Removed connection.');
+              }
+            });
+            svg.append(path);
+          }
+        });
+      }
+    }
+
+    // --- Inspector Controller: editable window for selected item or node ---
+    class InspectorController extends BaseController {
+      render(state) {
+        const body = this.el('inspector-body');
+        body.replaceChildren();
+
+        const sel = state.selected;
+        if (!sel) {
+          body.append(this.create('p', { style: 'color:var(--muted); font-size:13px;' }, ['Select a node or container item to edit.']));
+          return;
+        }
+
+        let target = null;
+        let onSave = null;
+
+        if (sel.kind === 'node') {
+          target = state.nodes.find((n) => n.id === sel.id);
+          onSave = (patch) => this.model.updateNode(sel.id, patch);
+        } else if (sel.kind === 'item') {
+          target = this.model.findItem(sel.id)?.item || null;
+          onSave = (patch) => this.model.updateItem(sel.id, patch);
+        }
+
+        if (!target) return;
+
+        const nameInput = this.create('input', { type: 'text', value: target.title ?? target.label ?? '' });
+        const configArea = this.create('textarea', { className: 'code' }, [target.config || '']);
+        const saveBtn = this.create('button', {
+          type: 'button',
+          onClick: () => {
+            const patch = sel.kind === 'node'
+              ? { title: nameInput.value.trim() || target.title, config: configArea.value }
+              : { label: nameInput.value.trim() || target.label, config: configArea.value };
+            onSave(patch);
+            this.setStatus('Saved changes.');
+          }
+        }, ['Save Changes']);
+
+        body.append(
+          this.create('div', { className: 'badge' }, [`${sel.kind.toUpperCase()} · ${sel.id}`]),
+          this.create('label', { className: 'field' }, ['Name', nameInput]),
+          this.create('label', { className: 'field' }, ['Config / Notes', configArea]),
+          saveBtn
+        );
+      }
+    }
+
+    // --- App Controller: coordinates views, toolbar, and model subscriptions ---
+    class AppController extends BaseController {
+      constructor(model) {
+        super(model);
+        this.sidebar = new SidebarController(model);
+        this.graph = new GraphController(model);
+        this.inspector = new InspectorController(model);
+      }
+
+      init() {
+        this.bindToolbar();
+        this.model.subscribe((state) => this.render(state));
+        this.render(this.model.state);
+      }
+
+      bindToolbar() {
+        document.querySelectorAll('[data-view]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            this.model.state.view = btn.dataset.view;
+            this.model.notify('view');
+          });
+        });
+
+        this.el('btn-add-node').addEventListener('click', () => {
+          this.model.addNode({ title: 'Custom Node', kind: 'service', x: 240, y: 180, config: 'env: dev' });
+          this.setStatus('Added new node.');
+        });
+
+        this.el('btn-export').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(this.model.state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'sharpishly-ide-workspace.json';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          this.setStatus('Exported workspace JSON.');
+        });
+
+        this.el('btn-reset').addEventListener('click', () => {
+          this.model.reset();
+          this.setStatus('Reset workspace to defaults.');
+        });
+      }
+
+      renderInventory(state) {
+        const host = this.el('inventory-list');
+        host.replaceChildren();
+        for (const ctr of state.containers) {
+          const rows = [];
+          for (const [group, items] of Object.entries(ctr.groups)) {
+            for (const it of items) {
+              rows.push(this.create('div', { className: 'leaf-item', style: 'cursor:pointer;', onClick: () => {
+                this.model.state.selected = { kind: 'item', id: it.id };
+                this.model.state.view = 'graph';
+                this.model.notify('select');
+              }}, [`${ctr.name} / ${group} / ${it.label}`, this.create('span', { className: 'badge' }, ['Edit'])]));
+            }
+          }
+          host.append(this.create('div', { className: 'container-card open', style: 'padding:10px;' }, [
+            this.create('strong', {}, [`${ctr.icon} ${ctr.name} (${ctr.status})`]),
+            ...rows
+          ]));
+        }
+      }
+
+      render(state) {
+        const isGraph = state.view === 'graph';
+        this.el('view-graph').classList.toggle('hidden', !isGraph);
+        this.el('view-inventory').classList.toggle('hidden', isGraph);
+        document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === state.view));
+
+        this.sidebar.render(state);
+        if (isGraph) this.graph.render(state);
+        else this.renderInventory(state);
+        this.inspector.render(state);
+      }
+    }
+
+    new AppController(new WorkspaceModel('sharpishly_ide_v1')).init();
+  </script>
+</body>
+</html>

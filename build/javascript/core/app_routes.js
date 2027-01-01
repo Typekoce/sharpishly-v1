@@ -5,6 +5,9 @@ app.routes = function() {
 app.navigation = function() {
 
 const pages = {
+        webpack: () => WebpackController.index(),
+        jquery: () => JqueryController.index(),
+        sass: () => SassController.index(),
         nurelic: () => NurelicController.index(),
         prometheus: () => PrometheusController.index(),
         grafana: () => GrafanaController.index(),

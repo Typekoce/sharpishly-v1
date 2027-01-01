@@ -50,6 +50,13 @@ CSS_FILES=(
     build/css/ajbell.css
     build/css/zoho.css
     build/css/twilio.css
+    build/css/unity.css
+    build/css/grafana.css
+    build/css/prometheus.css
+    build/css/nurelic.css
+    build/css/sass.css
+    build/css/jquery.css
+    build/css/webpack.css
 )
 : > public/global.css
 for css in "${CSS_FILES[@]}"; do
@@ -108,6 +115,13 @@ JS_FILES=(
     build/javascript/controllers/ajbell_controller.js
     build/javascript/controllers/zoho_controller.js
     build/javascript/controllers/twilio_controller.js
+    build/javascript/controllers/unity_controller.js
+    build/javascript/controllers/grafana_controller.js
+    build/javascript/controllers/prometheus_controller.js
+    build/javascript/controllers/nurelic_controller.js
+    build/javascript/controllers/sass_controller.js
+    build/javascript/controllers/jquery_controller.js
+    build/javascript/controllers/webpack_controller.js
     build/javascript/core/global.js
 )
 : > public/script.js
